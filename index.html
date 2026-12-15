@@ -927,6 +927,9 @@
 .wkcopy{width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:calc(16px*var(--s));line-height:1.5}
 .wksend{min-height:60px;border-radius:16px;font-size:calc(19px*var(--s));background:#2F7A5B;border-color:#2F7A5B}
 
+  #s3b .nickbox{margin-top:0}
+  #s3b .nsub{font-size:calc(17px*var(--s));font-weight:700;color:var(--ink3,#6B7079);margin-top:4px}
+
   /* ── 새 방: 기억력 시장 · 마을 꽃밭 · 모두 대학교 ── */
   .r2 .r2hero{max-width:680px;margin:4px auto 8px;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#fff}
   .r2 .r2hero svg{display:block;width:100%;height:auto;font-family:"Noto Sans KR",system-ui,sans-serif}
@@ -1492,17 +1495,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <!-- ③-2 마을에서 쓸 모습과 별명 -->
 <section class="screen join" id="s3b">
-  <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" data-say="마을에서 쓰실 모습과 별명을 골라 주세요. 마음에 드는 별명이 없으면 직접 짓기를 눌러 지어 주셔도 돼요. 다른 어르신들께는 성함 대신 별명이 보여요.">🔈 소리로 듣기</button></div>
+  <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" data-say="마을에서 쓰실 모습을 골라 주시고, 별명을 지어 주세요. 떠오르지 않으시면 아래에 있는 별명 중에서 고르셔도 돼요.">🔈 소리로 듣기</button></div>
   <h1>마을에서 쓰실<br>모습을 골라 주세요</h1>
   <div class="looks" id="lookPick"></div>
-  <p class="lhead">별명도 하나 골라 주세요. 직접 지으셔도 돼요</p>
-  <div class="nicks" id="nickPick"></div>
-  <div class="nickbox" id="nickOwn" hidden>
-    <label for="nickOwnIn">지어 주실 별명</label>
-    <div class="nickrow"><input id="nickOwnIn" type="text" maxlength="6" autocomplete="off" placeholder="예) 봄햇살"><button class="nickok" id="nickOwnOk">이걸로 할게요</button></div>
+  <p class="lhead">별명을 지어 주세요</p>
+  <div class="nickbox" id="nickOwn">
+    <label for="nickOwnIn">마을에서 불리실 별명 · 여섯 글자까지</label>
+    <div class="nickrow"><input id="nickOwnIn" type="text" maxlength="6" autocomplete="off" enterkeyhint="done" placeholder="예) 봄햇살"><button class="nickok" id="nickOwnOk">이걸로 할게요</button></div>
     <p class="nickmsg" id="nickOwnMsg"></p>
-    <button class="nickx" id="nickOwnX">닫기</button>
+    <button class="nickx" id="nickOwnX" hidden>닫기</button>
   </div>
+  <p class="lhead nsub">떠오르지 않으시면 아래에서 골라 주세요</p>
+  <div class="nicks" id="nickPick"></div>
   <p class="note">다른 어르신들께는 성함 대신 별명만 보여요.</p>
   <div class="bottom"><button class="primary" data-go="s4">이렇게 할게요</button></div>
 </section>
@@ -3913,24 +3917,30 @@ document.addEventListener('DOMContentLoaded', () => {
       $('#lookPick').appendChild(b);
     });
     $('#nickPick').innerHTML = NICKS.map((n, i) => `<button data-nick="${i}" aria-pressed="${i === me.nick}">${n}</button>`).join('')
-      + (me.own ? `<button data-nick="-1" aria-pressed="${me.nick === -1}">${me.own}</button>` : '')
-      + `<button class="nickown" data-own="1">✏️ 직접 짓기</button>`;
+      + (me.own ? `<button data-nick="-1" aria-pressed="${me.nick === -1}">${me.own}</button>` : '');
   };
   const ownBox = $('#nickOwn'), ownIn = $('#nickOwnIn'), ownMsg = $('#nickOwnMsg');
   const openOwn = () => { ownBox.hidden = false; ownIn.value = me.own; ownMsg.textContent = '한글이나 영어로 여섯 글자까지 지으실 수 있어요.'; ownMsg.classList.remove('bad'); setTimeout(() => { try { ownIn.focus(); } catch (_) {} }, 50); };
   const saveOwn = () => {
     const v = cleanNick(ownIn.value);
-    if (!v || !/[가-힣A-Za-z0-9]/.test(v)) { ownMsg.textContent = '별명을 한 글자 이상 적어 주세요.'; ownMsg.classList.add('bad'); return; }
-    if (!nickOk(v)) { ownMsg.textContent = '다른 별명으로 지어 주시겠어요?'; ownMsg.classList.add('bad'); return; }
+    if (!v || !/[가-힣A-Za-z0-9]/.test(v)) { ownMsg.textContent = '별명을 한 글자 이상 적어 주세요.'; ownMsg.classList.add('bad'); return false; }
+    if (!nickOk(v)) { ownMsg.textContent = '다른 별명으로 지어 주시겠어요?'; ownMsg.classList.add('bad'); return false; }
     if (NICKS.includes(v)) { me.nick = NICKS.indexOf(v); } else { me.own = v; store.set('nickc', v); me.nick = -1; }
-    store.set('nick', me.nick); ownBox.hidden = true; drawPick();
+    store.set('nick', me.nick); ownIn.value = v; ownMsg.textContent = `‘${v}’ 별명으로 정했어요.`; ownMsg.classList.remove('bad'); drawPick(); return true;
   };
   ownIn.addEventListener('input', () => { const c = ownIn.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ]/g, ''); if (c !== ownIn.value) ownIn.value = c; });
   ownIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveOwn(); } });
   $('#nickOwnOk').addEventListener('click', saveOwn);
   $('#nickOwnX').addEventListener('click', () => { ownBox.hidden = true; });
-  $('#nickPick').addEventListener('click', e => { if (e.target.closest('[data-own]')) { openOwn(); return; } const b = e.target.closest('[data-nick]'); if (!b) return; me.nick = +b.dataset.nick; store.set('nick', me.nick); ownBox.hidden = true; drawPick(); });
+  $('#nickPick').addEventListener('click', e => { if (e.target.closest('[data-own]')) { openOwn(); return; } const b = e.target.closest('[data-nick]'); if (!b) return; me.nick = +b.dataset.nick; store.set('nick', me.nick); ownIn.value = ''; ownMsg.textContent = `‘${myNick()}’ 별명으로 정했어요. 직접 지으셔도 돼요.`; ownMsg.classList.remove('bad'); drawPick(); });
   drawPick();
+  // 처음 화면: 별명 적는 칸을 먼저 보여 드려요
+  ownIn.value = me.nick === -1 ? me.own : ''; ownMsg.textContent = '한글이나 영어로 여섯 글자까지 지으실 수 있어요.';
+  // 적어 두고 '이렇게 할게요'를 바로 누르셔도 그 별명으로 해요
+  document.querySelectorAll('#s3b .bottom [data-go]').forEach(b => b.addEventListener('click', e => {
+    const v = cleanNick(ownIn.value); if (!ownIn.value.trim() || (me.nick === -1 && v === me.own)) return;
+    if (!saveOwn()) { e.preventDefault(); e.stopImmediatePropagation(); try { ownIn.focus(); } catch (_) {} }
+  }, true));
   // 3번 화면의 '이 크기로 할게요'는 모습 고르기로 이어져요
   document.querySelectorAll('#s3 [data-go="s4"]').forEach(b => b.dataset.go = 's3b');
 
@@ -5161,7 +5171,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261215105131' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261215110443' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5270,7 +5280,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261215105131';
+  const VER = '20261215110443';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
