@@ -1120,6 +1120,16 @@
   .mecnt{font-size:calc(15px*var(--s));color:#8E6A1E;font-weight:800;margin-left:6px}
   #myinfoBody > .bdg-box{margin-top:0}
   .vmebtn{background:#EAF1FA;border-color:#8FB0D6;color:#1F3A5A}
+
+  .r2 .menm{display:block;margin-top:4px;color:var(--ink-soft,#5A6068)}
+  .r2 .mereset{margin-top:26px}
+  .r2 .mereset .r2sub{width:100%}
+  .r2 .r2sub.sure{border-color:#C4502A;color:#C4502A}
+  .s2form input{display:block;width:100%;box-sizing:border-box;margin-top:8px;min-height:64px;padding:10px 16px;border:2px solid var(--line);border-radius:14px;font:inherit;font-size:calc(28px*var(--s));font-weight:800;color:var(--ink);background:#fff}
+  .s2form input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+  .s2form input::placeholder{color:#A9AEB5;font-weight:600}
+  #s2Ok:disabled{opacity:.45;cursor:default}
+  #s2 [hidden]{display:none!important}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -1375,16 +1385,74 @@
   .mhide{display:none!important}
   .moreb{display:block;width:100%;margin:10px 0 4px;min-height:calc(52px*var(--s));font-size:calc(19px*var(--s));font-weight:800}
 </style>
+<script>
+/* 내 성함: 링크(?n=성함&o=기관)로 받거나 처음 화면에서 적어요. 이 기기에만 남아요. */
+window.MBME = (() => {
+  const K = 'mb.me';
+  const clean = v => String(v == null ? '' : v).replace(/[^가-힣A-Za-z ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10);
+  const cleanOrg = v => String(v == null ? '' : v).replace(/[^가-힣A-Za-z0-9 ·()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(K) || 'null'); } catch (_) {}
+  if (!saved || typeof saved !== 'object') saved = {};
+  saved = { name: clean(saved.name), org: cleanOrg(saved.org), in: !!saved.in };
+  let q = { name: '', org: '' };
+  try { const p = new URLSearchParams(location.search); q = { name: clean(p.get('n') || p.get('name')), org: cleanOrg(p.get('o') || p.get('org')) }; } catch (_) {}
+  const put = () => { try { localStorage.setItem(K, JSON.stringify(saved)); } catch (_) {} };
+  const name = () => saved.name || q.name;
+  const org = () => q.org || saved.org;
+  const fill = (t, f) => { const n = name(); return n ? t.replace('{n}', n) : f; };
+  const apply = () => { document.querySelectorAll('[data-mbn]').forEach(e => { e.textContent = fill(e.dataset.mbn, e.dataset.mbf || ''); }); };
+  const set = v => { const n = clean(v); if (!n) return false; saved.name = n; if (q.org) saved.org = q.org; q.name = ''; put(); apply(); return true; };
+  return {
+    clean, name, org, fill, apply, set,
+    label: () => name() ? `나 (${name()})` : '나',
+    fromLink: () => !!q.name && q.name !== saved.name,
+    returning: () => !!saved.name && saved.in && (!q.name || q.name === saved.name),
+    entered: () => { if (!saved.name || saved.in) return; saved.in = true; put(); },
+  };
+})();
+document.addEventListener('DOMContentLoaded', () => {
+  const M = window.MBME, $ = s => document.querySelector(s);
+  M.apply(); setTimeout(M.apply, 0);
+  const s2 = $('#s2'); if (!s2) return;
+  const inp = $('#s2In'), ok = $('#s2Ok'), lis = s2.querySelector('.listen');
+  let base = '';
+  const mode = form => {
+    const n = M.name();
+    if (!form && !n) form = true;
+    $('#s2H').innerHTML = form ? '성함을<br>알려 주세요' : '어르신이<br>맞으신가요?';
+    $('#s2Card').hidden = form; $('#s2Form').hidden = !form; $('#s2Yes').hidden = form; $('#s2Save').hidden = !form;
+    if (!base) base = $('#s2Note').textContent;
+    if (form) {
+      $('#s2Note').textContent = '적어 주신 성함은 이 기기에만 남아요. 마을 이웃들에게는 별명으로 보여요.';
+      if (lis) lis.dataset.say = '성함을 적어 주세요. 다 적으시면 아래 단추를 눌러 주세요.';
+      inp.value = n || ''; ok.disabled = !M.clean(inp.value);
+    } else {
+      $('#s2Nm').textContent = n;
+      $('#s2Note').textContent = M.fromLink() ? base : '전에 적어 주신 성함이에요.';
+      if (lis) lis.dataset.say = `${n} 어르신이 맞으신가요? 맞으면 네, 맞아요를 눌러 주세요.`;
+    }
+  };
+  document.addEventListener('mb:screen', e => { if (e.detail === 's2') { base = ''; mode(false); } if (e.detail === 'village') M.entered(); });
+  $('#s2Fix').addEventListener('click', () => { mode(true); setTimeout(() => inp.focus(), 50); });
+  $('#s2YesBtn').addEventListener('click', () => { if (M.fromLink()) M.set(M.name()); else M.apply(); window.go('s3'); });
+  inp.addEventListener('input', () => { ok.disabled = !M.clean(inp.value); });
+  const save = () => { if (!M.set(inp.value)) { inp.focus(); return; } inp.blur(); window.go('s3'); };
+  ok.addEventListener('click', save);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+  mode(false);
+});
+
+</script>
 </head>
 <body>
 
 <!-- ① 초대 -->
 <section class="screen join on" id="s1">
-  <div class="topbar"><div class="route"><button class="route-btn" id="routeBtn" aria-haspopup="true" aria-expanded="false"><span id="routeLab">복지관 초대</span> ▾</button><div class="route-menu" id="routeMenu" hidden><button data-route="center" aria-pressed="true">① 복지관이 초대</button><button data-route="daughter" aria-pressed="false">② 딸이 초대</button><button data-route="home" aria-pressed="false">③ 가정요양 어르신</button></div></div><button class="listen" id="s1Say" data-say="성북노인종합복지관에서 김순례 어르신을 모두의 복지관에 초대했어요. 들어가기를 눌러 주세요.">🔈 소리로 듣기</button></div>
+  <div class="topbar"><div class="route"><button class="route-btn" id="routeBtn" aria-haspopup="true" aria-expanded="false"><span id="routeLab">복지관 초대</span> ▾</button><div class="route-menu" id="routeMenu" hidden><button data-route="center" aria-pressed="true">① 복지관이 초대</button><button data-route="daughter" aria-pressed="false">② 딸이 초대</button><button data-route="home" aria-pressed="false">③ 가정요양 어르신</button></div></div><button class="listen" id="s1Say" data-say="모두의 복지관에서 어르신을 초대했어요. 들어가기를 눌러 주세요.">🔈 소리로 듣기</button></div>
   <div class="center">
     <div class="logo-circle" id="s1Icon"><svg width="76" height="76" viewBox="0 0 44 44" fill="none" stroke="#0D5499" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 20 L22 7 L38 20"/><path d="M10 18 V37 H34 V18"/><path d="M18 37 V27 H26 V37"/></svg></div>
     <div class="brand">모두의 복지관 <span class="byline" style="font-size:16px">by <span class="rm-logo" role="img" aria-label="리마인드" style="height:22px"></span></span></div>
-    <h1 id="s1Head">성북노인종합복지관에서<br>어르신을 초대했어요</h1>
+    <h1 id="s1Head">모두의 복지관에서<br>어르신을 초대했어요</h1>
     <div class="invite-note" id="s1Note" hidden></div>
     <p class="lead" id="s1Lead">전국 어르신들이 모이는<br>복지관에 오신 것을 환영합니다</p>
   </div>
@@ -1394,17 +1462,19 @@
 <!-- ② 내 정보 확인 -->
 <section class="screen join" id="s2">
   <div class="topbar"><button class="back" data-go="s1" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" data-say="어르신이 맞으신가요? 맞으면 네, 맞아요를 눌러 주세요.">🔈 소리로 듣기</button></div>
-  <h1>어르신이<br>맞으신가요?</h1>
-  <div class="card">
-    <div class="field"><small>성함</small><b>김순례</b></div><div class="hr"></div>
-    <div class="field"><small>태어나신 해</small><b>1948년</b></div><div class="hr"></div>
-    <div class="field"><small>사시는 곳</small><b>서울 성북구</b></div>
+  <h1 id="s2H">어르신이<br>맞으신가요?</h1>
+  <div class="card" id="s2Card">
+    <div class="field"><small>성함</small><b id="s2Nm"></b></div>
+  </div>
+  <div class="card s2form" id="s2Form" hidden>
+    <label class="field"><small>성함</small><input id="s2In" type="text" maxlength="10" autocomplete="name" enterkeyhint="done" placeholder="예: 홍길동"></label>
   </div>
   <p class="note" id="s2Note">복지관 선생님이 미리 적어 주신 내용이에요.</p>
-  <div class="bottom">
-    <button class="primary" data-go="s3">네, 맞아요</button>
-    <button class="secondary" data-toast="고치는 화면은 다음 시안에서 그려요">아니에요, 고칠게요</button>
+  <div class="bottom" id="s2Yes">
+    <button class="primary" id="s2YesBtn">네, 맞아요</button>
+    <button class="secondary" id="s2Fix">아니에요, 고칠게요</button>
   </div>
+  <div class="bottom" id="s2Save" hidden><button class="primary" id="s2Ok" disabled>이 성함으로 할게요</button></div>
 </section>
 
 <!-- ③ 글자 크기 -->
@@ -1441,7 +1511,7 @@
 <section class="screen join" id="s4">
   <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" data-say="첫 출석 도장을 찍어 주세요. 가운데 동그라미를 눌러 주시면 돼요.">🔈 소리로 듣기</button></div>
   <div id="s4-before"><h1>첫 출석 도장을<br>찍어 주세요</h1><p class="lead">가운데 동그라미를 눌러 주시면 돼요.</p></div>
-  <div id="s4-after" hidden><h1>환영합니다,<br>김순례 어르신!</h1><p class="lead">오늘부터 모두의 복지관 회원이세요.<br>내일 또 오셔서 도장을 찍어 주세요.</p></div>
+  <div id="s4-after" hidden><h1>환영합니다,<br><span data-mbn="{n} 어르신" data-mbf="어르신">어르신</span>!</h1><p class="lead">오늘부터 모두의 복지관 회원이세요.<br>내일 또 오셔서 도장을 찍어 주세요.</p></div>
   <div style="flex:1;display:flex;align-items:center;justify-content:center">
     <button class="stamp" id="firstStamp" aria-label="출석 도장 찍기"><span class="t">여기를<br>눌러 주세요</span><span class="d" id="stampDate"></span></button>
   </div>
@@ -1454,7 +1524,7 @@
     <svg class="sp-house" viewBox="0 0 120 110" width="120" height="110" fill="none" stroke="#0D5499" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="d1" d="M14 52 L60 14 L106 52"/><path class="d2" d="M26 46 V98 H94 V46"/><path class="d3" d="M50 98 V72 H70 V98"/></svg>
     <h1 class="sp-title">모두의 복지관</h1>
     <div class="sp-by">by <span class="rm-logo" role="img" aria-label="리마인드"></span></div>
-    <p class="sp-hi" id="spHi">김순례 어르신, 어서 오세요</p>
+    <p class="sp-hi" id="spHi"><span data-mbn="{n} 어르신" data-mbf="어르신">어르신</span>, 어서 오세요</p>
     <div class="sp-line"><i></i></div>
   </div>
 </div>
@@ -1537,7 +1607,7 @@
 
 <!-- 가족 손님 화면 -->
 <section class="screen family" id="family">
-  <header class="fbar"><div><small>가족으로 들어오셨어요</small><b>김순례 님의 이야기 방</b></div><button class="vtool" id="fBack">마을로</button></header>
+  <header class="fbar"><div><small>가족으로 들어오셨어요</small><b><span data-mbn="{n} 님의" data-mbf="어르신의">어르신의</span> 이야기 방</b></div><button class="vtool" id="fBack">마을로</button></header>
   <div class="fbody">
     <section class="fcard"><h2>이번 주 어머님 소식</h2><div class="wkcard" id="fWeekly"></div></section>
     <section class="fcard"><h2>어머님이 들려주신 이야기</h2><p class="fsub">어머님이 '가족만' 또는 '모두에게'로 열어 두신 이야기만 보여요.</p><div id="fTold"></div></section>
@@ -1625,7 +1695,7 @@
   </header>
   <div class="lobby-body">
     <div class="greet">
-      <div><div class="day" id="dateNarrow"></div><h1>김순례 어르신, 어서 오세요</h1></div>
+      <div><div class="day" id="dateNarrow"></div><h1><span data-mbn="{n} 어르신" data-mbf="어르신">어르신</span>, 어서 오세요</h1></div>
       <div class="presence"><span class="dots"><i style="background:#0D5499"></i><i style="background:#C99A5C"></i><i style="background:#5E8C6A"></i></span>지금 ○○○분이 함께 계세요</div>
     </div>
     <div class="main">
@@ -1865,7 +1935,7 @@
     </div>
 
     <div class="pane" id="rpane-mine">
-      <div class="note">자서전 한 장을 마치실 때마다 김순례 님 이야기로 라디오가 한 편씩 생겨요.</div>
+      <div class="note">자서전 한 장을 마치실 때마다 어르신 이야기로 라디오가 한 편씩 생겨요.</div>
       <div class="nowplay" id="minePlayer">
         <b class="ttl" id="mineTitle"></b>
         <div class="track" id="mineTrack"><b></b></div>
@@ -2324,8 +2394,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const HOUSE = $('#s1Icon').innerHTML;
     const R = {
       center: { lab: '복지관 초대', icon: HOUSE,
-        head: '성북노인종합복지관에서<br>어르신을 초대했어요', lead: '전국 어르신들이 모이는<br>복지관에 오신 것을 환영합니다', note: '',
-        say: '성북노인종합복지관에서 김순례 어르신을 모두의 복지관에 초대했어요. 들어가기를 눌러 주세요.', s2: '복지관 선생님이 미리 적어 주신 내용이에요.' },
+        get head() { const o = MBME.org(); return o ? `${o}에서<br>어르신을 초대했어요` : '모두의 복지관에서<br>어르신을 초대했어요'; }, lead: '전국 어르신들이 모이는<br>복지관에 오신 것을 환영합니다', note: '',
+        get say() { const o = MBME.org(), n = MBME.fill('{n} 어르신을', '어르신을'); return o ? `${o}에서 ${n} 모두의 복지관에 초대했어요. 들어가기를 눌러 주세요.` : `모두의 복지관에서 ${n} 초대했어요. 들어가기를 눌러 주세요.`; }, s2: '복지관 선생님이 미리 적어 주신 성함이에요.' },
       daughter: { lab: '딸이 초대',
         icon: '<svg width="76" height="76" viewBox="0 0 44 44" fill="none" stroke="#C4502A" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="11" width="32" height="23" rx="3"/><path d="M6 13 L22 25 L38 13"/><path d="M22 33 c-4 -3 -6 -5 -6 -7 a3 3 0 0 1 6 -1 a3 3 0 0 1 6 1 c0 2 -2 4 -6 7z" fill="#F7C9C4" stroke="#C4502A" stroke-width="1.8"/></svg>',
         head: '딸 은정 님이<br>엄마를 초대했어요', lead: '전국 어르신들이 모이는<br>복지관에 오신 것을 환영합니다',
@@ -2335,7 +2405,7 @@ document.addEventListener("DOMContentLoaded", () => {
         icon: '<svg width="76" height="76" viewBox="0 0 44 44" fill="none" stroke="#2F7A5B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 21 L22 8 L38 21"/><path d="M10 19 V37 H34 V19"/><path d="M22 33 c-4 -3 -6 -5 -6 -7 a3 3 0 0 1 6 -1 a3 3 0 0 1 6 1 c0 2 -2 4 -6 7z" fill="#CBE7D6"/></svg>',
         head: '집에 계셔도<br>복지관에 오실 수 있어요', lead: '햇살재가요양센터에서<br>어르신을 초대했어요',
         note: '<b>담당 요양보호사</b>박미숙 선생님이 오시는 날 함께 들어와 볼게요. 혼자 계실 때도 언제든 들어오세요.',
-        say: '집에 계셔도 복지관에 오실 수 있어요. 햇살재가요양센터에서 김순례 어르신을 초대했어요. 담당 요양보호사 박미숙 선생님이 오시는 날 함께 들어와 볼게요. 들어가기를 눌러 주세요.', s2: '요양보호사 박미숙 선생님이 미리 적어 주신 내용이에요.' },
+        get say() { return `집에 계셔도 복지관에 오실 수 있어요. 햇살재가요양센터에서 ${MBME.fill('{n} 어르신을', '어르신을')} 초대했어요. 담당 요양보호사 박미숙 선생님이 오시는 날 함께 들어와 볼게요. 들어가기를 눌러 주세요.`; }, s2: '요양보호사 박미숙 선생님이 미리 적어 주신 내용이에요.' },
     };
     const set = k => {
       const r = R[k];
@@ -2347,6 +2417,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const menu = $('#routeMenu'), btn = $('#routeBtn');
     btn.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', !menu.hidden); });
+    set('center');
     menu.addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (!b) return; set(b.dataset.route); menu.hidden = true; btn.setAttribute('aria-expanded', false); });
     document.addEventListener('click', () => { menu.hidden = true; });
   })();
@@ -2400,7 +2471,7 @@ document.addEventListener("DOMContentLoaded", () => {
     for (let d = 1; d <= 5; d++) {
       const isToday = d === today;
       const past = d < today;
-      const on = isToday ? stamped : (past && d !== 3); // 예시: 수요일만 빠짐
+      const on = isToday ? stamped : false;
       const cell = document.createElement('div');
       if (isToday) cell.className = 'today';
       cell.innerHTML = `<i class="${on ? 'on' : ''}">${on ? '출석' : ''}</i>${isToday ? '오늘' : days[d]}`;
@@ -2426,7 +2497,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
 
   // 미리보기용 예시 질문 (실제 세션 질문과 다름)
-  const NAME = '김순례';
+  const NAME = MBME.name() || '어르신';
   const CH = [
     { t: '태어난 동네', q: ['태어나신 동네는 어디였어요?', '어릴 때 한집에 누구랑 사셨어요?', '그 동네 하면 뭐가 생각나세요?'] },
     { t: '학교 가던 길', q: ['학교 다닐 때 아침은 어떻게 시작하셨어요?', '그때 친하게 지낸 친구가 있었어요?', '어릴 때 꿈은 뭐였어요?'] },
@@ -2444,8 +2515,8 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
   $('#moreTopics').innerHTML = MORE.map(m => `<div class="g">${m.g}</div><div class="tags">${m.t.map(x => `<span>${x}</span>`).join('')}</div>`).join('');
 
-  let ci = 2, qi = 0; // 지금 쓰는 장, 그 장의 몇 번째 질문
-  const answered = new Set(['0-0','0-1','0-2','1-0','1-1','1-2']); // '장-질문' 남긴 것 (가상 어르신: 2장까지 마침)
+  let ci = 0, qi = 0; // 지금 쓰는 장, 그 장의 몇 번째 질문
+  const answered = new Set(); // '장-질문' 남긴 것 (가상 어르신: 2장까지 마침)
   const isDone = (c, q) => answered.has(c + '-' + q);
   const ORD = ['첫째', '둘째', '셋째'];
   const renderQ = () => {
@@ -2491,7 +2562,7 @@ document.addEventListener("DOMContentLoaded", () => {
     [2, 1, '11월 13일', 96, '영자라고 단짝이 있었어. 학교 끝나면 둘이 성북천에 가서 빨래도 하고 물장구도 치고.'],
     [2, 2, '11월 13일', 63, '선생님이 되고 싶었어. 칠판 앞에 서 있는 게 그렇게 멋있어 보였어.']
   ];
-  const pages = SEED.map(([ch, q, when, len, a]) => ({ ch, q: CH[ch - 1].q[q], a, when, len, url: null })).reverse();
+  const pages = SEED.slice(0, 0).map(([ch, q, when, len, a]) => ({ ch, q: CH[ch - 1].q[q], a, when, len, url: null })).reverse();
   const fmt = s => `${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
   const startRec = async () => {
     recording = true; sec = 0; lastUrl = null; chunks = [];
@@ -2674,7 +2745,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $('#clapBtn').addEventListener('click', () => { claps++; clapFx(); $('#clapBtn').textContent = `박수 쳤어요 · ${claps}`; });
 
   // 내 라디오: 마친 장만큼 열림 (가상 어르신: 2장까지)
-  const EPT = ['성북동 산동네', '연탄불과 성북천'];
+  const EPT = [];
   const renderMyEps = () => {
     const done = CH.filter((_, i) => [0,1,2].every(q => isDone(i, q))).length;
     $('#myEps').innerHTML = CH.map((c, i) => {
@@ -3253,8 +3324,8 @@ document.addEventListener("DOMContentLoaded", () => {
         clearInterval(rec); rec = null; mic.classList.remove('on'); $('#townMicText').textContent = '눌러서 말씀하기'; $('#townTimer').textContent = '';
         const r = R.find(x => x.id === sel);
         const text = r.mine ? '(말씀하신 이야기가 여기에 글로 적혀요) 성북천 다리 밑에서 동생들이랑 송사리 잡던 생각이 나요.' : `(말씀하신 이야기가 여기에 글로 적혀요) ${r.short} 분들 이야기 들으니 우리 동네 생각이 나네요.`;
-        if (r.mine) mine.unshift({ who: '나 (김순례)', t: text, like: 0, me: true });
-        else r.stories.unshift({ who: '나 (김순례)', t: text, like: 0, me: true });
+        if (r.mine) mine.unshift({ who: MBME.label(), t: text, like: 0, me: true });
+        else r.stories.unshift({ who: MBME.label(), t: text, like: 0, me: true });
         show(sel);
         $('#townAfter').hidden = !r.mine;
         toast('이야기를 남겼어요');
@@ -3429,7 +3500,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     $('#clubPost').addEventListener('click', () => {
       const title = $('#clubWorkTitle').value.trim() || '제목 없음';
-      const w = { id: 'm' + Date.now(), img: $('#clubPrev').src, title, who: '나 (김순례)', note: '방금 올린 작품이에요.', likes: [0, 0, 0], mine: true };
+      const w = { id: 'm' + Date.now(), img: $('#clubPrev').src, title, who: MBME.label(), note: '방금 올린 작품이에요.', likes: [0, 0, 0], mine: true };
       myWorks[club].unshift(w); $('#clubUpForm').hidden = true; $('#clubPick').hidden = false; $('#clubFile').value = ''; $('#clubWorkTitle').value = '';
       openWork(w.id); toast('벽에 걸었어요');
     });
@@ -3733,7 +3804,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const drawStaff = () => {
       const cnt = {}; DAYS.forEach(d => { if (week[d]) cnt[week[d]] = (cnt[week[d]] || 0) + 1; });
       $('#mStaff').innerHTML = `<div class="mstaff-box">
-        <div class="srow"><span>김순례 어르신 · 이번 주 마음 날씨</span><b>${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(' · ') || '-'}</b></div>
+        <div class="srow"><span>${MBME.fill('{n} 어르신', '어르신')} · 이번 주 마음 날씨</span><b>${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(' · ') || '-'}</b></div>
         <div class="srow"><span>오늘 잠</span><b>${sleep || '-'}</b></div>
         <div class="srow"><span>마음 날씨를 고르지 않은 날</span><b>${DAYS.filter(d => !week[d]).map(d => d === '토' ? '오늘' : d).join(', ') || '없음'}</b></div>
         <div class="srow"><span>안부를 전해 달라고 하셨어요</span><b>${told ? '오늘 · 연락 필요' : '없음'}</b></div>
@@ -4971,14 +5042,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── 가족 손님 화면 ──
   const fam = (() => {
-    const SEEDTOLD = [
-      { ch: 1, q: '어디서 나고 자라셨어요?', a: '나는 성북동 산동네에서 났어. 지금 그 반듯한 성북동 말고, 저 위로 비탈 따라 올라가는 동네.', when: '11월 6일' },
-      { ch: 2, q: '그때 제일 자주 만나던 사람이 누구였어요?', a: '영자라고 단짝이 있었어. 학교 끝나면 둘이 성북천에 가서 빨래도 하고 물장구도 치고.', when: '11월 13일' },
-    ];
+    const SEEDTOLD = [];
     const IDEAS = [['처음 서울 오셨을 때 이야기', 3], ['아빠를 처음 만난 날', 4], ['어릴 때 제일 친했던 친구', 1], ['저 어릴 때 기억나는 일', 6], ['요즘 제일 즐거운 일', 8]];
     const render = () => {
       const told = SEEDTOLD.concat(Object.values(dqStore.all()).map(v => ({ ch: v.ch, q: v.q, a: v.a, when: v.when, len: v.len, fam: v.fam }))).reverse();
-      $('#fTold').innerHTML = told.map(t => `<div class="ftold"><small>${esc(t.when)}${t.fam ? ' · <b>내가 물어본 이야기</b>' : ''}</small><b>${esc(t.q)}</b><p>${t.a ? '“' + esc(t.a) + '”' : `목소리로 ${Math.max(1, Math.round((t.len || 0) / 60))}분쯤 들려주셨어요`}</p></div>`).join('');
+      $('#fTold').innerHTML = told.length ? '' : '<div class="ftold"><p>아직 남기신 이야기가 없어요. 이야기를 남기시면 여기에 모여요.</p></div>'; if (told.length) $('#fTold').innerHTML = told.map(t => `<div class="ftold"><small>${esc(t.when)}${t.fam ? ' · <b>내가 물어본 이야기</b>' : ''}</small><b>${esc(t.q)}</b><p>${t.a ? '“' + esc(t.a) + '”' : `목소리로 ${Math.max(1, Math.round((t.len || 0) / 60))}분쯤 들려주셨어요`}</p></div>`).join('');
       const qs = famQ.all();
       $('#fQueue').innerHTML = qs.length ? qs.map(x => `<div class="fq"><b>${esc(x.q)}</b><span>${x.done ? '어머님이 답해 주셨어요' : x.day ? '오늘 가판대에서 여쭤보는 중이에요' : '차례를 기다리는 중이에요'}</span></div>`).join('') : '<p class="mempty">아직 보낸 질문이 없어요.</p>';
       $('#fIdeas').innerHTML = IDEAS.map(([t, c]) => `<button data-idea="${c}">${t}</button>`).join('');
@@ -5093,7 +5161,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261215095902' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261215105131' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5202,9 +5270,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261215095902';
+  const VER = '20261215105131';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
-  if (store.get('ver', '') === VER) setTimeout(() => window.go('village'), 0);
+  if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
 
 </script>
@@ -6118,8 +6186,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('uvRooms').outerHTML = html;
   const uvLS = k => { try { return LS.getItem(k); } catch (_) { return null; } };
-  // 예시 어르신(김순례 님): 생물학 첫걸음 1~8주차를 모두 들으신 상태로 보여 드려요 (한 번만)
-  try { if (!LS.getItem('bio-demo8')) { ['2026-10-22', '2026-10-29', '2026-11-05', '2026-11-12', '2026-11-19', '2026-11-26', '2026-12-03', '2026-12-10'].forEach((d, i) => { if (!LS.getItem('lec-bio1-w' + (i + 1))) LS.setItem('lec-bio1-w' + (i + 1), String(new Date(d + 'T10:40:00+09:00').getTime())); }); if (!LS.getItem('uv-id')) LS.setItem('uv-id', JSON.stringify({ no: '2026-1027', d: '2026.10.15' })); LS.setItem('bio-demo8', '1'); } } catch (_) {}
   let uvId = (() => { try { return JSON.parse(uvLS('uv-id') || 'null'); } catch (_) { return null; } })();
   const done = () => !!uvLS('lec-bio1-w1'), done2 = () => !!uvLS('lec-bio1-w2'), done3 = () => !!uvLS('lec-bio1-w3'), done4 = () => !!uvLS('lec-bio1-w4'), done5 = () => !!uvLS('lec-bio1-w5'), done6 = () => !!uvLS('lec-bio1-w6'), done7 = () => !!uvLS('lec-bio1-w7'), done8 = () => !!uvLS('lec-bio1-w8');
   const TT = [['월', '한글·글쓰기', '노래 교실'], ['화', '생활 영어', '그림 교실'], ['수', '일본어 첫걸음', '서예 교실'], ['목', '스마트폰 배우기', '노래 교실'], ['금', '동아리 시간', '영화 감상']];
@@ -6232,17 +6298,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const st = o => o.n === 8 ? '🎉 8주 모두 수료' : `${o.n}주 수료 · ${o.n + 1}주차 차례`;
     B.innerHTML = `<div class="r2card meprof"><svg class="meav" viewBox="-44 -72 88 84" aria-hidden="true">${avatar(0, 0, me.look, me.nick, 'me', 'stand')}</svg>
-<div class="meinfo"><small>내 별명</small><b>${esc(me.nick)}</b><span>마을에서 이 별명과 모습으로 보여요.</span></div></div>`
+<div class="meinfo"><small>내 별명</small><b>${esc(me.nick)}</b><span>마을에서 이 별명과 모습으로 보여요.</span>${window.MBME && MBME.name() ? `<span class="menm">성함 ${esc(MBME.name())} · 이 기기에만 남아요</span>` : ''}</div></div>`
       + (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span></div></div></div>`
         : `<div class="r2card"><h2>학생증이 아직 없어요</h2><p class="r2p">대학 본관에서 학생증을 받으시면 들은 수업과 수료 도장이 모여요.</p><div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 대학 본관으로 가기</button></div></div>`)
       + `<h2 class="r2h">듣고 있는 과목</h2>`
       + (mine.length ? mine.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>${st(o)}${o.last ? ` · 마지막 수업 ${o.last}` : ''}</span><div class="mebar" aria-hidden="true"><i style="width:${o.n / 8 * 100}%"></i></div></div><em>🏅 ${o.n}개</em></button>`).join('')
         : `<p class="r2p">아직 들은 수업이 없어요. 아래 과목 중 하나를 골라 첫 수업을 들어 보세요.</p>`)
       + (rest.length ? `<h2 class="r2h">들을 수 있는 과목</h2>` + rest.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>8주 과정 · 아직 시작 전이에요</span></div><em>강의실 가기</em></button>`).join('') : '')
-      + `<div class="r2btns"><button type="button" class="r2main" data-metab="bdg">🏅 내 배지 모아 보기 (${total}개)</button></div>`;
+      + `<div class="r2btns"><button type="button" class="r2main" data-metab="bdg">🏅 내 배지 모아 보기 (${total}개)</button></div>`
+      + `<div class="r2card mereset"><h2>처음부터 다시 하기</h2><p class="r2p">이 기기에 남은 성함, 들은 수업, 배지, 남기신 이야기를 모두 지우고 처음 화면으로 돌아가요. 다른 분이 이 기기를 쓰실 때 눌러 주세요.</p><div class="r2btns"><button type="button" class="r2sub" data-mereset>모두 지우고 처음부터</button></div></div>`;
   };
   document.addEventListener('click', e => { const t = e.target.closest('[data-metab]'); if (!t) return; meTab = t.dataset.metab; drawMe(); try { document.querySelector('#myinfo .metabs').scrollIntoView({ block: 'start' }); } catch (_) {} });
   document.addEventListener('mb:screen', e => { if (e.detail === 'myinfo') { meTab = 'me'; drawMe(); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-mereset]'); if (!b) return;
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르시면 지워져요'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '모두 지우고 처음부터'; b.classList.remove('sure'); } }, 5000); return; }
+    try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(mb|hk)\./.test(k)) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch (_) {}
+    location.reload(); });
   const drawUV = id => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
