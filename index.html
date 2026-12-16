@@ -5173,7 +5173,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261216120942' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261216123709' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5282,7 +5282,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261216120942';
+  const VER = '20261216123709';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -5853,7 +5853,7 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
  function lpTok(S){const ks=S?[S.img].concat((S.say||[]).map(x=>x&&x.img)):[];return ks.filter(Boolean).map(k=>IM[k]).filter(v=>typeof v==='string'&&v[0]==='@')}function lpFill(fail){const I=window.__LPI||{},H=window.__LIH=window.__LIH||{};for(const k in IM){const v=IM[k];if(typeof v==='string'&&v[0]==='@'){const j=v.lastIndexOf('|'),h=v.slice(j+1),p=v.slice(1,j);if(I[h]){IM[k]=I[h];H[I[h].length+I[h].slice(-48)]=h}else if(fail&&fail.indexOf(p)>=0)IM[k]=''}}}function lpPre(i){try{if(!window.LEC_VO){const d=document.getElementById('lecvoData');window.LEC_VO=d?JSON.parse(d.textContent):{}}const P=new Set(lpTok(SC[i]).map(v=>v.slice(1,v.lastIndexOf('|'))));const pre=VP()+i+'_',V=window.LEC_VO;for(const k in V){const v=V[k];if(v&&v[0]==='@'&&(k.indexOf(pre)===0||(i>=8&&k.indexOf(VP())===0&&!/_\d+_\d+$/.test(k))))P.add(v.slice(v.indexOf('|')+1))}P.forEach(lpLoad)}catch(e){}}function render(){hush();{const T=lpTok(SC[LEC.i]);if(T.length){lpFill();const T2=lpTok(SC[LEC.i]);if(T2.length){const i0=LEC.i,w0=LEC.w,ps=[...new Set(T2.map(v=>v.slice(1,v.lastIndexOf('|'))))];try{$l('lecb').innerHTML='<div class="q" style="text-align:center;padding:40px 0">불러오는 중…</div>'}catch(e){}Promise.all(ps.map(lpLoad)).then(r=>{lpFill(ps.filter((p,i)=>!r[i]));if(LEC.on&&LEC.i===i0&&LEC.w===w0)render()});return}}setTimeout(()=>{if(LEC.on){lpPre(LEC.i+1);lpPre(LEC.i+2)}},600)}const S=SC[LEC.i],B=$l('lecb');B.innerHTML='';dots();B.scrollTop=0;
   if(S.k==='see'){const pic=fe2('div','pic'),im=document.createElement('img');im.alt=S.t;pic.append(im,fe2('div','zb','🔍 누르면 크게'));pic.onclick=()=>zoomOpen(im.src);const cap=fe2('div','cap');B.append(pic,cap);
    const lines=S.say.map(x=>typeof x==='string'?{t:x}:x);let j=0;
-   const show=k=>{const L=lines[k],src=IM[L.img||S.img];if(im.getAttribute('src')!==src){im.style.transition='none';im.src=src;void im.offsetWidth;setTimeout(()=>im.style.transition='',50)}fit(pic,im,(F[L.img||S.img]||[])[k]||((()=>{const D=LEC.w>1&&window['LEC_W'+LEC.w],ph=D&&D.PH&&D.PH[L.img||S.img];return ph&&pic.clientWidth<pic.clientHeight*1.2?Object.assign(ph.slice(),{keep:1}):null})()));cap.innerHTML='';if(S.key&&k===0){const kk=fe2('div','k',S.key);cap.append(kk)}cap.append(document.createTextNode(L.t))};
+   const show=k=>{const L=lines[k],src=IM[L.img||S.img],R=(F[L.img||S.img]||[])[k]||((()=>{const D=LEC.w>1&&window['LEC_W'+LEC.w],ph=D&&D.PH&&D.PH[L.img||S.img];return ph&&pic.clientWidth<pic.clientHeight*1.2?Object.assign(ph.slice(),{keep:1}):null})());if(im.getAttribute('src')!==src){const tk=(im._tk||0)+1;im._tk=tk;im.style.transition='none';im.style.opacity='0';im.src=src;const fin=()=>{if(im._tk!==tk)return;fit(pic,im,R);void im.offsetWidth;requestAnimationFrame(()=>{if(im._tk!==tk)return;im.style.transition='';im.style.opacity=''})};if(im.complete&&im.naturalWidth)fin();else{im.addEventListener('load',fin,{once:true});im.addEventListener('error',fin,{once:true})}}else fit(pic,im,R);cap.innerHTML='';if(S.key&&k===0){const kk=fe2('div','k',S.key);cap.append(kk)}cap.append(document.createTextNode(L.t))};
    const play=k=>{j=k;show(k);LEC.speaking=true;setBtn();speakVO(VP()+LEC.i+'_'+k,lines[k].t,()=>{if(k+1<lines.length){const t0=LEC.tok;setTimeout(()=>{if(LEC.tok===t0&&LEC.on)play(k+1)},1600)}else{LEC.speaking=false;setBtn()}})};
    const setBtn=()=>foot(['다음 ▶',nextScene],[LEC.speaking?'⏸ 잠깐 멈춤':'🔊 다시 듣기',()=>{if(LEC.speaking){hush();setBtn()}else play(0)}]);
    show(0);setBtn();setTimeout(()=>{if(LEC.on&&SC[LEC.i]===S)play(0)},400);return}
