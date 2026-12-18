@@ -1391,6 +1391,23 @@
   /* 긴 목록 접어 두기 */
   .mhide{display:none!important}
   .moreb{display:block;width:100%;margin:10px 0 4px;min-height:calc(52px*var(--s));font-size:calc(19px*var(--s));font-weight:800}
+
+  /* ── 과목 바로 가기 카드: 두 장을 같은 너비·높이로, '보러 가기'는 늘 맨 아래 같은 줄에 ── */
+  .r2grid.r2jg{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
+  .r2shop.r2jump{height:100%}
+  .r2shop.r2jump b{line-height:1.3;word-break:keep-all}
+  .r2shop.r2jump small{display:flex;flex-direction:column;gap:1px}
+  .r2shop.r2jump small span{word-break:keep-all}
+  .r2shop.r2jump .go{margin-top:auto;padding-top:8px}
+
+  /* ── 방 머리줄: '들려주기'는 늘 한 줄, 긴 방 이름은 글씨를 조금 줄여 한 줄에 맞춰요(맞춤은 rooms2.js) ── */
+  .lib-head .back,.lib-head .listen{flex:none;white-space:nowrap}
+  .lib-head h1{min-width:0;flex:1 1 auto;word-break:keep-all}
+
+  /* ── 나란히 놓인 카드들: 맨 아래 단추·안내는 늘 같은 줄에 ── */
+  .r2grid > .r2shop > .go:last-child{margin-top:auto;padding-top:8px}
+  .galbooks > .galbook > div{flex:1 1 auto;display:flex;flex-direction:column}
+  .galbooks > .galbook > div > em:last-child{margin-top:auto;padding-top:6px}
 </style>
 <script>
 /* 내 성함: 링크(?n=성함&o=기관)로 받거나 처음 화면에서 적어요. 이 기기에만 남아요. */
@@ -5177,7 +5194,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261218103018' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261218110842' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5286,7 +5303,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261218103018';
+  const VER = '20261218110842';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6360,6 +6377,8 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   const HSNEXT = '5주차 · 고려 (준비 중)';
   const hsDone = w => !!uvLS('lec-hist1-w' + w);
+  // 과목 바로 가기 카드 — 모든 과목을 같은 두 줄 모양으로 (수료 수 / 열린 주차)
+  const jumpCard = (id, e, t, open, n) => `<button type="button" class="r2shop r2jump${n === 8 ? ' done' : ''}" data-uv="jump-${id}"><span class="e">${e}</span><b>${t}</b><small><span>${n === 8 ? '🎉 8주 모두 수료' : `8주 중 ${n}주 수료`}</span><span>${open >= 8 ? '8주차까지 모두 열림' : `${open}주차까지 열림`}</span></small><span class="go">▼ 보러 가기</span></button>`;
   const ecDone = w => !!uvLS('lec-econ1-w' + w);
   const PHIL = [
     [1, '🏛️', '철학이란 무엇인가', '약 15분 · 지혜를 사랑한다는 말, 장터에서 묻고 또 물은 소크라테스, 「아테네 학당」을 함께 봐요.'],
@@ -6423,7 +6442,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
     if (id === 'uvmain') {
-      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span><span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 📜 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}</div></div>${bdgBox()}${bdgBox('phil')}${bdgBox('econ')}${bdgBox('astro')}${bdgBox('hist')}</div>`
+      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span><span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}</div></div>${bdgBox()}${bdgBox('phil')}${bdgBox('econ')}${bdgBox('astro')}${bdgBox('hist')}</div>`
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
           return `<h2 class="r2h">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
@@ -6431,7 +6450,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (id === 'uvsci') {
-      B.innerHTML = `<div class="r2grid"><button type="button" class="r2shop" data-uv="jump-sciBio"><span class="e">🔬</span><b>생물학 첫걸음</b><small>8주 · ${[done, done2, done3, done4, done5, done6, done7, done8].filter(f => f()).length}주 수료</small><span class="go">▼ 보러 가기</span></button><button type="button" class="r2shop" data-uv="jump-sciAstro"><span class="e">✨</span><b>별과 하늘 첫걸음</b><small>새 과목 · ${ASTRO.length}주차까지 열림</small><span class="go">▼ 보러 가기</span></button></div><h2 class="r2h" id="sciBio">🔬 생물학 첫걸음</h2>${bdgBox()}<button type="button" class="r2cls" data-uv="bio"><span class="e">🔬</span><div><small>생물학 첫걸음 · 1주차</small><b>생명이란 무엇인가</b><span>약 17분 · 그림을 보며 목소리로 듣는 수업이에요. 중간에 짧은 읽기와 퀴즈가 있어요.</span></div><em>${done() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
+      B.innerHTML = `<div class="r2grid r2jg">${jumpCard('sciBio', '🔬', '생물학 첫걸음', 8, [done, done2, done3, done4, done5, done6, done7, done8].filter(f => f()).length)}${jumpCard('sciAstro', '✨', '별과 하늘 첫걸음', ASTRO.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length)}</div><h2 class="r2h" id="sciBio">🔬 생물학 첫걸음</h2>${bdgBox()}<button type="button" class="r2cls" data-uv="bio"><span class="e">🔬</span><div><small>생물학 첫걸음 · 1주차</small><b>생명이란 무엇인가</b><span>약 17분 · 그림을 보며 목소리로 듣는 수업이에요. 중간에 짧은 읽기와 퀴즈가 있어요.</span></div><em>${done() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
         <button type="button" class="r2cls" data-uv="bio2"><span class="e">🧫</span><div><small>생물학 첫걸음 · 2주차</small><b>세포를 들여다보면</b><span>약 16분 · 현미경으로 본 세포, 세포 속 기관, 동물세포와 식물세포를 그림으로 배워요.</span></div><em>${done2() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
         <button type="button" class="r2cls" data-uv="bio3"><span class="e">🧬</span><div><small>생물학 첫걸음 · 3주차</small><b>생명의 설계도, DNA</b><span>약 15분 · 부모를 닮는 까닭, 꼬인 사다리 DNA, 네 글자 설계도와 염색체를 그림으로 배워요.</span></div><em>${done3() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
         <button type="button" class="r2cls" data-uv="bio4"><span class="e">🌱</span><div><small>생물학 첫걸음 · 4주차</small><b>세포가 둘로 나뉘는 날</b><span>약 15분 · 세포 하나에서 시작한 우리 몸, 세포가 나뉘는 다섯 장면, 양파 뿌리 끝 사진을 함께 봐요.</span></div><em>${done4() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
@@ -6449,7 +6468,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (id === 'uvhum') {
-      B.innerHTML = `<div class="r2grid"><button type="button" class="r2shop" data-uv="jump-humPhil"><span class="e">📜</span><b>철학 첫걸음</b><small>8주 · ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length}주 수료</small><span class="go">▼ 보러 가기</span></button><button type="button" class="r2shop" data-uv="jump-humHist"><span class="e">🏯</span><b>한국사 첫걸음</b><small>새 과목 · ${HIST.length}주차까지 열림</small><span class="go">▼ 보러 가기</span></button></div><h2 class="r2h" id="humPhil">📜 철학 첫걸음</h2>` + bdgBox('phil') + PHIL.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="phil${w}"><span class="e">${e}</span><div><small>철학 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${phDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
+      B.innerHTML = `<div class="r2grid r2jg">${jumpCard('humPhil', '📜', '철학 첫걸음', PHIL.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length)}${jumpCard('humHist', '🏯', '한국사 첫걸음', HIST.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length)}</div><h2 class="r2h" id="humPhil">📜 철학 첫걸음</h2>` + bdgBox('phil') + PHIL.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="phil${w}"><span class="e">${e}</span><div><small>철학 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${phDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
         + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(phDone) ? '🎉 철학 첫걸음 여덟 주를 모두 마치셨어요' : '철학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(phDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
         + `<h2 class="r2h" id="humHist">🏯 한국사 첫걸음</h2>` + bdgBox('hist') + HIST.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="hist${w}"><span class="e">${e}</span><div><small>한국사 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${hsDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
         + (HSNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${HSNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(hsDone) ? '🎉 한국사 첫걸음 여덟 주를 모두 마치셨어요' : '한국사 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(hsDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`);
@@ -6597,6 +6616,24 @@ document.addEventListener('DOMContentLoaded', () => {
     apply(el, cfg); }));
   run(); document.addEventListener('mb:screen', () => setTimeout(run, 0));
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(run, 150); });
+})();
+
+// ── 방 머리줄 이름 맞추기: 좁은 화면에서 방 이름이 두 줄로 꺾이면, 한 줄에 들어갈 때까지 글씨를 조금씩 줄여요(최대 30%까지), 그래도 안 되면 원래 크기로 두 줄 ──
+(() => {
+  const fit = () => {
+    document.querySelectorAll('.lib-head h1').forEach(h => {
+      if (!h.offsetParent) return;
+      h.style.fontSize = ''; h.style.whiteSpace = 'nowrap';
+      let f = parseFloat(getComputedStyle(h).fontSize); const min = f * 0.7;
+      while (h.scrollWidth > h.clientWidth + 1 && f > min) { f -= 1; h.style.fontSize = f + 'px'; }
+      if (h.scrollWidth > h.clientWidth + 1) { h.style.whiteSpace = ''; h.style.fontSize = ''; }  // 그래도 안 들어가면 원래 크기로 두 줄
+    });
+  };
+  let q = 0; const later = () => { cancelAnimationFrame(q); q = requestAnimationFrame(fit); };
+  window.addEventListener('resize', later);
+  document.addEventListener('mb:screen', () => { later(); setTimeout(fit, 120); });
+  try { new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] }); } catch (_) {}
+  if (document.readyState !== 'loading') later(); else document.addEventListener('DOMContentLoaded', later);
 })();
 
 </script>
