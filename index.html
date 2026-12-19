@@ -5196,7 +5196,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261219151909' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261219155324' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5305,7 +5305,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261219151909';
+  const VER = '20261219155324';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6240,7 +6240,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const BACK = '<button class="back" data-go="lobby" aria-label="마을로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>';
   const UV = {
     uvmain: { t: '대학 본관', c: '#1F3A5A', e: '🏛️', say: '모두 대학교 본관이에요. 학생증을 받고, 이번 주 시간표를 볼 수 있어요.' },
-    uvlang: { t: '언어대학', c: '#3A86C8', e: '🌏', say: '언어대학이에요. 영어 첫걸음과 일본어 첫걸음 수업을 준비하고 있어요. 수업이 열리면 여기에서 들으실 수 있어요.', soon: ['영어 첫걸음', '일본어 첫걸음'] },
+    uvlang: { t: '언어대학', c: '#3A86C8', e: '🌏', say: '언어대학이에요. 영어 첫걸음 수업을 준비하고 있어요. 수업이 열리면 여기에서 들으실 수 있어요.', soon: ['영어 첫걸음'] },
     uvart: { t: '예술대학', c: '#3A3540', e: '🎨', say: '예술대학이에요. 미술사 첫걸음 수업을 준비하고 있어요. 수업이 열리면 여기에서 들으실 수 있어요.', soon: ['미술사 첫걸음'] },
     uvsci: { t: '자연과학대학', c: '#2E6A7A', e: '🔭', say: '자연과학대학이에요. 생물학 첫걸음과 별과 하늘 첫걸음 수업을 들으실 수 있어요.' },
     uvhum: { t: '인문대학', c: '#8A5A2E', e: '📜', say: '인문대학이에요. 철학 첫걸음과 한국사 첫걸음 수업을 들으실 수 있어요.' },
@@ -6521,7 +6521,7 @@ document.addEventListener('DOMContentLoaded', () => {
         + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(stDone) ? '🎉 별과 하늘 첫걸음 여덟 주를 모두 마치셨어요' : '별과 하늘 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(stDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`;
       return;
     }
-    if (id === 'uvlang') { B.innerHTML = soonCollege([['langEn', '🇺🇸', '영어 첫걸음'], ['langJa', '🇯🇵', '일본어 첫걸음']]); return; }
+    if (id === 'uvlang') { B.innerHTML = soonCollege([['langEn', '🇺🇸', '영어 첫걸음']]); return; }
     if (id === 'uvhum') {
       B.innerHTML = `<div class="r2grid r2jg">${jumpCard('humPhil', '📜', '철학 첫걸음', PHIL.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length)}${jumpCard('humHist', '🏯', '한국사 첫걸음', HIST.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length)}</div><h2 class="r2h" id="humPhil">📜 철학 첫걸음</h2>` + bdgBox('phil') + PHIL.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="phil${w}"><span class="e">${e}</span><div><small>철학 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${phDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
         + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(phDone) ? '🎉 철학 첫걸음 여덟 주를 모두 마치셨어요' : '철학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(phDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
@@ -6572,7 +6572,7 @@ document.addEventListener('DOMContentLoaded', () => {
     head.after(wrap);
   });
   // ── 목록 보기(로비)에도 새 방들 ──
-  { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const add = [['welfare', '🏢', '복지관 1층 안내', '오늘 프로그램과 가는 길'], ['market', '🧺', '기억력 시장', '가게 놀이와 도장판'], ['garden', '🌷', '마을 꽃밭', '꽃씨 심고 하루 한 번 물 주기'], ['gallery', '🖼️', '전시관', '자서전과 동아리 작품'], ['uvlang', '🌏', '언어대학', '영어 · 일본어 강의 준비 중'], ['uvart', '🎨', '예술대학', '미술사 강의 준비 중'], ['uvmain', '🎓', '모두 대학교', '학생증 · 수업 듣기']];
+  { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const add = [['welfare', '🏢', '복지관 1층 안내', '오늘 프로그램과 가는 길'], ['market', '🧺', '기억력 시장', '가게 놀이와 도장판'], ['garden', '🌷', '마을 꽃밭', '꽃씨 심고 하루 한 번 물 주기'], ['gallery', '🖼️', '전시관', '자서전과 동아리 작품'], ['uvlang', '🌏', '언어대학', '영어 강의 준비 중'], ['uvart', '🎨', '예술대학', '미술사 강의 준비 중'], ['uvmain', '🎓', '모두 대학교', '학생증 · 수업 듣기']];
     rooms.insertAdjacentHTML('beforeend', add.map(([id, e, n, d]) => `<button class="room r2room" data-go="${id}"><span class="r2e">${e}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')); } }
   const ROOMS = ['market', 'garden', 'gallery', 'welfare'].concat(Object.keys(UV), Object.keys(OLD));
   const refresh = id => { if (id === 'welfare') drawWelfare(); if (id === 'market') drawMarket(); if (id === 'garden') drawGarden(); if (UV[id]) drawUV(id); drawWho(id); };
