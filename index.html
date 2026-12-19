@@ -3986,13 +3986,13 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'hall', room: '강당', sub: '체조·마음 쉬는 시간·노래 교실', gx: 4, gy: 8, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
     { id: 'town', room: '우리 동네 방', sub: '고향 지도와 그때 그 동네 이야기', gx: 3, gy: 20, w: 3, d: 2, h: 44, wall: '#FFF6E6', roof: '#C99A5C', key: '#A8762E' },
     { id: 'club', room: '동아리방', sub: '서예·그림·사진·뜨개·시 작품 전시', gx: 11, gy: 22, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
-    { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 18, gy: 20, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
+    { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 4, gy: 33, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 5, gy: 28, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
     { id: 'garden', room: '마을 꽃밭', sub: '꽃씨를 심고 하루 한 번 물 주기', gx: 28, gy: 4, w: 3, d: 2, h: 40, wall: '#F1F8EC', roof: '#5C9A4A', key: '#4A8A3A', glass: true },
     { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 18, gy: 9, w: 5, d: 2, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
     { id: 'gallery', room: '전시관', sub: '어르신 자서전과 동아리 작품 전시', gx: 13, gy: 28, w: 3, d: 2, h: 56, wall: '#FBFAF7', roof: '#3A3540', key: '#B8963A', em: '🖼️' },
     { id: 'uvmain', room: '모두 대학교 본관', name: '대학 본관', sub: '학생증 받기 · 이번 주 시간표 · 캠퍼스 안내', gx: 30, gy: 12, w: 4, d: 2, h: 80, wall: '#EDE6DA', roof: '#1F3A5A', key: '#1F3A5A', flag: true, uv: true },
-    { id: 'uvlang', room: '언어관', sub: '영어·일본어·중국어·프랑스어 발음 연습', gx: 4, gy: 33, w: 3, d: 2, h: 58, wall: '#F5F3EE', roof: '#3A86C8', key: '#3A86C8', em: '🌏', uv: true },
+    { id: 'uvlang', room: '언어관', sub: '영어·일본어·중국어·프랑스어 발음 연습', gx: 18, gy: 20, w: 3, d: 2, h: 58, wall: '#F5F3EE', roof: '#3A86C8', key: '#3A86C8', em: '🌏', uv: true },
     { id: 'uvart', room: '예술관', sub: '명화 이야기 듣고 감상 남기기', gx: 18, gy: 27, w: 3, d: 2, h: 58, wall: '#F3EDE4', roof: '#3A3540', key: '#3A3540', em: '🎨', uv: true },
     { id: 'uvsci', room: '자연과학대학', sub: '생물학 · 별과 하늘 강의', gx: 26, gy: 14, w: 3, d: 2, h: 62, wall: '#EEF3F5', roof: '#2E6A7A', key: '#2E6A7A', em: '🔭', uv: true },
     { id: 'uvhum', room: '인문대학', sub: '철학 · 한국사 강의', gx: 36, gy: 12, w: 3, d: 2, h: 62, wall: '#F6EFE2', roof: '#8A5A2E', key: '#8A5A2E', em: '📜', uv: true },
@@ -5194,7 +5194,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261219134017' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261219134852' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5303,7 +5303,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261219134017';
+  const VER = '20261219134852';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
