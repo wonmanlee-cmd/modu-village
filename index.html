@@ -3992,8 +3992,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 18, gy: 9, w: 5, d: 2, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
     { id: 'gallery', room: '전시관', sub: '어르신 자서전과 동아리 작품 전시', gx: 13, gy: 28, w: 3, d: 2, h: 56, wall: '#FBFAF7', roof: '#3A3540', key: '#B8963A', em: '🖼️' },
     { id: 'uvmain', room: '모두 대학교 본관', name: '대학 본관', sub: '학생증 받기 · 이번 주 시간표 · 캠퍼스 안내', gx: 30, gy: 12, w: 4, d: 2, h: 80, wall: '#EDE6DA', roof: '#1F3A5A', key: '#1F3A5A', flag: true, uv: true },
-    { id: 'uvlang', room: '언어관', sub: '영어·일본어·중국어·프랑스어 발음 연습', gx: 18, gy: 20, w: 3, d: 2, h: 58, wall: '#F5F3EE', roof: '#3A86C8', key: '#3A86C8', em: '🌏', uv: true },
-    { id: 'uvart', room: '예술관', sub: '명화 이야기 듣고 감상 남기기', gx: 18, gy: 27, w: 3, d: 2, h: 58, wall: '#F3EDE4', roof: '#3A3540', key: '#3A3540', em: '🎨', uv: true },
+    { id: 'uvlang', room: '언어관', sub: '영어·일본어·중국어·프랑스어 발음 연습', gx: 21, gy: 18, w: 3, d: 2, h: 58, wall: '#F5F3EE', roof: '#3A86C8', key: '#3A86C8', em: '🌏', uv: true },
+    { id: 'uvart', room: '예술관', sub: '명화 이야기 듣고 감상 남기기', gx: 21, gy: 23, w: 3, d: 2, h: 58, wall: '#F3EDE4', roof: '#3A3540', key: '#3A3540', em: '🎨', uv: true },
     { id: 'uvsci', room: '자연과학대학', sub: '생물학 · 별과 하늘 강의', gx: 26, gy: 14, w: 3, d: 2, h: 62, wall: '#EEF3F5', roof: '#2E6A7A', key: '#2E6A7A', em: '🔭', uv: true },
     { id: 'uvhum', room: '인문대학', sub: '철학 · 한국사 강의', gx: 36, gy: 12, w: 3, d: 2, h: 62, wall: '#F6EFE2', roof: '#8A5A2E', key: '#8A5A2E', em: '📜', uv: true },
     { id: 'uvsoc', room: '사회과학대학', sub: '경제학 · 민속학 강의', gx: 36, gy: 24, w: 3, d: 2, h: 56, wall: '#F1F0F6', roof: '#5A4A8A', key: '#5A4A8A', em: '⚖️', uv: true },
@@ -4004,11 +4004,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const block = new Set();
   const blockRect = (x0, y0, w, d) => { for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + d; y++) block.add(x + ',' + y); };
   B.forEach(b => blockRect(b.gx, b.gy, b.w, b.d));
-  // 모두 대학교 울타리: x 25~39, y 11~27. 서쪽(광장 쪽) 큰 정문은 y 15~17, 북쪽 꽃밭 쪽 쪽문은 x 31~32
-  const CAMPUS = { x0: 25, x1: 39, y0: 11, y1: 27, gate: [21, 23], back: [31, 32] };
+  // 모두 대학교 울타리: x 19~39, y 11~27 (언어관·예술관 포함). 복지관 앞(x 19~22)은 한 칸 비워 y 12부터. 서쪽(광장 쪽) 큰 정문은 y 14~16, 북쪽 꽃밭 쪽 쪽문은 x 31~32
+  const CAMPUS = { x0: 19, x1: 39, y0: 11, y1: 27, gate: [14, 16], back: [31, 32], notch: [22, 12] };
+  const inCampus = (x, y) => x >= CAMPUS.x0 && x <= CAMPUS.x1 && y >= CAMPUS.y0 && y <= CAMPUS.y1 && !(x <= CAMPUS.notch[0] && y < CAMPUS.notch[1]);
   const FENCE = [];
   for (let x = CAMPUS.x0; x <= CAMPUS.x1; x++) for (let y = CAMPUS.y0; y <= CAMPUS.y1; y++) {
-    const edge = x === CAMPUS.x0 || x === CAMPUS.x1 || y === CAMPUS.y0 || y === CAMPUS.y1; if (!edge) continue;
+    if (!inCampus(x, y)) continue; const edge = !inCampus(x - 1, y) || !inCampus(x + 1, y) || !inCampus(x, y - 1) || !inCampus(x, y + 1); if (!edge) continue;
     if (x === CAMPUS.x0 && y >= CAMPUS.gate[0] && y <= CAMPUS.gate[1]) continue;
     if (y === CAMPUS.y0 && x >= CAMPUS.back[0] && x <= CAMPUS.back[1]) continue;
     block.add(x + ',' + y); FENCE.push([x, y]); }
@@ -4094,7 +4095,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (WINTER) for (let i = 0; i < 160; i++) { const x = rnd() * N, y = rnd() * N; if (inPlaza(Math.floor(x), Math.floor(y)) || road.has(Math.floor(x) + ',' + Math.floor(y))) continue; const [px, py] = P(x, y); el('ellipse', { cx: px, cy: py, rx: 14 + rnd() * 18, ry: 6 + rnd() * 7, fill: '#F7FAFC', opacity: .75 }, marks); }
   // 모두 대학교 캠퍼스 바닥 (울타리 안)
-  el('polygon', { points: pts([P(CAMPUS.x0 + .5, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y1 + .5), P(CAMPUS.x0 + .5, CAMPUS.y1 + .5)]), fill: '#EFE6F2', opacity: .5 }, marks);
+  el('polygon', { points: pts([P(CAMPUS.x0 + .5, CAMPUS.notch[1] + .5), P(CAMPUS.notch[0] + 1, CAMPUS.notch[1] + .5), P(CAMPUS.notch[0] + 1, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y1 + .5), P(CAMPUS.x0 + .5, CAMPUS.y1 + .5)]), fill: '#EFE6F2', opacity: .5 }, marks);
   { const c = P(36.6, 21.4); el('ellipse', { cx: c[0], cy: c[1], rx: 92, ry: 44, fill: '#BFE0A2', opacity: .85 }, marks); el('ellipse', { cx: c[0], cy: c[1], rx: 70, ry: 32, fill: '#CDE8B2', opacity: .9 }, marks);
     const m = [P(36.2, 20.6), P(37.4, 20.6), P(37.4, 21.6), P(36.2, 21.6)]; el('polygon', { points: pts(m), fill: '#F7E3E3', stroke: '#E58BA6', 'stroke-width': 2 }, marks);
     for (let k = 1; k < 4; k++) { const a = P(36.2 + k * .3, 20.6), b = P(36.2 + k * .3, 21.6), c2 = P(36.2, 20.6 + k * .25), d2 = P(37.4, 20.6 + k * .25); el('path', { d: `M${a[0]} ${a[1]} L${b[0]} ${b[1]} M${c2[0]} ${c2[1]} L${d2[0]} ${d2[1]}`, stroke: '#E58BA6', 'stroke-width': 1.5, opacity: .7 }, marks); }
@@ -4401,10 +4402,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // 겨울 장식
   // 울타리: 하얀 말뚝에 파스텔 동그란 머리, 칸마다 하나
   { const CAP = ['#F2A9BE', '#9BC9F0', '#F6D36A', '#B9E0A5', '#D7B8F0'];
-    FENCE.forEach(([x, y], k) => { const g = el('g', {}, obj); const horiz = y === CAMPUS.y0 || y === CAMPUS.y1;
+    FENCE.forEach(([x, y], k) => { const g = el('g', {}, obj); const horiz = !inCampus(x, y - 1) || !inCampus(x, y + 1);
       const a = horiz ? P(x, y + .5) : P(x + .5, y), c = horiz ? P(x + 1, y + .5) : P(x + .5, y + 1);
       el('path', { d: `M${a[0]} ${a[1] - 10} L${c[0]} ${c[1] - 10} M${a[0]} ${a[1] - 20} L${c[0]} ${c[1] - 20}`, stroke: '#FFFFFF', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
       [[a, 0], [[(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], 1]].forEach(([p, m]) => { el('rect', { x: p[0] - 3, y: p[1] - 28, width: 6, height: 28, rx: 2, fill: '#FFFFFF', stroke: '#D9CFE0' }, g); el('circle', { cx: p[0], cy: p[1] - 30, r: 4.5, fill: CAP[(k + m) % 5] }, g); });
+      if (x === CAMPUS.notch[0] + 1 && y === CAMPUS.y0) { const u = P(x, y + .5), v = P(x, y + 1.5); el('path', { d: `M${u[0]} ${u[1] - 10} L${v[0]} ${v[1] - 10} M${u[0]} ${u[1] - 20} L${v[0]} ${v[1] - 20}`, stroke: '#FFFFFF', 'stroke-width': 4, 'stroke-linecap': 'round' }, g); }
       addThing(g, x + y + .5); }); }
   // 정문: 광장 쪽 큰 아치
   { const g = el('g', {}, obj); const pA = P(CAMPUS.x0 + .5, CAMPUS.gate[0] - .1), pB = P(CAMPUS.x0 + .5, CAMPUS.gate[1] + 1.1);
@@ -4924,7 +4926,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vAskGo').addEventListener('click', () => guide.go($('#vAskGo').dataset.b));
   $('#vAskOther').addEventListener('click', () => guide.pick());
   $('#vAskNo').addEventListener('click', () => { $('#vAsk').hidden = true; sayBubble(guide.p, '네, 편하게 둘러보세요'); setTimeout(() => { guide.p.hidden = true; }, 3500); });
-  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study']], ['마을', ['market', 'garden', 'gallery', 'uvlang', 'uvart']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlib', 'uvunion']]];
+  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study']], ['마을', ['market', 'garden', 'gallery']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion']]];
   $('#vAskList').innerHTML = '<button data-ask="__tour" class="tour">🚶 마을 한 바퀴 같이 돌기</button>' + GRP.map(([t, ids]) => `<p class="vask-h">${t}</p>` + ids.map(id => B.find(b => b.id === id)).filter(Boolean).map(b => `<button data-ask="${b.id}"><i style="background:${b.key}"></i>${b.name}</button>`).join('')).join('') + '<button data-ask="" class="no">괜찮아요</button>';
   $('#vAskList').addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b) return; if (!b.dataset.ask) { $('#vAskNo').click(); return; } if (b.dataset.ask === '__tour') { guide.tour(); return; } guide.go(b.dataset.ask); });
   $('#vGuideBtn').addEventListener('click', () => guide.pick());
@@ -5194,7 +5196,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261219134852' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261219141548' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5303,7 +5305,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261219134852';
+  const VER = '20261219141548';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6181,7 +6183,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <g class="r2ppl"></g></svg>`; }
   const drawWelfare = () => { try { drawWelfare0(); } catch (err) { console.error(err); $('#wfList').innerHTML = '<p class="r2p">안내를 불러오지 못했어요. 뒤로 갔다가 다시 들어와 주세요.</p>'; } };
   const drawWelfare0 = () => {
-    const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study'].includes(b.id)], ['마을', b => ['market', 'garden', 'gallery', 'uvlang', 'uvart'].includes(b.id)], ['모두 대학교', b => b.uv && !['uvlang', 'uvart'].includes(b.id)]];
+    const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study'].includes(b.id)], ['마을', b => ['market', 'garden', 'gallery'].includes(b.id)], ['모두 대학교', b => b.uv]];
     const S = window.__mbSched ? window.__mbSched() : null; let todayHtml = '';
     if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
       todayHtml = `<h2 class="r2h">오늘 프로그램</h2><div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
@@ -6499,7 +6501,7 @@ document.addEventListener('DOMContentLoaded', () => {
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
           return `<h2 class="r2h">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
-        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon">${Object.entries(UV).filter(([k]) => !['uvmain', 'uvlang', 'uvart'].includes(k)).map(([k, u]) => `<div><span>${u.e}</span><b>${u.t}</b><small>${u.soon ? '곧 열려요' : '지금 들을 수 있어요'}</small></div>`).join('')}</div>`;
+        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => `<div><span>${u.e}</span><b>${u.t}</b><small>${u.soon ? '곧 열려요' : '지금 들을 수 있어요'}</small></div>`).join('')}</div>`;
       return;
     }
     if (id === 'uvsci') {
