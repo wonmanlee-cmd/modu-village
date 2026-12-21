@@ -1310,6 +1310,10 @@
 
   .clubgal.townin{background:#FFF6E6;border-color:#EBD3A8;color:#4A3416}
   .clubgal.townin em{background:#A8762E}
+
+  /* 배지함 안내는 맨 위에 한 번만 */
+  .uvbdg-note{margin:10px 2px 6px;font-size:calc(15px*var(--s));line-height:1.55;color:var(--ink2)}
+  .bdg-d:empty{display:none}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -1373,6 +1377,11 @@
 #hk#hk #lec .dots .dd{display:flex;gap:5px;align-items:center;flex:1;justify-content:center;flex-wrap:wrap}
 #hk#hk #lec .dots .lnav{flex:none;height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #d8cfbf;background:#fff;color:#2f5a44;font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
 #hk#hk #lec .dots .lnav:disabled{opacity:.35;cursor:default}
+/* 세로로 긴 화면(휴대폰)에서는 강의 그림 칸을 그림 비율에 가깝게 줄이고, 그림과 자막을 화면 가운데로 모아요 */
+@media (max-aspect-ratio: 4/5){
+  #hk#hk #lec .lb{justify-content:center}
+  #hk#hk #lec .lb .pic:not(.rp){flex:0 1 auto;aspect-ratio:4/3;min-height:0;max-height:60vh}
+}
 
   /* ═══ 화면 크기에 맞춰 부드럽게 ═══
      · 글자 배율 --s = 어르신이 고른 크기(--su) × 화면 크기 배율(--vs)
@@ -5440,7 +5449,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222070914' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222075926' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5549,7 +5558,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222070914';
+  const VER = '20261222075926';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6677,11 +6686,11 @@ document.addEventListener('DOMContentLoaded', () => {
   window.__bioBadge = bioBadge; window.__bioBadgeName = w => (BDG[w - 1] || [])[0] || '';
   window.__lecBadge = lecBadge; window.__lecBadgeName = (c, w) => ((BCOURSE[c] || { L: [] }).L[w - 1] || [])[0] || '';
   const bdgDate = (c, w) => { const v = +uvLS(BCOURSE[c].key + w); if (!v) return ''; const d = new Date(v); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
-  const bdgBox = (c = 'bio') => {
+  const bdgBox = (c = 'bio', o = {}) => {
     const C = BCOURSE[c], got = C.L.map((_, i) => !!uvLS(C.key + (i + 1))), n = got.filter(Boolean).length;
-    return `<div class="bdg-box"><div class="bdg-h"><b>🏅 ${C.name} 배지함</b><span>${n} / 8</span></div>
+    return `<div class="bdg-box">${o.nohead ? '' : `<div class="bdg-h"><b>🏅 ${C.name}${o.quiet ? '' : ' 배지함'}</b><span>${n} / 8</span></div>`}
 <div class="bdg-grid">${C.L.map((B, i) => `<button type="button" class="bdg${got[i] ? '' : ' off'}" data-bdg="${c}:${i + 1}" aria-label="${i + 1}주차 ${B[0]} 배지${got[i] ? '' : ' (아직)'}">${lecBadge(c, i + 1, 64)}<small>${B[0]}</small></button>`).join('')}</div>
-<p class="bdg-d">${n === 8 ? '🎉 여덟 개를 모두 모으셨어요! 배지를 누르면 받은 날을 알려 드려요.' : n ? '흐린 배지는 아직 받지 않은 배지예요. 수업을 마치면 또렷해져요.' : '흐린 배지는 아직 받지 않은 배지예요. 수업을 하나 마칠 때마다 하나씩 또렷해져요.'}</p></div>`;
+<p class="bdg-d">${n === 8 ? '🎉 여덟 개를 모두 모으셨어요! 배지를 누르면 받은 날을 알려 드려요.' : o.quiet ? '' : n ? '흐린 배지는 아직 받지 않은 배지예요. 수업을 마치면 또렷해져요.' : '흐린 배지는 아직 받지 않은 배지예요. 수업을 하나 마칠 때마다 하나씩 또렷해져요.'}</p></div>`;
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-bdg]'); if (!b) return;
@@ -6910,7 +6919,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const ks = ['bio', 'phil', 'econ', 'astro', 'hist', 'anth', 'arth'].filter(k => BCOURSE[k]);
           const on = k => [1, 2, 3, 4, 5, 6, 7, 8].some(w => uvLS(BCOURSE[k].key + w) || uvLS(BCOURSE[k].key + w + '-ans'));
           const A = ks.filter(on), Z = ks.filter(k => !on(k));
-          return `<details class="uvbdg"${A.length ? ' open' : ''}><summary>🏅 과목별 배지함 보기</summary>${A.map(k => bdgBox(k)).join('')}${Z.length ? `${A.length ? '<p class="uvbdg-sub">아직 듣지 않은 과목</p>' : ''}${Z.map(k => `<details class="uvbdg1"><summary><b>🏅 ${BCOURSE[k].name} 배지함</b><span>0 / 8</span></summary>${bdgBox(k)}</details>`).join('')}` : ''}</details>`;
+          return `<details class="uvbdg"${A.length ? ' open' : ''}><summary>🏅 과목별 배지함 보기</summary><p class="uvbdg-note">흐린 배지는 아직 받지 않은 배지예요. 수업을 마치면 또렷해지고, 배지를 누르면 받은 날을 알려 드려요.</p>${A.map(k => bdgBox(k, { quiet: true })).join('')}${Z.length ? `${A.length ? '<p class="uvbdg-sub">아직 듣지 않은 과목</p>' : ''}${Z.map(k => `<details class="uvbdg1"><summary><b>🏅 ${BCOURSE[k].name}</b><span>0 / 8</span></summary>${bdgBox(k, { quiet: true, nohead: true })}</details>`).join('')}` : ''}</details>`;
         })() : '');
       return;
     }
@@ -7000,7 +7009,13 @@ document.addEventListener('DOMContentLoaded', () => {
     head.after(wrap);
   });
   // ── 목록 보기(로비)에도 새 방들 ──
-  { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const add = [['welfare', '🏢', '복지관 1층 안내', '오늘 프로그램과 가는 길'], ['market', '🧺', '기억력 시장', '가게 놀이와 도장판'], ['garden', '🌷', '마을 꽃밭', '꽃씨 심고 하루 한 번 물 주기'], ];
+  { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const ic = d => `<svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    // 아이콘은 다른 방들과 같은 파란 선 그림으로 맞춰요
+    const add = [['welfare', ic('<path d="M6 48 H50"/><rect x="12" y="12" width="32" height="36" rx="2"/><path d="M19 20 H24 M32 20 H37 M19 28 H24 M32 28 H37"/><path d="M24 48 V38 H32 V48"/>'), '복지관 1층 안내', '오늘 프로그램과 가는 길'],
+      ['market', ic('<path d="M8 20 L12 10 H44 L48 20 Z"/><path d="M8 20 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0"/><path d="M11 25 V48 H45 V25"/><path d="M22 48 V36 H34 V48"/>'), '기억력 시장', '가게 놀이와 도장판'],
+      ['garden', ic('<circle cx="28" cy="12" r="5.5"/><circle cx="36" cy="20" r="5.5"/><circle cx="20" cy="20" r="5.5"/><circle cx="28" cy="20" r="3"/><path d="M28 26 V48"/><path d="M28 42 C22 42 17 38 16 33 C22 33 27 36 28 42 Z"/><path d="M28 38 C34 38 39 34 40 29 C34 29 29 32 28 38 Z"/>'), '마을 꽃밭', '꽃씨 심고 하루 한 번 물 주기'], ];
+    // 우리 동네 방은 이제 자서전 도서관 안에서 들어가요
+    { const t = rooms.querySelector('[data-room="우리 동네 방"]'); if (t) t.remove(); }
     // 모두 대학교는 목록 맨 위에 크게: 본관과 단과대학으로 바로 가는 단추를 함께 둬요
     rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 64편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
     rooms.insertAdjacentHTML('beforeend', add.map(([id, e, n, d]) => `<button class="room r2room" data-go="${id}"><span class="r2e">${e}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')); } }
