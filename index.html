@@ -5089,7 +5089,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { t: '가고 싶은 땅을 손가락으로 <em>한 번 톡</em> 눌러 보세요. 그쪽으로 걸어가요.', say: '가고 싶은 땅을 손가락으로 한 번 톡 눌러 보세요. 그쪽으로 걸어가요.', wait: true, done: '<span class="ok">잘하셨어요!</span> 이렇게 걸어 다니시면 돼요.', doneSay: '잘하셨어요! 이렇게 걸어 다니시면 돼요.' },
     { t: '<em>건물</em>을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', say: '건물을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', b: 'study' },
     { t: '잘 안 보이시면 <em>＋ 크게</em>, 너무 크면 <em>－ 작게</em>를 누르세요. 손가락으로 밀면 마을 다른 곳도 볼 수 있어요.', say: '잘 안 보이시면 크게, 너무 크면 작게를 누르세요. 손가락으로 밀면 마을 다른 곳도 볼 수 있어요.', hl: () => [$('.vzoom')] },
-    { t: () => `어디로 갈지 모르겠으면 ${wide() ? '오른쪽' : '아래'} <em>바로 들어가기</em>를 누르거나, 광장 옆 <em>복지관 1층 안내 데스크</em>에 가 보세요. 이 안내는 <em>다니는 법</em>을 누르면 다시 볼 수 있어요.`, say: () => `어디로 갈지 모르겠으면 ${wide() ? '오른쪽' : '아래'} 바로 들어가기를 누르거나, 광장 옆 복지관 1층 안내 데스크에 가 보세요. 이 안내는 다니는 법을 누르면 다시 볼 수 있어요.`, hl: () => [wide() ? $('.vgo') : $('#vPeek'), $('#vHow')], last: true },
+    { t: () => `어디로 갈지 모르겠으면 ${wide() ? '오른쪽' : '아래'} <em>바로 들어가기</em>를 누르거나, 광장 앞 <em>모두의 복지관 1층 안내 데스크</em>에 가 보세요. 이 안내는 <em>다니는 법</em>을 누르면 다시 볼 수 있어요.`, say: () => `어디로 갈지 모르겠으면 ${wide() ? '오른쪽' : '아래'} 바로 들어가기를 누르거나, 광장 앞 모두의 복지관 1층 안내 데스크에 가 보세요. 이 안내는 다니는 법을 누르면 다시 볼 수 있어요.`, hl: () => [wide() ? $('.vgo') : $('#vPeek'), $('#vHow')], last: true },
   ];
   const tut = (() => {
     let i = -1, waiting = false, hl = [];
@@ -5116,7 +5116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // ── 안내 이웃 (길동무 해님) ──
-  const TOUR_SAY = { welfare: '1층 안내 데스크에서 어디든 바로 가실 수 있어요.', library: '내 인생 이야기를 남기고 읽는 곳이에요.', radio: '정해진 시간에 다 같이 방송을 들어요.', market: '가게 놀이를 하고 도장을 모아요.', garden: '꽃씨를 심고 하루 한 번 물을 줘요.', uvmain: '학생증을 받고 수업을 골라요. 울타리 안이 모두 대학교예요.' };
+  const TOUR_SAY = { welfare: '1층 안내 데스크에서 어디든 바로 가실 수 있어요.', library: '내 인생 이야기를 남기고 읽는 곳이에요. 안에 우리 동네 방도 있어요.', radio: '정해진 시간에 다 같이 방송을 들어요.', market: '가게 놀이를 하고 도장을 모아요.', garden: '꽃씨를 심고 하루 한 번 물을 줘요.', uvmain: '학생증을 받고 수업을 골라요. 울타리 안이 모두 대학교예요.' };
   const guide = (() => {
     const p = mk('guide', 6, '안내 · 해님'); p.hidden = true; p.speed = 1.5;
     const ti = things.findIndex(t => t.p === p); // 깊이 정렬에 이미 들어가 있어요
@@ -5148,7 +5148,7 @@ document.addEventListener('DOMContentLoaded', () => {
         walkMe(b.door, b); I.speed = p.speed; target = b; api.busy = true; p.lines = 0;
         sayBubble(p, `${b.name}${josa(b.name)} 같이 가요. 따라오세요`);
       },
-      tour() { api.tourQ = ['library', 'radio', 'market', 'garden', 'uvmain', '__end']; sayBubble(p, '좋아요, 마을을 한 바퀴 같이 돌아요'); api.go('welfare', true); },
+      tour() { api.tourQ = ['library', 'market', 'uvmain', 'garden', 'radio', '__end']; sayBubble(p, '좋아요, 마을을 한 바퀴 같이 돌아요'); api.go('welfare', true); },
       stop(byUser) { if (byUser) { api.tourQ = null; clearTimeout(api.tourT); } if (!api.busy) return; api.busy = false; target = null; I.speed = 2.3; p.path = []; if (byUser) sayBubble(p, '필요하시면 또 불러 주세요'); leaveAt = performance.now() + 4000; },
       tick(now, dt) {
         if (p.hidden) return;
@@ -5440,7 +5440,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222062018' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222070914' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5549,7 +5549,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222062018';
+  const VER = '20261222070914';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
