@@ -1287,6 +1287,18 @@
   #nickOwnOk{display:none}
   /* 9. 목록 화면 위쪽 단추: 휴대폰에서 글자가 두 줄로 접히지 않게 */
   @media (max-width:560px){#lobby .bar .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}#lobby .bar .tools button{white-space:nowrap;padding-left:10px;padding-right:10px}}
+
+  /* 목록 화면 맨 위 모두 대학교 */
+  #lobby .rooms .uvfeat{grid-column:1/-1;background:linear-gradient(135deg,#1F3A5A,#2E5A82);border-radius:20px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:12px}
+  .uvfeat-main{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:#fff;background:none;border:0;padding:4px;cursor:pointer}
+  .uvfeat-main .e{flex:0 0 auto;width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:32px}
+  .uvfeat-main div{flex:1;min-width:0}
+  .uvfeat-main b{display:block;font-size:calc(23px*var(--s));font-weight:900}
+  .uvfeat-main p{margin:2px 0 0;font-size:calc(15px*var(--s));opacity:.9;line-height:1.5}
+  .uvfeat-main em{flex:0 0 auto;font-style:normal;font-weight:800;font-size:calc(15px*var(--s));background:#F6C54E;color:#2A2310;border-radius:12px;padding:8px 12px}
+  .uvfeat-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
+  .uvfeat-chips button{display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 10px;border-radius:12px;border:0;background:rgba(255,255,255,.95);color:#1F3A5A;font:inherit;font-size:calc(15px*var(--s));font-weight:800;cursor:pointer;text-align:left}
+  .uvfeat-chips button span{font-size:20px}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -5383,7 +5395,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221214739' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221222854' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5492,7 +5504,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221214739';
+  const VER = '20261221222854';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6943,7 +6955,9 @@ document.addEventListener('DOMContentLoaded', () => {
     head.after(wrap);
   });
   // ── 목록 보기(로비)에도 새 방들 ──
-  { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const add = [['welfare', '🏢', '복지관 1층 안내', '오늘 프로그램과 가는 길'], ['market', '🧺', '기억력 시장', '가게 놀이와 도장판'], ['garden', '🌷', '마을 꽃밭', '꽃씨 심고 하루 한 번 물 주기'], ['gallery', '🖼️', '전시관', '자서전과 동아리 작품'], ['uvlang', '🎵', '음악대학', '클래식 음악 강의'], ['uvart', '🎨', '예술대학', '미술사 강의'], ['uvmain', '🎓', '모두 대학교', '학생증 · 수업 듣기']];
+  { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const add = [['welfare', '🏢', '복지관 1층 안내', '오늘 프로그램과 가는 길'], ['market', '🧺', '기억력 시장', '가게 놀이와 도장판'], ['garden', '🌷', '마을 꽃밭', '꽃씨 심고 하루 한 번 물 주기'], ['gallery', '🖼️', '전시관', '자서전과 동아리 작품'], ];
+    // 모두 대학교는 목록 맨 위에 크게: 본관과 단과대학으로 바로 가는 단추를 함께 둬요
+    rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 64편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
     rooms.insertAdjacentHTML('beforeend', add.map(([id, e, n, d]) => `<button class="room r2room" data-go="${id}"><span class="r2e">${e}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')); } }
   const ROOMS = ['market', 'garden', 'gallery', 'welfare'].concat(Object.keys(UV), Object.keys(OLD));
   const refresh = id => { if (id === 'welfare') drawWelfare(); if (id === 'market') drawMarket(); if (id === 'garden') drawGarden(); if (UV[id]) drawUV(id); drawWho(id); };
