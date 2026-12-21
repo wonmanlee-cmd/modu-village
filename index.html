@@ -1133,6 +1133,77 @@
   .s2form input::placeholder{color:#A9AEB5;font-weight:600}
   #s2Ok:disabled{opacity:.45;cursor:default}
   #s2 [hidden]{display:none!important}
+  /* ── 도서관 공부책 ── */
+  .libintro{display:flex;flex-direction:column;gap:6px}
+  .libintro b{font-size:calc(20px*var(--s))}
+  .libintro span{font-size:calc(16px*var(--s));line-height:1.65;color:#4A4F57}
+  .libshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+  .libbk{display:flex;align-items:stretch;gap:12px;text-align:left;padding:10px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);font:inherit}
+  .libbk-c{flex:0 0 auto;width:86px;height:112px;border-radius:10px;overflow:hidden;background:#EFE6D6;display:flex;align-items:center;justify-content:center;box-shadow:inset -6px 0 0 rgba(0,0,0,.12)}
+  .libbk-c img{width:100%;height:100%;object-fit:cover;display:block}
+  .libbk-c i{font-style:normal;font-size:34px}
+  .libbk-t{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+  .libbk-t small{font-size:calc(14px*var(--s));color:#8A5A2E;font-weight:800}
+  .libbk-t b{font-size:calc(19px*var(--s))}
+  .libbk-t em{font-style:normal;font-size:calc(15px*var(--s));font-weight:800;color:#2E7D8A}
+  .libbk.lock{cursor:default;background:#F7F4EE}
+  .libbk.lock .libbk-c,.libbk.lock .libbk-t b,.libbk.lock .libbk-t small{opacity:.45}
+  .libbk.lock .libbk-t em{color:#7A7F87}
+  .libv{position:fixed;inset:0;z-index:90;background:#FBF8F2;display:none;flex-direction:column}
+  .libv.on{display:flex}
+  html.libopen,html.libopen body{overflow:hidden}
+  .libv-top{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#fff;border-bottom:2px solid #E6DED0}
+  .libv-top b{font-size:calc(17px*var(--s));color:#5A4636;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .libv-x{flex:0 0 auto;font:inherit;font-size:calc(16px*var(--s));font-weight:800;padding:10px 14px;border-radius:12px;border:2px solid #D9CFBF;background:#fff;color:#3A2E24;cursor:pointer}
+  .libv-sc{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .libv-pg{max-width:760px;margin:0 auto;padding:18px 18px calc(40px + env(safe-area-inset-bottom));color:#2A2622;font-size:calc(19px*var(--s));line-height:1.85;word-break:keep-all;overflow-wrap:break-word}
+  .libv-pg p{margin:0 0 1em}
+  .libcov{display:flex;flex-direction:column;gap:14px;margin-bottom:4px}
+  .libcov img{width:100%;max-height:52vh;object-fit:contain;background:#EFE8DC;border-radius:14px;display:block}
+  .libcov small{font-size:calc(15px*var(--s));font-weight:800;color:#8A5A2E}
+  .libcov h1{margin:4px 0 8px;font-size:calc(32px*var(--s));line-height:1.3;color:#2A2622}
+  .libline{font-size:calc(20px*var(--s));font-weight:800;color:#2E5A50;border-left:5px solid #9BBFB2;padding-left:12px}
+  .libcr,.libfig figcaption{font-size:calc(13px*var(--s));line-height:1.5;color:#7A7268;margin:6px 0 0}
+  .libbox{background:#fff;border:2px solid #E6DED0;border-radius:16px;padding:14px 18px;margin:18px 0}
+  .libbox h3,.libtoc h3,.libh3{margin:0 0 8px;font-size:calc(20px*var(--s));color:#5A4636}
+  .libbox ul{margin:0;padding-left:1.2em}
+  .libbox li{margin:4px 0}
+  .libtoc{margin:20px 0 10px}
+  .libtoc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .libtoc button{width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;text-align:left;font:inherit;padding:12px 14px;border-radius:14px;border:2px solid #E6DED0;background:#fff;color:#2A2622;cursor:pointer}
+  .libtoc button span{font-size:calc(15px*var(--s));font-weight:800;color:#8A5A2E}
+  .libtoc button b{font-size:calc(18px*var(--s));flex:1 1 200px}
+  .libtoc button em{font-style:normal;font-size:calc(14px*var(--s));color:#7A7268}
+  .libpart{margin-top:34px;scroll-margin-top:12px}
+  .libph{border-top:3px solid #C9B89C;padding-top:16px;margin-bottom:10px}
+  .libph small{font-size:calc(15px*var(--s));font-weight:800;color:#8A5A2E}
+  .libph h2{margin:4px 0 0;font-size:calc(27px*var(--s));line-height:1.35}
+  .libsub{margin:4px 0 0!important;font-size:calc(19px*var(--s));font-weight:800;color:#5A4636}
+  .libch{margin-top:26px}
+  .libch h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:calc(22px*var(--s));line-height:1.4}
+  .libch h3 span{flex:0 0 auto;width:1.6em;height:1.6em;border-radius:50%;background:#2E5A50;color:#fff;font-size:.8em;display:flex;align-items:center;justify-content:center}
+  .libfig{margin:6px 0 18px}
+  .libfig img{width:100%;max-height:70vh;object-fit:contain;background:#EFE8DC;border-radius:12px;display:block}
+  .libwords{margin:10px 0 0;display:flex;flex-direction:column;gap:12px}
+  .libwords div{background:#fff;border:2px solid #E6DED0;border-radius:14px;padding:12px 16px}
+  .libwords dt{font-size:calc(21px*var(--s));font-weight:900;color:#2E5A50}
+  .libwords dd{margin:4px 0 0}
+  .libh3{margin-top:22px!important}
+  .libtime{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:4px solid #C9B89C}
+  .libtime li{position:relative;padding:6px 0 10px 8px;display:flex;flex-direction:column}
+  .libtime li::before{content:'';position:absolute;left:-23px;top:15px;width:14px;height:14px;border-radius:50%;background:#2E5A50;border:3px solid #FBF8F2}
+  .libtime b{font-size:calc(17px*var(--s));color:#8A5A2E}
+  .libcmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:8px}
+  .libcmp>div{background:#fff;border:2px solid #E6DED0;border-radius:14px;padding:12px 14px}
+  .libcmp h4{margin:0 0 6px;font-size:calc(19px*var(--s));color:#2E5A50}
+  .libcmp p{margin:0 0 6px!important;display:flex;flex-direction:column}
+  .libcmp p b{font-size:calc(14px*var(--s));color:#8A5A2E}
+  .libnote{margin-top:12px!important;font-size:calc(16px*var(--s));color:#6A6258;background:#F3EEE5;border-radius:12px;padding:10px 14px}
+  .libthink{margin:10px 0 0;padding-left:1.4em}
+  .libthink li{margin:0 0 14px;padding-left:4px}
+  .libend{margin-top:36px;padding-top:18px;border-top:3px solid #C9B89C;text-align:center}
+  .libend .r2main{font-size:calc(18px*var(--s))}
+  .libend .r2main{display:inline-flex;align-items:center;justify-content:center;padding:14px 24px;border-radius:14px;font-weight:800;min-height:52px}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -5218,7 +5289,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221111258' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221121701' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5327,7 +5398,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221111258';
+  const VER = '20261221121701';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6326,7 +6397,7 @@ document.addEventListener('DOMContentLoaded', () => {
     uvsci: { t: '자연과학대학', c: '#2E6A7A', e: '🔭', say: '자연과학대학이에요. 생물학 첫걸음과 별과 하늘 첫걸음 수업을 들으실 수 있어요.' },
     uvhum: { t: '인문대학', c: '#8A5A2E', e: '📜', say: '인문대학이에요. 철학 첫걸음과 한국사 첫걸음 수업을 들으실 수 있어요.' },
     uvsoc: { t: '사회과학대학', c: '#5A4A8A', e: '⚖️', say: '사회과학대학이에요. 경제학 첫걸음과 문화인류학·민속학 첫걸음 수업을 들으실 수 있어요.' },
-    uvlib: { t: '대학 도서관', c: '#6A4A3A', e: '🏛️', soon: ['함께 읽는 고전', '오디오북 듣기', '책 이야기 모임'], say: '대학 도서관은 곧 문을 열어요.' },
+    uvlib: { t: '대학 도서관', c: '#6A4A3A', e: '📚', say: '' },
     uvunion: { t: '학생회관', c: '#C8703A', e: '☕', soon: ['동기 모임', '차 한잔 쉼터', '동아리 알림판'], say: '학생회관은 곧 문을 열어요.' },
   };
   const uvHero = (id, U) => {
@@ -6358,7 +6429,7 @@ document.addEventListener('DOMContentLoaded', () => {
   Object.keys(UV).forEach((id, k) => { SPOTS[id] = uvSpots; NPC[id] = [[['봄날', 2], ['성북천', 4]], [['아우라지', 1], ['청춘', 3]], [['낙산', 4]], [['동백', 0], ['무심천', 5], ['봄날', 2]]][k % 4]; });
   let html = '';
   Object.entries(UV).forEach(([id, U]) => {
-    html += `<section class="screen lib r2" id="${id}"><div class="lib-body"><div class="lib-head">${BACK}<h1>${U.t}</h1><button class="listen" data-say="${U.say}">🔈 들려주기</button></div>
+    html += `<section class="screen lib r2" id="${id}"><div class="lib-body"><div class="lib-head">${BACK}<h1>${U.t}</h1>${U.say ? `<button class="listen" data-say="${U.say}">🔈 들려주기</button>` : ''}</div>
       <div class="r2hero" data-hero="${id}"><svg viewBox="0 0 360 170" role="img" aria-label="${U.t} 안">${uvHero(id, U)}<g class="r2ppl"></g></svg></div><div class="r2who" data-who="${id}"></div><div class="uvbody" id="${id}Body"></div></div></section>`;
   });
   document.getElementById('uvRooms').outerHTML = html;
@@ -6612,6 +6683,41 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르시면 지워져요'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '모두 지우고 처음부터'; b.classList.remove('sure'); } }, 5000); return; }
     try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(mb|hk)\./.test(k)) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch (_) {}
     location.reload(); });
+  // ── 도서관 공부책 읽기 (목소리 없이 글과 사진으로만) ──
+  const LIBREADY = new Set(['ar1']), LIBCOVER = { ar1: 'lascaux' };
+  const libLoad = (bid, cb) => { const L = window.LIB_BOOKS || {}; if (L[bid]) return cb(L[bid]); const sc = document.createElement('script'); sc.src = 'lib/' + bid + '.js'; sc.onload = () => cb((window.LIB_BOOKS || {})[bid]); sc.onerror = () => cb(null); document.head.appendChild(sc); };
+  const libFig = (bid, x, cls) => `<figure class="libfig${cls ? ' ' + cls : ''}"><img src="lib/${bid}/${x.img}.jpg" alt="" loading="lazy"><figcaption>${esc(x.cr)}</figcaption></figure>`;
+  const libPara = (bid, b) => b.map(x => typeof x === 'string' ? `<p>${esc(x)}</p>` : libFig(bid, x)).join('');
+  const libHTML = (bid, K) => {
+    const P = K.parts, toc = P.map((p, i) => `<li><button type="button" data-libjump="libp${i}"><span>${p.n}</span><b>${p.t}${p.sub ? ' · ' + p.sub : ''}</b><em>${p.time || ''}</em></button></li>`).join('');
+    let h = `<header class="libcov"><img src="lib/${bid}/${K.cover}.jpg" alt=""><div><small>${esc(K.course)} · ${K.wk}주차 공부책</small><h1>${esc(K.title)}</h1><p class="libline">${esc(K.line)}</p></div></header><p class="libcr">${esc(K.coverCr)}</p>`;
+    h += `<section class="libbox"><h3>이번 주에 배운 것</h3><ul>${K.learned.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section><p>${esc(K.intro)}</p><nav class="libtoc"><h3>차례</h3><ol>${toc}</ol></nav>`;
+    P.forEach((p, i) => {
+      h += `<section class="libpart" id="libp${i}"><div class="libph"><small>${p.n}${p.time ? ' · 읽는 시간 ' + p.time : ''}</small><h2>${esc(p.t)}</h2>${p.sub ? `<p class="libsub">${esc(p.sub)}</p>` : ''}</div>`;
+      if (p.ch) p.ch.forEach((c, j) => { h += `<article class="libch"><h3><span>${j + 1}</span>${esc(c.t)}</h3>${libPara(bid, c.b)}</article>`; });
+      if (p.words) h += `<dl class="libwords">${p.words.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`;
+      if (p.timeline) h += `<h3 class="libh3">연표로 보기</h3><ol class="libtime">${p.timeline.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`;
+      if (p.table) { const T = p.table; h += `<h3 class="libh3">나란히 견주어 보기</h3><div class="libcmp">${T.head.slice(1).map((hd, c) => `<div><h4>${esc(hd)}</h4>${T.rows.map(r => `<p><b>${esc(r[0])}</b>${esc(r[c + 1])}</p>`).join('')}</div>`).join('')}</div>`; }
+      if (p.note) h += `<p class="libnote">${esc(p.note)}</p>`;
+      if (p.think) h += `<ol class="libthink">${p.think.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+      h += `</section>`;
+    });
+    return h + `<footer class="libend"><p>${esc(K.end)}</p><button type="button" class="r2main" data-libclose="1">📚 책장으로 돌아가기</button></footer>`;
+  };
+  const libOpen = bid => libLoad(bid, K => {
+    if (!K) return;
+    let V = document.getElementById('libv');
+    if (!V) { V = document.createElement('div'); V.id = 'libv'; V.className = 'libv'; document.body.appendChild(V);
+      V.addEventListener('click', e => { const j = e.target.closest('[data-libjump]'); if (j) { const t = document.getElementById(j.dataset.libjump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        if (e.target.closest('[data-libclose]')) libClose(); }); }
+    V.dataset.bid = bid;
+    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-libclose="1">← 책장으로</button><b>${esc(K.course)} · ${K.wk}주차</b></div><div class="libv-sc"><div class="libv-pg">${libHTML(bid, K)}</div></div>`;
+    V.classList.add('on'); document.documentElement.classList.add('libopen');
+    const sc = V.querySelector('.libv-sc'); let pos = 0; try { pos = +(LS.getItem('lib-pos-' + bid) || 0); } catch (_) {}
+    requestAnimationFrame(() => { sc.scrollTop = pos; });
+    let tm = 0; sc.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(() => { try { LS.setItem('lib-pos-' + bid, String(Math.round(sc.scrollTop))); } catch (_) {} }, 300); }, { passive: true });
+  });
+  const libClose = () => { const V = document.getElementById('libv'); if (!V) return; V.classList.remove('on'); V.innerHTML = ''; document.documentElement.classList.remove('libopen'); };
   const drawUV = id => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
@@ -6620,7 +6726,7 @@ document.addEventListener('DOMContentLoaded', () => {
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
           return `<h2 class="r2h">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
-        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => `<div><span>${u.e}</span><b>${u.t}</b><small>${u.soon ? '곧 열려요' : '지금 들을 수 있어요'}</small></div>`).join('')}</div>`;
+        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => `<div><span>${u.e}</span><b>${u.t}</b><small>${u.soon ? '곧 열려요' : k === 'uvlib' ? '공부책을 읽을 수 있어요' : '지금 들을 수 있어요'}</small></div>`).join('')}</div>`;
       return;
     }
     if (id === 'uvsci') {
@@ -6656,6 +6762,15 @@ document.addEventListener('DOMContentLoaded', () => {
         + (ANNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${ANNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(anDone) ? '🎉 문화인류학·민속학 첫걸음 여덟 주를 모두 마치셨어요' : '문화인류학·민속학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(anDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`);
       return;
     }
+    if (id === 'uvlib') {
+      const books = ARTH.map(([w, e, t]) => { const bid = 'ar' + w, ready = LIBREADY.has(bid), open = arDone(w);
+        return `<button type="button" class="libbk${open && ready ? '' : ' lock'}" ${open && ready ? `data-uv="book-${bid}"` : 'disabled'}><span class="libbk-c">${open && ready ? `<img src="lib/${bid}/${LIBCOVER[bid]}.jpg" alt="" loading="lazy">` : `<i>${e}</i>`}</span><span class="libbk-t"><small>미술사 첫걸음 · ${w}주차</small><b>${t}</b><em>${open && ready ? '📖 읽기' : open ? '공부책을 만들고 있어요' : `🔒 ${w}주차 강의를 마치면 열려요`}</em></span></button>`; }).join('');
+      B.innerHTML = `<div class="r2card libintro"><b>📚 강의별 공부책</b><span>강의를 마치면 그 주의 공부책이 열려요. 강의에서 들은 내용을 글과 사진으로 천천히 다시 읽고, 그림 한 점을 깊이 읽어 볼 수 있어요. 한 권은 천천히 읽으면 30분에서 한 시간쯤 되는 분량이에요. 읽던 자리는 기억해 두니, 쉬어 가며 나누어 읽으셔도 괜찮아요.</span></div>`
+        + `<h2 class="r2h">🖼️ 미술사 첫걸음</h2><div class="libshelf">${books}</div>`
+        + `<div class="r2card uvnext"><b>다른 과목 공부책</b><span>생물학, 철학, 경제학, 별과 하늘, 한국사, 민속학, 클래식 음악 공부책도 차례로 들어올 예정이에요.</span></div>`
+        + `<div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 본관 시간표 보기</button></div>`;
+      return;
+    }
     if (id === 'uvart') {
       B.innerHTML = `<div class="r2grid r2jg">${jumpCard('artHist', '🖼️', '미술사 첫걸음', ARTH.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length)}</div><h2 class="r2h" id="artHist">🖼️ 미술사 첫걸음</h2>` + bdgBox('arth') + ARTH.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="arth${w}"><span class="e">${e}</span><div><small>미술사 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${arDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
         + (ARNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${ARNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(arDone) ? '🎉 미술사 첫걸음 여덟 주를 모두 마치셨어요' : '미술사 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(arDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`);
@@ -6683,6 +6798,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { const m = /^anth(\d+)$/.exec(b.dataset.uv || ''); if (m && HK.lecOpen) HK.lecOpen(500 + +m[1]); }
     { const m = /^arth(\d+)$/.exec(b.dataset.uv || ''); if (m && HK.lecOpen) HK.lecOpen(600 + +m[1]); }
     { const m = /^mus(\d+)$/.exec(b.dataset.uv || ''); if (m && HK.lecOpen) HK.lecOpen(700 + +m[1]); }
+    { const m = /^book-(\w+)$/.exec(b.dataset.uv || ''); if (m) libOpen(m[1]); }
   });
   // ── 화면이 열릴 때와 놀이 창을 닫을 때 다시 그리기 ──
   // ── 원래 있던 방들에도 '지금 함께 계신 분' 줄 ──
