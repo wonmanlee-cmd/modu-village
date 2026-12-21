@@ -4178,15 +4178,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const B = [
     { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 11, gy: 1, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
     { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '다 같이 듣는 방송과 내 라디오', gx: 19, gy: 3, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
-    { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 3, gy: 3, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
-    { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 1, gy: 11, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
-    { id: 'hall', room: '강당', sub: '체조·마음 쉬는 시간·노래 교실', gx: 4, gy: 8, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
+    { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: -4, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
+    { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
+    { id: 'hall', room: '강당', sub: '체조·마음 쉬는 시간·노래 교실', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
     { id: 'town', room: '우리 동네 방', sub: '고향 지도와 그때 그 동네 이야기', gx: 1, gy: 24, w: 3, d: 2, h: 44, wall: '#FFF6E6', roof: '#C99A5C', key: '#A8762E' },
     { id: 'club', room: '동아리방', sub: '서예·그림·사진·뜨개·시 작품 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
     { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
     { id: 'garden', room: '마을 꽃밭', sub: '꽃씨를 심고 하루 한 번 물 주기', gx: 28, gy: 4, w: 3, d: 2, h: 40, wall: '#F1F8EC', roof: '#5C9A4A', key: '#4A8A3A', glass: true },
-    { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 18, gy: 9, w: 5, d: 2, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
+    { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 1, gy: 10, w: 5, d: 3, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
     { id: 'uvmain', room: '모두 대학교 본관', name: '대학 본관', sub: '학생증 받기 · 이번 주 시간표 · 캠퍼스 안내', gx: 38, gy: 12, w: 5, d: 4, h: 110, wall: '#EDE6DA', roof: '#1F3A5A', key: '#1F3A5A', flag: true, uv: true },
     { id: 'uvlang', room: '음악대학', sub: '클래식 음악 강의', gx: 21, gy: 12, w: 3, d: 2, h: 58, wall: '#F6F0EA', roof: '#7A3A5A', key: '#7A3A5A', em: '🎵', uv: true },
     { id: 'uvart', room: '예술대학', sub: '미술사 강의', gx: 26, gy: 12, w: 3, d: 2, h: 58, wall: '#F3EDE4', roof: '#3A3540', key: '#3A3540', em: '🎨', uv: true },
@@ -4211,7 +4211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     block.add(x + ',' + y); FENCE.push([x, y]); }
   // 거리의 물건들 (막는 자리)
   const FOUNTAIN = [12, 12], PAVILION = [5, 15], POND = [24, 25], CART = [17, 18], JARS = [17, 24], BOARD = [16, 9], MAIL = [9, 10], BUS = [8, 19];
-  blockRect(FOUNTAIN[0], FOUNTAIN[1], 2, 2); blockRect(PAVILION[0], PAVILION[1], 2, 2); blockRect(POND[0], POND[1], 3, 2);
+  blockRect(FOUNTAIN[0], FOUNTAIN[1], 2, 2); blockRect(POND[0], POND[1], 3, 2);
   [CART, JARS, BOARD, MAIL, BUS].forEach(([x, y]) => block.add(x + ',' + y));
   const LAMPS = [[PL0, PL0], [PL1, PL0], [PL0, PL1], [PL1, PL1], [PL0, 12], [PL1, 13]];
   const BENCH = [[11, 10, 'x'], [14, 10, 'x'], [10, 12, 'y'], [15, 13, 'y'], [11, 15, 'x'], [14, 15, 'x']];
@@ -4333,7 +4333,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 마음 쉼터 앞 꽃밭, 우리 동네 방 앞 장독대 자리
-  [[3, 6], [4, 6], [6, 4], [6, 5]].forEach(([x, y]) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; el('polygon', { points: pts([P(x + .1, y + .1), P(x + .9, y + .1), P(x + .9, y + .9), P(x + .1, y + .9)]), fill: '#9C7A55', opacity: .55 }, marks);
+  [[1, -2], [5, -2], [6, -3], [6, -4]].forEach(([x, y]) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; el('polygon', { points: pts([P(x + .1, y + .1), P(x + .9, y + .1), P(x + .9, y + .9), P(x + .1, y + .9)]), fill: '#9C7A55', opacity: .55 }, marks);
     for (let i = 0; i < 6; i++) { const [px, py] = P(x + .2 + (i % 3) * .3, y + .25 + Math.floor(i / 3) * .45); el('circle', { cx: px, cy: py - 4, r: 4, fill: FLOWER[i % 5] }, marks); } });
 
   // 자연 그리기
@@ -4690,7 +4690,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [-14, -6, 0, 6, 14].forEach((o, i) => el('path', { d: `M${cx} ${cy - 40} q${o} -26 ${o * 1.8} 8`, stroke: '#BFE2F2', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round', style: `animation-delay:${i * .25}s` }, sp));
     addThing(g, x + y + 2.6); }
   // 정자
-  { const g = el('g', {}, obj); const [x, y] = PAVILION;
+  if (0) { const g = el('g', {}, obj); const [x, y] = PAVILION; // 정자는 빼고 그 자리에 모두의 복지관
     el('polygon', { points: pts([P(x, y, 10), P(x + 2, y, 10), P(x + 2, y + 2, 10), P(x, y + 2, 10)]), fill: '#C9A77E' }, g);
     box(g, x, y, 2, 2, 0, 10, '#D8B98E', '#A8835A', '#94704C');
     [[x + .1, y + .1], [x + 1.9, y + .1], [x + .1, y + 1.9], [x + 1.9, y + 1.9]].forEach(([px, py]) => { const [a, b2] = P(px, py, 10); el('rect', { x: a - 3, y: b2 - 50, width: 6, height: 50, fill: '#8C4A32' }, g); });
@@ -5434,7 +5434,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221232544' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221234625' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5543,7 +5543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221232544';
+  const VER = '20261221234625';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
