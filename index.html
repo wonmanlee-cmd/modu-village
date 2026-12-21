@@ -1257,6 +1257,19 @@
   .libnext{margin-top:24px;background:#F3EEE5;border-radius:14px;padding:12px 16px}
   .libnext small{font-size:calc(14px*var(--s));font-weight:800;color:#8A5A2E}
   .libnext p{margin:2px 0 0!important;font-size:calc(17px*var(--s));color:#5A5248}
+  /* 대학 본관: 건물 바로 들어가기, 배지함 접기 */
+  .uvbld button.go{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);padding:12px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer}
+  .uvbld button.go span{font-size:26px}
+  .uvbld button.go b{font-size:calc(16px*var(--s))}
+  .uvbld button.go small{font-size:calc(13px*var(--s));color:var(--ink2)}
+  .uvbld button.go i{font-style:normal;margin-top:4px;font-size:calc(14px*var(--s));font-weight:800;color:#1F5E9E}
+  .uvbld div{opacity:.7}
+  .uvbdg{margin-top:18px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:0 12px}
+  .uvbdg summary{list-style:none;cursor:pointer;padding:14px 4px;font-size:calc(18px*var(--s));font-weight:800;display:flex;align-items:center}
+  .uvbdg summary::-webkit-details-marker{display:none}
+  .uvbdg summary::after{content:'▼';margin-left:auto;font-size:14px;color:#8A8F96}
+  .uvbdg[open] summary::after{content:'▲'}
+  .uvbdg[open]{padding-bottom:12px}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -5343,7 +5356,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221185902' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221191430' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5452,7 +5465,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221185902';
+  const VER = '20261221191430';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6469,7 +6482,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <rect x="10" y="98" width="70" height="12" fill="#E8E2D4"/><path d="M34 98 v-26 l12 -6 l4 8 l-8 4 v20" stroke="#3A3A40" stroke-width="4" fill="none"/><circle cx="50" cy="66" r="4" fill="#3A3A40"/>
         <rect x="290" y="98" width="62" height="12" fill="#E8E2D4"/><path d="M306 98 v-18 h8 v18 M322 98 q0 -20 10 -20 q10 0 10 20" fill="#BFE0F2" stroke="#2E6A7A" stroke-width="2"/>${[0, 1, 2, 3, 4].map(k => `<path d="M${312 + (k % 2) * 6} ${30 + k * 8} q8 4 16 0" stroke="${k % 2 ? '#C4502A' : '#2E6A7A'}" stroke-width="2.5" fill="none"/>`).join('')}`;
       case 'uvhum': return floor + `${[0, 1].map(k => `<rect x="${12 + k * 288}" y="16" width="48" height="100" fill="#7A5232"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${16 + k * 288 + c * 8}" y="${20 + r * 24}" width="6" height="20" fill="${['#C4502A', '#0D5499', '#E0A33A', '#2F7A5B', '#8C7BB0'][(c + r + k) % 5]}"/>`).join('')).join('')}`).join('')}
-        <path d="M100 30 q80 -14 160 0 v56 q-80 -14 -160 0z" fill="#F7F1E3" stroke="#8A5A2E" stroke-width="2"/><text x="180" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#8A5A2E">가 나 다 라</text><text x="180" y="76" text-anchor="middle" font-size="10" fill="#8A5A2E">곧 문을 열어요</text>${desk(120)}${desk(190)}`;
+        <path d="M100 30 q80 -14 160 0 v56 q-80 -14 -160 0z" fill="#F7F1E3" stroke="#8A5A2E" stroke-width="2"/><text x="180" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#8A5A2E">인문대학</text><text x="180" y="76" text-anchor="middle" font-size="10" fill="#8A5A2E">철학 · 한국사</text>${desk(120)}${desk(190)}`;
       case 'uvsoc': return floor + win(20) + `<rect x="110" y="18" width="150" height="80" rx="4" fill="#fff" stroke="#5A4A8A" stroke-width="3"/>${[.35, .6, .45, .8, .7].map((v, k) => `<rect x="${126 + k * 26}" y="${88 - v * 60}" width="16" height="${v * 60}" fill="${['#5A4A8A', '#E0A33A', '#2F7A5B', '#C4502A', '#3A86C8'][k]}"/>`).join('')}
         <path d="M300 112 v-60 M276 60 h48" stroke="#5A4A8A" stroke-width="3"/>${[-24, 24].map(o => `<path d="M${290 + o} 78 q10 10 20 0z M${300 + o} 60 v18" fill="#D9CCEB" stroke="#5A4A8A" stroke-width="1.5"/>`).join('')}${desk(120)}${desk(190)}`;
       case 'uvlib': return `<rect width="360" height="170" fill="#F4EEE6"/><rect y="122" width="360" height="48" fill="#C9B89C"/>${[0, 1, 2, 3, 4].map(k => `<rect x="${8 + k * 72}" y="12" width="60" height="104" fill="#6A4A3A"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4, 5].map(c => `<rect x="${12 + k * 72 + c * 9}" y="${16 + r * 25}" width="7" height="21" fill="${['#C4502A', '#0D5499', '#E0A33A', '#2F7A5B', '#8C7BB0', '#F3E7D3'][(c * 3 + r + k) % 6]}"/>`).join('')).join('')}`).join('')}
@@ -6803,11 +6816,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
     if (id === 'uvmain') {
-      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${!done() && (phDone(1) || ecDone(1) || stDone(1) || hsDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div>${bdgBox()}${bdgBox('phil')}${bdgBox('econ')}${bdgBox('astro')}${bdgBox('hist')}${bdgBox('anth')}${bdgBox('arth')}</div>`
+      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${!done() && (phDone(1) || ecDone(1) || stDone(1) || hsDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div></div>`
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
+        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '강의 노트를 볼 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
           return `<h2 class="r2h">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
-        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => `<div><span>${u.e}</span><b>${u.t}</b><small>${u.soon ? '곧 열려요' : k === 'uvlib' ? '공부책을 읽을 수 있어요' : '지금 들을 수 있어요'}</small></div>`).join('')}</div>`;
+        + (uvId ? `<details class="uvbdg"><summary>🏅 과목별 배지함 보기</summary>${bdgBox()}${bdgBox('phil')}${bdgBox('econ')}${bdgBox('astro')}${bdgBox('hist')}${bdgBox('anth')}${bdgBox('arth')}</details>` : '');
       return;
     }
     if (id === 'uvsci') {
