@@ -4176,7 +4176,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const pts = a => a.map(p => p.join(',')).join(' ');
   let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const B = [
-    { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 11, gy: 1, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
+    { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 1, gy: 11, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
     { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '다 같이 듣는 방송과 내 라디오', gx: 19, gy: 3, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: -4, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
     { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
@@ -4186,7 +4186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
     { id: 'garden', room: '마을 꽃밭', sub: '꽃씨를 심고 하루 한 번 물 주기', gx: 28, gy: 4, w: 3, d: 2, h: 40, wall: '#F1F8EC', roof: '#5C9A4A', key: '#4A8A3A', glass: true },
-    { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 1, gy: 10, w: 5, d: 3, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
+    { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 10, gy: 0, w: 5, d: 3, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
     { id: 'uvmain', room: '모두 대학교 본관', name: '대학 본관', sub: '학생증 받기 · 이번 주 시간표 · 캠퍼스 안내', gx: 38, gy: 12, w: 5, d: 4, h: 110, wall: '#EDE6DA', roof: '#1F3A5A', key: '#1F3A5A', flag: true, uv: true },
     { id: 'uvlang', room: '음악대학', sub: '클래식 음악 강의', gx: 21, gy: 12, w: 3, d: 2, h: 58, wall: '#F6F0EA', roof: '#7A3A5A', key: '#7A3A5A', em: '🎵', uv: true },
     { id: 'uvart', room: '예술대학', sub: '미술사 강의', gx: 26, gy: 12, w: 3, d: 2, h: 58, wall: '#F3EDE4', roof: '#3A3540', key: '#3A3540', em: '🎨', uv: true },
@@ -5434,7 +5434,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222002928' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222052037' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5543,7 +5543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222002928';
+  const VER = '20261222052037';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
