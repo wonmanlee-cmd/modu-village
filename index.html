@@ -4825,18 +4825,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const people = [];
   const mk = (kind, look, nick) => {
     const g = el('g', { class: 'vp' }, obj);
-    const r = person(g, look); const lab = label(g, nick, kind);
-    const p = { kind, look, nick, g, r, lab, gx: 7, gy: 10, path: [], speed: 2.1, ph: Math.random() * 6, bubble: null, bubbleT: 0, hidden: false };
+    const ov = el('g', { class: 'vp-ov', 'pointer-events': 'none' }, top); // 이름표·말풍선 층: 불빛보다 늘 위
+    const r = person(g, look); const lab = label(ov, nick, kind);
+    const p = { kind, look, nick, g, ov, r, lab, gx: 7, gy: 10, path: [], speed: 2.1, ph: Math.random() * 6, bubble: null, bubbleT: 0, hidden: false };
     things.push({ g, depth: () => p.gx + p.gy + .5, p });
     people.push(p); return p;
   };
+  // 건물 간판·이름표도 맨 위 층으로 옮겨요: 밤 불빛·시간 빛보다 늘 위에 보이게 (누르면 건물로 가는 것은 그대로)
+  { const labLayer = el('g', { class: 'vlabs' }); top.insertBefore(labLayer, top.firstChild);
+    [...obj.querySelectorAll('.vsign, .vlab2')].forEach(n => { const host = n.parentNode && n.parentNode.closest ? n.parentNode.closest('[data-b]') : null;
+      const w = el('g', host ? { 'data-b': host.dataset.b, style: 'cursor:pointer' } : { 'pointer-events': 'none' }, labLayer); w.appendChild(n); }); }
   // 첫 방문 때 해님이 인사하는 동안은 이웃 말풍선을 잠시 쉬어요 (나와 해님 말풍선만 보여요)
   let nbQuietUntil = 0;
   const quietNeighbors = ms => { nbQuietUntil = performance.now() + ms; things.forEach(t => { const q = t.p; if (q && q !== I && q.kind !== 'guide' && q.bubble) { q.bubble.remove(); q.bubble = null; } }); };
   const sayBubble = (p, text) => {
     if (performance.now() < nbQuietUntil && p !== I && p.kind !== 'guide') return;
     if (p.bubble) p.bubble.remove();
-    const g0 = el('g', { class: 'vbub' }, p.g); const g = p.kind === 'guide' ? el('g', { transform: 'translate(0 -46)' }, g0) : g0; const w = text.length * 16 + 28;
+    const g0 = el('g', { class: 'vbub' }, p.ov || p.g); const g = p.kind === 'guide' ? el('g', { transform: 'translate(0 -46)' }, g0) : g0; const w = text.length * 16 + 28;
     el('path', { d: `M${-w / 2} -122 h${w} a10 10 0 0 1 10 10 v20 a10 10 0 0 1 -10 10 h${-w / 2 + 8} l-8 9 l-8 -9 h${-w / 2 + 8} a10 10 0 0 1 -10 -10 v-20 a10 10 0 0 1 10 -10z`, fill: '#fff', stroke: '#D9C6A5', 'stroke-width': 2 }, g);
     const t = el('text', { x: 0, y: -97, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#3A2E24' }, g); t.textContent = text;
     if (lastLabK) g0.setAttribute('transform', `scale(${lastLabK})`);
@@ -4846,7 +4851,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const I = mk('me', me.look, '나 · ' + myNick());
   [I.gx, I.gy] = free(startAt[0], startAt[1]) ? startAt : START;
   I.speed = 2.3;
-  const refreshMe = () => { I.g.innerHTML = ''; I.r = person(I.g, me.look); I.lab = label(I.g, '나 · ' + myNick(), 'me'); I.bubble = null; I.look = me.look; lastLabK = 0; if (window.__putMeTop) window.__putMeTop(); share(); };
+  const refreshMe = () => { I.g.innerHTML = ''; I.ov.innerHTML = ''; I.r = person(I.g, me.look); I.lab = label(I.ov, '나 · ' + myNick(), 'me'); I.bubble = null; I.look = me.look; lastLabK = 0; if (window.__putMeTop) window.__putMeTop(); share(); };
   document.addEventListener('click', e => { if (e.target.closest('#s3b [data-go]')) refreshMe(); });
 
   // 그림 이웃 (마을 분위기를 위한 그림이에요)
@@ -5339,7 +5344,7 @@ document.addEventListener('DOMContentLoaded', () => {
       p.hidden = !!p.room;
       if (okInt(s.say, 0, HELLO.length - 1) && typeof s.sayAt === 'number' && s.sayAt !== p.sayAt) { p.sayAt = s.sayAt; if (Date.now() - s.sayAt < 15000) sayBubble(p, HELLO[s.say]); }
     });
-    for (const [key, p] of peers) if (!seen.has(key)) { p.g.remove(); people.splice(people.indexOf(p), 1); const ti = things.findIndex(t => t.p === p); if (ti > -1) things.splice(ti, 1); peers.delete(key); }
+    for (const [key, p] of peers) if (!seen.has(key)) { p.g.remove(); if (p.ov) p.ov.remove(); people.splice(people.indexOf(p), 1); const ti = things.findIndex(t => t.p === p); if (ti > -1) things.splice(ti, 1); peers.delete(key); }
     renderWho();
   };
   window.__mbB = B.map(b => ({ id: b.id, name: b.name, sub: b.sub, key: b.key, uv: !!b.uv }));
@@ -5378,7 +5383,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221213107' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221214739' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5439,12 +5444,12 @@ document.addEventListener('DOMContentLoaded', () => {
     { const near = Math.hypot(I.gx - STAND_FRONT[0], I.gy - STAND_FRONT[1]) < 4 && !dqStore.all()[dayKey()] && $('#vDQ').hidden; if (kidCall._on !== near) { kidCall._on = near; kidCall.setAttribute('visibility', near ? 'visible' : 'hidden'); } if (near && lastLabK && kidCall._k !== lastLabK) { kidCall._k = lastLabK; const [a, b2] = P(STAND[0] + .6, STAND[1] + 1.1); kidCall.setAttribute('transform', `translate(${a} ${b2}) scale(${lastLabK})`); } }
     // 그리기
     people.forEach(p => {
-      { const v = p.hidden ? 'hidden' : 'visible'; if (p.g._vis !== v) { p.g._vis = v; p.g.setAttribute('visibility', v); } }
+      { const v = p.hidden ? 'hidden' : 'visible'; if (p.g._vis !== v) { p.g._vis = v; p.g.setAttribute('visibility', v); if (p.ov) p.ov.setAttribute('visibility', v); } }
       const [x, y] = P(p.gx + .5, p.gy + .5); const moving = p.path.length > 0;
       p.ph += dt * (moving ? 10 : 2);
       const bob = moving && !reduce ? Math.abs(Math.sin(p.ph)) * -3 : 0;
       const setT = (n, v) => { if (n._t !== v) { n._t = v; n.setAttribute('transform', v); } };
-      setT(p.g, `translate(${x} ${y})`);
+      setT(p.g, `translate(${x} ${y})`); if (p.ov) setT(p.ov, `translate(${x} ${y})`);
       if (p === I) setT(meTop, `translate(${x} ${y + (moving && !reduce ? Math.abs(Math.sin(p.ph)) * -3 : 0)})`);
       setT(p.r.body, `translate(0 ${bob})`);
       if (moving && !reduce) { p.r.fl.setAttribute('cy', -2 + Math.sin(p.ph) * 2); p.r.fr.setAttribute('cy', -2 - Math.sin(p.ph) * 2); }
@@ -5487,7 +5492,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221213107';
+  const VER = '20261221214739';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
