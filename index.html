@@ -1307,6 +1307,9 @@
   .clubgal b{display:block;font-size:calc(20px*var(--s));font-weight:900}
   .clubgal p{margin:2px 0 0;font-size:calc(15px*var(--s));line-height:1.5;color:#5A4A55}
   .clubgal em{flex:0 0 auto;font-style:normal;font-weight:800;font-size:calc(15px*var(--s));background:#9A5D88;color:#fff;border-radius:12px;padding:8px 12px}
+
+  .clubgal.townin{background:#FFF6E6;border-color:#EBD3A8;color:#4A3416}
+  .clubgal.townin em{background:#A8762E}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -4176,12 +4179,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const pts = a => a.map(p => p.join(',')).join(' ');
   let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const B = [
-    { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 1, gy: 11, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
+    { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 1, gy: 9, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
     { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '다 같이 듣는 방송과 내 라디오', gx: 19, gy: 3, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
-    { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: -4, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
+    { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: 13, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
     { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·마음 쉬는 시간·노래 교실', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
-    { id: 'town', room: '우리 동네 방', sub: '고향 지도와 그때 그 동네 이야기', gx: 1, gy: 24, w: 3, d: 2, h: 44, wall: '#FFF6E6', roof: '#C99A5C', key: '#A8762E' },
     { id: 'club', room: '전시관', sub: '동아리 작품과 자서전 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
     { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
@@ -4333,7 +4335,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 마음 쉼터 앞 꽃밭, 우리 동네 방 앞 장독대 자리
-  [[1, -2], [5, -2], [6, -3], [6, -4]].forEach(([x, y]) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; el('polygon', { points: pts([P(x + .1, y + .1), P(x + .9, y + .1), P(x + .9, y + .9), P(x + .1, y + .9)]), fill: '#9C7A55', opacity: .55 }, marks);
+  [[1, 15], [5, 15], [5, 13]].forEach(([x, y]) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; el('polygon', { points: pts([P(x + .1, y + .1), P(x + .9, y + .1), P(x + .9, y + .9), P(x + .1, y + .9)]), fill: '#9C7A55', opacity: .55 }, marks);
     for (let i = 0; i < 6; i++) { const [px, py] = P(x + .2 + (i % 3) * .3, y + .25 + Math.floor(i / 3) * .45); el('circle', { cx: px, cy: py - 4, r: 4, fill: FLOWER[i % 5] }, marks); } });
 
   // 자연 그리기
@@ -4917,7 +4919,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   const WEEK = [ // 0=일 … 6=토
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 함께 둘러보기', go: '전시관 가요', who: '진행 선생님과 함께', live: true, note: '이번 주에 걸린 작품과 자서전을 같이 봐요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '한 주 라디오 다시 듣기', go: '라디오 들으러 가요', who: '최상호·박다은' }],
-    [{ h: 14, m: 0, dur: 40, b: 'town', name: '그 시절 우리 동네', go: '동네 이야기 하러 가요', who: '진행 선생님과 함께', live: true, note: '고향 지도에 핀을 꽂고, 그 동네 이야기를 나눠요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '이웃들과 함께', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
+    [{ h: 14, m: 0, dur: 40, b: 'library', name: '그 시절 우리 동네', go: '자서전 도서관 가요', who: '진행 선생님과 함께', live: true, note: '고향 지도에 핀을 꽂고, 그 동네 이야기를 나눠요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '이웃들과 함께', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
     [{ h: 14, m: 0, dur: 40, b: 'hall', name: '노래 교실', go: '노래 교실 가요', who: '진행 선생님과 함께', live: true, note: '그 시절 노래를 같이 불러요' }, { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 같이 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', live: true, note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
     [{ h: 14, m: 0, dur: 40, b: 'study', name: '활동지 같이 풀기', go: '공부방 가요', who: '진행 선생님과 함께', live: true, note: '이번 주 활동지를 같이 펴 놓고 풀어요' }],
     [{ h: 16, m: 0, dur: 30, b: 'radio', name: '사연 읽어 주는 라디오', go: '라디오 들으러 가요', who: '진행 선생님과 함께', live: true, note: '이번 주에 보내 주신 사연을 읽어 드려요' }],
@@ -5164,7 +5166,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vAskGo').addEventListener('click', () => guide.go($('#vAskGo').dataset.b));
   $('#vAskOther').addEventListener('click', () => guide.pick());
   $('#vAskNo').addEventListener('click', () => { $('#vAsk').hidden = true; sayBubble(guide.p, '네, 편하게 둘러보세요'); setTimeout(() => { guide.p.hidden = true; }, 3500); });
-  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study']], ['마을', ['market', 'garden']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion']]];
+  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'club', 'study']], ['마을', ['market', 'garden']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion']]];
   $('#vAskList').innerHTML = '<button data-ask="__tour" class="tour">🚶 마을 한 바퀴 같이 돌기</button>' + GRP.map(([t, ids]) => `<p class="vask-h">${t}</p>` + ids.map(id => B.find(b => b.id === id)).filter(Boolean).map(b => `<button data-ask="${b.id}"><i style="background:${b.key}"></i>${b.name}</button>`).join('')).join('') + '<button data-ask="" class="no">괜찮아요</button>';
   $('#vAskList').addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b) return; if (!b.dataset.ask) { $('#vAskNo').click(); return; } if (b.dataset.ask === '__tour') { guide.tour(); return; } guide.go(b.dataset.ask); });
   $('#vGuideBtn').addEventListener('click', () => guide.pick());
@@ -5434,7 +5436,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222052037' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222054703' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5543,7 +5545,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222052037';
+  const VER = '20261222054703';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6480,7 +6482,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <g class="r2ppl"></g></svg>`; }
   const drawWelfare = () => { try { drawWelfare0(); } catch (err) { console.error(err); $('#wfList').innerHTML = '<p class="r2p">안내를 불러오지 못했어요. 뒤로 갔다가 다시 들어와 주세요.</p>'; } };
   const drawWelfare0 = () => {
-    const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study'].includes(b.id)], ['마을', b => ['market', 'garden'].includes(b.id)], ['모두 대학교', b => b.uv]];
+    const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'club', 'study'].includes(b.id)], ['마을', b => ['market', 'garden'].includes(b.id)], ['모두 대학교', b => b.uv]];
     const S = window.__mbSched ? window.__mbSched() : null; let todayHtml = '';
     if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
       todayHtml = `<h2 class="r2h">오늘 프로그램</h2><div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
@@ -6998,6 +7000,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 모두 대학교는 목록 맨 위에 크게: 본관과 단과대학으로 바로 가는 단추를 함께 둬요
     rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 64편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
     rooms.insertAdjacentHTML('beforeend', add.map(([id, e, n, d]) => `<button class="room r2room" data-go="${id}"><span class="r2e">${e}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')); } }
+  // 우리 동네 방 건물은 지도에서 빼고, 자서전 도서관 안에서 들어가요
+  { const h = document.querySelector('#library .lib-head'); if (h) h.insertAdjacentHTML('afterend', `<button type="button" class="clubgal townin" data-go="town"><span class="e">🗺️</span><div><b>우리 동네 방</b><p>고향 지도와 그 시절 동네 이야기</p></div><em>들어가기 ›</em></button>`); }
+  { const bk = document.querySelector('#town .lib-head .back'); if (bk) { bk.dataset.go = 'library'; bk.setAttribute('aria-label', '자서전 도서관으로'); } }
   // 옛 전시관 화면은 「전시실」로, 전시관(옛 동아리방) 안에서 들어가요
   { const h = document.querySelector('#club .lib-head'); if (h) h.insertAdjacentHTML('afterend', `<button type="button" class="clubgal" data-go="gallery"><span class="e">🖼️</span><div><b>전시실</b><p>자서전과 이번 주 작품이 걸려 있어요</p></div><em>둘러보기 ›</em></button>`); }
   const ROOMS = ['market', 'garden', 'gallery', 'welfare'].concat(Object.keys(UV), Object.keys(OLD));
