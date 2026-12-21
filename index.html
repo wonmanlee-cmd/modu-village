@@ -4830,7 +4830,11 @@ document.addEventListener('DOMContentLoaded', () => {
     things.push({ g, depth: () => p.gx + p.gy + .5, p });
     people.push(p); return p;
   };
+  // 첫 방문 때 해님이 인사하는 동안은 이웃 말풍선을 잠시 쉬어요 (나와 해님 말풍선만 보여요)
+  let nbQuietUntil = 0;
+  const quietNeighbors = ms => { nbQuietUntil = performance.now() + ms; things.forEach(t => { const q = t.p; if (q && q !== I && q.kind !== 'guide' && q.bubble) { q.bubble.remove(); q.bubble = null; } }); };
   const sayBubble = (p, text) => {
+    if (performance.now() < nbQuietUntil && p !== I && p.kind !== 'guide') return;
     if (p.bubble) p.bubble.remove();
     const g0 = el('g', { class: 'vbub' }, p.g); const g = p.kind === 'guide' ? el('g', { transform: 'translate(0 -46)' }, g0) : g0; const w = text.length * 16 + 28;
     el('path', { d: `M${-w / 2} -122 h${w} a10 10 0 0 1 10 10 v20 a10 10 0 0 1 -10 10 h${-w / 2 + 8} l-8 9 l-8 -9 h${-w / 2 + 8} a10 10 0 0 1 -10 -10 v-20 a10 10 0 0 1 10 -10z`, fill: '#fff', stroke: '#D9C6A5', 'stroke-width': 2 }, g);
@@ -5061,7 +5065,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const josa = n => { const j = (n.charCodeAt(n.length - 1) - 0xAC00) % 28; return j ? '까지' : '까지'; };
     const api = {
       busy: false, p,
-      hello() { appear(); sayBubble(p, '안녕하세요, 안내하는 해님이에요'); setTimeout(() => { if (!api.busy && askBox.hidden) sayBubble(p, '「길 안내 받기」를 누르면 같이 가요'); }, 3200); },
+      hello() { quietNeighbors(9000); appear(); sayBubble(p, '안녕하세요, 안내하는 해님이에요'); setTimeout(() => { if (!api.busy && askBox.hidden) sayBubble(p, '「길 안내 받기」를 누르면 같이 가요'); }, 3200); },
       offer(id = 'library') {
         appear(); const b = B.find(x => x.id === id);
         sayBubble(p, '안녕하세요, 안내하는 해님이에요');
@@ -5374,7 +5378,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221203759' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221213107' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5483,7 +5487,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221203759';
+  const VER = '20261221213107';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
