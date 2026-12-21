@@ -1299,6 +1299,14 @@
   .uvfeat-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
   .uvfeat-chips button{display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 10px;border-radius:12px;border:0;background:rgba(255,255,255,.95);color:#1F3A5A;font:inherit;font-size:calc(15px*var(--s));font-weight:800;cursor:pointer;text-align:left}
   .uvfeat-chips button span{font-size:20px}
+
+  /* 동아리방 안 전시관 입구 */
+  .clubgal{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 14px;padding:12px 14px;text-align:left;font:inherit;color:#3A2A40;background:#FBF0F3;border:2px solid #E5C6D8;border-radius:18px;cursor:pointer}
+  .clubgal .e{flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
+  .clubgal div{flex:1;min-width:0}
+  .clubgal b{display:block;font-size:calc(20px*var(--s));font-weight:900}
+  .clubgal p{margin:2px 0 0;font-size:calc(15px*var(--s));line-height:1.5;color:#5A4A55}
+  .clubgal em{flex:0 0 auto;font-style:normal;font-weight:800;font-size:calc(15px*var(--s));background:#9A5D88;color:#fff;border-radius:12px;padding:8px 12px}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -1882,7 +1890,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <section class="screen lib r2" id="gallery">
   <div class="lib-body">
     <div class="lib-head">
-      <button class="back" data-go="lobby" aria-label="마을로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
+      <button class="back" data-go="club" aria-label="동아리방으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>전시관</h1>
       <button class="listen" data-say="전시관에 오셨어요. 어르신들이 쓰신 자서전과 동아리 작품이 걸려 있어요. 작품을 누르시면 크게 보실 수 있어요.">🔈 들려주기</button>
     </div>
@@ -4179,7 +4187,6 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
     { id: 'garden', room: '마을 꽃밭', sub: '꽃씨를 심고 하루 한 번 물 주기', gx: 28, gy: 4, w: 3, d: 2, h: 40, wall: '#F1F8EC', roof: '#5C9A4A', key: '#4A8A3A', glass: true },
     { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 18, gy: 9, w: 5, d: 2, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
-    { id: 'gallery', room: '전시관', sub: '어르신 자서전과 동아리 작품 전시', gx: 1, gy: 16, w: 3, d: 2, h: 56, wall: '#FBFAF7', roof: '#3A3540', key: '#B8963A', em: '🖼️' },
     { id: 'uvmain', room: '모두 대학교 본관', name: '대학 본관', sub: '학생증 받기 · 이번 주 시간표 · 캠퍼스 안내', gx: 38, gy: 12, w: 5, d: 4, h: 110, wall: '#EDE6DA', roof: '#1F3A5A', key: '#1F3A5A', flag: true, uv: true },
     { id: 'uvlang', room: '음악대학', sub: '클래식 음악 강의', gx: 21, gy: 12, w: 3, d: 2, h: 58, wall: '#F6F0EA', roof: '#7A3A5A', key: '#7A3A5A', em: '🎵', uv: true },
     { id: 'uvart', room: '예술대학', sub: '미술사 강의', gx: 26, gy: 12, w: 3, d: 2, h: 58, wall: '#F3EDE4', roof: '#3A3540', key: '#3A3540', em: '🎨', uv: true },
@@ -4909,7 +4916,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { h: 9, m: 30, dur: 30, b: 'garden', name: '꽃밭 물 주는 시간', go: '꽃밭에 물 주러 가요', who: '마을 이웃들', note: '하루 한 번, 내 꽃에 물을 주세요' },
   ];
   const WEEK = [ // 0=일 … 6=토
-    [{ h: 14, m: 0, dur: 40, b: 'gallery', name: '전시관 함께 둘러보기', go: '전시관 가요', who: '진행 선생님과 함께', live: true, note: '이번 주에 걸린 작품과 자서전을 같이 봐요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '한 주 라디오 다시 듣기', go: '라디오 들으러 가요', who: '최상호·박다은' }],
+    [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 함께 둘러보기', go: '동아리방 가요', who: '진행 선생님과 함께', live: true, note: '이번 주에 걸린 작품과 자서전을 같이 봐요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '한 주 라디오 다시 듣기', go: '라디오 들으러 가요', who: '최상호·박다은' }],
     [{ h: 14, m: 0, dur: 40, b: 'town', name: '그 시절 우리 동네', go: '동네 이야기 하러 가요', who: '진행 선생님과 함께', live: true, note: '고향 지도에 핀을 꽂고, 그 동네 이야기를 나눠요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '이웃들과 함께', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
     [{ h: 14, m: 0, dur: 40, b: 'hall', name: '노래 교실', go: '노래 교실 가요', who: '진행 선생님과 함께', live: true, note: '그 시절 노래를 같이 불러요' }, { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 같이 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', live: true, note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
     [{ h: 14, m: 0, dur: 40, b: 'study', name: '활동지 같이 풀기', go: '공부방 가요', who: '진행 선생님과 함께', live: true, note: '이번 주 활동지를 같이 펴 놓고 풀어요' }],
@@ -5157,7 +5164,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vAskGo').addEventListener('click', () => guide.go($('#vAskGo').dataset.b));
   $('#vAskOther').addEventListener('click', () => guide.pick());
   $('#vAskNo').addEventListener('click', () => { $('#vAsk').hidden = true; sayBubble(guide.p, '네, 편하게 둘러보세요'); setTimeout(() => { guide.p.hidden = true; }, 3500); });
-  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study']], ['마을', ['market', 'garden', 'gallery']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion']]];
+  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study']], ['마을', ['market', 'garden']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion']]];
   $('#vAskList').innerHTML = '<button data-ask="__tour" class="tour">🚶 마을 한 바퀴 같이 돌기</button>' + GRP.map(([t, ids]) => `<p class="vask-h">${t}</p>` + ids.map(id => B.find(b => b.id === id)).filter(Boolean).map(b => `<button data-ask="${b.id}"><i style="background:${b.key}"></i>${b.name}</button>`).join('')).join('') + '<button data-ask="" class="no">괜찮아요</button>';
   $('#vAskList').addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b) return; if (!b.dataset.ask) { $('#vAskNo').click(); return; } if (b.dataset.ask === '__tour') { guide.tour(); return; } guide.go(b.dataset.ask); });
   $('#vGuideBtn').addEventListener('click', () => guide.pick());
@@ -5427,7 +5434,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221230437' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221232544' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5536,7 +5543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221230437';
+  const VER = '20261221232544';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6473,7 +6480,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <g class="r2ppl"></g></svg>`; }
   const drawWelfare = () => { try { drawWelfare0(); } catch (err) { console.error(err); $('#wfList').innerHTML = '<p class="r2p">안내를 불러오지 못했어요. 뒤로 갔다가 다시 들어와 주세요.</p>'; } };
   const drawWelfare0 = () => {
-    const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study'].includes(b.id)], ['마을', b => ['market', 'garden', 'gallery'].includes(b.id)], ['모두 대학교', b => b.uv]];
+    const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'town', 'club', 'study'].includes(b.id)], ['마을', b => ['market', 'garden'].includes(b.id)], ['모두 대학교', b => b.uv]];
     const S = window.__mbSched ? window.__mbSched() : null; let todayHtml = '';
     if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
       todayHtml = `<h2 class="r2h">오늘 프로그램</h2><div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
@@ -6987,10 +6994,12 @@ document.addEventListener('DOMContentLoaded', () => {
     head.after(wrap);
   });
   // ── 목록 보기(로비)에도 새 방들 ──
-  { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const add = [['welfare', '🏢', '복지관 1층 안내', '오늘 프로그램과 가는 길'], ['market', '🧺', '기억력 시장', '가게 놀이와 도장판'], ['garden', '🌷', '마을 꽃밭', '꽃씨 심고 하루 한 번 물 주기'], ['gallery', '🖼️', '전시관', '자서전과 동아리 작품'], ];
+  { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const add = [['welfare', '🏢', '복지관 1층 안내', '오늘 프로그램과 가는 길'], ['market', '🧺', '기억력 시장', '가게 놀이와 도장판'], ['garden', '🌷', '마을 꽃밭', '꽃씨 심고 하루 한 번 물 주기'], ];
     // 모두 대학교는 목록 맨 위에 크게: 본관과 단과대학으로 바로 가는 단추를 함께 둬요
     rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 64편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
     rooms.insertAdjacentHTML('beforeend', add.map(([id, e, n, d]) => `<button class="room r2room" data-go="${id}"><span class="r2e">${e}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')); } }
+  // 전시관 건물은 마을 지도에서 빼고, 동아리방 안에서 들어가요
+  { const h = document.querySelector('#club .lib-head'); if (h) h.insertAdjacentHTML('afterend', `<button type="button" class="clubgal" data-go="gallery"><span class="e">🖼️</span><div><b>전시관</b><p>자서전과 동아리 작품이 걸려 있어요</p></div><em>둘러보기 ›</em></button>`); }
   const ROOMS = ['market', 'garden', 'gallery', 'welfare'].concat(Object.keys(UV), Object.keys(OLD));
   const refresh = id => { if (id === 'welfare') drawWelfare(); if (id === 'market') drawMarket(); if (id === 'garden') drawGarden(); if (UV[id]) drawUV(id); drawWho(id); };
   let cur = '';
