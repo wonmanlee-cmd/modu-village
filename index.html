@@ -4161,9 +4161,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const WINTER = false; // 계절·성탄 장식은 쓰지 않음 (건물 개성이 묻혀서)
   const XMAS = false;
   // ── 마을 지도 ──
-  const N = 41, TW = 64, TH = 32, PL0 = 8, PL1 = 17;
-  // 광장(8~17칸)이 땅 한가운데 오도록 땅을 왼쪽·위쪽으로 넓혀요. 건물 자리 숫자는 그대로예요.
-  const LO = (PL0 + PL1 + 1) - N, NW = N - LO;
+  const N = 50, TW = 64, TH = 32, PL0 = 8, PL1 = 17;
+  // 땅은 마을(광장~대학교) 전체가 한가운데 오도록 x -6~49, y -14~41 칸. 개울은 빼고 그림만 남겨 둬요(if (0)).
+  const LO = -6, LY = -14, NY = 42, NW = N - LO;
   const P = (gx, gy, z = 0) => [(gx - gy) * TW / 2, (gx + gy) * TH / 2 - z];
   const pts = a => a.map(p => p.join(',')).join(' ');
   let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -4173,28 +4173,28 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 3, gy: 3, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
     { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 1, gy: 11, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·마음 쉬는 시간·노래 교실', gx: 4, gy: 8, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
-    { id: 'town', room: '우리 동네 방', sub: '고향 지도와 그때 그 동네 이야기', gx: 3, gy: 20, w: 3, d: 2, h: 44, wall: '#FFF6E6', roof: '#C99A5C', key: '#A8762E' },
-    { id: 'club', room: '동아리방', sub: '서예·그림·사진·뜨개·시 작품 전시', gx: 11, gy: 22, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
-    { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 4, gy: 33, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
-    { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 5, gy: 28, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
+    { id: 'town', room: '우리 동네 방', sub: '고향 지도와 그때 그 동네 이야기', gx: 1, gy: 24, w: 3, d: 2, h: 44, wall: '#FFF6E6', roof: '#C99A5C', key: '#A8762E' },
+    { id: 'club', room: '동아리방', sub: '서예·그림·사진·뜨개·시 작품 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
+    { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
+    { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
     { id: 'garden', room: '마을 꽃밭', sub: '꽃씨를 심고 하루 한 번 물 주기', gx: 28, gy: 4, w: 3, d: 2, h: 40, wall: '#F1F8EC', roof: '#5C9A4A', key: '#4A8A3A', glass: true },
     { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 18, gy: 9, w: 5, d: 2, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
-    { id: 'gallery', room: '전시관', sub: '어르신 자서전과 동아리 작품 전시', gx: 13, gy: 28, w: 3, d: 2, h: 56, wall: '#FBFAF7', roof: '#3A3540', key: '#B8963A', em: '🖼️' },
-    { id: 'uvmain', room: '모두 대학교 본관', name: '대학 본관', sub: '학생증 받기 · 이번 주 시간표 · 캠퍼스 안내', gx: 30, gy: 12, w: 4, d: 2, h: 80, wall: '#EDE6DA', roof: '#1F3A5A', key: '#1F3A5A', flag: true, uv: true },
-    { id: 'uvlang', room: '음악대학', sub: '클래식 음악 강의', gx: 21, gy: 18, w: 3, d: 2, h: 58, wall: '#F6F0EA', roof: '#7A3A5A', key: '#7A3A5A', em: '🎵', uv: true },
-    { id: 'uvart', room: '예술대학', sub: '미술사 강의', gx: 21, gy: 23, w: 3, d: 2, h: 58, wall: '#F3EDE4', roof: '#3A3540', key: '#3A3540', em: '🎨', uv: true },
-    { id: 'uvsci', room: '자연과학대학', sub: '생물학 · 별과 하늘 강의', gx: 26, gy: 14, w: 3, d: 2, h: 62, wall: '#EEF3F5', roof: '#2E6A7A', key: '#2E6A7A', em: '🔭', uv: true },
-    { id: 'uvhum', room: '인문대학', sub: '철학 · 한국사 강의', gx: 36, gy: 12, w: 3, d: 2, h: 62, wall: '#F6EFE2', roof: '#8A5A2E', key: '#8A5A2E', em: '📜', uv: true },
-    { id: 'uvsoc', room: '사회과학대학', sub: '경제학 · 민속학 강의', gx: 36, gy: 24, w: 3, d: 2, h: 56, wall: '#F1F0F6', roof: '#5A4A8A', key: '#5A4A8A', em: '⚖️', uv: true },
-    { id: 'uvlib', room: '대학 도서관', sub: '곧 열려요 · 함께 읽는 고전', gx: 26, gy: 24, w: 3, d: 2, h: 56, wall: '#F4EEE6', roof: '#6A4A3A', key: '#6A4A3A', em: '🏛️', uv: true },
-    { id: 'uvunion', room: '학생회관', sub: '곧 열려요 · 동기들과 쉬어 가는 곳', gx: 31, gy: 24, w: 3, d: 2, h: 50, wall: '#FFF4E6', roof: '#C8703A', key: '#C8703A', em: '☕', uv: true },
+    { id: 'gallery', room: '전시관', sub: '어르신 자서전과 동아리 작품 전시', gx: 1, gy: 16, w: 3, d: 2, h: 56, wall: '#FBFAF7', roof: '#3A3540', key: '#B8963A', em: '🖼️' },
+    { id: 'uvmain', room: '모두 대학교 본관', name: '대학 본관', sub: '학생증 받기 · 이번 주 시간표 · 캠퍼스 안내', gx: 38, gy: 12, w: 5, d: 4, h: 110, wall: '#EDE6DA', roof: '#1F3A5A', key: '#1F3A5A', flag: true, uv: true },
+    { id: 'uvlang', room: '음악대학', sub: '클래식 음악 강의', gx: 21, gy: 12, w: 3, d: 2, h: 58, wall: '#F6F0EA', roof: '#7A3A5A', key: '#7A3A5A', em: '🎵', uv: true },
+    { id: 'uvart', room: '예술대학', sub: '미술사 강의', gx: 26, gy: 12, w: 3, d: 2, h: 58, wall: '#F3EDE4', roof: '#3A3540', key: '#3A3540', em: '🎨', uv: true },
+    { id: 'uvsci', room: '자연과학대학', sub: '생물학 · 별과 하늘 강의', gx: 31, gy: 12, w: 3, d: 2, h: 62, wall: '#EEF3F5', roof: '#2E6A7A', key: '#2E6A7A', em: '🔭', uv: true },
+    { id: 'uvhum', room: '인문대학', sub: '철학 · 한국사 강의', gx: 22, gy: 21, w: 3, d: 2, h: 62, wall: '#F6EFE2', roof: '#8A5A2E', key: '#8A5A2E', em: '📜', uv: true },
+    { id: 'uvsoc', room: '사회과학대학', sub: '경제학 · 민속학 강의', gx: 27, gy: 21, w: 3, d: 2, h: 56, wall: '#F1F0F6', roof: '#5A4A8A', key: '#5A4A8A', em: '⚖️', uv: true },
+    { id: 'uvlib', room: '대학 도서관', sub: '곧 열려요 · 함께 읽는 고전', gx: 32, gy: 21, w: 3, d: 2, h: 56, wall: '#F4EEE6', roof: '#6A4A3A', key: '#6A4A3A', em: '🏛️', uv: true },
+    { id: 'uvunion', room: '학생회관', sub: '곧 열려요 · 동기들과 쉬어 가는 곳', gx: 38, gy: 22, w: 3, d: 2, h: 50, wall: '#FFF4E6', roof: '#C8703A', key: '#C8703A', em: '☕', uv: true },
   ];
   B.forEach(b => { b.door = [b.gx + Math.floor(b.w / 2), b.gy + b.d]; b.name = b.name || b.room; });
   const block = new Set();
   const blockRect = (x0, y0, w, d) => { for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + d; y++) block.add(x + ',' + y); };
   B.forEach(b => blockRect(b.gx, b.gy, b.w, b.d));
-  // 모두 대학교 울타리: x 19~39, y 11~27 (음악대학·예술대학 포함). 복지관 앞(x 19~22)은 한 칸 비워 y 12부터. 서쪽(광장 쪽) 큰 정문은 y 14~16, 북쪽 꽃밭 쪽 쪽문은 x 31~32
-  const CAMPUS = { x0: 19, x1: 39, y0: 11, y1: 27, gate: [14, 16], back: [31, 32], notch: [22, 12] };
+  // 모두 대학교 울타리: x 19~44, y 11~28 (음악대학·예술대학 포함). 복지관 앞(x 19~22)은 한 칸 비워 y 12부터. 서쪽(광장 쪽) 큰 정문은 y 14~16, 북쪽 꽃밭 쪽 쪽문은 x 35~36
+  const CAMPUS = { x0: 19, x1: 44, y0: 11, y1: 28, gate: [14, 16], back: [35, 36], notch: [22, 12] };
   const inCampus = (x, y) => x >= CAMPUS.x0 && x <= CAMPUS.x1 && y >= CAMPUS.y0 && y <= CAMPUS.y1 && !(x <= CAMPUS.notch[0] && y < CAMPUS.notch[1]);
   const FENCE = [];
   for (let x = CAMPUS.x0; x <= CAMPUS.x1; x++) for (let y = CAMPUS.y0; y <= CAMPUS.y1; y++) {
@@ -4203,21 +4203,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (y === CAMPUS.y0 && x >= CAMPUS.back[0] && x <= CAMPUS.back[1]) continue;
     block.add(x + ',' + y); FENCE.push([x, y]); }
   // 거리의 물건들 (막는 자리)
-  const FOUNTAIN = [12, 12], PAVILION = [5, 15], POND = [21, 15], CART = [17, 19], JARS = [7, 21], BOARD = [16, 9], MAIL = [9, 10], BUS = [8, 19];
+  const FOUNTAIN = [12, 12], PAVILION = [5, 15], POND = [24, 25], CART = [17, 18], JARS = [17, 24], BOARD = [16, 9], MAIL = [9, 10], BUS = [8, 19];
   blockRect(FOUNTAIN[0], FOUNTAIN[1], 2, 2); blockRect(PAVILION[0], PAVILION[1], 2, 2); blockRect(POND[0], POND[1], 3, 2);
   [CART, JARS, BOARD, MAIL, BUS].forEach(([x, y]) => block.add(x + ',' + y));
   const LAMPS = [[PL0, PL0], [PL1, PL0], [PL0, PL1], [PL1, PL1], [PL0, 12], [PL1, 13]];
   const BENCH = [[11, 10, 'x'], [14, 10, 'x'], [10, 12, 'y'], [15, 13, 'y'], [11, 15, 'x'], [14, 15, 'x']];
   // 모두 대학교 안: 시계탑, 잔디밭 벤치, 가로등
-  const CLOCK = [37, 19]; block.add(CLOCK.join(','));
-  LAMPS.push([34, 19], [34, 23]);
-  BENCH.push([35, 20, 'y'], [36, 22, 'x'], [33, 15, 'x'], [29, 15, 'x']);
+  const CLOCK = [31, 26]; block.add(CLOCK.join(','));
+  LAMPS.push([24, 15], [29, 15], [34, 15], [24, 19], [29, 19], [34, 19]);
+  BENCH.push([29, 26, 'y'], [33, 26, 'y'], [36, 26, 'y']);
+  const FGARD = []; for (let y = 2; y <= 6; y++) for (let x = 32; x <= 35; x++) { FGARD.push([x, y]); block.add(x + ',' + y); }
   LAMPS.forEach(([x, y]) => block.add(x + ',' + y)); BENCH.forEach(([x, y]) => block.add(x + ',' + y));
   // 자연: 뒷산, 개울과 나무다리, 연꽃 연못, 숲, 들꽃 들판 (빈 땅을 채워요 · 걷는 길은 막지 않아요)
   let seedN = 31; const rn = () => { seedN = (seedN * 16807) % 2147483647; return (seedN - 1) / 2147483646; };
-  const HILL = [-10, -10, 3.6];
+  const HILL = [-3, -10, 3.6];
   const inHill = (x, y) => Math.hypot(x + .5 - HILL[0], y + .5 - HILL[1]) < HILL[2];
-  const STREAM = [[-6.5, -6.5], [-5.6, -2], [-6.8, 3], [-5.4, 8], [-7.2, 13], [-6, 18], [-8, 23], [-6.6, 28], [-8.4, 33], [-7.4, 37], [-8.6, 41.2]];
+  const STREAM = [[-60, -60], [-60, -50]]; const STREAM0 = [[-6.5, -6.5], [-5.6, -2], [-6.8, 3], [-5.4, 8], [-7.2, 13], [-6, 18], [-8, 23], [-6.6, 28], [-8.4, 33], [-7.4, 37], [-8.6, 41.2]];
   const streamTiles = new Set();
   for (let i = 0; i < STREAM.length - 1; i++) { const [a, b] = [STREAM[i], STREAM[i + 1]]; for (let t = 0; t <= 1; t += .05) { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; if (y < N) streamTiles.add(Math.floor(x) + ',' + Math.floor(y)); } }
   const BRIDGE = [Math.floor(-5.4), 8];
@@ -4226,7 +4227,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const LOTUS = [19, -8, 2.6, 1.7];
   const inLotus = (x, y) => ((x + .5 - LOTUS[0]) / LOTUS[2]) ** 2 + ((y + .5 - LOTUS[1]) / LOTUS[3]) ** 2 < 1;
   for (let x = 15; x < 24; x++) for (let y = -12; y < -4; y++) if (inLotus(x, y)) block.add(x + ',' + y);
-  const MEADOWS = [[0, 36, 16, 39], [-14, 18, -10, 30], [2, -13, 12, -10], [34, -2, 39, 9]];
+  const MEADOWS = [[0, 36, 16, 39], [-5, 18, -2, 30], [2, -13, 12, -10], [34, -2, 39, 9]];
   const inMeadow = (x, y) => MEADOWS.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
   const ROCKS = [[-4, -9], [-13, 6], [13, -5], [26, -12], [22, 36], [-3, 26], [37, 31], [-12, 36]];
   ROCKS.forEach(([x, y]) => block.add(x + ',' + y));
@@ -4239,14 +4240,14 @@ document.addEventListener('DOMContentLoaded', () => {
   for (let y = -2; y <= 36; y += 4) NATURE_TREES.push([Math.round(STREAM[Math.min(STREAM.length - 1, Math.floor((y + 6.5) / 4.6))][0]) + (y % 8 ? 2 : -3), y]);
   [[-2, 14], [-1, 25], [-3, 3], [6, -6], [9, -3], [24, -4], [13, -13], [-13, 14], [-12, 31], [1, 39], [17, 37]].forEach(t => NATURE_TREES.push(t));
   const TREES = [];
-  for (let i = LO; i < N; i += 3) { TREES.push([i, LO], [LO, i], [N - 1, i], [i, N - 1]); }
-  [[38, 23], [9, 5], [17, 6], [7, 9], [19, 8], [7, 17], [18, 17], [9, 20], [16, 21], [2, 8], [2, 17], [24, 7], [24, 18], [10, 3], [17, 1], [4, 25 - 2], [22, 24]].forEach(t => TREES.push(t));
+  for (let i = 0; i < NW; i += 3) { TREES.push([LO + i, LY], [LO, LY + i], [N - 1, LY + i], [LO + i, NY - 1]); }
+  [[26, 15], [31, 15], [36, 15], [26, 19], [31, 19], [36, 19], [42, 25], [21, 26], [9, 5], [17, 6], [7, 9], [19, 8], [7, 17], [18, 17], [9, 20], [16, 21], [2, 8], [2, 17], [24, 7], [24, 18], [10, 3], [17, 1], [4, 25 - 2], [22, 24]].forEach(t => TREES.push(t));
   NATURE_TREES.forEach(t => { if (!inMeadow(t[0], t[1]) && !streamTiles.has(t.join(',')) && !inLotus(t[0], t[1]) && !inHill(t[0], t[1])) TREES.push(t); });
   const BIGTREES = [[9, 9]];
-  const treeOk = ([x, y]) => x >= LO && y >= LO && x < N && y < N && !block.has(x + ',' + y) && !B.some(b => b.door[0] === x && b.door[1] === y) && !(x >= PL0 && x <= PL1 && y >= PL0 && y <= PL1 && !(x === 9 && y === 9));
+  const treeOk = ([x, y]) => x >= LO && y >= LY && x < N && y < NY && !block.has(x + ',' + y) && !B.some(b => b.door[0] === x && b.door[1] === y) && !(x >= PL0 && x <= PL1 && y >= PL0 && y <= PL1 && !(x === 9 && y === 9));
   const TR = TREES.concat(BIGTREES).filter(treeOk);
   TR.forEach(([x, y]) => block.add(x + ',' + y));
-  const free = (x, y) => x >= LO && y >= LO && x < N && y < N && !block.has(x + ',' + y);
+  const free = (x, y) => x >= LO && y >= LY && x < N && y < NY && !block.has(x + ',' + y);
   const findPath = (s, t) => {
     const sk = s.join(','), tk = t.join(',');
     if (!free(t[0], t[1])) return null;
@@ -4265,16 +4266,16 @@ document.addEventListener('DOMContentLoaded', () => {
   B.forEach(b => (findPath(CEN, b.door) || []).forEach(p => road.add(p.join(','))));
   const inPlaza = (x, y) => x >= PL0 && x <= PL1 && y >= PL0 && y <= PL1;
   const ground = $('#vGround'), marks = $('#vMarks');
-  el('polygon', { points: pts([P(LO, N, 0), P(N, N, 0), P(N, N, -26), P(LO, N, -26)]), fill: '#9C7A55' }, ground);
-  el('polygon', { points: pts([P(N, LO, 0), P(N, N, 0), P(N, N, -26), P(N, LO, -26)]), fill: '#B48A62' }, ground);
-  for (let x = LO; x < N; x++) for (let y = LO; y < N; y++) {
+  el('polygon', { points: pts([P(LO, NY, 0), P(N, NY, 0), P(N, NY, -26), P(LO, NY, -26)]), fill: '#9C7A55' }, ground);
+  el('polygon', { points: pts([P(N, LY, 0), P(N, NY, 0), P(N, NY, -26), P(N, LY, -26)]), fill: '#B48A62' }, ground);
+  for (let x = LO; x < N; x++) for (let y = LY; y < NY; y++) {
     const r = road.has(x + ',' + y), pl = inPlaza(x, y);
     const ring = pl && (x === PL0 || x === PL1 || y === PL0 || y === PL1);
     el('polygon', { points: pts([P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)]), fill: ring ? '#D9C39C' : pl ? ((x + y) % 2 ? '#F1E6CF' : '#EBDDC1') : r ? '#EADBBB' : ((x + y) % 2 ? '#BFDCA2' : '#B6D697'), stroke: pl || r ? '#E0D0B0' : 'none', 'stroke-width': 1 }, ground);
   }
   // 길 가장자리 돌 · 풀밭의 꽃과 풀
   const FLOWER = ['#F2A9BE', '#F6C54E', '#FFFFFF', '#C98BD6', '#F08A5D'];
-  for (let x = LO; x < N; x++) for (let y = LO; y < N; y++) {
+  for (let x = LO; x < N; x++) for (let y = LY; y < NY; y++) {
     const k = x + ',' + y; if (road.has(k) || inPlaza(x, y) || block.has(k)) continue;
     const nearRoad = road.has((x + 1) + ',' + y) || road.has((x - 1) + ',' + y) || road.has(x + ',' + (y + 1)) || road.has(x + ',' + (y - 1));
     const n = nearRoad ? 3 : rnd() < .35 ? 2 : 0;
@@ -4282,18 +4283,48 @@ document.addEventListener('DOMContentLoaded', () => {
       if (rnd() < .3) { el('path', { d: `M${px - 4} ${py} q4 -9 8 0`, stroke: '#7FAE62', 'stroke-width': 2, fill: 'none' }, marks); continue; }
       el('circle', { cx: px, cy: py - 2, r: 3, fill: c }, marks); el('circle', { cx: px + 4, cy: py, r: 2.4, fill: c }, marks); el('circle', { cx: px + .5, cy: py - 1.5, r: 1.1, fill: '#E0A33A' }, marks); }
   }
-  if (WINTER) for (let i = 0; i < 160; i++) { const x = rnd() * N, y = rnd() * N; if (inPlaza(Math.floor(x), Math.floor(y)) || road.has(Math.floor(x) + ',' + Math.floor(y))) continue; const [px, py] = P(x, y); el('ellipse', { cx: px, cy: py, rx: 14 + rnd() * 18, ry: 6 + rnd() * 7, fill: '#F7FAFC', opacity: .75 }, marks); }
+  if (WINTER) for (let i = 0; i < 160; i++) { const x = LO + rnd() * NW, y = LY + rnd() * NW; if (inPlaza(Math.floor(x), Math.floor(y)) || road.has(Math.floor(x) + ',' + Math.floor(y))) continue; const [px, py] = P(x, y); el('ellipse', { cx: px, cy: py, rx: 14 + rnd() * 18, ry: 6 + rnd() * 7, fill: '#F7FAFC', opacity: .75 }, marks); }
   // 모두 대학교 캠퍼스 바닥 (울타리 안)
-  el('polygon', { points: pts([P(CAMPUS.x0 + .5, CAMPUS.notch[1] + .5), P(CAMPUS.notch[0] + 1, CAMPUS.notch[1] + .5), P(CAMPUS.notch[0] + 1, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y1 + .5), P(CAMPUS.x0 + .5, CAMPUS.y1 + .5)]), fill: '#EFE6F2', opacity: .5 }, marks);
-  { const c = P(36.6, 21.4); el('ellipse', { cx: c[0], cy: c[1], rx: 92, ry: 44, fill: '#BFE0A2', opacity: .85 }, marks); el('ellipse', { cx: c[0], cy: c[1], rx: 70, ry: 32, fill: '#CDE8B2', opacity: .9 }, marks);
-    const m = [P(36.2, 20.6), P(37.4, 20.6), P(37.4, 21.6), P(36.2, 21.6)]; el('polygon', { points: pts(m), fill: '#F7E3E3', stroke: '#E58BA6', 'stroke-width': 2 }, marks);
-    for (let k = 1; k < 4; k++) { const a = P(36.2 + k * .3, 20.6), b = P(36.2 + k * .3, 21.6), c2 = P(36.2, 20.6 + k * .25), d2 = P(37.4, 20.6 + k * .25); el('path', { d: `M${a[0]} ${a[1]} L${b[0]} ${b[1]} M${c2[0]} ${c2[1]} L${d2[0]} ${d2[1]}`, stroke: '#E58BA6', 'stroke-width': 1.5, opacity: .7 }, marks); }
-    const bk = P(36.9, 21.0); el('rect', { x: bk[0] - 9, y: bk[1] - 10, width: 18, height: 10, rx: 3, fill: '#C99A5C' }, marks); el('path', { d: `M${bk[0] - 7} ${bk[1] - 10} q7 -10 14 0`, stroke: '#8C6243', 'stroke-width': 2, fill: 'none' }, marks); }
+  el('polygon', { points: pts([P(CAMPUS.x0 + .5, CAMPUS.notch[1] + .5), P(CAMPUS.notch[0] + 1, CAMPUS.notch[1] + .5), P(CAMPUS.notch[0] + 1, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y1 + .5), P(CAMPUS.x0 + .5, CAMPUS.y1 + .5)]), fill: '#DCEAF5', opacity: .75 }, marks);
+  { const c = P(32, 26.3); el('ellipse', { cx: c[0], cy: c[1], rx: 330, ry: 70, fill: '#BFE0A2', opacity: .9 }, marks); el('ellipse', { cx: c[0], cy: c[1], rx: 273, ry: 56, fill: '#CDE8B2', opacity: .95 }, marks);
+ }
   // 새 동네: 꽃밭 앞 화단, 시장 앞 과일 상자
   [[26, 7], [27, 7], [31, 7], [32, 7], [26, 8], [32, 8], [26, 4], [26, 5]].forEach(([x, y]) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; block.add(x + ',' + y); el('polygon', { points: pts([P(x + .08, y + .08), P(x + .92, y + .08), P(x + .92, y + .92), P(x + .08, y + .92)]), fill: '#8A6544' }, marks);
     for (let i = 0; i < 6; i++) { const [px, py] = P(x + .2 + (i % 3) * .3, y + .25 + Math.floor(i / 3) * .45); el('path', { d: `M${px} ${py} v-8`, stroke: '#6FA05A', 'stroke-width': 2 }, marks); el('circle', { cx: px, cy: py - 10, r: 4.5, fill: FLOWER[(i + x) % 5] }, marks); } });
   [[4, 31], [10, 31], [4, 30], [10, 30]].forEach(([x, y], k) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; block.add(x + ',' + y); const [px, py] = P(x + .5, y + .5); el('rect', { x: px - 18, y: py - 16, width: 36, height: 18, rx: 3, fill: '#B88A56', stroke: '#7A5232' }, marks);
     ['#D83A2E', '#F08A24', '#F2D23A', '#6A3A8A'].forEach((c, i) => el('circle', { cx: px - 12 + i * 8, cy: py - 18, r: 5, fill: [c, '#E0303A', '#3F7A3A', '#F4A08A'][(i + k) % 4] }, marks)); });
+  // 마을 꽃밭 옆 꽃 정원: 줄마다 다른 꽃 (뒤: 해바라기, 라벤더 / 가운데: 튤립 / 앞: 수국·데이지·코스모스)
+  { const fl = el('g', {}, marks); let par = fl;
+    const stem = (x, y, h, c = '#4E8C3A') => el('path', { d: `M${x} ${y} q1 ${-h / 2} 0 ${-h}`, stroke: c, 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, par);
+    const leaf = (x, y, s) => el('ellipse', { cx: x + s * 4, cy: y, rx: 4.2, ry: 1.9, fill: '#5E9F45', transform: `rotate(${s * -30} ${x + s * 4} ${y})` }, par);
+    const petals = (x, y, n, r, pr, c, rot = 0) => { for (let i = 0; i < n; i++) { const a = rot + i / n * Math.PI * 2; el('ellipse', { cx: x + Math.cos(a) * r, cy: y + Math.sin(a) * r * .8, rx: pr, ry: pr * .62, fill: c, transform: `rotate(${a * 180 / Math.PI} ${x + Math.cos(a) * r} ${y + Math.sin(a) * r * .8})` }, par); } };
+    const F = {
+      sun(x, y) { stem(x, y, 26); leaf(x, y - 10, 1); leaf(x, y - 15, -1); petals(x, y - 27, 12, 5, 3.6, '#F7C531'); petals(x, y - 27, 12, 4.2, 2.6, '#FBD957', .26); el('circle', { cx: x, cy: y - 27, r: 3.8, fill: '#7A4A22' }, par); el('circle', { cx: x - 1, cy: y - 28, r: 1.3, fill: '#9C6A3A' }, par); },
+      lav(x, y) { for (const o of [-3, 0, 3]) { stem(x + o, y, 16, '#6E9A58'); for (let k = 0; k < 5; k++) el('ellipse', { cx: x + o + o * .15 * k, cy: y - 10 - k * 2.4, rx: 1.9, ry: 1.5, fill: k % 2 ? '#A88BD8' : '#8E6FC8' }, par); } },
+      tul(x, y, c) { stem(x, y, 13); leaf(x, y - 3, 1); leaf(x, y - 5, -1); el('path', { d: `M${x - 4.2} ${y - 17} q0 6 4.2 6.6 q4.2 -.6 4.2 -6.6 l-1.6 1.8 l-1.3 -2.6 l-1.3 2.4 l-1.3 -2.4 l-1.3 2.6 z`, fill: c }, par); el('path', { d: `M${x - 1.5} ${y - 15} q.8 3 2.6 3.4`, stroke: 'rgba(255,255,255,.55)', 'stroke-width': 1, fill: 'none' }, par); },
+      hyd(x, y, c1, c2) { el('ellipse', { cx: x, cy: y - 4, rx: 8, ry: 4.5, fill: '#4F8F3E' }, par); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28; el('circle', { cx: x + Math.cos(a) * 4, cy: y - 10 + Math.sin(a) * 2.8, r: 2.6, fill: k % 2 ? c1 : c2 }, par); } el('circle', { cx: x, cy: y - 11, r: 3, fill: c1 }, par); },
+      dai(x, y) { stem(x, y, 9); petals(x, y - 10, 8, 2.8, 2.2, '#FFFFFF'); el('circle', { cx: x, cy: y - 10, r: 1.7, fill: '#F2B82E' }, par); },
+      cos(x, y, c) { stem(x, y, 14, '#6AA44E'); petals(x, y - 15, 8, 3, 2.4, c); el('circle', { cx: x, cy: y - 15, r: 1.4, fill: '#F6D04D' }, par); }
+    };
+    const TUL = ['#E8433A', '#F58FB0', '#F7CF3B', '#FFFFFF', '#B46AD0', '#F38A3C'];
+    // 화단 틀: 줄(y)마다 긴 나무 화단 한 개
+    for (let y = 2; y <= 6; y++) { const a = P(32.08, y + .12), b = P(35.92, y + .12), c = P(35.92, y + .88), d = P(32.08, y + .88);
+      el('polygon', { points: pts([a, b, c, d].map(p => [p[0], p[1] + 2])), fill: '#8A5E3C' }, fl);
+      el('polygon', { points: pts([c, d, [d[0], d[1] + 5], [c[0], c[1] + 5]].map(p => [p[0], p[1] + 2])), fill: '#6F4A2E' }, fl);
+      el('polygon', { points: pts([P(32.2, y + .22), P(35.8, y + .22), P(35.8, y + .78), P(32.2, y + .78)]), fill: '#7A5638' }, fl);
+      for (let i = 0; i < 4; i++) { const s = P(32.4 + i * .95, y + .3), e = P(32.4 + i * .95 + .5, y + .3); el('path', { d: `M${s[0]} ${s[1]} L${e[0]} ${e[1]}`, stroke: '#664429', 'stroke-width': 1.2 }, fl); } }
+    // 꽃 심기: 뒤에서 앞으로
+    for (let y = 2; y <= 6; y++) for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) { const [px, py] = P(32.4 + i * .72 + (j ? .34 : 0), y + .38 + j * .3); const q = i + j * 3 + y;
+      par = el('g', { transform: `translate(${px} ${py}) scale(${y === 2 ? 1.5 : 1.75})` }, fl); const x0 = 0, y0 = 0;
+      if (y === 2) F.sun(x0, y0); else if (y === 3) F.lav(x0, y0); else if (y === 4 || y === 5) F.tul(x0, y0, TUL[(i + j * 2 + y) % TUL.length]);
+      else if (j === 0) { i % 3 === 0 ? F.hyd(x0, y0, '#8DB3E8', '#B7A6E6') : i % 3 === 1 ? F.hyd(x0, y0, '#F4A9C6', '#F7C8DA') : F.dai(x0, y0); }
+      else F[q % 2 ? 'cos' : 'dai'](x0, y0, ['#F49AC1', '#E05C8E', '#FFFFFF'][q % 3]); }
+    par = fl;
+    // 물뿌리개와 디딤돌
+    { const [wx, wy] = P(36.4, 5.6); el('ellipse', { cx: wx, cy: wy + 3, rx: 9, ry: 3, fill: 'rgba(40,60,30,.18)' }, fl); el('rect', { x: wx - 6, y: wy - 9, width: 12, height: 11, rx: 3, fill: '#5BA3C9' }, fl); el('path', { d: `M${wx + 5} ${wy - 6} l9 -6`, stroke: '#5BA3C9', 'stroke-width': 3, 'stroke-linecap': 'round' }, fl); el('path', { d: `M${wx - 4} ${wy - 9} q4 -7 8 0`, stroke: '#3F7FA3', 'stroke-width': 2, fill: 'none' }, fl); }
+    [[31.5, 3.4], [31.5, 4.6], [31.5, 5.8]].forEach(([x, y]) => { const [sx, sy] = P(x, y); el('ellipse', { cx: sx, cy: sy, rx: 9, ry: 4.5, fill: '#D8D2C4', stroke: '#BDB5A4' }, fl); });
+  }
+
   // 마음 쉼터 앞 꽃밭, 우리 동네 방 앞 장독대 자리
   [[3, 6], [4, 6], [6, 4], [6, 5]].forEach(([x, y]) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; el('polygon', { points: pts([P(x + .1, y + .1), P(x + .9, y + .1), P(x + .9, y + .9), P(x + .1, y + .9)]), fill: '#9C7A55', opacity: .55 }, marks);
     for (let i = 0; i < 6; i++) { const [px, py] = P(x + .2 + (i % 3) * .3, y + .25 + Math.floor(i / 3) * .45); el('circle', { cx: px, cy: py - 4, r: 4, fill: FLOWER[i % 5] }, marks); } });
@@ -4314,7 +4345,7 @@ document.addEventListener('DOMContentLoaded', () => {
       el('path', { d: `M${px - sz} ${py} L${px} ${py - sz * 2.6} L${px + sz} ${py} Z`, fill: rn() < .5 ? '#4F8A4A' : '#5E9A52' }, marks); }
     const [tx, ty] = [hx, hy - 96]; el('path', { d: `M${tx - 10} ${ty + 6} q10 -14 20 0`, fill: '#C9B48A' }, marks);
   }
-  { // 개울
+  if (0) { // 개울
     const S = STREAM.map(([x, y]) => P(x, Math.min(y, N + .2)));
     let d = `M${S[0][0]} ${S[0][1]}`; for (let i = 1; i < S.length - 1; i++) { const mx = (S[i][0] + S[i + 1][0]) / 2, my = (S[i][1] + S[i + 1][1]) / 2; d += ` Q${S[i][0]} ${S[i][1]} ${mx} ${my}`; } d += ` L${S[S.length - 1][0]} ${S[S.length - 1][1]}`;
     el('path', { d, stroke: '#9DBE84', 'stroke-width': 40, fill: 'none', 'stroke-linecap': 'round' }, marks);
@@ -4346,7 +4377,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let liveTick = () => {};
   if (!reduce) { const live = $('#vLive'); let q = 7; const rr = () => (q = (q * 9301 + 49297) % 233280) / 233280;
     const G = [], R = [], BF = [], FF = [];
-    for (let i = 0; i < 12; i++) { const seg = Math.floor(rr() * (STREAM.length - 1)), t = rr(), a = STREAM[seg], b = STREAM[seg + 1]; const y = a[1] + (b[1] - a[1]) * t; if (y > N - .6) continue;
+    for (let i = 0; i < 12; i++) { const seg = Math.floor(rr() * (STREAM.length - 1)), t = rr(), a = STREAM[seg], b = STREAM[seg + 1]; const y = a[1] + (b[1] - a[1]) * t; continue;
       const [px, py] = P(a[0] + (b[0] - a[0]) * t + (rr() - .5) * .3, y);
       G.push({ n: el('ellipse', { cx: px, cy: py, rx: 8, ry: 2, fill: '#FFFFFF', opacity: 0 }, live), ph: rr() * 6.3, sp: 1.6 + rr() * .8 }); }
     { const [cx, cy] = P(LOTUS[0], LOTUS[1]); const rx = (LOTUS[2] + LOTUS[3]) * TW / 2 * .92;
@@ -4354,7 +4385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         el('ellipse', { cx: 0, cy: 0, rx: 26, ry: 13, fill: 'none', stroke: '#E9F6FB', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke' }, g);
         R.push({ g, x: cx + ox * rx, y: cy + oy * rx * .5, d }); }); }
     const bfc = ['#FFF6C9', '#FFFFFF', '#FFD9A8', '#F9E27A'];
-    MEADOWS.forEach(([a, b, c, d], mi) => { for (let j = 0; j < 2; j++) { const x = a + (c - a) * (.25 + rr() * .5), y = b + (d - b) * (.25 + rr() * .5); if (y > N - 1) continue; const [px, py] = P(x, y);
+    MEADOWS.forEach(([a, b, c, d], mi) => { for (let j = 0; j < 2; j++) { const x = a + (c - a) * (.25 + rr() * .5), y = b + (d - b) * (.25 + rr() * .5); if (y > NY - 1) continue; const [px, py] = P(x, y);
       const o = el('g', {}, live), w = el('g', {}, o); const col = bfc[(mi * 2 + j) % 4];
       [-6, 6].forEach(cx => { el('ellipse', { cx, cy: -3, rx: 6.6, ry: 5, fill: col, stroke: 'rgba(120,90,40,.5)', 'stroke-width': .9 }, w); el('ellipse', { cx: cx * .8, cy: 3, rx: 4.2, ry: 3.2, fill: col, stroke: 'rgba(120,90,40,.5)', 'stroke-width': .9 }, w); });
       el('ellipse', { cx: 0, cy: 0, rx: 1.5, ry: 5, fill: '#6B5536' }, o);
@@ -4569,8 +4600,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const sg = el('g', { transform: `translate(${mid[0]} ${mid[1]})`, class: 'vsign' }, g);
     b.sign = sg;
     const tw = b.name.length * 17 + 26;
-    el('rect', { x: -tw / 2, y: -20, width: tw, height: 32, rx: 9, fill: '#fff', stroke: b.key, 'stroke-width': 2.5 }, sg);
-    const t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: b.key }, sg); t.textContent = b.name;
+    const UVs = b.uv; const tw2 = UVs ? tw + 22 : tw;
+    el('rect', { x: -tw2 / 2, y: -20, width: tw2, height: 32, rx: 9, fill: UVs ? '#1F3A5A' : '#fff', stroke: UVs ? '#F6D36A' : b.key, 'stroke-width': 2.5 }, sg);
+    const t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: UVs ? '#FFF7E0' : b.key }, sg); t.textContent = (UVs ? '🎓 ' : '') + b.name;
     if (b.live) { const lv = el('g', { transform: `translate(${tw / 2 - 4} -26)` }, sg); el('rect', { x: -38, y: -8, width: 46, height: 20, rx: 10, fill: '#C4502A' }, lv); const lt = el('text', { x: -15, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, lv); lt.textContent = '방송 중'; }
     b.badge = el('g', { transform: `translate(${-tw / 2 + 4} -26)`, visibility: 'hidden' }, sg);
     el('rect', { x: -8, y: -8, width: 58, height: 20, rx: 10, fill: '#1E7B4F' }, b.badge);
@@ -4599,14 +4631,14 @@ document.addEventListener('DOMContentLoaded', () => {
       addThing(g, x + y + .5); }); }
   // 정문: 광장 쪽 큰 아치
   { const g = el('g', {}, obj); const pA = P(CAMPUS.x0 + .5, CAMPUS.gate[0] - .1), pB = P(CAMPUS.x0 + .5, CAMPUS.gate[1] + 1.1);
-    [pA, pB].forEach(p => { el('rect', { x: p[0] - 9, y: p[1] - 96, width: 18, height: 96, rx: 5, fill: '#FFFFFF', stroke: '#C9BCD8', 'stroke-width': 2 }, g); el('circle', { cx: p[0], cy: p[1] - 100, r: 10, fill: '#F6D36A', stroke: '#E0A33A', 'stroke-width': 2 }, g);
+    [pA, pB].forEach(p => { el('rect', { x: p[0] - 11, y: p[1] - 120, width: 22, height: 120, rx: 5, fill: '#FFFFFF', stroke: '#1F3A5A', 'stroke-width': 3 }, g); el('circle', { cx: p[0], cy: p[1] - 124, r: 12, fill: '#F6D36A', stroke: '#E0A33A', 'stroke-width': 2 }, g);
       for (let k = 0; k < 5; k++) el('circle', { cx: p[0] + (k % 2 ? 8 : -8), cy: p[1] - 18 - k * 16, r: 5, fill: ['#F2A9BE', '#F08A5D', '#C98BD6', '#F6C54E', '#F2A9BE'][k] }, g); });
     const mx = (pA[0] + pB[0]) / 2, my = (pA[1] + pB[1]) / 2;
     el('path', { d: `M${pA[0]} ${pA[1] - 86} L${pB[0]} ${pB[1] - 86}`, stroke: '#1F3A5A', 'stroke-width': 12, 'stroke-linecap': 'round' }, g);
     el('path', { d: `M${pA[0]} ${pA[1] - 72} L${pB[0]} ${pB[1] - 72}`, stroke: '#F6D36A', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
     for (let k = 1; k < 6; k++) { const t2 = k / 6, x = pA[0] + (pB[0] - pA[0]) * t2, y = pA[1] + (pB[1] - pA[1]) * t2 - 66; el('path', { d: `M${x - 5} ${y} l5 9 l5 -9z`, fill: ['#F2A9BE', '#9BC9F0', '#F6D36A', '#B9E0A5', '#D7B8F0'][k % 5] }, g); }
-    el('rect', { x: mx - 76, y: my - 124, width: 152, height: 34, rx: 17, fill: '#1F3A5A', stroke: '#F6D36A', 'stroke-width': 3 }, g);
-    const t = el('text', { x: mx, y: my - 101, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#FFF7E0' }, g); t.textContent = '🎓 모두 대학교';
+    el('rect', { x: mx - 120, y: my - 160, width: 240, height: 50, rx: 25, fill: '#1F3A5A', stroke: '#F6D36A', 'stroke-width': 4 }, g);
+    const t = el('text', { x: mx, y: my - 126, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 900, fill: '#FFF7E0' }, g); t.textContent = '🎓 모두 대학교';
     addThing(g, CAMPUS.x0 + CAMPUS.gate[1] + 1.2); }
   // 시계탑
   { const g = el('g', {}, obj); const [x, y] = CLOCK; box(g, x + .15, y + .15, .7, .7, 0, 8, '#D9CFC2', '#BFB3A4', '#A99C8C'); box(g, x + .25, y + .25, .5, .5, 8, 96, '#F3EDE4', '#E3D9CB', '#D2C6B5');
@@ -4909,7 +4941,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── 카메라 ──
   const svg = $('#vMap'), cam = $('#vCam'), wrap = $('#vWrap');
   // 시간 빛 (땅과 건물 위, 이름표 아래) · 밤 불빛
-  { el('rect', { id: 'vTintR', x: -NW * TW / 2 - 400, y: LO * TH - 400, width: NW * TW + 800, height: NW * TH + 800 }, $('#vTintG'));
+  { el('rect', { id: 'vTintR', x: (LO - NY) * TW / 2 - 400, y: (LO + LY) * TH / 2 - 400, width: NW * TW + 800, height: NW * TH + 800 }, $('#vTintG'));
     const ng = $('#vNight'), defs = el('defs', {}, ng);
     const rg = el('radialGradient', { id: 'vGlow' }, defs); el('stop', { offset: '0', 'stop-color': '#FFF0B8', 'stop-opacity': '1' }, rg); el('stop', { offset: '.4', 'stop-color': '#FFDA7E', 'stop-opacity': '.55' }, rg); el('stop', { offset: '1', 'stop-color': '#FFD77A', 'stop-opacity': '0' }, rg);
     LAMPS.forEach(([x, y]) => { const [cx, cy] = P(x + .5, y + .5);
@@ -4922,7 +4954,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tod = () => { const h = new Date().getHours(); return h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'evening' : 'night'; };
   const setTod = () => { if (wrap.dataset.tod !== tod()) wrap.dataset.tod = tod(); };
   setTod(); setInterval(setTod, 60000);
-  const WORLD = { x: -NW * TW / 2 - 24, y: LO * TH - 120, w: NW * TW + 48, h: NW * TH + 150 };
+  const WORLD = { x: (LO - NY) * TW / 2 - 24, y: (LO + LY) * TH / 2 - 120, w: NW * TW + 48, h: NW * TH + 150 };
   let fit = false, uz = 1, manual = null, dragging = false, cx = 0, cy = 0, k = 1, lastLabK = 0;
   const clampV = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
   // 화면 크기는 바뀔 때만 다시 재요 (매 프레임 레이아웃 계산을 막아요)
@@ -5025,7 +5057,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.closest('[data-stand]')) { if (guide.busy) guide.stop(true); const at = Math.round(I.gx) === STAND_FRONT[0] && Math.round(I.gy) === STAND_FRONT[1]; if (at) dq.open(); else { walkMe(STAND_FRONT, STAND_OBJ); tut.tapped(); } return; }
     const bg = e.target.closest('[data-b]'); if (bg) { if (guide.busy) guide.stop(true); const b = B.find(x => x.id === bg.dataset.b); const at = Math.round(I.gx) === b.door[0] && Math.round(I.gy) === b.door[1]; if (at) showEnter(b); else walkMe(b.door, b); tut.tapped(); return; }
     if (e.target.closest('[data-board]')) { const pg = progNow(); week.open(); return; }
-    const g = toGrid(e.clientX, e.clientY); if (guide.busy) guide.stop(true); walkMe(near(Math.min(N - 1, Math.max(LO, g[0])), Math.min(N - 1, Math.max(LO, g[1])))); tut.tapped();
+    const g = toGrid(e.clientX, e.clientY); if (guide.busy) guide.stop(true); walkMe(near(Math.min(N - 1, Math.max(LO, g[0])), Math.min(NY - 1, Math.max(LY, g[1])))); tut.tapped();
   });
   svg.addEventListener('keydown', e => { const bg = e.target.closest('[data-b]'); if (bg && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const b = B.find(x => x.id === bg.dataset.b); walkMe(b.door, b); } });
   $('#vGoIn').addEventListener('click', () => enter($('#vGoIn').dataset.b));
@@ -5344,11 +5376,11 @@ document.addEventListener('DOMContentLoaded', () => {
     ((change && change.peers) || []).forEach(pr => {
       if (!pr || pr.isMe || pr.kind !== 'viewer') return;
       const s = pr.presence; const key = typeof pr.peer === 'string' ? pr.peer : '';
-      if (!key || !s || s.v !== 1 || !okInt(s.look, 0, PICKABLE - 1) || !(okInt(s.nick, 0, NICKS.length - 1) || (s.nick === -1 && nickOk(s.nn))) || !okInt(s.tx, LO, N - 1) || !okInt(s.ty, LO, N - 1)) return;
+      if (!key || !s || s.v !== 1 || !okInt(s.look, 0, PICKABLE - 1) || !(okInt(s.nick, 0, NICKS.length - 1) || (s.nick === -1 && nickOk(s.nn))) || !okInt(s.tx, LO, N - 1) || !okInt(s.ty, LY, NY - 1)) return;
       seen.add(key);
       let p = peers.get(key);
       const pn = s.nick === -1 ? cleanNick(s.nn) : NICKS[s.nick];
-      if (!p) { p = mk('peer', s.look, pn); p.gx = okInt(s.fx, LO, N - 1) ? s.fx : s.tx; p.gy = okInt(s.fy, LO, N - 1) ? s.fy : s.ty; p.speed = 2.3; peers.set(key, p); }
+      if (!p) { p = mk('peer', s.look, pn); p.gx = okInt(s.fx, LO, N - 1) ? s.fx : s.tx; p.gy = okInt(s.fy, LY, NY - 1) ? s.fy : s.ty; p.speed = 2.3; peers.set(key, p); }
       else if (p.look !== s.look || p.nick !== pn) { p.look = s.look; p.nick = pn; p.g.innerHTML = ''; p.r = person(p.g, s.look); p.lab = label(p.g, p.nick, 'peer'); p.bubble = null; lastLabK = 0; }
       const last = p.path.length ? p.path[p.path.length - 1] : [Math.round(p.gx), Math.round(p.gy)];
       if (last[0] !== s.tx || last[1] !== s.ty) p.path = findPath([Math.round(p.gx), Math.round(p.gy)], [s.tx, s.ty]) || [];
@@ -5395,7 +5427,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221222854' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221230437' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5412,7 +5444,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bakeAll = async () => { cacheClean();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     // 땅·꽃·눈 (가장 많음)
-    const gw = { x: -NW * TW / 2 - 4, y: LO * TH - 4, w: NW * TW + 8, h: NW * TH + 34 };
+    const gw = { x: (LO - NY) * TW / 2 - 4, y: (LO + LY) * TH / 2 - 4, w: NW * TW + 8, h: NW * TH + 34 };
     // 땅이 넓어져도 선명하게: 예전과 같은 밀도로, 가로 두 장으로 나눠 그려요 (한 장 4096px 넘지 않게)
     const gScale = Math.min(1.6 * dpr / 1.4, 1.55);
     const gCols = Math.max(1, Math.ceil(gw.w * gScale / 4000));
@@ -5504,7 +5536,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221222854';
+  const VER = '20261221230437';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
