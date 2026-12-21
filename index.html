@@ -1227,23 +1227,36 @@
   .libnt.lock{cursor:default;background:#F4F1EB}
   .libnt.lock small,.libnt.lock b{opacity:.45}
   .libnt.lock em{color:#7A7F87}
-  .libnh small{font-size:calc(15px*var(--s));font-weight:800;color:#8A5A2E}
-  .libnh h1{margin:4px 0 6px;font-size:calc(30px*var(--s));line-height:1.3}
-  .libone p{margin:0!important;font-size:calc(20px*var(--s));font-weight:800;color:#2E5A50}
-  .libnsec{margin-top:26px}
-  .libnsec h2{margin:0 0 10px;font-size:calc(23px*var(--s));border-top:3px solid #C9B89C;padding-top:14px}
-  .libkeys{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:12px}
-  .libkeys li{padding-left:4px}
-  .libkeys small{display:block;font-size:calc(14px*var(--s));font-weight:800;color:#8A5A2E}
-  .libq{background:#fff;border:2px solid #E6DED0;border-radius:14px;padding:12px 16px;margin-bottom:10px}
-  .libq p{margin:0 0 6px!important}
+  .libnh{display:flex;align-items:center;gap:14px;background:var(--nc);color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:16px}
+  .libnh .e{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:32px}
+  .libnh small{font-size:calc(15px*var(--s));font-weight:800;opacity:.85}
+  .libnh h1{margin:2px 0 0;font-size:calc(28px*var(--s));line-height:1.3;color:#fff}
+  .libcore{position:relative;background:#fff;border:2px solid #E6DED0;border-radius:18px;padding:18px 20px 18px 24px;margin:0 0 6px;overflow:hidden}
+  .libcore::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:#9BBFB2}
+  .libcore small{font-size:calc(15px*var(--s));font-weight:800;color:#2E5A50}
+  .libcore p{margin:6px 0 0!important;font-size:calc(21px*var(--s));font-weight:800;line-height:1.7;color:#22302C}
+  .libnsec{margin-top:28px}
+  .libnsec h2{margin:0 0 12px;font-size:calc(22px*var(--s));color:#5A4636;display:flex;align-items:center;gap:10px}
+  .libnsec h2::after{content:'';flex:1;height:2px;background:#E1D6C4}
+  .libflow{list-style:none;margin:0;padding:0;position:relative}
+  .libflow::before{content:'';position:absolute;left:19px;top:20px;bottom:20px;width:3px;background:#E1D6C4;border-radius:2px}
+  .libflow li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 14px}
+  .libflow i{flex:0 0 auto;position:relative;z-index:1;width:40px;height:40px;border-radius:50%;background:#2E5A50;color:#fff;font-style:normal;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;border:3px solid #FBF8F2}
+  .libflow div{flex:1;background:#fff;border:2px solid #E6DED0;border-radius:14px;padding:10px 14px}
+  .libflow b{display:block;font-size:calc(15px*var(--s));color:#8A5A2E}
+  .libflow p{margin:2px 0 0!important}
+  .libq{background:#fff;border:2px solid #E6DED0;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .libq p{margin:0 0 8px!important}
   .libq .q{font-weight:800}
-  .libq .a b{color:#2E5A50;margin-right:6px}
-  .libq .e{color:#5A5248;font-size:calc(17px*var(--s))}
-  .libaq{font-weight:800}
-  .libans{background:#fff;border:2px dashed #C9B89C;border-radius:14px;padding:12px 16px}
-  .libans small{font-size:calc(14px*var(--s));font-weight:800;color:#8A5A2E}
-  .libans p{margin:4px 0 0!important;white-space:pre-wrap}
+  .libq .a{display:flex;align-items:flex-start;gap:8px;background:#EEF5F1;border-radius:10px;padding:8px 12px;font-weight:800;color:#2E5A50}
+  .libq .a span{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#2E5A50;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+  .libq .e{margin:0!important;color:#5A5248;font-size:calc(17px*var(--s))}
+  .libthinkq{background:#FFF8EC;border:2px solid #F0DDB8;border-radius:14px;padding:14px 18px}
+  .libthinkq p{margin:0!important;font-weight:800}
+  .libthinkq small{display:block;margin-top:8px;font-size:calc(16px*var(--s));color:#6A5A44;line-height:1.7}
+  .libnext{margin-top:24px;background:#F3EEE5;border-radius:14px;padding:12px 16px}
+  .libnext small{font-size:calc(14px*var(--s));font-weight:800;color:#8A5A2E}
+  .libnext p{margin:2px 0 0!important;font-size:calc(17px*var(--s));color:#5A5248}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -5329,7 +5342,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261221124751' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261221130147' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5438,7 +5451,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261221124751';
+  const VER = '20261221130147';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6764,16 +6777,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const BIOSUB = ['생명이란 무엇인가'];
   const noteData = (base, w) => base === 0 && w === 1 ? window.__LEC_W1 : window['LEC_W' + (base + w)];
   const noteSub = (base, w, D) => (D && D.sub) || (base === 0 && w === 1 ? BIOSUB[0] : '');
-  const noteHTML = (c, base, w, D, key) => {
+  const NOTE_COL = { bio: '#2E6A7A', astro: '#2B4A7A', phil: '#8A5A2E', hist: '#7A4A3A', econ: '#5A4A8A', anth: '#6A5A2E', arth: '#3A3540', mus: '#7A3A5A' };
+  const noteHTML = (c, base, w, D) => {
     const SC = D.SC || [], end = SC.find(x => x.k === 'end') || {}, ask = SC.find(x => x.k === 'ask'), quiz = SC.find(x => x.k === 'quiz');
     const keys = SC.filter(x => x.key && x.key !== end.sum).map(x => [x.t, x.key]);
-    let ans = ''; try { ans = LS.getItem(key + w + '-ans') || ''; } catch (_) {}
-    let h = `<header class="libnh"><small>${esc(c[2])} · ${w}주차 강의 노트</small><h1>${esc(noteSub(base, w, D))}</h1></header>`;
-    if (end.sum) h += `<section class="libbox libone"><h3>오늘의 한 줄</h3><p>${esc(end.sum)}</p></section>`;
-    if (keys.length) h += `<section class="libnsec"><h2>강의에서 정리한 내용</h2><ol class="libkeys">${keys.map(([t, k]) => `<li><small>${esc(t)}</small><span>${esc(k)}</span></li>`).join('')}</ol></section>`;
-    if (quiz && quiz.qs) h += `<section class="libnsec"><h2>퀴즈 다시 보기</h2>${quiz.qs.map((q, i) => `<div class="libq"><p class="q">${i + 1}. ${esc(q.q)}</p><p class="a"><b>정답</b> ${esc(q.o[q.a])}</p>${q.e ? `<p class="e">${esc(q.e)}</p>` : ''}</div>`).join('')}</section>`;
-    if (ask) h += `<section class="libnsec"><h2>생각 질문</h2><p class="libaq">${esc(ask.q)}</p><div class="libans"><small>내가 남긴 답</small><p>${ans ? esc(ans) : '아직 적지 않으셨어요. 강의를 다시 들으며 적어 보실 수 있어요.'}</p></div></section>`;
-    if (end.next) h += `<p class="libnote">${esc(end.next)}</p>`;
+    let h = `<header class="libnh" style="--nc:${NOTE_COL[c[0]] || '#2E5A50'}"><span class="e">${c[1]}</span><div><small>${esc(c[2])} · ${w}주차</small><h1>${esc(noteSub(base, w, D))}</h1></div></header>`;
+    if (end.sum) h += `<section class="libcore"><small>이 강의의 핵심</small><p>${esc(end.sum)}</p></section>`;
+    if (keys.length) h += `<section class="libnsec"><h2>강의 흐름 되짚기</h2><ol class="libflow">${keys.map(([t, k], i) => `<li><i>${i + 1}</i><div><b>${esc(t)}</b><p>${esc(k)}</p></div></li>`).join('')}</ol></section>`;
+    if (quiz && quiz.qs) h += `<section class="libnsec"><h2>확인 문제</h2>${quiz.qs.map(q => `<div class="libq"><p class="q">${esc(q.q)}</p><p class="a"><span>✓</span>${esc(q.o[q.a])}</p>${q.e ? `<p class="e">${esc(q.e)}</p>` : ''}</div>`).join('')}</section>`;
+    if (ask) h += `<section class="libnsec"><h2>생각해 볼 거리</h2><div class="libthinkq"><p>${esc(ask.q)}</p></div></section>`;
+    if (end.next) h += `<section class="libnext">${/다음 시간/.test(end.next) ? '<small>다음 강의</small>' : ''}<p>${esc(end.next)}</p></section>`;
     return h + `<footer class="libend"><button type="button" class="r2main" data-libclose="1">📝 노트 목록으로</button></footer>`;
   };
   const noteOpen = id => {
@@ -6782,7 +6795,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let V = document.getElementById('libv');
     if (!V) { V = document.createElement('div'); V.id = 'libv'; V.className = 'libv'; document.body.appendChild(V);
       V.addEventListener('click', e => { if (e.target.closest('[data-libclose]')) libClose(); }); }
-    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-libclose="1">← 노트 목록</button><b>${esc(c[2])} · ${w}주차</b></div><div class="libv-sc"><div class="libv-pg">${noteHTML(c, c[3], w, D, c[4])}</div></div>`;
+    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-libclose="1">← 노트 목록</button><b>${esc(c[2])} · ${w}주차</b></div><div class="libv-sc"><div class="libv-pg">${noteHTML(c, c[3], w, D)}</div></div>`;
     V.classList.add('on'); document.documentElement.classList.add('libopen'); V.querySelector('.libv-sc').scrollTop = 0;
   };
   const drawUV = id => {
