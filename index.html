@@ -4647,8 +4647,11 @@ document.addEventListener('DOMContentLoaded', () => {
     el('path', { d: `M${pA[0]} ${pA[1] - 86} L${pB[0]} ${pB[1] - 86}`, stroke: '#1F3A5A', 'stroke-width': 12, 'stroke-linecap': 'round' }, g);
     el('path', { d: `M${pA[0]} ${pA[1] - 72} L${pB[0]} ${pB[1] - 72}`, stroke: '#F6D36A', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
     for (let k = 1; k < 6; k++) { const t2 = k / 6, x = pA[0] + (pB[0] - pA[0]) * t2, y = pA[1] + (pB[1] - pA[1]) * t2 - 66; el('path', { d: `M${x - 5} ${y} l5 9 l5 -9z`, fill: ['#F2A9BE', '#9BC9F0', '#F6D36A', '#B9E0A5', '#D7B8F0'][k % 5] }, g); }
-    el('rect', { x: mx - 120, y: my - 160, width: 240, height: 50, rx: 25, fill: '#1F3A5A', stroke: '#F6D36A', 'stroke-width': 4 }, g);
-    const t = el('text', { x: mx, y: my - 126, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 900, fill: '#FFF7E0' }, g); t.textContent = '🎓 모두 대학교';
+    // 간판은 아치 가로대와 같은 방향으로 비스듬히 붙여요 (예전 크기의 70%)
+    { let ux = pA[0] - pB[0], uy = pA[1] - pB[1]; const L = Math.hypot(ux, uy); ux /= L; uy /= L;
+      const sg = el('g', { transform: `matrix(${ux} ${uy} 0 1 ${mx} ${my})` }, g);
+      el('rect', { x: -84, y: -128, width: 168, height: 35, rx: 17, fill: '#1F3A5A', stroke: '#F6D36A', 'stroke-width': 3 }, sg);
+      const t = el('text', { x: 0, y: -104, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 900, fill: '#FFF7E0' }, sg); t.textContent = '🎓 모두 대학교'; }
     addThing(g, CAMPUS.x0 + CAMPUS.gate[1] + 1.2); }
   // 시계탑
   { const g = el('g', {}, obj); const [x, y] = CLOCK; box(g, x + .15, y + .15, .7, .7, 0, 8, '#D9CFC2', '#BFB3A4', '#A99C8C'); box(g, x + .25, y + .25, .5, .5, 8, 96, '#F3EDE4', '#E3D9CB', '#D2C6B5');
@@ -5437,7 +5440,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222055833' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222062018' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5546,7 +5549,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222055833';
+  const VER = '20261222062018';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
