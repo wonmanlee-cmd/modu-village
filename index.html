@@ -4182,8 +4182,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const XMAS = false;
   // ── 마을 지도 ──
   const N = 50, TW = 64, TH = 32, PL0 = 8, PL1 = 17;
-  // 땅은 마을(광장~대학교) 전체가 한가운데 오도록 x -6~49, y -14~41 칸. 개울은 빼고 그림만 남겨 둬요(if (0)).
-  const LO = -6, LY = -14, NY = 42, NW = N - LO;
+  // 땅은 마을(광장~대학교) 전체가 꽉 차 보이게 x -5~49, y -12~34 칸. 개울은 빼고 그림만 남겨 둬요(if (0)).
+  const LO = -5, LY = -12, NY = 35, NW = ((N - LO) + (NY - LY)) / 2;
   const P = (gx, gy, z = 0) => [(gx - gy) * TW / 2, (gx + gy) * TH / 2 - z];
   const pts = a => a.map(p => p.join(',')).join(' ');
   let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -4228,13 +4228,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const BENCH = [[11, 10, 'x'], [14, 10, 'x'], [10, 12, 'y'], [15, 13, 'y'], [11, 15, 'x'], [14, 15, 'x']];
   // 모두 대학교 안: 시계탑, 잔디밭 벤치, 가로등
   const CLOCK = [31, 26]; block.add(CLOCK.join(','));
-  LAMPS.push([24, 12], [29, 12], [34, 12], [24, 19], [29, 19], [34, 19]);
-  BENCH.push([29, 26, 'y'], [33, 26, 'y'], [36, 26, 'y'], [29, 5, 'y'], [33, 5, 'y'], [36, 5, 'y']);
+  LAMPS.push([20, 32], [30, 33], [40, 32], [24, 12], [29, 12], [34, 12], [24, 19], [29, 19], [34, 19]);
+  BENCH.push([29, 26, 'y'], [33, 26, 'y'], [36, 26, 'y'], [29, 6, 'y'], [37, 6, 'y'], [-1, 20, 'y'], [16, 30, 'x'], [26, 30, 'x'], [34, 31, 'x'], [42, 30, 'x']);
   const FGARD = []; for (let y = -5; y <= -1; y++) for (let x = 32; x <= 35; x++) { FGARD.push([x, y]); block.add(x + ',' + y); }
   LAMPS.forEach(([x, y]) => block.add(x + ',' + y)); BENCH.forEach(([x, y]) => block.add(x + ',' + y));
   // 자연: 뒷산, 개울과 나무다리, 연꽃 연못, 숲, 들꽃 들판 (빈 땅을 채워요 · 걷는 길은 막지 않아요)
   let seedN = 31; const rn = () => { seedN = (seedN * 16807) % 2147483647; return (seedN - 1) / 2147483646; };
-  const HILL = [-3, -10, 3.6];
+  const HILL = [-1, -8, 3.4];
   const inHill = (x, y) => Math.hypot(x + .5 - HILL[0], y + .5 - HILL[1]) < HILL[2];
   const STREAM = [[-60, -60], [-60, -50]]; const STREAM0 = [[-6.5, -6.5], [-5.6, -2], [-6.8, 3], [-5.4, 8], [-7.2, 13], [-6, 18], [-8, 23], [-6.6, 28], [-8.4, 33], [-7.4, 37], [-8.6, 41.2]];
   const streamTiles = new Set();
@@ -4245,7 +4245,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const LOTUS = [19, -8, 2.6, 1.7];
   const inLotus = (x, y) => ((x + .5 - LOTUS[0]) / LOTUS[2]) ** 2 + ((y + .5 - LOTUS[1]) / LOTUS[3]) ** 2 < 1;
   for (let x = 15; x < 24; x++) for (let y = -12; y < -4; y++) if (inLotus(x, y)) block.add(x + ',' + y);
-  const MEADOWS = [[0, 36, 16, 39], [-5, 18, -2, 30], [2, -13, 12, -10], [37, -9, 42, 1]];
+  const MEADOWS = [[1, 29, 13, 32], [-4, 18, -2, 27], [2, -13, 12, -10], [37, -9, 42, 1]];
   const inMeadow = (x, y) => MEADOWS.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
   const ROCKS = [[-4, -9], [-13, 6], [13, -5], [26, -12], [22, 36], [-3, 26], [37, 31], [-12, 36]];
   ROCKS.forEach(([x, y]) => block.add(x + ',' + y));
@@ -4343,6 +4343,37 @@ document.addEventListener('DOMContentLoaded', () => {
     { const [wx, wy] = P(36.4, -1.4); el('ellipse', { cx: wx, cy: wy + 3, rx: 9, ry: 3, fill: 'rgba(40,60,30,.18)' }, fl); el('rect', { x: wx - 6, y: wy - 9, width: 12, height: 11, rx: 3, fill: '#5BA3C9' }, fl); el('path', { d: `M${wx + 5} ${wy - 6} l9 -6`, stroke: '#5BA3C9', 'stroke-width': 3, 'stroke-linecap': 'round' }, fl); el('path', { d: `M${wx - 4} ${wy - 9} q4 -7 8 0`, stroke: '#3F7FA3', 'stroke-width': 2, fill: 'none' }, fl); }
     [[31.5, -3.6], [31.5, -2.4], [31.5, -1.2]].forEach(([x, y]) => { const [sx, sy] = P(x, y); el('ellipse', { cx: sx, cy: sy, rx: 9, ry: 4.5, fill: '#D8D2C4', stroke: '#BDB5A4' }, fl); });
   }
+
+  // 대학교 남쪽 울타리 밖 산책로: 흙길과 길가 꽃, 쉬어 가는 벤치
+  { const tg = el('g', {}, marks); const T = [];
+    for (let x = 11; x <= 46; x++) T.push([x, 31 + (x > 20 && x < 30 ? 0 : x >= 30 && x < 38 ? 1 : 0)]);
+    for (let y = 26; y < 31; y++) T.push([11, y]);
+    T.forEach(([x, y]) => { if (block.has(x + ',' + y)) return; el('polygon', { points: pts([P(x + .06, y + .1), P(x + .94, y + .1), P(x + .94, y + .9), P(x + .06, y + .9)]), fill: '#E9DCC0', stroke: '#DDCCAA', 'stroke-width': 1 }, tg); });
+    T.forEach(([x, y], i) => { if (i % 3) return; const [px, py] = P(x + .5, y - .15); for (let k = 0; k < 3; k++) el('circle', { cx: px - 8 + k * 8, cy: py - 2 + (k % 2) * 3, r: 2.6, fill: ['#F49AC1', '#F6D04D', '#FFFFFF'][(i + k) % 3] }, tg); }); }
+  // 마을 텃밭 (시장·공부방 남쪽): 이랑마다 다른 채소, 허수아비 하나
+  { const tb = el('g', {}, marks); const VEG = ['cab', 'let', 'pep', 'rad', 'cab', 'let'];
+    for (let y = 28; y <= 30; y++) for (let x = 2; x <= 9; x++) block.add(x + ',' + y);
+    const [a, b, c, d] = [P(1.9, 27.9), P(10.1, 27.9), P(10.1, 31.1), P(1.9, 31.1)];
+    el('polygon', { points: pts([a, b, c, d]), fill: '#C9A27A', stroke: '#A97F55', 'stroke-width': 2 }, tb);
+    for (let k = 0; k < 6; k++) { const yy = 28.15 + k * .5; const s = P(2.1, yy), e = P(9.9, yy), s2 = P(2.1, yy + .32), e2 = P(9.9, yy + .32);
+      el('polygon', { points: pts([s, e, e2, s2]), fill: '#8E6A45' }, tb);
+      for (let i = 0; i < 13; i++) { const [px, py] = P(2.4 + i * .58, yy + .16); const v = VEG[k];
+        if (v === 'cab') { el('circle', { cx: px, cy: py - 3, r: 5.2, fill: '#7FB561' }, tb); el('circle', { cx: px, cy: py - 3.5, r: 3, fill: '#B5D98F' }, tb); }
+        else if (v === 'let') { for (const o of [-3, 0, 3]) el('ellipse', { cx: px + o, cy: py - 4, rx: 2.4, ry: 4.4, fill: o ? '#5E9F45' : '#8CC46A', transform: `rotate(${o * 9} ${px + o} ${py - 4})` }, tb); }
+        else if (v === 'pep') { el('path', { d: `M${px} ${py} V${py - 10}`, stroke: '#4E8C3A', 'stroke-width': 1.6 }, tb); el('ellipse', { cx: px - 3, cy: py - 8, rx: 3, ry: 1.6, fill: '#5E9F45' }, tb); el('ellipse', { cx: px + 2, cy: py - 5, rx: 1.4, ry: 3.2, fill: i % 2 ? '#D9452F' : '#3F8A3A' }, tb); }
+        else { el('ellipse', { cx: px, cy: py - 2, rx: 2.6, ry: 3, fill: '#F4F0E6', stroke: '#E3D9C6' }, tb); el('path', { d: `M${px} ${py - 4} l-3 -6 M${px} ${py - 4} l3 -6`, stroke: '#5E9F45', 'stroke-width': 2, 'stroke-linecap': 'round' }, tb); } } }
+    // 허수아비
+    { const [sx, sy] = P(10.6, 29.5); el('path', { d: `M${sx} ${sy} V${sy - 46} M${sx - 16} ${sy - 30} H${sx + 16}`, stroke: '#8A5E3C', 'stroke-width': 3, 'stroke-linecap': 'round' }, tb); el('rect', { x: sx - 9, y: sy - 34, width: 18, height: 18, rx: 4, fill: '#5B8FC9' }, tb); el('circle', { cx: sx, cy: sy - 42, r: 7, fill: '#F2D7A6' }, tb); el('path', { d: `M${sx - 12} ${sy - 46} q12 -10 24 0 z`, fill: '#E6B655' }, tb); el('path', { d: `M${sx - 3} ${sy - 41} h1 M${sx + 2} ${sy - 41} h1`, stroke: '#3a2a1a', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, tb); block.add('10,29'); } }
+  // 대학교 북쪽 잔디밭 가운데 작은 분수
+  { const fg = el('g', {}, marks); block.add('32,6'); block.add('33,6'); const [cx, cy] = P(33, 6.5);
+    el('ellipse', { cx, cy: cy + 4, rx: 46, ry: 23, fill: '#D9D2C4' }, fg); el('ellipse', { cx, cy: cy + 1, rx: 40, ry: 20, fill: '#CFC6B5' }, fg); el('ellipse', { cx, cy, rx: 34, ry: 16, fill: '#8CC4E6' }, fg);
+    el('ellipse', { cx: cx - 8, cy: cy - 3, rx: 12, ry: 4, fill: 'rgba(255,255,255,.55)' }, fg);
+    el('rect', { x: cx - 4, y: cy - 22, width: 8, height: 22, rx: 3, fill: '#E9E3D6' }, fg); el('ellipse', { cx, cy: cy - 22, rx: 12, ry: 5, fill: '#E9E3D6' }, fg);
+    el('path', { d: `M${cx} ${cy - 24} q-10 -14 -18 6 M${cx} ${cy - 24} q10 -14 18 6 M${cx} ${cy - 24} v-12`, stroke: '#BFE3F7', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, fg); }
+  // 마을 서쪽 쉼터: 꽃나무 아래 벤치 둘
+  { const wg = el('g', {}, marks); [[-1, 19], [-1, 21]].forEach(([x, y]) => block.add(x + ',' + y));
+    [[-1.5, 18.6], [-1.5, 21.4]].forEach(([x, y]) => { const [px, py] = P(x, y); el('ellipse', { cx: px, cy: py + 4, rx: 22, ry: 9, fill: 'rgba(60,90,40,.18)' }, wg); el('rect', { x: px - 3, y: py - 30, width: 6, height: 32, fill: '#8A5E3C' }, wg);
+      for (let k = 0; k < 7; k++) el('circle', { cx: px + Math.cos(k) * 13, cy: py - 38 + Math.sin(k * 1.7) * 8, r: 10, fill: k % 2 ? '#F6B6CC' : '#F9CFDD' }, wg); }); }
 
   // 마음 쉼터 앞 꽃밭, 우리 동네 방 앞 장독대 자리
   [[1, 15], [5, 15], [5, 13]].forEach(([x, y]) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; el('polygon', { points: pts([P(x + .1, y + .1), P(x + .9, y + .1), P(x + .9, y + .9), P(x + .1, y + .9)]), fill: '#9C7A55', opacity: .55 }, marks);
@@ -5449,7 +5480,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222075926' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222083047' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5558,7 +5589,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222075926';
+  const VER = '20261222083047';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
