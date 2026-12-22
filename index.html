@@ -323,6 +323,11 @@
   .steplist li.now{background:var(--blue-soft);color:var(--blue);font-weight:900}
   .steplist li.now::before{background:var(--blue);color:#fff}
   .steplist li.past{color:#9A9FA6}
+  .steplist li[data-i]{cursor:pointer}
+  .steplist li[data-i]:hover{background:#F6F1E8}
+  .hallskip{display:flex;gap:10px;margin-top:10px}
+  .hallskip button{flex:1;min-height:50px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:calc(17px*var(--s));font-weight:800;cursor:pointer}
+  #hallTrack{height:14px}
   .steplist li.past::before{content:'✓';background:#DDE7D6;color:#4F7A3A}
   .restart{min-height:52px;border:2px solid var(--line);background:#fff;border-radius:16px;font-family:inherit;font-size:calc(17px*var(--s));font-weight:700;color:var(--ink2);cursor:pointer}
   .share.safe{background:#FFF8EC;border-color:#EAD9BB}
@@ -2296,6 +2301,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <button class="playbtn" id="hallPlay" aria-label="따라 하기 시작"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg></button>
             <div class="bar"><div class="track" id="hallTrack"><b></b></div><div class="times"><span id="hallPos">1 / 11</span><span id="hallPlayLabel">따라 하기</span></div></div>
           </div>
+          <div class="hallskip"><button type="button" id="hallPrev">◀ 이전 동작</button><button type="button" id="hallNext">다음 동작 ▶</button></div>
           <div class="row2">
             <div class="with">강당에 23분이 함께 계세요</div>
             <button class="clap" id="hallClap">박수 치기</button>
@@ -3130,6 +3136,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (r.legs) r.legs.setAttribute('transform', `translate(0 ${(-p.heel * 7).toFixed(1)})`);
       // 다리를 앞으로 펴면 앞에서 볼 때 다리가 짧아지고 신발 바닥이 동그랗게 보여요
       if (r.lL) [[r.lL, r.fl, p.kl], [r.lR, r.fr, p.kr]].forEach(([lg, sh, k]) => { lg.setAttribute('height', (44 - 28 * k).toFixed(1)); sh.setAttribute('cy', (55 - 28 * k).toFixed(1)); sh.setAttribute('rx', (12 + 2 * k).toFixed(1)); sh.setAttribute('ry', (6 + 7 * k).toFixed(1)); });
+      if (r.eyeO) { if (!r.face) r.face = [...r.head.children].slice([...r.head.children].indexOf(r.eyeO)); r.face.forEach(n => n.setAttribute('transform', `translate(0 ${(p.hf * .9).toFixed(1)})`)); }
       if (r.eyeO) { r.eyeO.setAttribute('opacity', p.eyes > .5 ? 0 : 1); r.eyeC.setAttribute('opacity', p.eyes > .5 ? 1 : 0); }
     }
 
@@ -3217,10 +3224,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const alt = (a, b) => [a, b, a, b, a, b, a, b];
     // 박자(ph, 0~8)에 따라 자세를 계속 바꾸는 동작
     const MOVEFN = {
-      // 한 박에 반 바퀴씩: 왼쪽으로 기울임 → 앞으로 숙이며 → 오른쪽 → 다시 앞으로 → 왼쪽
-      neckroll: ph => { const a = Math.PI * ph / 4; return P({ hd: -30 * Math.cos(a), hf: 13 * Math.abs(Math.sin(a)) }); },
+      // 여덟 박에 반원 하나: 가운데 → 한쪽(18도) → 앞으로 살짝 숙이며 → 반대쪽 → 가운데. 뒤로 젖히지 않아요
+      neckroll: ph => { const a = Math.PI * ph / 4; return P({ hd: -18 * Math.sin(a), hf: 3 * (1 - Math.cos(a)) }); },
       // 네 박에 한 바퀴: 위로 → 뒤로(가슴 펴기) → 아래로 → 앞으로(어깨 모으기)
-      shroll: ph => { const a = Math.PI * 2 * ph / 4, sn = Math.sin(a); return P({ sh: -5 - 13 * Math.cos(a), b: .4 + .6 * sn, la: 10 - 12 * sn, ra: 10 - 12 * sn, le: -30 + 16 * sn, re: -30 + 16 * sn, hd: 0 }); },
+      shroll: ph => { const a = Math.PI * 2 * ph / 4 - Math.PI, sn = Math.sin(a); return P({ sh: -5 - 9 * Math.cos(a), b: .35 + .5 * sn, la: 9 - 8 * sn, ra: 9 - 8 * sn, le: -29 + 11 * sn, re: -29 + 11 * sn }); },
     };
     const MOVES = {
       breath: up,
@@ -3233,14 +3240,14 @@ document.addEventListener("DOMContentLoaded", () => {
       clap: alt(P({ la: 15, ra: 15, le: -125, re: -125, hand: 1 }), P({ la: 40, ra: 40, le: -80, re: -80, hand: 1 })),
       neckroll: [P({ hd: -20 }), P({ hd: -15, sh: 4 }), P({ hd: -6, sh: 7 }), P({ sh: 8 }), P({ hd: 6, sh: 7 }), P({ hd: 15, sh: 4 }), P({ hd: 20 }), P({})],
       shroll: [P({ sh: -8 }), P({ sh: -14 }), P({ sh: -9, la: 15, ra: 15 }), P({ sh: 2, la: 14, ra: 14 }), P({ sh: -8 }), P({ sh: -14 }), P({ sh: -9, la: 15, ra: 15 }), P({ sh: 2, la: 14, ra: 14 })],
-      push: [P({ la: 30, ra: 30, le: -125, re: -125, hand: .6 }), P({ la: 66, ra: 66, le: -108, re: -108, hand: 2.2, b: .6, hf: 4 }), P({ la: 74, ra: 74, le: -100, re: -100, hand: 2.6, b: .9, hf: 7, sh: 4 }), P({ la: 74, ra: 74, le: -100, re: -100, hand: 2.6, b: .9, hf: 7, sh: 4 }),
-        P({ la: 66, ra: 66, le: -108, re: -108, hand: 2.2, b: .6, hf: 4 }), P({ la: 40, ra: 40, le: -120, re: -120, hand: 1 }), P({ la: 30, ra: 30, le: -125, re: -125, hand: .6 }), P({})],
+      push: [P({ la: 30, ra: 30, le: -125, re: -125, hand: .6 }), P({ la: 66, ra: 66, le: -108, re: -108, hand: 1.6, b: .4, hf: 2 }), P({ la: 74, ra: 74, le: -100, re: -100, hand: 1.9, b: .6, hf: 3 }), P({ la: 74, ra: 74, le: -100, re: -100, hand: 1.9, b: .6, hf: 3 }),
+        P({ la: 66, ra: 66, le: -108, re: -108, hand: 1.6, b: .4, hf: 2 }), P({ la: 40, ra: 40, le: -120, re: -120, hand: 1 }), P({ la: 30, ra: 30, le: -125, re: -125, hand: .6 }), P({})],
       reach: [P({ la: 100, ra: 100, le: 10, re: 10, hand: .6 }), P({ la: 150, ra: 150, le: 30, re: 30, hand: .6, b: .5 }), P({ la: 176, ra: 176, le: 38, re: 38, hand: .6, b: 1 }), P({ la: 176, ra: 176, le: 38, re: 38, hand: .6, b: 1 }),
         P({ la: 150, ra: 150, le: 30, re: 30, hand: .6, b: .6 }), P({ la: 100, ra: 100, le: 10, re: 10, hand: .6, b: .3 }), P({ la: 55, ra: 55, le: -5, re: -5 }), P({})],
-      twist: [P({ la: 50, le: -68, ra: 40, re: -120, lean: -6, hd: -10 }), P({ la: 52, le: -64, ra: 70, re: -128, lean: -12, hd: -22 }), P({ la: 52, le: -64, ra: 70, re: -128, lean: -12, hd: -22 }), P({}),
-        P({ ra: 50, re: -68, la: 40, le: -120, lean: 6, hd: 10 }), P({ ra: 52, re: -64, la: 70, le: -128, lean: 12, hd: 22 }), P({ ra: 52, re: -64, la: 70, le: -128, lean: 12, hd: 22 }), P({})],
-      legx: [P({ kl: .7, la: 24, ra: 24, le: -44, re: -44, lean: 3 }), P({ kl: 1.15, la: 26, ra: 26, le: -46, re: -46, lean: 5, hf: 5 }), P({ kl: 1.15, la: 26, ra: 26, le: -46, re: -46, lean: 5, hf: 5 }), P({}),
-        P({ kr: .7, la: 24, ra: 24, le: -44, re: -44, lean: -3 }), P({ kr: 1.15, la: 26, ra: 26, le: -46, re: -46, lean: -5, hf: 5 }), P({ kr: 1.15, la: 26, ra: 26, le: -46, re: -46, lean: -5, hf: 5 }), P({})],
+      twist: [P({ la: 50, le: -68, ra: 40, re: -120, lean: -3, hd: -6 }), P({ la: 52, le: -64, ra: 70, re: -128, lean: -6, hd: -12 }), P({ la: 52, le: -64, ra: 70, re: -128, lean: -6, hd: -12 }), P({}),
+        P({ ra: 50, re: -68, la: 40, le: -120, lean: 3, hd: 6 }), P({ ra: 52, re: -64, la: 70, le: -128, lean: 6, hd: 12 }), P({ ra: 52, re: -64, la: 70, le: -128, lean: 6, hd: 12 }), P({})],
+      legx: [P({ kl: .45, la: 24, ra: 24, le: -44, re: -44 }), P({ kl: .75, la: 26, ra: 26, le: -46, re: -46 }), P({ kl: .75, la: 26, ra: 26, le: -46, re: -46 }), P({}),
+        P({ kr: .45, la: 24, ra: 24, le: -44, re: -44 }), P({ kr: .75, la: 26, ra: 26, le: -46, re: -46 }), P({ kr: .75, la: 26, ra: 26, le: -46, re: -46 }), P({})],
       pat: [P({ la: -48, le: -72, hand: .7 }), P({ ra: -48, re: -72, hand: .7 }), P({ la: -48, le: -72, hand: .7 }), P({ ra: -48, re: -72, hand: .7 }),
         P({ la: 22, ra: 22, le: -30, re: -30, hand: .7 }), P({ la: 14, ra: 14, le: -24, re: -24, hand: .7 }), P({ la: 22, ra: 22, le: -30, re: -30, hand: .7 }), P({ la: 14, ra: 14, le: -24, re: -24, hand: .7 })],
     };
@@ -3263,12 +3270,12 @@ document.addEventListener("DOMContentLoaded", () => {
         { title: '인사', say: 'e00' },
         { title: '바르게 앉기', tip: '허리 펴고, 발은 바닥에', say: 'e01', pose: P({}) },
         { title: '크게 숨 쉬기', tip: '넷에 올리며 들이쉬고, 넷에 내리며 내쉬어요', say: 'e02', move: 'breath', tempo: 1.9, sets: 1 },
-        { title: '목 천천히 돌리기', tip: '아프지 않을 만큼만, 천천히', say: 'e03', move: 'neckroll', tempo: 1.7, sets: 2 },
-        { title: '어깨 뒤로 돌리기', tip: '올리고, 뒤로, 내려요', say: 'e04', move: 'shroll', tempo: 1.5, sets: 2 },
+        { title: '목 천천히 풀기', tip: '뒤로 젖히지 말고, 편한 만큼만', say: 'e03', move: 'neckroll', tempo: 1.9, sets: 2 },
+        { title: '어깨 뒤로 돌리기', tip: '하나 둘 올리고, 셋 넷 뒤로 내려요', say: 'e04', move: 'shroll', tempo: 1.6, sets: 2 },
         { title: '팔 앞으로 쭉', tip: '깍지 끼고 앞으로 밀어요', say: 'e05', move: 'push', tempo: 1.7, sets: 1, lin: true },
-        { title: '팔 위로 쭉', tip: '깍지 낀 채 위로, 천천히 내려요', say: 'e06', move: 'reach', tempo: 1.8, sets: 1, lin: true },
-        { title: '허리 살짝 비틀기', tip: '넷 세고 반대쪽', say: 'e07', move: 'twist', tempo: 1.7, sets: 1, lin: true },
-        { title: '다리 펴서 발끝 당기기', tip: '넷 세고 다른 다리', say: 'e08', move: 'legx', tempo: 1.7, sets: 1, lin: true },
+        { title: '팔 위로 쭉', tip: '올릴 수 있는 만큼만, 천천히', say: 'e06', move: 'reach', tempo: 1.8, sets: 1, lin: true },
+        { title: '허리 살짝 비틀기', tip: '살짝만 돌리고, 넷 세면 반대쪽', say: 'e07', move: 'twist', tempo: 1.7, sets: 1, lin: true },
+        { title: '다리 펴서 발끝 당기기', tip: '낮게 들어도 좋아요. 넷 세고 다른 다리', say: 'e08', move: 'legx', tempo: 1.7, sets: 1, lin: true },
         { title: '토닥토닥', tip: '어깨부터 무릎까지', say: 'e09', move: 'pat', tempo: 1.1, sets: 1 },
         { title: '마무리 숨 쉬기', tip: '올리며 들이쉬고, 내리며 후', say: 'e10', move: 'breath', tempo: 2.0, sets: 1 },
         { title: '마치는 인사', say: 'e11', end: true },
@@ -3292,7 +3299,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const numA = NUMS.map((_, i) => clip('n' + (i + 1)));
 
     // ── 상태 ──
-    let prog = 'gym', idx = 0, running = false, paused = false, token = 0, target = P({}), tAnim = null;
+    let jumpNow = false, prog = 'gym', idx = 0, running = false, paused = false, token = 0, target = P({}), tAnim = null;
     const setTarget = (p, dur) => { tAnim = { from: Object.assign({}, teacher.pose), to: p, t0: performance.now(), dur: dur * 1000 }; target = p; };
     const wait = (ms, my) => new Promise(res => {
       let last = performance.now(), left = ms;
@@ -3303,10 +3310,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const src = clip(id);
       $('#hallTip').textContent = T[id];
       if (!src) { await wait(Math.max(1800, T[id].length * 125), my); return res(); }
-      voice.src = src; voice.currentTime = 0;
-      const done = () => { voice.onended = null; clearInterval(h); res(); };
+      const own = voice._own = {}; voice.src = src; voice.currentTime = 0;
+      const done = () => { if (voice._own === own) voice.onended = null; clearInterval(h); res(); };
       voice.onended = done;
-      const h = setInterval(() => { if (my !== token) { voice.pause(); done(); } }, 200);
+      const h = setInterval(() => { if (my !== token) { if (voice._own === own) voice.pause(); done(); } }, 200);
       const go2 = () => voice.play().catch(() => { wait(T[id].length * 125, my).then(done); }); if (voice.readyState >= 3) go2(); else { let ok = false; const f = () => { if (ok) return; ok = true; voice.removeEventListener('canplaythrough', f); if (my === token) go2(); }; voice.addEventListener('canplaythrough', f); setTimeout(f, 4000); }
     });
     const big = $('#hallBig'), num = $('#hallNum'), breathC = $('#hallBreath');
@@ -3316,7 +3323,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderList() {
       const ul = $('#hallList'); ul.innerHTML = '';
-      PROG[prog].steps.forEach((s, i) => { const li = document.createElement('li'); li.textContent = s.title; if (i < idx) li.className = 'past'; if (i === idx && running) li.className = 'now'; ul.appendChild(li); });
+      PROG[prog].steps.forEach((s, i) => { const li = document.createElement('li'); li.textContent = s.title; li.dataset.i = i; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${i + 1}번 ${s.title}부터 하기`); if (i < idx) li.className = 'past'; if (i === idx && running) li.className = 'now'; ul.appendChild(li); });
       $('#hallPos').textContent = `${Math.min(idx + 1, PROG[prog].steps.length)} / ${PROG[prog].steps.length}`;
       $('#hallTrack b').style.width = (idx / PROG[prog].steps.length * 100) + '%';
       $('#hallListTitle').textContent = prog !== 'calm' ? '오늘 할 동작' : '오늘 순서';
@@ -3368,11 +3375,11 @@ document.addEventListener("DOMContentLoaded", () => {
       for (; idx < steps.length; idx++) {
         if (my !== token) return;
         const s = steps[idx];
-        if (idx > 0) {
+        if (idx > 0 && !jumpNow) {
           const nx = s.title; $('#hallStep').textContent = '잠시 쉬어요'; $('#hallTip').textContent = `다음은 ‘${nx}’이에요.`;
           if (!await wait(prog === 'calm' ? 3500 : 2800, my)) return;
-        } else if (!await wait(1200, my)) return;
-        renderList();
+        } else { if (jumpNow) { running = true; renderList(); } if (!await wait(jumpNow ? 400 : 1200, my)) return; }
+        jumpNow = false; renderList();
         $('#hallStep').textContent = s.title;
         if (s.pose) setTarget(s.pose, 1.2);
         if (s.wake) { $('#hallDim').setAttribute('opacity', 0); $('#hallSpot').setAttribute('opacity', .55); }
@@ -3437,6 +3444,18 @@ document.addEventListener("DOMContentLoaded", () => {
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+
+    // ── 중간으로 옮겨 가기 ──
+    const jumpTo = i => {
+      const n = PROG[prog].steps.length; i = Math.max(0, Math.min(n - 1, i));
+      token++; voice.pause(); clearNum(); tAnim = null; breathC.style.transition = ''; breathC.setAttribute('opacity', 0); breathC.style.r = '18px';
+      setTarget(P({}), .5); idx = i; jumpNow = true; $('#hallStep').textContent = PROG[prog].steps[i].title; $('#hallTip').textContent = PROG[prog].steps[i].tip || ''; $('#hallDim').setAttribute('opacity', 0); $('#hallSpot').setAttribute('opacity', .55); paused = false; running = false; $('#hallDone').hidden = true; run();
+    };
+    $('#hallList').addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) jumpTo(+li.dataset.i); });
+    $('#hallList').addEventListener('keydown', e => { const li = e.target.closest('li[data-i]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); jumpTo(+li.dataset.i); } });
+    $('#hallPrev').addEventListener('click', () => jumpTo((running || idx < PROG[prog].steps.length ? idx : PROG[prog].steps.length) - 1));
+    $('#hallNext').addEventListener('click', () => jumpTo(idx + 1));
+    $('#hallTrack').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); jumpTo(Math.floor((e.clientX - r.left) / r.width * PROG[prog].steps.length)); });
 
     // ── 버튼 ──
     $('#hallPlay').addEventListener('click', () => {
@@ -5572,7 +5591,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222124612' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222135329' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5681,7 +5700,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222124612';
+  const VER = '20261222135329';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
