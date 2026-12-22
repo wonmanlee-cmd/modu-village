@@ -2105,9 +2105,13 @@ window.MBVOICE = (() => {
       <div class="side">
         <section class="panel today-prog">
           <h2>오늘의 프로그램</h2>
+          <div class="prog"><span>9:30</span>손가락 체조<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>10:00</span>아침 체조<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>11:00</span>마음 쉬는 시간<button class="where" data-room="강당">강당</button></div>
+          <div class="prog"><span>13:30</span>얼굴 체조<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>16:00</span>리마인드 라디오<button class="where" data-room="방송실">방송실</button></div>
+          <div class="prog"><span>19:00</span>하루 마무리 스트레칭<button class="where" data-room="강당">강당</button></div>
+          <div class="prog"><span>20:30</span>잠들기 전 마음 쉬기<button class="where" data-room="강당">강당</button></div>
         </section>
         <section class="panel">
           <h2>이번 주 출석</h2>
@@ -2364,13 +2368,16 @@ window.MBVOICE = (() => {
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>강당</h1>
-      <button class="listen" data-say="강당입니다. 아침 체조, 마음 쉬는 시간, 하루 마무리 스트레칭 가운데 고르시면, 무대 위 선생님을 보면서 그대로 따라 하실 수 있어요.">🔈 소리로 듣기</button>
+      <button class="listen" data-say="강당입니다. 손가락 체조, 아침 체조, 마음 쉬는 시간, 얼굴 체조, 하루 마무리 스트레칭, 잠들기 전 마음 쉬기 가운데 고르시면, 무대 위 선생님을 보면서 그대로 따라 하실 수 있어요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="progs" role="tablist">
+      <button class="pcard" role="tab" aria-selected="false" data-prog="hand"><b>손가락 체조</b><span>손을 크게 봐요 · 5분</span><i>9:30</i></button>
       <button class="pcard" role="tab" aria-selected="true" data-prog="gym"><b>아침 체조</b><span>앉아서 따라 해요 · 7분</span><i>10:00</i></button>
       <button class="pcard" role="tab" aria-selected="false" data-prog="calm"><b>마음 쉬는 시간</b><span>숨 고르기 · 4분</span><i>11:00</i></button>
+      <button class="pcard" role="tab" aria-selected="false" data-prog="face"><b>얼굴 체조</b><span>표정을 풀어요 · 5분</span><i>13:30</i></button>
       <button class="pcard" role="tab" aria-selected="false" data-prog="eve"><b>하루 마무리 스트레칭</b><span>앉아서 몸 풀기 · 7분</span><i>19:00</i></button>
+      <button class="pcard" role="tab" aria-selected="false" data-prog="sleep"><b>잠들기 전 마음 쉬기</b><span>누워서도 좋아요 · 5분</span><i>20:30</i></button>
     </div>
 
     <div class="twocol">
@@ -3460,12 +3467,169 @@ document.addEventListener("DOMContentLoaded", () => {
       if (r.eyeO) { r.eyeO.setAttribute('opacity', p.eyes > .5 ? 0 : 1); r.eyeC.setAttribute('opacity', p.eyes > .5 ? 1 : 0); }
     }
 
+    // ───────── 크게 보기: 손 · 얼굴 · 잠자리 (강당 손가락 체조 / 얼굴 체조 / 잠들기 전 마음 쉬기) ─────────
+    const HC = (() => {
+      const SK = '#F4D6BC', LN = '#C4906C', CR = '#DDB295', R = d => d * Math.PI / 180, S = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, n1 = v => v.toFixed(1);
+      // 손은 내 손을 내려다보는 시점: 왼손이 왼쪽, 손바닥이 나를 보고 엄지는 양쪽 바깥. 원점은 손목 가운데, 손가락은 위로, 엄지는 +x 쪽 (검지 중지 약지 새끼)
+      const F = [[43, -134, 3, 114, 30], [14, -142, 0, 128, 31], [-16, -138, -3, 117, 30], [-45, -122, -7, 90, 26]], FS = [9, 2, -6, -15];
+      const TB = [40, -44], T1 = 66, T2 = 60;
+      const chain = (i, f, sp) => { // 접힘 f(0~1): 마디 셋을 앞으로 굽힌 모습을 정면에서 본 길이로
+        const [bx, by, a0, L] = F[i], a = R(a0 + FS[i] * sp), a1 = R(78 * f), a2 = a1 + R(100 * f), a3 = a2 + R(62 * f);
+        const d1 = L * .44 * Math.cos(a1), d2 = d1 + L * .31 * Math.cos(a2), d3 = d2 + L * .25 * Math.cos(a3);
+        return [0, d1, d2, d3].map(d => [bx + Math.sin(a) * d, by - Math.cos(a) * d]);
+      };
+      const ik = (tx, ty) => { let dx = tx - TB[0], dy = ty - TB[1], d = Math.hypot(dx, dy); const m = T1 + T2 - 1; if (d > m) { dx *= m / d; dy *= m / d; d = m; }
+        const a = Math.atan2(dy, dx), c = Math.acos(Math.max(-1, Math.min(1, (T1 * T1 + d * d - T2 * T2) / (2 * T1 * d)))); return [[TB[0] + T1 * Math.cos(a + c), TB[1] + T1 * Math.sin(a + c)], [TB[0] + dx, TB[1] + dy]]; };
+      const D = p => 'M' + p.map(q => n1(q[0]) + ' ' + n1(q[1])).join(' L');
+      const PALM = 'M-36 6 C-38 -22 -60 -52 -60 -104 Q-60 -134 -44 -140 L30 -154 Q56 -152 59 -124 C61 -98 60 -70 50 -44 C42 -24 37 -10 36 6 Z';
+      // 가운데 선과 굵기로 둥근 모양 만들기 (끝은 반원)
+      const blob = (pts, ws) => { const n = pts.length, L = [], Rr = []; pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1; L.push([q[0] + dy / m * ws[i], q[1] - dx / m * ws[i]]); Rr.push([q[0] - dy / m * ws[i], q[1] + dx / m * ws[i]]); });
+        const sm = A => { let d = ''; for (let i = 1; i < A.length - 1; i++) d += ` Q${n1(A[i][0])} ${n1(A[i][1])} ${n1((A[i][0] + A[i + 1][0]) / 2)} ${n1((A[i][1] + A[i + 1][1]) / 2)}`; const e = A[A.length - 1]; return d + ` L${n1(e[0])} ${n1(e[1])}`; };
+        const w = ws[n - 1]; return `M${n1(L[0][0])} ${n1(L[0][1])}${sm(L)} A${n1(w)} ${n1(w * 1.12)} 0 0 1 ${n1(Rr[n - 1][0])} ${n1(Rr[n - 1][1])}${sm(Rr.slice().reverse())} Z`; };
+      const fingerD = (c, w) => { let k = 3; if (c[2][1] > c[1][1]) k = 1; else if (c[3][1] > c[2][1]) k = 2; const B = c[0], E = c[k], q = t => [B[0] + (E[0] - B[0]) * t, B[1] + (E[1] - B[1]) * t], ln = Math.hypot(E[0] - B[0], E[1] - B[1]); if (ln < 10) return 'M0 -120';
+        return blob([q(0), q(.2), q(.43), q(.6), q(.74), q(.9)], [.52, .48, .5, .44, .45, .38].map((v, i) => w * (v + (.5 - v) * Math.max(0, 1 - ln / 90) * (i > 2 ? 1 : 0)))); };
+      const line = (g, c, w) => el('path', { fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+      function hand(par, o) {
+        const g = el('g', {}, par), h = { g, o }; const SK = o.back ? '#EDC8A6' : '#FADFD0', LN = o.back ? '#A8744F' : '#C98C72', CR = o.back ? '#C08F68' : '#CF8F78';
+        el('path', { d: 'M-36 4 L36 4 L50 130 L-50 130 Z', fill: SK, stroke: LN, 'stroke-width': 4 }, g);
+        el('path', { d: 'M-58 32 Q0 20 58 32 L74 170 L-74 170 Z', fill: o.sleeve, stroke: 'rgba(0,0,0,.18)', 'stroke-width': 3 }, g);
+        if (o.tag) { const t = el('text', { x: 0, y: 66, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 800, fill: '#fff', transform: `scale(${o.s} 1)` }, g); t.textContent = o.tag; }
+        const m = h.m = el('g', {}, g);
+        const oG = el('g', {}, m); el('path', { d: PALM.replace(' Z', ''), fill: SK, stroke: LN, 'stroke-width': 4, 'stroke-linecap': 'round' }, m); el('ellipse', { cx: 0, cy: 6, rx: 37, ry: 16, fill: SK }, m);
+        h.fo = F.map(() => el('path', { fill: SK, stroke: LN, 'stroke-width': 5, 'stroke-linejoin': 'round' }, oG)); h.ff = F.map(() => el('path', { fill: SK }, m));
+        if (!o.back) { // 손바닥: 분홍빛 도톰한 살과 손금
+          const q = el('g', { fill: '#F2B9A6', opacity: .38 }, m); [[43, -116, 15, 12], [14, -122, 15, 12], [-16, -119, 15, 12], [-44, -106, 13, 11]].forEach(([cx, cy, rx, ry]) => el('ellipse', { cx, cy, rx, ry }, q)); el('ellipse', { cx: -36, cy: -54, rx: 14, ry: 30, transform: 'rotate(-8 -36 -54)' }, q);
+          const c = el('g', { fill: 'none', stroke: '#C27D64', 'stroke-width': 4, 'stroke-linecap': 'round' }, m); el('path', { d: 'M-52 -92 Q-14 -76 24 -104' }, c); el('path', { d: 'M52 -86 Q-2 -88 -40 -52' }, c); el('path', { d: 'M48 -94 Q0 -72 8 -12' }, c); }
+        else { // 손등: 마디 주름과 힘줄
+          F.forEach(([x, y], i) => { el('path', { d: `M${x - 10} ${y + 12} Q${x} ${y + 3} ${x + 10} ${y + 12} M${x - 8} ${y + 19} Q${x} ${y + 12} ${x + 8} ${y + 19}`, fill: 'none', stroke: CR, 'stroke-width': 3, 'stroke-linecap': 'round' }, m); el('path', { d: `M${x * .92} ${y + 32} L${x * .5} -58`, stroke: CR, 'stroke-width': 2.5, opacity: .5, 'stroke-linecap': 'round' }, m); }); }
+        const thumb = () => { const t = el('g', {}, m); const a = el('path', { fill: SK, stroke: LN, 'stroke-width': 5, 'stroke-linejoin': 'round' }, t), b = el('path', { fill: SK }, t); el('ellipse', { cx: 31, cy: -50, rx: 22, ry: 38, transform: 'rotate(-12 31 -50)', fill: SK }, t); if (!o.back) el('ellipse', { cx: 31, cy: -52, rx: 15, ry: 30, transform: 'rotate(-14 31 -52)', fill: '#F2B9A6', opacity: .4 }, t); const nail = o.back ? el('ellipse', { rx: 8, ry: 12, fill: '#FFE9E2', stroke: '#B98068', 'stroke-width': 2 }, t) : null; return { t, a, b, nail }; };
+        h.tu = thumb();
+        h.fr = F.map(f => { const q = el('g', {}, m); return { q, a: line(q, LN, f[4] + 5), b: line(q, SK, f[4]) }; });
+        h.to = thumb(); h.dot = el('circle', { r: 21, fill: 'none', stroke: '#F0A13A', 'stroke-width': 6, opacity: 0 }, m);
+        h.nails = o.back ? F.map(() => el('ellipse', { rx: 8.5, ry: 13, fill: '#FFE9E2', stroke: '#B98068', 'stroke-width': 2.5 }, m)) : null;
+        h.cr = o.back ? F.map(() => line(m, CR, 2.6)) : F.map(() => line(m, '#CF8F78', 3)); h.tp = o.back ? null : F.map(() => el('ellipse', { rx: 8, ry: 12, fill: '#F2B9A6', opacity: .6 }, m));
+        return h;
+      }
+      const H0 = { f: [0, .03, .02, .05, .09], sp: .35, touch: -1, tt: 0, rot: 0, tilt: 0, under: 0, dx: 0, dy: 0 };
+      function setHand(h, p) {
+        const C = F.map((_, i) => chain(i, p.f[i + 1], p.sp));
+        C.forEach((c, i) => { const fd = fingerD(c, F[i][4]); h.fo[i].setAttribute('d', fd); h.ff[i].setAttribute('d', fd); const on = 178 * p.f[i + 1] > 96; h.fr[i].q.setAttribute('display', on ? '' : 'none'); if (on) { h.fr[i].a.setAttribute('d', D(c.slice(1))); h.fr[i].b.setAttribute('d', D(c.slice(1))); }
+          if (h.nails) { h.nails[i].setAttribute('cx', n1(c[3][0])); h.nails[i].setAttribute('cy', n1(c[3][1] + 7)); }
+          if (h.tp) { h.tp[i].setAttribute('cx', n1(c[3][0])); h.tp[i].setAttribute('cy', n1(c[3][1] + 12)); h.tp[i].setAttribute('opacity', n1(.6 * Math.max(0, 1 - p.f[i + 1] * 3))); }
+          if (h.cr) { const [a, b] = [c[1], c[2]], k = Math.max(0, 1 - p.f[i + 1] * 2.6), w = F[i][4] * .26; h.cr[i].setAttribute('opacity', n1(k)); h.cr[i].setAttribute('d', `M${n1(a[0] - w)} ${n1(a[1])} L${n1(a[0] + w)} ${n1(a[1])} M${n1(b[0] - w)} ${n1(b[1])} L${n1(b[0] + w)} ${n1(b[1])}`); } });
+        // 엄지: 펴기 → 손바닥 위로 접기 → 손가락 끝에 맞대기
+        let tx = 122 + 12 * p.sp, ty = -134 + 20 * p.sp; const k = p.f[0]; tx += (-8 - tx) * k; ty += (-104 - ty) * k - 28 * Math.sin(Math.PI * k);
+        if (p.touch >= 0 && p.tt > 0) { const e = C[p.touch][3], q = p.tt; tx += (e[0] + 6 - tx) * q; ty += (e[1] + 10 - ty) * q; h.dot.setAttribute('cx', n1(e[0] + 3)); h.dot.setAttribute('cy', n1(e[1] + 3)); }
+        h.dot.setAttribute('opacity', p.touch >= 0 ? n1(S((p.tt - .9) / .1) * .95) : 0);
+        const [j, e] = ik(tx, ty), cv = [0, .2, .4, .6, .8, 1].map(t => { const u = 1 - t, jx = j[0] * 1.35 - (TB[0] + e[0]) * .175, jy = j[1] * 1.35 - (TB[1] + e[1]) * .175; return [u * u * TB[0] + 2 * u * t * jx + t * t * e[0], u * u * TB[1] + 2 * u * t * jy + t * t * e[1]]; }), d = blob(cv, [21, 18.5, 16, 15.5, 15, 11.5]);
+        [h.tu, h.to].forEach((t, i) => { t.t.setAttribute('display', !!i === !p.under ? '' : 'none'); t.a.setAttribute('d', d); t.b.setAttribute('d', d); if (t.nail) t.nail.setAttribute('transform', `translate(${n1(e[0])} ${n1(e[1])}) rotate(${n1(Math.atan2(e[1] - j[1], e[0] - j[0]) * 57.3 + 90)})`); });
+        h.m.setAttribute('transform', `rotate(${n1(p.rot)}) scale(1 ${(1 - p.tilt).toFixed(3)})`);
+        h.g.setAttribute('transform', `translate(${n1(h.o.x + h.o.s * p.dx)} ${n1(h.o.y + p.dy)}) scale(${h.o.s * h.o.k} ${h.o.k})`);
+      }
+      // 얼굴: 원점은 얼굴 가운데
+      const A0 = { sm: .45, mw: 29, mh: 0, eo: 1, br: 0, cl: 0, cr: 0, tb: 0, hd: 0, hp: 0, ho: 0 };
+      function face(par, st) {
+        const g = el('g', {}, par), f = { g };
+        el('path', { d: 'M-210 330 Q-190 196 -70 170 L70 170 Q190 196 210 330 Z', fill: st.top }, g); el('path', { d: 'M-12 176 V330 M12 176 V330', stroke: st.stripe || 'none', 'stroke-width': 9 }, g);
+        const h = f.h = el('g', {}, g); const T = 'scale(5) translate(0 92)';
+        el('path', { d: st.hairBack, fill: st.hair, transform: T }, h); el('path', { d: 'M-126 -20 Q-130 -60 -100 -90 H100 Q130 -60 126 -20 L132 90 H-132 Z', fill: st.hair }, h); el('path', { d: 'M-36 90 H36 V176 Q0 200 -36 176 Z', fill: '#EBC6A8' }, h);
+        f.face = el('path', { fill: SK, stroke: LN, 'stroke-width': 3 }, h);
+        f.bl = [-1, 1].map(s => el('ellipse', { cx: s * 74, cy: 34, rx: 21, ry: 15, fill: '#F2A8A0', opacity: .55 }, h));
+        f.pf = [-1, 1].map(s => el('path', { fill: '#F2C3A6', stroke: '#D3A381', 'stroke-width': 4, 'stroke-linecap': 'round' }, h));
+        f.eyes = [-1, 1].map(s => { const e = el('g', { transform: `translate(${s * 44} -8)` }, h); const o = el('g', {}, e); const w = el('ellipse', { rx: 17, fill: '#FFFDF8', stroke: '#8A6654', 'stroke-width': 2 }, o), b = el('circle', { r: 9.5, fill: '#3A2A22' }, o), l = el('circle', { cx: 3, cy: -3, r: 2.6, fill: '#fff' }, o); const u = el('path', { fill: 'none', stroke: '#2B2522', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, o); const c = el('path', { d: 'M-19 -2 Q0 11 19 -2', fill: 'none', stroke: '#2B2522', 'stroke-width': 6, 'stroke-linecap': 'round' }, e); return { o, w, b, l, c, u }; });
+        f.brow = [-1, 1].map(() => el('path', { fill: 'none', stroke: st.hair, 'stroke-width': 6.5, 'stroke-linecap': 'round' }, h));
+        el('path', { d: 'M-3 14 Q-11 32 3 34', fill: 'none', stroke: LN, 'stroke-width': 4, 'stroke-linecap': 'round' }, h);
+        f.mo = el('path', { fill: '#8A3D37', stroke: '#BE6A5E', 'stroke-width': 6, 'stroke-linejoin': 'round' }, h); f.tg = el('ellipse', { fill: '#E08A86' }, h); f.te = el('path', { fill: '#fff' }, h); f.ml = el('path', { fill: 'none', stroke: '#BE6A5E', 'stroke-width': 6, 'stroke-linecap': 'round' }, h);
+        el('path', { d: 'M-122 0 Q-134 -146 0 -146 Q134 -146 122 0 Q116 -70 74 -94 Q24 -112 -34 -103 Q-104 -88 -122 0 Z', fill: st.hair }, h);
+        f.hands = [-1, 1].map(s => hand(g, { back: 1, sleeve: st.top, x: s * 106, y: 168, s, k: .62 }));
+        return f;
+      }
+      function setFace(f, p) {
+        f.h.setAttribute('transform', `rotate(${n1(p.hd)} 0 120)`);
+        const X = c => [n1(115 + 30 * c), n1(100 + 42 * c)], [l1, l2] = X(p.cl), [r1, r2] = X(p.cr), jaw = Math.min(26, p.mh * .95);
+        f.face.setAttribute('d', `M-115 -20 C-115 -90 -60 -122 0 -122 C60 -122 115 -90 115 -20 C${r1} 25 ${r2} 72 62 ${n1(100 + jaw * .6)} C35 ${n1(120 + jaw)} -35 ${n1(120 + jaw)} -62 ${n1(100 + jaw * .6)} C-${l2} 72 -${l1} 25 -115 -20 Z`);
+        [p.cl, p.cr].forEach((c, i) => { const s = i ? 1 : -1; f.bl[i].setAttribute('cx', n1(s * (74 + 10 * c))); f.bl[i].setAttribute('cy', n1(34 - 6 * Math.max(0, p.sm - .35))); f.bl[i].setAttribute('rx', n1(21 + 9 * c)); f.bl[i].setAttribute('ry', n1(15 + 9 * c));
+          const t = Math.max(0, p.tb * s); f.pf[i].setAttribute('opacity', n1(t)); f.pf[i].setAttribute('d', t > .02 ? `M${s * 72} 44 C${n1(s * (98 + 10 * t))} 34 ${n1(s * (108 + 14 * t))} 52 ${n1(s * (100 + 12 * t))} 66 C${s * 92} 84 ${s * 70} 82 ${s * 66} 68 C${s * 62} 58 ${s * 64} 48 ${s * 72} 44 Z` : 'M0 0'); });
+        f.eyes.forEach(e => { const op = p.eo > .14; e.o.setAttribute('display', op ? '' : 'none'); e.c.setAttribute('display', op ? 'none' : ''); e.w.setAttribute('ry', n1(11.5 * p.eo)); e.b.setAttribute('r', n1(Math.min(9.5, 11.5 * p.eo))); e.u.setAttribute('d', `M-19 ${n1(-1 - 2 * p.eo)} Q0 ${n1(-1 - 20 * p.eo)} 19 ${n1(-1 - 2 * p.eo)}`); e.l.setAttribute('opacity', p.eo > .6 ? 1 : 0); });
+        f.brow.forEach((b, i) => { const s = i ? 1 : -1, y = -44 - 20 * p.br; b.setAttribute('d', `M${s * 22} ${n1(y + 4)} Q${s * 46} ${n1(y - 12 - 5 * p.br)} ${s * 68} ${n1(y + 6)}`); });
+        const y = 66 + p.mh * .25, w = p.mw, cy = y - 12 * p.sm, up = y + 12 * p.sm - p.mh * 1.1, lo = y + 14 * p.sm + p.mh * 1.75, open = p.mh > 2;
+        const round = p.mw < 34 && open;
+        f.mo.setAttribute('display', open ? '' : 'none'); f.tg.setAttribute('display', open && p.mh > 16 && !round ? '' : 'none'); f.te.setAttribute('display', open && !round ? '' : 'none'); f.ml.setAttribute('display', open ? 'none' : '');
+        if (round) f.mo.setAttribute('d', `M${n1(-w)} ${n1(y)} A${n1(w)} ${n1(p.mh)} 0 1 1 ${n1(w)} ${n1(y)} A${n1(w)} ${n1(p.mh)} 0 1 1 ${n1(-w)} ${n1(y)} Z`);
+        else if (open) { f.mo.setAttribute('d', `M${n1(-w)} ${n1(cy)} Q0 ${n1(up)} ${n1(w)} ${n1(cy)} Q${n1(w * .55)} ${n1(lo)} 0 ${n1(lo)} Q${n1(-w * .55)} ${n1(lo)} ${n1(-w)} ${n1(cy)} Z`);
+          const th = Math.min(13, p.mh * .9); f.te.setAttribute('d', `M${n1(-w * .74)} ${n1(cy + (up - cy) * .42 + 1)} Q0 ${n1(up + 3)} ${n1(w * .74)} ${n1(cy + (up - cy) * .42 + 1)} L${n1(w * .64)} ${n1(cy + (up - cy) * .42 + th)} Q0 ${n1(up + th + 5)} ${n1(-w * .64)} ${n1(cy + (up - cy) * .42 + th)} Z`);
+          f.tg.setAttribute('cx', 0); f.tg.setAttribute('cy', n1(lo - p.mh * .55)); f.tg.setAttribute('rx', n1(w * .42)); f.tg.setAttribute('ry', n1(p.mh * .34)); }
+        else f.ml.setAttribute('d', `M${n1(-w)} ${n1(cy)} Q0 ${n1(y + 14 * p.sm)} ${n1(w)} ${n1(cy)}`);
+        f.hands.forEach((h, i) => { h.g.setAttribute('opacity', n1(S(p.ho * 8))); h.g.setAttribute('display', p.ho > .02 ? '' : 'none'); if (p.ho > .02) setHand(h, { ...H0, sp: .1, rot: 12, dx: 12 * Math.sin(p.hp), dy: 215 * (1 - S(p.ho)) - 11 * Math.cos(p.hp) }); });
+      }
+      // ── 동작: ph는 박자(0부터 이어지는 수). 시작과 끝은 늘 편한 자세라 박자 사이에 끊기지 않아요
+      const wave = ph => (1 - Math.cos(Math.PI * ph)) / 2, bell = (x, a, b, c, d) => S((x - a) / (b - a)) * (1 - S((x - c) / (d - c)));
+      const all = v => [v, v, v, v, v];
+      const HM = {
+        ready: () => ({}),
+        fist: ph => ({ f: all(wave(ph)), sp: .35 + .3 * (1 - wave(ph)) * Math.min(1, ph) }),
+        spread: ph => ({ sp: .35 * (1 - Math.min(1, ph)) + Math.min(1, ph) * (wave(ph) * 1.25 - .1) + S(ph - 7) * .45 }),
+        fold: ph => { const o = ph <= 5 ? i => S((ph - i) / .8) : i => 1 - S((ph - 5 - (4 - i)) / .8); return { f: [0, 1, 2, 3, 4].map(o), under: 1, sp: .35 }; },
+        touch: ph => { const c = Math.min(7, Math.floor(ph)), k = c < 4 ? c : 7 - c, t = bell(ph - c, .05, .4, .68, .98), f = all(.05 * t); f[k + 1] = [.5, .54, .6, .68][k] * t; f[0] = 0; return { f, touch: k, tt: t, sp: .35 - .2 * t }; },
+        wave: ph => { const e = Math.min(1, ph) * Math.min(1, 8 - ph); return { f: [0, 1, 2, 3, 4].map(i => (i ? .34 : .12) * e * Math.max(0, Math.sin(Math.PI * 2 * (ph / 4 - i * .13)))), sp: .35 }; },
+        wrist: (ph, set) => { const e = S(ph / .8) * S((8 - ph) / .8), a = Math.PI * 2 * ph / 4 * (set ? -1 : 1); return { f: all(.86 * e), rot: 24 * Math.sin(a) * e, tilt: .13 * (1 - Math.cos(a)) * e, arrow: e * (set ? 1 : -1) }; },
+        rub: ph => { const e = S(ph / .9) * S((8 - ph) / .9); return { rub: e, rp: Math.sin(Math.PI * ph) * e }; },
+      };
+      const V = { 아: { mw: 34, mh: 20, sm: .1 }, 에: { mw: 41, mh: 12.5, sm: .2 }, 이: { mw: 48, mh: 6.5, sm: .4 }, 오: { mw: 19, mh: 18, sm: 0 }, 우: { mw: 12, mh: 9, sm: 0 } };
+      const mix = (a, b, t) => { const o = { ...a }; for (const k in b) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
+      const FM = {
+        ready: () => ({}),
+        smile: ph => { const t = S(ph / 1.6) * (1 - S((ph - 4) / 2.4)); return mix(A0, { sm: .95, mw: 47, mh: 5.5, eo: .88, cl: .14, cr: .14, br: .1 }, t); },
+        puff: ph => { const x = ph % 4, t = bell(x, 0, 1.1, 2, 2.7), b = bell(x, 2, 2.5, 3.1, 3.9); return { ...A0, cl: .72 * t, cr: .72 * t, sm: .45 - .4 * Math.max(t, b), mw: 29 - 11 * t - 16 * b, mh: 7 * b, br: 0 }; },
+        vowel: ph => { const c = Math.min(4, Math.floor(ph)), t = bell(ph - c, .02, .28, .72, .98); const v = V['아에이오우'[c]]; const m = mix(A0, v, t); if (v.mw < 34) { m.mw = 30 + (v.mw - 30) * t; } return m; },
+        eyes: ph => { const x = ph % 4, c = bell(x, 0, .9, 1.9, 2.5), o = bell(x, 2.2, 2.9, 3.4, 4); return { ...A0, eo: 1 - c + .3 * o, br: -.12 * c + .4 * o }; },
+        brow: ph => ({ ...A0, br: wave(ph) * .85, eo: 1 + .12 * wave(ph) }),
+        tongue: ph => { const x = ph % 4, a = bell(x, .05, .7, 1.4, 1.95), b = bell(x, 2.05, 2.7, 3.4, 3.95); return { ...A0, tb: b - a, cl: .22 * a, cr: .22 * b, mw: 26, sm: .3 }; },
+        cheek: ph => { const e = S(ph / .8) * S((8 - ph) / .8); return { ...A0, ho: e, hp: Math.PI * 2 * ph / 4, sm: .45 + .15 * e, eo: 1 - .9 * S((e - .4) / .4), cl: .1 * e, cr: .1 * e }; },
+      };
+      // ── 판 만들기
+      const root = el('g', { display: 'none' }), clipId = 'hcClip'; const df = el('defs', {}, root), cp = el('clipPath', { id: clipId }, df); el('rect', { x: 150, y: 32, width: 716, height: 436, rx: 24 }, cp); const gr = el('radialGradient', { id: 'hcGlow' }, df); [[0, .85], [.45, .5], [1, 0]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#FFD98A', 'stop-opacity': a }, gr));
+      const bg = el('rect', { x: 150, y: 32, width: 716, height: 436, rx: 24, fill: '#FFF7E8' }, root), body = el('g', { 'clip-path': `url(#${clipId})` }, root); el('rect', { x: 150, y: 32, width: 716, height: 436, rx: 24, fill: 'none', stroke: '#9C7552', 'stroke-width': 8 }, root);
+      const cnt = el('g', {}, root); const cc = el('circle', { r: 46, fill: '#22323F' }, cnt), ct = el('text', { y: 14, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 900, fill: '#FFE7A6' }, cnt);
+      const cap = el('g', { display: 'none' }, root); el('rect', { x: 206, y: 412, width: 604, height: 46, rx: 23, fill: '#22323F', opacity: .92 }, cap); const capT = el('text', { x: 508, y: 444, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#FFFFFF' }, cap);
+      let kind = null, P1 = null;
+      const build = (k, st) => {
+        body.innerHTML = ''; kind = k; P1 = {}; bg.setAttribute('fill', k === 'sleep' ? '#1E2A44' : '#FFF7E8'); ct.textContent = ''; cnt.setAttribute('display', 'none');
+        if (k === 'hand') { P1.a = el('g', {}, body); P1.h = [-1, 1].map(s => hand(P1.a, { sleeve: st.top, x: 508 + s * 172, y: 380, s, k: 1.06, tag: s < 0 ? '왼손' : '오른손' }));
+          P1.ar = [-1, 1].map(s => { const g = el('g', { opacity: 0 }, body); const p = el('path', { fill: 'none', stroke: '#E08A2E', 'stroke-width': 9, 'stroke-linecap': 'round' }, g), q = el('path', { fill: '#E08A2E' }, g); return { g, p, q, s }; });
+          P1.r = el('g', { opacity: 0 }, body); P1.rh = [hand(P1.r, { sleeve: st.top, x: 530, y: 380, s: -1, k: 1.06 }), hand(P1.r, { back: 1, sleeve: st.top, x: 500, y: 386, s: -1, k: 1.06 })]; cnt.setAttribute('transform', 'translate(206 88)'); }
+        if (k === 'face') { P1.f = face(el('g', { transform: 'translate(508 226) scale(1.16)' }, body), st); cnt.setAttribute('transform', 'translate(206 88)'); }
+        if (k === 'sleep') { for (let i = 0; i < 26; i++) el('circle', { cx: 170 + (i * 197) % 676, cy: 50 + (i * 83) % 250, r: 1.6 + (i * 7) % 3, fill: '#FFF3C9', opacity: .35 + (i % 4) * .15 }, body);
+          el('path', { d: 'M262 78 A46 46 0 1 0 306 142 A38 38 0 1 1 262 78 Z', fill: '#FBE7A8' }, body); el('ellipse', { cx: 508, cy: 462, rx: 380, ry: 46, fill: '#2B3A5C' }, body);
+          P1.gl = el('g', { opacity: 0 }, body); P1.r = rig(el('g', { transform: 'translate(508 316) scale(2.2)' }, body), st); P1.go = el('g', { opacity: 0 }, body); P1.part = ''; }
+        root.setAttribute('display', '');
+      };
+      const GLOW = { 발: [[-37, 436, 48, 28], [37, 436, 48, 28]], 다리: [[-36, 384, 42, 62], [36, 384, 42, 62]], 배: [[0, 276, 70, 56]], 어깨: [[-78, 232, 44, 66], [78, 232, 44, 66]], 얼굴: [[0, 112, 74, 70]], 마음: [[0, 236, 56, 46]] };
+      const setPart = p => { if (kind !== 'sleep') return; P1.part = p; P1.go.innerHTML = ''; P1.gt = 0; (GLOW[p] || []).forEach(([x, y, rx, ry]) => el('ellipse', { cx: 508 + x, cy: y, rx: rx * 1.25, ry: ry * 1.25, fill: 'url(#hcGlow)' }, P1.go)); if (p === '마음') [[-150, 150], [150, 170], [-120, 250], [128, 262]].forEach(([x, y], i) => el('path', { d: `M${508 + x} ${y} l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 Z`, fill: '#FFE7A6', opacity: .9 }, P1.go)); };
+      const pose = (mv, ph, set) => { cap.setAttribute('display', 'none');
+        if (kind === 'hand') { const p = { ...H0, ...(HM[mv] || HM.ready)(ph, set) }, rub = p.rub || 0; P1.h.forEach(h => setHand(h, { ...p, dx: -166 * rub }));
+          P1.a.setAttribute('opacity', n1(1 - S((rub - .84) / .14))); P1.r.setAttribute('opacity', n1(S((rub - .84) / .14))); P1.r.setAttribute('display', rub > .84 ? '' : 'none');
+          if (rub > .84) { setHand(P1.rh[0], { ...H0, sp: 0, dy: 20 * p.rp }); setHand(P1.rh[1], { ...H0, sp: 0, dy: -20 * p.rp }); }
+          P1.ar.forEach(a => { const v = p.arrow || 0; a.g.setAttribute('opacity', Math.abs(v).toFixed(2)); if (!v) return; const dir = a.s * (v < 0 ? 1 : -1), x = 508 + a.s * 172, y = 112; a.p.setAttribute('d', `M${n1(x - dir * 62)} ${y + 16} Q${n1(x)} ${y - 34} ${n1(x + dir * 58)} ${y + 12}`); a.q.setAttribute('d', `M${n1(x + dir * 78)} ${y + 30} L${n1(x + dir * 70)} ${y - 6} L${n1(x + dir * 42)} ${y + 20} Z`); }); }
+        if (kind === 'face') setFace(P1.f, { ...A0, ...(FM[mv] || FM.ready)(ph, set) });
+      };
+      return { root, build, pose, setPart, caption: t => { capT.textContent = t || ''; cap.setAttribute('display', t ? '' : 'none'); }, hide: () => { root.setAttribute('display', 'none'); kind = null; P1 = null; }, kind: () => kind,
+        num: t => { ct.textContent = t || ''; ct.setAttribute('font-size', (t || '').length > 1 ? 34 : 44); ct.setAttribute('y', (t || '').length > 1 ? 12 : 16); cnt.setAttribute('display', t ? '' : 'none'); },
+        sleep: (tp, dt) => { if (kind !== 'sleep') return; apply(P1.r, tp); P1.gt = Math.min(1, (P1.gt || 0) + dt * .5); P1.go.setAttribute('opacity', (S(P1.gt) * (.72 + .28 * tp.b)).toFixed(2)); } };
+    })();
+
     // ── 장면 만들기 ──
     const STYLE = {
       gym: { front: true, top: '#2E8B88', stripe: '#FFFFFF', pants: '#2C3E5A', shoe: '#F4F4F4', skin: '#F4D6BC', hair: '#3B2A22',
         hairFront: 'M-25 -92 Q-26 -120 0 -120 Q26 -120 25 -92 Q20 -106 6 -108 Q-6 -100 -25 -92 Z', hairBack: 'M-26 -94 Q-28 -70 -20 -64 L20 -64 Q28 -70 26 -94 Z', name: '한지영 선생님', banner: '아침 체조 시간' },
       eve: { front: true, top: '#B0623F', stripe: '#F3E2C8', pants: '#3E3A52', shoe: '#F4F4F4', skin: '#F4D6BC', hair: '#3B2A22',
         hairFront: 'M-25 -92 Q-26 -120 0 -120 Q26 -120 25 -92 Q20 -106 6 -108 Q-6 -100 -25 -92 Z', hairBack: 'M-26 -94 Q-28 -70 -20 -64 L20 -64 Q28 -70 26 -94 Z', name: '한지영 선생님', banner: '하루 마무리 스트레칭' },
+      hand: { front: true, top: '#3F7F9E', stripe: '#EAF3F6', pants: '#2C3E5A', shoe: '#F4F4F4', skin: '#F4D6BC', hair: '#3B2A22',
+        hairFront: 'M-25 -92 Q-26 -120 0 -120 Q26 -120 25 -92 Q20 -106 6 -108 Q-6 -100 -25 -92 Z', hairBack: 'M-26 -94 Q-28 -70 -20 -64 L20 -64 Q28 -70 26 -94 Z', name: '한지영 선생님', banner: '손가락 체조 시간' },
+      face: { front: true, top: '#C98A5A', stripe: '#FBF0E0', pants: '#4A4238', shoe: '#F4F4F4', skin: '#F4D6BC', hair: '#3B2A22',
+        hairFront: 'M-25 -92 Q-26 -120 0 -120 Q26 -120 25 -92 Q20 -106 6 -108 Q-6 -100 -25 -92 Z', hairBack: 'M-26 -94 Q-28 -70 -20 -64 L20 -64 Q28 -70 26 -94 Z', name: '한지영 선생님', banner: '얼굴 체조 시간' },
+      sleep: { front: true, top: '#6C7BA8', pants: '#454C6B', shoe: '#E9E3D6', skin: '#F4D6BC', hair: '#2A221E',
+        hairFront: 'M-25 -90 Q-27 -121 0 -121 Q27 -121 25 -90 Q14 -110 0 -110 Q-14 -110 -25 -90 Z', hairBack: 'M-25 -96 Q-30 -60 -22 -52 Q-10 -48 -8 -64 L8 -64 Q10 -48 22 -52 Q30 -60 25 -96 Z', name: '윤소리 선생님', banner: '잠들기 전 마음 쉬기' },
       calm: { front: true, top: '#8C7BB0', pants: '#5B5170', shoe: '#E9E3D6', skin: '#F4D6BC', hair: '#2A221E',
         hairFront: 'M-25 -90 Q-27 -121 0 -121 Q27 -121 25 -90 Q14 -110 0 -110 Q-14 -110 -25 -90 Z', hairBack: 'M-25 -96 Q-30 -60 -22 -52 Q-10 -48 -8 -64 L8 -64 Q10 -48 22 -52 Q30 -60 25 -96 Z', name: '윤소리 선생님', banner: '마음 쉬는 시간' },
     };
@@ -3524,6 +3688,38 @@ document.addEventListener("DOMContentLoaded", () => {
       c07: '이제 천천히 손가락과 발가락을 꼼지락 움직여 보세요. 눈을 뜨시고, 주위를 한번 둘러보세요.',
       c08: '오늘 마음 쉬는 시간, 함께해 주셔서 고마워요. 편안한 하루 보내세요.',
       cin: '들이쉬고', cout: '내쉬고',
+      h00: "안녕하세요. 손가락 체조 시간입니다. 저는 한지영이에요. 의자에 편하게 앉아서, 굳은 손을 천천히 풀어 볼게요. 손마디가 불편하시면 살살 하시고, 힘드시면 바로 쉬셔도 괜찮아요.",
+      h01: "두 손을 가슴 앞으로 들고, 내 손바닥을 바라보세요. 팔이 무거우시면 팔꿈치를 몸에 붙이셔도 좋아요.",
+      h02: "주먹을 살며시 쥐었다가, 활짝 펴 볼게요. 하나에 쥐고, 둘에 펴요.",
+      h03: "이번엔 손가락 사이를 넓게 벌렸다가, 다시 모아 볼게요. 하나에 벌리고, 둘에 모아요.",
+      h04: "이제 손가락을 하나씩 접어 볼게요. 엄지부터 차례대로 다섯까지 접고, 새끼손가락부터 하나씩 다시 펴요.",
+      h05: "엄지손가락을 다른 손가락 끝에 하나씩 맞대 볼게요. 검지부터 새끼손가락까지 갔다가, 다시 검지로 돌아와요.",
+      h06: "피아노를 치듯이, 손가락을 차례대로 부드럽게 움직여 볼게요. 서두르지 말고, 물결이 지나가듯이 해 보세요.",
+      h07: "가볍게 주먹을 쥐고, 손목을 둥글게 돌려요. 먼저 바깥쪽으로 돌리고, 그다음에는 안쪽으로 돌려요.",
+      h08: "두 손바닥을 마주 대고, 위아래로 천천히 비벼 주세요. 손이 따뜻해지는 걸 느껴 보세요.",
+      h09: "이제 두 손을 무릎 위에 내려놓고, 편하게 숨을 쉬어 볼게요.",
+      h10: "오늘 손가락 체조 함께해 주셔서 고마워요. 열심히 움직인 두 손에게 고맙다고 말해 주세요. 내일 아침 아홉 시 반에 또 만나요.",
+      f00: "안녕하세요. 얼굴 체조 시간입니다. 저는 한지영이에요. 점심은 맛있게 드셨어요? 앉은 채로 얼굴을 천천히 움직이면서, 오후를 환하게 시작해 볼게요. 불편한 동작은 건너뛰셔도 괜찮아요.",
+      f01: "먼저 허리를 펴고 편하게 앉아요. 어깨에 힘을 빼고, 턱도 편하게 풀어 주세요.",
+      f02: "입꼬리를 올려서 활짝 웃어 볼게요. 넷을 셀 때까지 웃고, 다시 천천히 풀어요.",
+      f03: "입을 다물고 두 볼에 바람을 넣어 볼게요. 볼을 동그랗게 부풀렸다가, 후 하고 바람을 빼요. 하나 둘에 부풀리고, 셋 넷에 빼요.",
+      f04: "이번엔 입을 크게 움직이면서 소리를 내 볼게요. 아, 에, 이, 오, 우. 저를 따라 해 보세요.",
+      f05: "눈을 지그시 감았다가, 크게 떠 볼게요. 하나 둘에 감고, 셋 넷에 떠요.",
+      f06: "깜짝 놀란 얼굴처럼 눈썹을 위로 올렸다가, 편하게 내려요. 하나에 올리고, 둘에 내려요.",
+      f07: "입을 다물고, 혀끝으로 한쪽 볼 안쪽을 살짝 밀어요. 하나 둘은 한쪽, 셋 넷은 반대쪽이에요. 틀니가 불편하시면 쉬셔도 돼요.",
+      f08: "이제 두 손을 볼에 대고, 둥글게 부드럽게 쓸어 주세요. 넷에 한 바퀴씩 천천히 돌려요.",
+      f09: "마지막으로 편하게 숨을 쉬면서, 얼굴에 힘을 모두 빼 볼게요.",
+      f10: "오늘 얼굴 체조 함께해 주셔서 고마워요. 거울을 보고 한 번 활짝 웃어 주세요. 내일 오후 한 시 반에 또 만나요.",
+      z00: "잠들기 전 마음 쉬기 시간입니다. 저는 윤소리예요. 오늘 하루도 애쓰셨어요. 의자에 기대어 앉으셔도 좋고, 자리에 누우셔도 좋아요.",
+      z01: "눈은 살며시 감으셔도 좋아요. 제 목소리만 편하게 들어 보세요.",
+      z02: "코로 천천히 들이쉬고, 입으로 길게 내쉬어요. 숨은 편한 만큼만 쉬세요.",
+      z03: "이제 발끝부터 힘을 빼 볼게요. 발가락과 발바닥, 발목까지 스르르 풀어 주세요.",
+      z04: "종아리와 무릎, 허벅지에도 힘을 빼요. 두 다리를 편안하게 내려놓으세요.",
+      z05: "이번엔 배와 등이에요. 숨을 내쉴 때마다 몸을 조금씩 더 편하게 맡겨 보세요.",
+      z06: "어깨를 툭 내려놓고, 팔과 손가락 끝까지 힘을 빼 주세요.",
+      z07: "이마와 눈가, 입가도 부드럽게 풀어요. 턱에 힘이 들어가 있으면 살짝 놓아 주세요.",
+      z08: "오늘 하루 가운데 고마웠던 일이나 좋았던 순간을 하나 떠올려 보세요. 아주 작은 일이어도 좋아요.",
+      z09: "그 마음을 그대로 안고, 편안히 쉬세요. 내일 또 만나요. 안녕히 주무세요.",
       e00: "안녕하세요. 하루 마무리 스트레칭 시간입니다. 저는 한지영이에요. 오늘 하루도 애쓰셨어요. 의자에 앉아서, 굳은 몸을 천천히 풀어 볼게요. 아프거나 어지러우시면 바로 멈추고 쉬셔도 괜찮아요.",
       e01: "먼저 허리를 펴고 편하게 앉아 주세요. 두 발은 바닥에 붙이고, 손은 무릎 위에 올려요.",
       e02: "크게 숨 한 번 쉬어 볼게요. 팔을 옆으로 올리면서 들이쉬고, 천천히 내리면서 내쉬어요.",
@@ -3600,6 +3796,44 @@ document.addEventListener("DOMContentLoaded", () => {
         { title: '마무리 숨 쉬기', tip: '올리며 들이쉬고, 내리며 후', say: 'e10', move: 'breath', tempo: 2.0, sets: 1 },
         { title: '마치는 인사', say: 'e11', end: true },
       ] },
+      hand: { name: '손가락 체조', steps: [
+        { title: '인사', say: 'h00' },
+        { title: '두 손 들기', tip: '팔이 무거우시면 무릎 위에서 하셔도 좋아요', say: 'h01', close: 'hand', mv: 'ready' },
+        { title: '주먹 쥐었다 펴기', tip: '하나에 살며시 쥐고, 둘에 활짝', say: 'h02', close: 'hand', mv: 'fist', n: 8, tempo: 1.6, sets: 2 },
+        { title: '벌렸다 모으기', tip: '하나에 벌리고, 둘에 모아요', say: 'h03', close: 'hand', mv: 'spread', n: 8, tempo: 1.6, sets: 1 },
+        { title: '하나씩 접고 펴기', tip: '엄지부터 접고, 새끼손가락부터 펴요', say: 'h04', close: 'hand', mv: 'fold', n: 10, seq: [0, 1, 2, 3, 4, 0, 1, 2, 3, 4], tempo: 1.6, sets: 1 },
+        { title: '손가락 끝 맞대기', tip: '닿지 않으면 가까이만 가도 좋아요', say: 'h05', close: 'hand', mv: 'touch', n: 8, tempo: 2.1, sets: 2 },
+        { title: '피아노 치듯 움직이기', tip: '손가락을 차례대로, 부드럽게', say: 'h06', close: 'hand', mv: 'wave', n: 8, tempo: 1.4, sets: 1 },
+        { title: '손목 돌리기', tip: '바깥쪽으로 둥글게, 천천히', tip2: '이번에는 안쪽으로 둥글게', say: 'h07', close: 'hand', mv: 'wrist', n: 8, tempo: 1.5, sets: 2 },
+        { title: '손바닥 비비기', tip: '위아래로 천천히, 따뜻해질 때까지', say: 'h08', close: 'hand', mv: 'rub', n: 8, tempo: 1.2, sets: 1 },
+        { title: '손 내려놓고 쉬기', tip: '손은 무릎 위에, 숨은 편한 만큼만', say: 'h09', breathe: 2 },
+        { title: '마치는 인사', say: 'h10', end: true },
+      ] },
+      face: { name: '얼굴 체조', steps: [
+        { title: '인사', say: 'f00' },
+        { title: '바르게 앉기', tip: '어깨와 턱에 힘을 빼요', say: 'f01', close: 'face', mv: 'ready' },
+        { title: '활짝 웃기', tip: '넷까지 웃고, 천천히 풀어요', say: 'f02', close: 'face', mv: 'smile', n: 8, tempo: 1.5, sets: 1 },
+        { title: '볼 부풀리기', tip: '하나 둘에 부풀리고, 셋 넷에 후', say: 'f03', close: 'face', mv: 'puff', n: 8, tempo: 1.5, sets: 1 },
+        { title: '아 에 이 오 우', tip: '낼 수 있는 만큼만 소리 내어 보세요', say: 'f04', close: 'face', mv: 'vowel', n: 5, vow: true, tempo: 2.4, sets: 2 },
+        { title: '눈 감았다 뜨기', tip: '하나 둘에 감고, 셋 넷에 떠요', say: 'f05', close: 'face', mv: 'eyes', n: 8, tempo: 1.5, sets: 1 },
+        { title: '눈썹 올리기', tip: '하나에 올리고, 둘에 내려요', say: 'f06', close: 'face', mv: 'brow', n: 8, tempo: 1.5, sets: 1 },
+        { title: '혀로 볼 밀기', tip: '살짝만 밀어요. 불편하면 쉬세요', say: 'f07', close: 'face', mv: 'tongue', n: 8, tempo: 1.6, sets: 1 },
+        { title: '볼 쓸어 주기', tip: '두 손으로 둥글게, 부드럽게', say: 'f08', close: 'face', mv: 'cheek', n: 8, tempo: 1.5, sets: 1 },
+        { title: '얼굴 힘 빼기', tip: '숨은 편한 만큼만', say: 'f09', breathe: 2 },
+        { title: '마치는 인사', say: 'f10', end: true },
+      ] },
+      sleep: { name: '잠들기 전 마음 쉬기', steps: [
+        { title: '편하게 눕거나 앉기', say: 'z00', close: 'sleep', pose: P({}) },
+        { title: '눈 감기', say: 'z01', close: 'sleep', pose: P({ eyes: 1 }) },
+        { title: '숨 고르기', tip: '숨은 편한 만큼만', say: 'z02', close: 'sleep', breathe: 3, cue: true },
+        { title: '발 편하게 풀기', tip: '발가락부터 발목까지', say: 'z03', close: 'sleep', part: '발', breathe: 2 },
+        { title: '다리 편하게 풀기', tip: '종아리, 무릎, 허벅지', say: 'z04', close: 'sleep', part: '다리', breathe: 2 },
+        { title: '배와 등 풀기', tip: '내쉴 때마다 조금씩 더 편하게', say: 'z05', close: 'sleep', part: '배', breathe: 2 },
+        { title: '어깨와 팔 풀기', tip: '어깨부터 손가락 끝까지', say: 'z06', close: 'sleep', part: '어깨', breathe: 2 },
+        { title: '얼굴 풀기', tip: '이마, 눈가, 입가, 턱', say: 'z07', close: 'sleep', part: '얼굴', breathe: 2 },
+        { title: '고마운 일 떠올리기', tip: '아주 작은 일이어도 좋아요', say: 'z08', close: 'sleep', part: '마음', breathe: 4 },
+        { title: '편안히 쉬기', say: 'z09', close: 'sleep', part: '마음', pose: P({ eyes: 1 }), end: true },
+      ] },
       calm: { name: '마음 쉬는 시간', steps: [
         { title: '편하게 앉기', say: 'c00', pose: P({}) },
         { title: '눈 감기', say: 'c01', pose: P({ eyes: 1 }) },
@@ -3646,7 +3880,7 @@ document.addEventListener("DOMContentLoaded", () => {
       PROG[prog].steps.forEach((s, i) => { const li = document.createElement('li'); li.textContent = s.title; li.dataset.i = i; li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${i + 1}번 ${s.title}부터 하기`); if (i < idx) li.className = 'past'; if (i === idx && running) li.className = 'now'; ul.appendChild(li); });
       $('#hallPos').textContent = `${Math.min(idx + 1, PROG[prog].steps.length)} / ${PROG[prog].steps.length}`;
       $('#hallTrack b').style.width = (idx / PROG[prog].steps.length * 100) + '%';
-      $('#hallListTitle').textContent = prog !== 'calm' ? '오늘 할 동작' : '오늘 순서';
+      $('#hallListTitle').textContent = prog !== 'calm' && prog !== 'sleep' ? '오늘 할 동작' : '오늘 순서';
     }
     function setPlayUI() {
       const b = $('#hallPlay');
@@ -3658,13 +3892,14 @@ document.addEventListener("DOMContentLoaded", () => {
       $('#hallHint').classList.toggle('off', running);
     }
     function reset(kind) {
-      token++; running = false; paused = false; idx = 0; voice.pause();
+      token++; running = false; paused = false; idx = 0; voice.pause(); closeUp(null);
       if (kind) prog = kind;
       buildTeacher(prog); teacher.pose = P({}); target = P({}); tAnim = null; apply(teacher, teacher.pose);
       clearNum(); breathC.setAttribute('opacity', 0); breathC.style.r = '18px'; $('#hallDim').setAttribute('opacity', 0); $('#hallSpot').setAttribute('opacity', .55);
       $('#hallStep').textContent = PROG[prog].name;
-      $('#hallTip').textContent = prog === 'gym' ? '의자에 앉아서 천천히 따라 해요.' : prog === 'eve' ? '하루를 마치며 앉은 채로 몸을 풀어요.' : '편하게 앉아 숨을 고르는 시간이에요.';
+      $('#hallTip').textContent = prog === 'gym' ? '의자에 앉아서 천천히 따라 해요.' : prog === 'eve' ? '하루를 마치며 앉은 채로 몸을 풀어요.' : prog === 'hand' ? '두 손을 가슴 앞에 두고 천천히 따라 해요.' : prog === 'face' ? '거울을 보듯이 편하게 따라 해요.' : prog === 'sleep' ? '누우셔도 좋아요. 목소리만 편하게 들으세요.' : '편하게 앉아 숨을 고르는 시간이에요.';
       $('#hallDone').hidden = true;
+      const nt = document.querySelector('#hall .safe .note'); if (nt) nt.textContent = prog === 'hand' ? '의자에 앉아서 해요. 손마디가 불편하면 살살 하고, 힘들면 바로 쉬세요. 숨은 참지 말고 편하게 쉬어요.' : prog === 'face' ? '의자에 앉아서 해요. 턱이나 틀니가 불편한 동작은 건너뛰세요. 숨은 참지 말고 코로 편하게 쉬어요.' : prog === 'sleep' ? '의자에 기대거나 자리에 누워서 해요. 숨은 편한 만큼만 쉬세요. 듣다가 그대로 주무셔도 좋아요.' : '의자에 앉아서 해요. 아프거나 어지러우면 바로 멈추고 쉬세요. 숨은 참지 말고 편하게 쉬어요.';
       $$('.pcard[data-prog]').forEach(c => c.setAttribute('aria-selected', c.dataset.prog === prog ? 'true' : 'false'));
       renderList(); setPlayUI();
     }
@@ -3691,20 +3926,23 @@ document.addEventListener("DOMContentLoaded", () => {
       const steps = PROG[prog].steps;
       try { steps.forEach(st => { const u = st.say && clip(st.say); if (u && !/^data:/.test(u)) fetch(u).catch(() => {}); }); ['cin', 'cout'].forEach(c => { const u = clip(c); if (u && !/^data:/.test(u)) fetch(u).catch(() => {}); }); } catch (_) {}
       if (prog === 'calm') { $('#hallDim').setAttribute('opacity', .28); $('#hallSpot').setAttribute('opacity', .8); }
+      if (prog === 'sleep') { $('#hallDim').setAttribute('opacity', .22); $('#hallSpot').setAttribute('opacity', .4); }
       if (prog === 'eve') { $('#hallDim').setAttribute('opacity', .16); $('#hallSpot').setAttribute('opacity', .7); }
       for (; idx < steps.length; idx++) {
         if (my !== token) return;
         const s = steps[idx];
         if (idx > 0 && !jumpNow) {
           const nx = s.title; $('#hallStep').textContent = '잠시 쉬어요'; $('#hallTip').textContent = `다음은 ‘${nx}’이에요.`;
-          if (!await wait(prog === 'calm' ? 3500 : 2800, my)) return;
+          if (!await wait(prog === 'calm' || prog === 'sleep' ? 3500 : 2800, my)) return;
         } else { if (jumpNow) { running = true; renderList(); } if (!await wait(jumpNow ? 400 : 1200, my)) return; }
         jumpNow = false; renderList();
         $('#hallStep').textContent = s.title;
+        closeUp(s.close); if (s.close === 'sleep') HC.setPart(s.part || ''); else if (s.close) { HC.pose('ready', 0, 0); if (s.mv === 'ready') HC.caption(s.close === 'hand' ? '내 손을 바라보는 모습이에요. 손바닥이 나를 보게' : '거울을 보듯이 편하게 따라 하세요'); }
         if (s.pose) setTarget(s.pose, 1.2);
         if (s.wake) { $('#hallDim').setAttribute('opacity', 0); $('#hallSpot').setAttribute('opacity', .55); }
         await say(s.say, my); if (my !== token) return;
         if (s.tip) $('#hallTip').textContent = s.tip;
+        if (s.close && s.mv) { if (!await closeRun(s, my)) return; }
         if (s.move) {
           if (!await wait(1600, my)) return;
           const fr = MOVES[s.move];
@@ -3722,12 +3960,12 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!await wait(1500, my)) return;
         }
         if (s.breathe) { if (!await wait(2000, my)) return; if (!await breathe(s.breathe, s.cue, my)) return; }
-        if (s.end) { othersClap(6); if (!await wait(1500, my)) return; }
+        if (s.end) { if (prog !== 'sleep') othersClap(6); if (!await wait(1500, my)) return; }
       }
-      running = false; renderList(); setPlayUI();
+      running = false; if (prog !== 'sleep') closeUp(null); renderList(); setPlayUI();
       $('#hallStep').textContent = '다 마쳤어요';
-      $('#hallTip').textContent = prog === 'gym' ? '수고 많으셨어요. 박수 한번 쳐 주세요.' : prog === 'eve' ? '오늘 하루도 수고 많으셨어요. 편안한 밤 보내세요.' : '편안한 하루 보내세요.';
-      $('#hallDoneText').textContent = prog === 'gym' ? '오늘 아침 체조를 함께했어요' : prog === 'eve' ? '오늘 하루 마무리 스트레칭을 함께했어요' : '오늘 마음 쉬는 시간을 함께했어요';
+      $('#hallTip').textContent = prog === 'gym' ? '수고 많으셨어요. 박수 한번 쳐 주세요.' : prog === 'eve' ? '오늘 하루도 수고 많으셨어요. 편안한 밤 보내세요.' : prog === 'hand' ? '두 손도 수고 많았어요. 좋은 아침 보내세요.' : prog === 'face' ? '환한 얼굴로 좋은 오후 보내세요.' : prog === 'sleep' ? '편안한 밤 보내세요. 안녕히 주무세요.' : '편안한 하루 보내세요.';
+      $('#hallDoneText').textContent = prog === 'gym' ? '오늘 아침 체조를 함께했어요' : prog === 'eve' ? '오늘 하루 마무리 스트레칭을 함께했어요' : prog === 'hand' ? '오늘 손가락 체조를 함께했어요' : prog === 'face' ? '오늘 얼굴 체조를 함께했어요' : prog === 'sleep' ? '오늘 잠들기 전 마음 쉬기를 함께했어요' : '오늘 마음 쉬는 시간을 함께했어요';
       $('#hallDone').hidden = false;
       if (typeof stamped !== 'undefined' && !stamped) { try { stamped = true; renderWeek(); } catch (e) {} }
       toast(`${PROG[prog].name} 참여 도장을 찍었어요`);
@@ -3744,8 +3982,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ── 매 프레임 ──
     let last = performance.now();
+    audG.insertBefore(HC.root, audG.children[12]);
+    const VOW = ['아', '에', '이', '오', '우'];
+    let cuA = null, cuKind = null;
+    const closeUp = k => { if (k === cuKind) return; cuKind = k || null; cuA = null; if (k) { HC.build(k, STYLE[prog]); HC.pose('ready', 0, 0); } else HC.hide(); for (let i = 0; i < 13; i++) { const c = audG.children[i]; if (c !== HC.root) c.setAttribute('display', k ? 'none' : ''); } $('#hallTeacherName').setAttribute('display', k ? 'none' : ''); };
+    const AUDP = { hand: P({ la: 34, ra: 34, le: 118, re: 118, hand: .8 }), face: P({}), cheek: P({ la: 40, ra: 40, le: 112, re: 112, hand: .7 }) };
+    // 박자에 맞춰 이어서 움직이기: 박자가 바뀌어도 멈추지 않고, 멈춤·건너뛰기를 그대로 따라요
+    async function closeRun(s, my) {
+      setTarget(s.close === 'hand' ? AUDP.hand : s.mv === 'cheek' ? AUDP.cheek : AUDP.face, 1.2);
+      if (!s.n) return wait(1500, my);
+      if (!await wait(1400, my)) return false;
+      for (let set = 0; set < s.sets; set++) {
+        if (set > 0) { clearNum(); HC.num(''); cuA = null; HC.pose(s.mv, 0, set); if (!await wait(1200, my)) return false; await say('g12', my); if (my !== token) return false; $('#hallTip').textContent = s.tip2 || s.tip; if (!await wait(1200, my)) return false; }
+        for (let c = 0; c < s.n; c++) {
+          cuA = { mv: s.mv, set, a: c, t0: performance.now(), dur: s.tempo * 1000 };
+          const lab = s.vow ? VOW[c] : NUMS[s.seq ? s.seq[c] : c]; showNum(lab); HC.num(lab);
+          if (s.vow) { const u = clip('y' + (c + 1)); if (u) { voice.onended = null; voice.src = u; voice.currentTime = 0; voice.play().catch(() => {}); } } else playNum(s.seq ? s.seq[c] : c);
+          if (!await wait(s.tempo * 1000, my)) return false;
+        }
+        cuA = null; HC.pose(s.mv, s.n, set);
+      }
+      clearNum(); HC.num(''); HC.pose('ready', 0, 0); setTarget(P({}), .8); othersClap(2 + Math.floor(Math.random() * 3));
+      return wait(1500, my);
+    }
     const loop = now => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (cuA) { if (paused) cuA.t0 += dt * 1000; else HC.pose(cuA.mv, cuA.a + Math.min(1, Math.max(0, (now - cuA.t0) / cuA.dur)), cuA.set); }
+      if (cuKind === 'sleep' && teacher) HC.sleep(teacher.pose, paused ? 0 : dt);
       if ($('#hall').classList.contains('on') && teacher) {
         if (tAnim && !paused) {
           const t = Math.min(1, (now - tAnim.t0) / tAnim.dur);
@@ -3768,7 +4031,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ── 중간으로 옮겨 가기 ──
     const jumpTo = i => {
       const n = PROG[prog].steps.length; i = Math.max(0, Math.min(n - 1, i));
-      token++; voice.pause(); clearNum(); tAnim = null; breathC.style.transition = ''; breathC.setAttribute('opacity', 0); breathC.style.r = '18px';
+      token++; voice.pause(); clearNum(); tAnim = null; cuA = null; HC.num(''); breathC.style.transition = ''; breathC.setAttribute('opacity', 0); breathC.style.r = '18px';
       setTarget(P({}), .5); idx = i; jumpNow = true; $('#hallStep').textContent = PROG[prog].steps[i].title; $('#hallTip').textContent = PROG[prog].steps[i].tip || ''; $('#hallDim').setAttribute('opacity', 0); $('#hallSpot').setAttribute('opacity', .55); paused = false; running = false; $('#hallDone').hidden = true; run();
     };
     $('#hallList').addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) jumpTo(+li.dataset.i); });
@@ -5388,10 +5651,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const npcs = NPC.map(([n, l], i) => { const p = mk('npc', l, n); const s = near(2 + (i * 5) % 22, 2 + (i * 7) % 22); p.gx = s[0]; p.gy = s[1]; p.speed = 1.2 + Math.random() * .5; p.wait = performance.now() + 1500 + Math.random() * 6000; return p; });
   // 주간 편성표: 매일 하는 것 + 요일마다 하나씩
   const DAILY = [
+    { h: 9, m: 30, dur: 20, b: 'hall', name: '손가락 체조', go: '손가락 체조하러 가요', who: '한지영 선생님 (녹음)' },
     { h: 10, m: 0, dur: 30, b: 'hall', name: '아침 체조', go: '체조하러 가요', who: '한지영 선생님 (녹음)' },
     { h: 11, m: 0, dur: 30, b: 'hall', name: '마음 쉬는 시간', go: '마음 쉬는 시간에 가요', who: '윤소리 선생님 (녹음)' },
+    { h: 13, m: 30, dur: 20, b: 'hall', name: '얼굴 체조', go: '얼굴 체조하러 가요', who: '한지영 선생님 (녹음)' },
     { h: 19, m: 0, dur: 20, b: 'hall', name: '하루 마무리 스트레칭', go: '스트레칭하러 가요', who: '한지영 선생님 (녹음)' },
-    { h: 9, m: 30, dur: 30, b: 'garden', name: '꽃밭 물 주는 시간', go: '꽃밭에 물 주러 가요', who: '마을 이웃들', note: '하루 한 번, 내 꽃에 물을 주세요' },
+    { h: 20, m: 30, dur: 20, b: 'hall', name: '잠들기 전 마음 쉬기', go: '마음 쉬러 가요', who: '윤소리 선생님 (녹음)' },
+    { h: 9, m: 0, dur: 30, b: 'garden', name: '꽃밭 물 주는 시간', go: '꽃밭에 물 주러 가요', who: '마을 이웃들', note: '하루 한 번, 내 꽃에 물을 주세요' },
   ];
   const WEEK = [ // 0=일 … 6=토
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 둘러보기', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품과 자서전을 천천히 구경해요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '한 주 라디오 다시 듣기', go: '라디오 들으러 가요', who: '최상호·박다은 (녹음)' }],
@@ -5919,7 +6185,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222181044' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222223328' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6028,7 +6294,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222181044';
+  const VER = '20261222223328';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -7757,6 +8023,43 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
 <script type="application/octet-stream" id="hv-e09">a/hv-e09.mp3</script>
 <script type="application/octet-stream" id="hv-e10">a/hv-e10.mp3</script>
 <script type="application/octet-stream" id="hv-e11">a/hv-e11.mp3</script>
+<script type="application/octet-stream" id="hv-h00">a/hv-h00.mp3</script>
+<script type="application/octet-stream" id="hv-h01">a/hv-h01.mp3</script>
+<script type="application/octet-stream" id="hv-h02">a/hv-h02.mp3</script>
+<script type="application/octet-stream" id="hv-h03">a/hv-h03.mp3</script>
+<script type="application/octet-stream" id="hv-h04">a/hv-h04.mp3</script>
+<script type="application/octet-stream" id="hv-h05">a/hv-h05.mp3</script>
+<script type="application/octet-stream" id="hv-h06">a/hv-h06.mp3</script>
+<script type="application/octet-stream" id="hv-h07">a/hv-h07.mp3</script>
+<script type="application/octet-stream" id="hv-h08">a/hv-h08.mp3</script>
+<script type="application/octet-stream" id="hv-h09">a/hv-h09.mp3</script>
+<script type="application/octet-stream" id="hv-h10">a/hv-h10.mp3</script>
+<script type="application/octet-stream" id="hv-f00">a/hv-f00.mp3</script>
+<script type="application/octet-stream" id="hv-f01">a/hv-f01.mp3</script>
+<script type="application/octet-stream" id="hv-f02">a/hv-f02.mp3</script>
+<script type="application/octet-stream" id="hv-f03">a/hv-f03.mp3</script>
+<script type="application/octet-stream" id="hv-f04">a/hv-f04.mp3</script>
+<script type="application/octet-stream" id="hv-f05">a/hv-f05.mp3</script>
+<script type="application/octet-stream" id="hv-f06">a/hv-f06.mp3</script>
+<script type="application/octet-stream" id="hv-f07">a/hv-f07.mp3</script>
+<script type="application/octet-stream" id="hv-f08">a/hv-f08.mp3</script>
+<script type="application/octet-stream" id="hv-f09">a/hv-f09.mp3</script>
+<script type="application/octet-stream" id="hv-f10">a/hv-f10.mp3</script>
+<script type="application/octet-stream" id="hv-z00">a/hv-z00.mp3</script>
+<script type="application/octet-stream" id="hv-z01">a/hv-z01.mp3</script>
+<script type="application/octet-stream" id="hv-z02">a/hv-z02.mp3</script>
+<script type="application/octet-stream" id="hv-z03">a/hv-z03.mp3</script>
+<script type="application/octet-stream" id="hv-z04">a/hv-z04.mp3</script>
+<script type="application/octet-stream" id="hv-z05">a/hv-z05.mp3</script>
+<script type="application/octet-stream" id="hv-z06">a/hv-z06.mp3</script>
+<script type="application/octet-stream" id="hv-z07">a/hv-z07.mp3</script>
+<script type="application/octet-stream" id="hv-z08">a/hv-z08.mp3</script>
+<script type="application/octet-stream" id="hv-z09">a/hv-z09.mp3</script>
+<script type="application/octet-stream" id="hv-y1">a/hv-y1.mp3</script>
+<script type="application/octet-stream" id="hv-y2">a/hv-y2.mp3</script>
+<script type="application/octet-stream" id="hv-y3">a/hv-y3.mp3</script>
+<script type="application/octet-stream" id="hv-y4">a/hv-y4.mp3</script>
+<script type="application/octet-stream" id="hv-y5">a/hv-y5.mp3</script>
 <script type="application/octet-stream" id="hv-cin">a/hv-cin.mp3</script>
 <script type="application/octet-stream" id="hv-cout">a/hv-cout.mp3</script>
 <script type="application/octet-stream" id="hv-g00">a/hv-g00.mp3</script>
