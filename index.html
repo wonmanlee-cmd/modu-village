@@ -1435,6 +1435,11 @@
   #hk#hk #lec .lb .pic:not(.rp){flex:0 1 auto;aspect-ratio:4/3;min-height:0;max-height:60vh}
 }
 
+/* 자서전 질문 아래 작은 안내 */
+#pane-mine .qcard .qtip{order:2;margin:0 0 16px;max-width:20em;font-size:calc(18px*var(--s));line-height:1.55;color:var(--ink2);word-break:keep-all}
+#pane-mine .qcard .qtip[hidden]{display:none}
+#todayQ{word-break:keep-all}
+
   /* ═══ 화면 크기에 맞춰 부드럽게 ═══
      · 글자 배율 --s = 어르신이 고른 크기(--su) × 화면 크기 배율(--vs)
      · 폰 세로는 지금 그대로(--vs:1). 넓은 화면일수록 글자·버튼이 조금씩 커져요
@@ -1822,7 +1827,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="name"><svg width="30" height="30" viewBox="0 0 44 44" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 20 L22 7 L38 20"/><path d="M10 18 V37 H34 V18"/><path d="M18 37 V27 H26 V37"/></svg>모두의 복지관<span class="byline">by <span class="rm-logo" role="img" aria-label="리마인드"></span></span></div>
     <div class="tools">
       <button class="vtool" id="vList">목록 보기</button>
-      <button class="vtool help" data-toast="도움 요청이 접수됐어요. 곧 연락드릴게요">도와주세요</button>
+      <button class="vtool help" data-help>도와주세요</button>
     </div>
   </header>
   <div class="vbody">
@@ -1905,9 +1910,9 @@ document.addEventListener('DOMContentLoaded', () => {
       <h3>보낸 질문</h3><div id="fQueue"></div></section>
     <section class="fcard"><h2>응원 한마디 보내기</h2><p class="fsub">어머님 마을 우체통에 들어가요. 글을 읽기 어려우시면 소리로 읽어 드려요.</p>
       <textarea id="fMText" rows="3" maxlength="300" placeholder="예) 엄마, 오늘도 마을에서 재미있게 지내세요."></textarea>
-      <label class="fcheck"><input type="checkbox" id="fRadio"> 목요일 라디오에서도 읽어 주세요</label>
+      <label class="fcheck" style="display:none"><input type="checkbox" id="fRadio"> 목요일 라디오에서도 읽어 주세요</label>
       <button class="primary" id="fMSend">우체통에 넣기</button></section>
-    <section class="fcard fbook"><h2>어머님 이야기를 책으로</h2><p class="fsub">모인 이야기는 자서전 책과 기억 서랍장으로 만들어 드릴 수 있어요.</p><button class="secondary" id="fBook">안내 받기</button></section>
+    <section class="fcard fbook" style="display:none"><h2>어머님 이야기를 책으로</h2><p class="fsub">모인 이야기는 자서전 책과 기억 서랍장으로 만들어 드릴 수 있어요.</p><button class="secondary" id="fBook">안내 받기</button></section>
   </div>
 </section>
 <!-- 새 방: 기억력 시장 · 마을 꽃밭 · 모두 대학교 -->
@@ -1977,7 +1982,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="date" id="dateWide"></div>
     <div class="tools">
       <button class="tool plain" id="bigger">가 글자 크게</button>
-      <button class="tool help" data-toast="도움 요청이 접수됐어요. 곧 연락드릴게요">도와주세요</button>
+      <button class="tool help" data-help>도와주세요</button>
     </div>
   </header>
   <div class="lobby-body">
@@ -2039,6 +2044,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="qcard">
             <div class="k" id="qKicker"></div>
             <p class="q" id="todayQ"></p>
+            <p class="qtip" id="qTip" hidden></p>
             <button class="listen" style="margin:0" id="qListen" data-say="">🔈 질문 듣기</button>
             <button class="mic" id="mic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="micText">눌러서 말씀하기</span></button>
             <div class="timer" id="timer"></div>
@@ -2171,7 +2177,7 @@ document.addEventListener('DOMContentLoaded', () => {
   </g>
   <text x="805" y="245" text-anchor="middle" font-size="18" font-weight="700" fill="#6B5640">최상호 · 박다은</text>
   <!-- 사연함 -->
-  <g class="hot" id="hotMail" role="button" tabindex="0" aria-label="사연 보내기" transform="translate(28 120)">
+  <g class="hot" id="hotMail" style="display:none" role="button" tabindex="0" aria-label="사연 보내기" transform="translate(28 120)">
     <rect x="-8" y="-8" width="126" height="200" fill="transparent"/>
     <rect x="47" y="78" width="16" height="104" fill="#7A6450"/>
     <rect width="110" height="84" rx="18" fill="#C4502A"/><rect x="20" y="22" width="70" height="10" rx="5" fill="#6B230E"/>
@@ -2210,7 +2216,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:16px">
-          <div class="share send" id="sendPanel">
+          <div class="share send" id="sendPanel" style="display:none">
             <h2>사연 보내기</h2>
             <div class="note">오늘 이야기를 듣고 떠오른 일을 말씀만 해 주세요. 다음 방송에서 읽어 드려요.</div>
             <button class="mic" id="storyMic" style="width:120px;height:120px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="storyText">눌러서 말씀하기</span></button>
@@ -2381,7 +2387,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <h2>동네 자랑</h2>
           <div class="tbrag" id="townBrag"></div>
         </div>
-        <div class="share send">
+        <div class="share send" style="display:none">
           <h2 id="townAskTitle">우리 동네 이야기 남기기</h2>
           <div class="note" id="townAskNote"></div>
           <button class="mic" id="townMic" style="width:120px;height:120px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="townMicText">눌러서 말씀하기</span></button>
@@ -2609,13 +2615,13 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="mtitle"><span class="mnum">3</span><h3>잠깐 쉬어 가기</h3></div>
       <div class="mrest">
         <button class="mrest-btn" data-mgo="calm"><span>🌿</span><b>숨 고르기</b><small>강당 명상 따라 하기</small></button>
-        <button class="mrest-btn" data-mgo="thanks"><span>🌼</span><b>고마운 일 하나</b><small>말로 들려주기</small></button>
-        <button class="mrest-btn" data-mgo="song"><span>📻</span><b>다른 분 이야기 듣기</b><small>라디오 사랑방 사연</small></button>
+        <button class="mrest-btn" data-mgo="thanks"><span>🌼</span><b>고마운 일 하나</b><small>오늘 하루 떠올려 보기</small></button>
+        <button class="mrest-btn" data-mgo="song"><span>📻</span><b>라디오 듣기</b><small>라디오 사랑방 방송</small></button>
       </div>
       <div class="mthanks" id="mThanks" hidden>
-        <p>오늘 고마웠던 일을 하나만 말로 들려주세요.<br><small class="mhint">예) 딸이 전화했어요, 점심이 맛있었어요</small></p>
+        <p>오늘 고마웠던 일을 하나만 떠올려 보세요. 소리 내어 말씀해 보셔도 좋아요.<br><small class="mhint">예) 딸이 전화했어요, 점심이 맛있었어요</small></p>
         <div id="mChips"></div>
-        <div class="mjar"><b>고마운 일 바구니</b><ul id="mJar"></ul></div>
+        <div class="mjar" style="display:none"><b>고마운 일 바구니</b><ul id="mJar"></ul></div>
       </div>
     </section>
 
@@ -2623,15 +2629,15 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="mtitle"><span class="mnum">4</span><h3>이야기할 곳이 필요할 때</h3></div>
       <p class="msub">마음이 많이 무거우면 혼자 견디지 마시고 이야기해 주세요.</p>
       <div class="mtel">
-        <button class="mteach" data-mteacher>👩‍🏫 담당 선생님께 안부 전하기<small>사회복지사 선생님이 연락드려요</small></button>
+        <button class="mteach" style="display:none" data-mteacher>👩‍🏫 담당 선생님께 안부 전하기<small>사회복지사 선생님이 연락드려요</small></button>
         <a class="mphone" href="tel:1577-0199"><b>1577-0199</b><span>정신건강 상담전화 · 24시간</span></a>
         <a class="mphone" href="tel:109"><b>109</b><span>마음이 많이 힘들 때 · 24시간</span></a>
         <a class="mphone" href="tel:1899-9988"><b>1899-9988</b><span>치매 상담콜센터 · 24시간</span></a>
       </div>
-      <p class="mnote">성북구 정신건강복지센터와 치매안심센터에서도 무료로 이야기를 나눌 수 있어요.</p>
+      <p class="mnote">사시는 동네의 정신건강복지센터와 치매안심센터에서도 무료로 이야기를 나눌 수 있어요.</p>
     </section>
 
-    <section class="mcard mstaff">
+    <section class="mcard mstaff" style="display:none">
       <button class="mstaff-tog" id="mStaffTog" aria-expanded="false">직원 화면 미리보기 ▾</button>
       <div id="mStaff" hidden></div>
     </section>
@@ -2646,6 +2652,43 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="bottom"><button class="primary" data-go="lobby">로비로 돌아가기</button></div>
 </section>
 
+<div class="helpov" id="helpOv" hidden><div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <h2 id="helpT" tabindex="-1">무엇을 도와드릴까요?</h2>
+  <button class="helpgo" id="helpHow"><b>화면 쓰는 법이 어려워요</b><span>마을 다니는 법을 처음부터 보여 드려요</span></button>
+  <p>몸이 불편하시거나 급한 일이 생기면 곁에 계신 분을 부르시고, 아래 번호로 바로 전화하세요.</p>
+  <a class="helptel red" href="tel:119"><b>119</b><span>갑자기 아프거나 위급할 때</span></a>
+  <a class="helptel" href="tel:1577-0199"><b>1577-0199</b><span>마음이 답답하고 힘들 때 · 24시간</span></a>
+  <a class="helptel" href="tel:109"><b>109</b><span>삶이 너무 힘들게 느껴질 때 · 24시간</span></a>
+  <button class="helpx" id="helpX">닫기</button>
+</div></div>
+<style>
+.sayit{margin:10px 0 0;padding:14px 16px;border-radius:14px;background:#F3F7FB;color:var(--ink2);font-size:calc(18px*var(--s));line-height:1.6;word-break:keep-all}
+a.mbtn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.helpov{position:fixed;inset:0;z-index:9000;background:rgba(31,35,41,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.helpov[hidden]{display:none}
+.helpbox{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.helpbox h2{margin:0;font-size:26px;outline:0}
+.helpbox p{margin:4px 0 0;font-size:18px;line-height:1.55;color:var(--ink2);word-break:keep-all}
+.helpgo,.helptel{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 18px;border-radius:16px;border:2px solid #CFE0F0;background:#F5F9FD;font-family:inherit;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
+.helpgo b{font-size:21px}.helptel b{font-size:26px}.helpgo span,.helptel span{font-size:17px;color:var(--ink2);word-break:keep-all}
+.helptel.red{border-color:#E9B4A6;background:#FDF3EF}.helptel.red b{color:#B23A1C}
+.helpx{min-height:56px;border:0;border-radius:16px;background:#EFEAE1;font-family:inherit;font-size:20px;font-weight:700;color:var(--ink);cursor:pointer;flex:none}
+@media (max-height:720px){.helpbox{gap:7px;padding:14px 18px}.helpbox h2{font-size:23px}.helpbox p{font-size:17px;line-height:1.45}.helpgo,.helptel{padding:7px 16px;gap:0}.helptel b{font-size:22px}.helpgo b{font-size:19px}.helpgo span,.helptel span{font-size:16px}.helpx{min-height:50px}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const ov = document.getElementById('helpOv'); let from = null;
+  const close = () => { ov.hidden = true; if (from) from.focus({ preventScroll: true }); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-help]');
+    if (b) { from = b; ov.hidden = false; ov.firstElementChild.scrollTop = 0; document.getElementById('helpT').focus({ preventScroll: true }); return; }
+    if (ov.hidden) return;
+    if (e.target === ov || e.target.closest('#helpX')) return close();
+    if (e.target.closest('#helpHow')) { close(); window.go('village'); setTimeout(() => document.getElementById('vHow').click(), 300); }
+  });
+  document.addEventListener('keydown', e => { if (!ov.hidden && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
+});
+</script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -2784,18 +2827,20 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#pane-shelf').classList.toggle('on', t.dataset.tab === 'shelf');
   }));
 
-  // 미리보기용 예시 질문 (실제 세션 질문과 다름)
-  const NAME = MBME.name() || '어르신';
+  // 질문: 「1:1 세션 질문 세트 v2.5」 1~8주차 본문항 (story_q.py)
+  const NAME = () => MBME.name() ? MBME.name() + ' 님' : '어르신';
+  const QTIP = {"1-0": "학교에 다니지 않으셨으면, 그 나이 때 뭐 하고 지내셨는지 들려주세요.", "5-0": "자식이 없으시면, 곁에서 챙기고 돌봐 주신 분이 누구였는지 들려주세요.", "5-1": "자식이 없으시면, 돌보신 분이 어떻게 지내기를 바라셨는지 들려주세요."};
   const CH = [
-    { t: '태어난 동네', q: ['태어나신 동네는 어디였어요?', '어릴 때 한집에 누구랑 사셨어요?', '그 동네 하면 뭐가 생각나세요?'] },
-    { t: '학교 가던 길', q: ['학교 다닐 때 아침은 어떻게 시작하셨어요?', '그때 친하게 지낸 친구가 있었어요?', '어릴 때 꿈은 뭐였어요?'] },
-    { t: '처음 일하던 때', q: ['처음 일을 시작하신 곳은 어디였어요?', '그 무렵 하루는 어떻게 지나갔어요?', '그때 잘하셨던 일을 들려주세요.'] },
-    { t: '크게 웃던 날', q: ['살면서 크게 웃었던 날 이야기를 들려주세요.', '그날 누구랑 같이 계셨어요?', '그 일 뒤로 달라진 게 있었어요?'] },
-    { t: '고마운 사람', q: ['기억에 남는 고마운 분이 있으세요?', '그분과 있었던 일을 들려주세요.', '그분께 지금 하고 싶은 말이 있으세요?'] },
-    { t: '좋아하는 음식', q: ['좋아하시는 음식은 뭐예요?', '그 음식은 누가 해 주셨어요?', '그 음식에 얽힌 일이 있으세요?'] },
-    { t: '요즘 즐기는 일', q: ['요즘 즐겨 하시는 일은 뭐예요?', '그 일은 언제부터 하셨어요?', '같이 하는 분이 있으세요?'] },
-    { t: '요즘의 하루', q: ['요즘 하루는 어떻게 지내세요?', '요즘 제일 즐거운 때는 언제예요?', '가족에게 들려주고 싶은 말이 있으세요?'] },
-  ].map(c => ({ t: c.t, q: c.q.map(x => x.replaceAll('{성함}', NAME)) }));
+    { t: "내가 나고 자란 곳", q: ["{성함} 님 고향이 어디신지 먼저 여쭙고 싶습니다. 어디서 나고 자라셨어요?", "그 시절 한집에 누구누구 계셨는지 한 분씩 들려주시겠어요? 그중에 {성함} 님이 제일 가깝게 지내신 분은 누구셨습니까?", "지금 그 동네를 떠올려 보시면, 제일 먼저 생각나는 게 뭐예요?"] },
+    { t: "학교 다니던 시절", q: ["{성함} 님 학교 다니시던 때 얘기를 좀 여쭙겠습니다. 그때는 아침에 눈 뜨면 제일 먼저 뭘 하셨어요?", "그 무렵에 제일 자주 만나던 사람이 누구였어요?", "그때 {성함} 님이 제일 하고 싶었던 게 뭐였어요?"] },
+    { t: "가장 바빴던 시절", q: ["{성함} 님 살아오시면서 제일 바빴던 시절이 있으셨을 텐데요, 그게 어느 무렵이었습니까?", "일이든 살림이든 그걸 다 굴러가게 하려면 나름대로 요령이 있으셨을 텐데, 어떻게 하셨어요?", "그 시절을 지금 떠올리시면 어떤 모습이 제일 먼저 생각나세요?"] },
+    { t: "제일 기뻤던 때", q: ["{성함} 님 살아오시면서 제일 기뻤던 때가 언제였어요?", "그때 얘기를 좀 더 해 주시겠어요? 어떻게 된 일이었습니까?", "그 뒤로 뭐가 달라졌어요?"] },
+    { t: "제일 힘들었지만 이겨낸 일", q: ["{성함} 님 살면서 제일 힘들었던 고비가 있으셨을 텐데요, 그걸 어떻게 넘기셨어요?", "그때 무슨 힘으로 버티셨어요?", "그 고비를 넘기고 나서 달라진 게 있으세요?"] },
+    { t: "내 자식들", q: ["{성함} 님 자식이 몇이나 되십니까?", "자식들이 커서 어떻게 살았으면 하셨어요?", "지금 자식들한테(돌보신 분께) 한마디 하신다면 뭐라고 하시겠어요?"] },
+    { t: "일을 놓고 나서", q: ["{성함} 님 하시던 일을 줄이시거나 그만두시게 된 때가 있으셨을 텐데요, 그러고 나서 하루가 어떻게 달라졌습니까?", "그 무렵에 새로 하게 되신 게 있으세요?", "일하실 때하고 그만두신 뒤하고, 어느 때가 더 좋으셨어요?"] },
+    { t: "지금의 하루, 그리고 남기는 말", q: ["그동안 옛날 이야기를 많이 들려주셨는데, 오늘은 요즘 이야기를 여쭙겠습니다. 요즘은 하루를 어떻게 보내세요?", "여태 살아오시면서 제일 잘했다 싶은 게 뭐예요?", "이 책이 다 만들어지면 누가 읽었으면 좋겠습니까? 그 사람한테 남기고 싶은 말이 있으세요?"] },
+  ].map(c => ({ t: c.t, get q() { return c.q.map(x => x.replaceAll('{성함} 님', NAME())); } }));
+  document.addEventListener('mb:screen', e => { if (e.detail === 'library' && !recording && !after.classList.contains('on')) renderQ(); });
   const MORE = [
     { g: '뿌리와 솜씨', t: ['우리 집안 이야기', '부모님', '처음 사회에 나가던 때', '배우자', '제일 자신 있던 것', '좋아서 하던 것', '세상이 바뀌던 때', '손주에게 가르쳐 줄 것'] },
     { g: '나와 곁의 사람', t: ['사람들이 보는 나', '은인', '제일 오래된 친구', '우리 동네 사람들', '인생이 바뀐 날', '자식이 집을 떠나던 날', '마음이 복잡할 때', '내년 이맘때'] },
@@ -2812,6 +2857,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ci >= CH.length) {
       $('#progLabel').textContent = '여덟 장을 모두 채우셨어요';
       $('#qKicker').textContent = '수고 많으셨어요';
+      $('#qTip').hidden = true;
       $('#todayQ').textContent = '이제 자서전 책을 만들어 드릴게요. 이어 쓸 이야기도 골라 보세요.';
       $('#mic').style.display = 'none'; $('#qListen').style.display = 'none'; $('#qSteps').innerHTML = '';
       renderChList();
@@ -2820,7 +2866,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#progLabel').innerHTML = `<span class="pl-no">${ci + 1}장</span><span class="pl-t">${CH[ci].t}</span><span class="pl-of">${ci + 1} / ${CH.length}</span>`;
     $('#qKicker').textContent = '오늘의 이야기'; $('#qListen').innerHTML = '🔈 질문 듣기';
     $('#todayQ').textContent = CH[ci].q[qi];
-    $('#qListen').dataset.say = CH[ci].q[qi];
+    const tip = QTIP[ci + '-' + qi] || ''; $('#qTip').textContent = tip; $('#qTip').hidden = !tip;
+    $('#qListen').dataset.say = CH[ci].q[qi].replace('자식들한테(돌보신 분께)', '자식들한테, 또는 돌보신 분께') + (tip ? ' ' + tip : '');
     $('#qSteps').innerHTML = ORD.map((o, i) => `<button type="button" data-q="${i}" class="${isDone(ci, i) ? 'done' : ''}" aria-current="${i === qi}" aria-label="${o} 질문${isDone(ci, i) ? ', 남기셨어요' : ''}">${isDone(ci, i) ? '✓ ' : ''}${o}</button>`).join('');
     $$('#qSteps button').forEach(b => b.addEventListener('click', () => {
       if (recording) return;
@@ -3957,7 +4004,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const voiceHTML = id => { const v = V[id], ans = st.voice[id];
       return `<div class="qq qv" data-v="${id}"><p class="qtext">${v.q}</p>
         ${ans ? `<div class="qans"><b>내 이야기</b><p>${ans}</p>${v.book ? `<div class="qafter"><button class="restart" data-tobook="${id}">📖 자서전에 담기</button>${v.radio ? `<button class="restart" data-toradio="${id}">📻 라디오 사연으로</button>` : ''}</div>` : ''}</div>`
-        : `<button class="qmic" data-mic="${id}"><span class="dot"></span><span class="lab">눌러서 말하기</span></button><div class="note">${v.ex} · 한두 낱말만 하셔도 돼요</div>`}</div>`; };
+        : `<p class="sayit">떠오르는 이야기가 있으면 편하게 소리 내어 말씀해 보세요. 곁에 계신 분과 나누셔도 좋아요.</p><div class="note">${v.ex}</div>`}</div>`; };
     const calHTML = () => {
       const ev = { 4: '시 낭송 모임', 11: '시 낭송 모임', 18: '연말 낭송회', 25: '성탄절 휴관' };
       let cells = '<div class="qcal-h">' + ['일', '월', '화', '수', '목', '금', '토'].map((d, i) => `<span class="${i === 0 ? 'sun' : ''}">${d}</span>`).join('') + '</div><div class="qcal-g"><span></span><span></span>';
@@ -4081,7 +4128,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="ntip">💡 ${n.tip}</div>
           <div class="nact"><button class="nbtn" data-say="${sayText(n)}">🔈 들려주기</button><button class="nbtn" data-words="${i}">📖 어려운 낱말</button></div>
           <div class="nwords" id="nw${i}"${openW.has(i) ? '' : ' hidden'}>${n.words.map(([w, m]) => `<div><b>${w}</b><span>${m}</span></div>`).join('')}</div>
-          <div class="nask"><b>이야기 나눠요</b><p>${n.ask}</p>${answered[i] ? `<div class="qans"><b>내 이야기</b><p>(말씀하신 이야기가 여기에 글로 적혀요)</p><div class="qafter"><button class="restart" data-nbook="${i}">📖 자서전에 담기</button><button class="restart" data-nradio="${i}">📻 라디오 사연으로</button></div></div>` : `<button class="qmic" data-nmic="${i}"><span class="dot"></span><span class="lab">눌러서 말하기</span></button>`}</div>
+          <div class="nask"><b>이야기 나눠요</b><p>${n.ask}</p>${answered[i] ? `<div class="qans"><b>내 이야기</b><p>(말씀하신 이야기가 여기에 글로 적혀요)</p><div class="qafter"><button class="restart" data-nbook="${i}">📖 자서전에 담기</button><button class="restart" data-nradio="${i}">📻 라디오 사연으로</button></div></div>` : `<p class="sayit">떠오르는 이야기가 있으면 편하게 소리 내어 말씀해 보세요. 곁에 계신 분과 나누셔도 좋아요.</p>`}</div>
           <div class="nsrc">출처 · ${n.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}<span>쉬운 말 정리 · 모두의 복지관</span></div>
         </article>`).join('');
     }
@@ -4117,8 +4164,11 @@ document.addEventListener("DOMContentLoaded", () => {
       비: { svg: '<svg viewBox="0 0 48 48"><path d="M10 30h26a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-5 13z" fill="#AEBBC6" stroke="#71828F" stroke-width="2"/><g stroke="#5B9BD5" stroke-width="3" stroke-linecap="round"><path d="M16 35l-2 6M24 35l-2 6M32 35l-2 6"/></g></svg>',
         reply: '마음이 무거운 날이시군요. 말씀해 주셔서 고마워요.', ask: true },
     };
-    const DAYS = ['월', '화', '수', '목', '금', '토'];
-    const week = { 월: '맑음', 화: '구름 조금', 수: null, 목: '흐림', 금: '맑음', 토: null };
+    const wxKey = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), '일월화수목금토'[d.getDay()]]; };
+    let wxLog = {}; try { wxLog = JSON.parse(localStorage.getItem('mb.mindwx') || '{}') || {}; } catch (_) {}
+    const DAYS = [5, 4, 3, 2, 1, 0].map(n => wxKey(n)[1]), TD = DAYS[5];
+    const week = {}; [5, 4, 3, 2, 1, 0].forEach(n => { const [k, d] = wxKey(n); week[d] = W[wxLog[k]] ? wxLog[k] : null; });
+    const wxSave = v => { const keep = {}; [5, 4, 3, 2, 1].forEach(n => { const k = wxKey(n)[0]; if (wxLog[k]) keep[k] = wxLog[k]; }); keep[wxKey(0)[0]] = v; wxLog = keep; try { localStorage.setItem('mb.mindwx', JSON.stringify(keep)); } catch (_) {} };
     let told = false;
     const Q = [
       '요즘 누구랑 제일 자주 이야기 나누세요?',
@@ -4132,26 +4182,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const jar = ['(지난주) 손주가 전화했어요'];
 
     const drawWeather = () => {
-      $('#mWeather').innerHTML = Object.keys(W).map(k => `<button class="mw" data-mw="${k}" aria-pressed="${week.토 === k}">${W[k].svg}<span>${k}</span></button>`).join('');
+      $('#mWeather').innerHTML = Object.keys(W).map(k => `<button class="mw" data-mw="${k}" aria-pressed="${week[TD] === k}">${W[k].svg}<span>${k}</span></button>`).join('');
       $('#mSleep').innerHTML = SLEEP.map(([e, t]) => `<button class="mslp" data-msleep="${t}" aria-pressed="${sleep === t}"><span>${e}</span>${t}</button>`).join('');
-      $('#mWeek').innerHTML = DAYS.map(d => `<div class="mday${d === '토' ? ' today' : ''}">${week[d] ? W[week[d]].svg : '<span class="mnone"></span>'}<span>${d === '토' ? '오늘' : d}</span></div>`).join('');
+      $('#mWeek').innerHTML = DAYS.map(d => `<div class="mday${d === TD ? ' today' : ''}">${week[d] ? W[week[d]].svg : '<span class="mnone"></span>'}<span>${d === TD ? '오늘' : d}</span></div>`).join('');
     };
     const drawReply = () => {
-      const k = week.토, r = $('#mReply');
+      const k = week[TD], r = $('#mReply');
       if (!k) { r.hidden = true; return; }
       r.hidden = false;
       r.innerHTML = W[k].reply + (W[k].ask ? (told
         ? '<div class="mrow"><button class="mbtn" disabled>✓ 선생님께 전했어요</button></div>'
-        : '<br>담당 선생님께 안부를 전해 드릴까요?<div class="mrow"><button class="mbtn" data-mteacher>네, 전해 주세요</button><button class="mbtn ghost" data-mno>괜찮아요</button></div>') : '');
+        : '<br>혼자 견디지 마시고 가까운 분이나 상담 전화에 이야기해 보세요. 상담 전화는 밤에도 받아요.<div class="mrow"><a class="mbtn" href="tel:1577-0199">1577-0199 전화하기</a><button class="mbtn ghost" data-mno>괜찮아요</button></div>') : '');
     };
     const drawTalk = () => {
       $('#mQ').textContent = Q[qi];
       $('#mTalk').innerHTML = talked
         ? '<div class="qans"><b>내 이야기</b><p>(말씀하신 이야기가 여기에 글로 적혀요)</p><div class="qafter"><button class="restart" data-mbook>📖 자서전에 담기</button></div></div>'
-        : '<button class="qmic" data-mmic><span class="dot"></span><span class="lab">눌러서 말하기</span></button>';
+        : '<p class="sayit">떠오르는 이야기가 있으면 편하게 소리 내어 말씀해 보세요. 곁에 계신 분과 나누셔도 좋아요.</p>';
     };
     const drawJar = () => {
-      $('#mChips').innerHTML = '<button class="qmic" data-mthank><span class="dot"></span><span class="lab">눌러서 말하기</span></button>';
+      $('#mChips').innerHTML = '';
       $('#mJar').innerHTML = jar.map(t => `<li>${t}</li>`).join('');
     };
     const drawStaff = () => {
@@ -4159,7 +4209,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('#mStaff').innerHTML = `<div class="mstaff-box">
         <div class="srow"><span>${MBME.fill('{n} 어르신', '어르신')} · 이번 주 마음 날씨</span><b>${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(' · ') || '-'}</b></div>
         <div class="srow"><span>오늘 잠</span><b>${sleep || '-'}</b></div>
-        <div class="srow"><span>마음 날씨를 고르지 않은 날</span><b>${DAYS.filter(d => !week[d]).map(d => d === '토' ? '오늘' : d).join(', ') || '없음'}</b></div>
+        <div class="srow"><span>마음 날씨를 고르지 않은 날</span><b>${DAYS.filter(d => !week[d]).map(d => d === TD ? '오늘' : d).join(', ') || '없음'}</b></div>
         <div class="srow"><span>안부를 전해 달라고 하셨어요</span><b>${told ? '오늘 · 연락 필요' : '없음'}</b></div>
         <p class="sfine">어르신이 고르신 것만 그대로 보여 드려요. 점수를 매기거나 상태를 판단하지 않아요. 어떻게 도울지는 담당 선생님이 정해 주세요.</p></div>`;
     };
@@ -4167,10 +4217,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $('#mind').addEventListener('click', e => {
       const t = e.target;
-      const w = t.closest('[data-mw]'); if (w) { week.토 = w.dataset.mw; drawWeather(); drawReply(); drawStaff(); return; }
+      const w = t.closest('[data-mw]'); if (w) { week[TD] = w.dataset.mw; wxSave(w.dataset.mw); drawWeather(); drawReply(); drawStaff(); return; }
       const sl = t.closest('[data-msleep]'); if (sl) { sleep = sl.dataset.msleep; drawWeather(); drawStaff(); return toast(sleep === '잘 못 잤어요' ? '오늘은 낮에 잠깐씩 쉬어 가세요' : '알려 주셔서 고마워요'); }
       if (t.closest('[data-mteacher]')) { told = true; drawReply(); drawStaff(); const b = $('.mteach'); b.firstChild.textContent = '✓ 담당 선생님께 안부를 전했어요'; return toast('사회복지사 선생님께 전했어요. 곧 연락드릴 거예요'); }
-      if (t.closest('[data-mno]')) { $('#mReply').querySelector('.mrow').remove(); return toast('네, 언제든 말씀해 주세요'); }
+      if (t.closest('[data-mno]')) { $('#mReply').querySelector('.mrow').remove(); return toast('네, 천천히 쉬어 가세요'); }
       if (t.closest('#mNextQ')) { qi = (qi + 1) % Q.length; talked = false; return drawTalk(); }
       const m = t.closest('[data-mmic]'); if (m) {
         if (!rec) { let s = 0; m.classList.add('on'); m.querySelector('.lab').textContent = '듣고 있어요 · 다 하셨으면 눌러 주세요'; rec = setInterval(() => { s++; m.querySelector('.lab').textContent = `듣고 있어요 · ${s}초 · 다 하셨으면 눌러 주세요`; }, 1000); }
@@ -4919,7 +4969,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── 오늘의 질문 (길거리 질문 가판대 · 아이들이 물어봐요) ──
   // 자서전 질문 세트와는 따로 둔 질문 모음. 답은 자서전 그 장 뒤에 더해져요.
   // ch: 더해질 자서전 장 (1~8). 어르신 모습에 맞춰 {호칭}이 할머니/할아버지로 바뀌어요.
-  const CH_T = []; // 자서전 장 제목은 공개 화면에 싣지 않아요
+  const CH_T = [];
   const DQ = [
     [1, '{호칭}는 어렸을 때 뭐 하고 놀았어요?'],
     [2, '{호칭} 학교 갈 때 도시락에 뭐 싸 갔어요?'],
@@ -5600,7 +5650,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222143603' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222151839' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5709,7 +5759,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222143603';
+  const VER = '20261222151839';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
