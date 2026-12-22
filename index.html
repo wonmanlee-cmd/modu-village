@@ -1818,6 +1818,10 @@ window.MBVOICE = (() => {
 .bkpickin label{display:block;margin:18px 0 6px;font-size:calc(18px*var(--s));font-weight:800}.bkpickin input{box-sizing:border-box;width:100%;min-height:56px;padding:0 14px;border-radius:14px;border:2px solid var(--line);font-family:inherit;font-size:calc(20px*var(--s))}
 .bkpickin .bkok{width:100%;margin-top:8px;border:0;background:var(--blue);color:#fff;text-align:center;font-weight:800}.bkpickin .bkx{position:sticky;bottom:-22px;width:100%;margin-top:14px;border:0;background:#EFEAE1;text-align:center;font-weight:800;box-shadow:0 -10px 14px #fff}
 .bkoff>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 0;border-bottom:1px solid #EDE8DE}.bkoff small{grid-column:1/-1;font-size:calc(17px*var(--s));font-weight:700;color:#A9552C}.bkoff p{margin:0;color:var(--ink)}.bkoff .off p{color:#77726A;text-decoration:line-through}
+.bkpickin [data-bktook]{position:sticky;bottom:42px;z-index:1;box-shadow:0 -8px 12px #fff}.bkpickin [data-bktook]~.bkx{z-index:2;margin-top:10px;box-shadow:0 0 0 10px #fff}
+.bk-ded{display:flex}.bkleaf.bk-ded p{margin:auto;text-align:center;font-size:calc(30px*var(--s));line-height:1.6;font-weight:800;color:#203040}
+.bkopts small{display:block;font-size:calc(16px*var(--s));font-weight:500;color:#6B665E}
+.bkchips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.bkpickin .bkchips button{text-align:center;padding:8px 6px}
 #bkPrint{display:none}
 @media print{
   @page{size:A4;margin:20mm 18mm}
@@ -1827,7 +1831,7 @@ window.MBVOICE = (() => {
   #bkPrint .bkleaf{min-height:0;padding:0;border:0;box-shadow:none;background:none;break-after:page;color:#000}
   #bkPrint .bkleaf:last-child{break-after:auto}
   #bkPrint .bk-cover{height:240mm;color:#203040}#bkPrint .bkcover h2{color:#203040;font-size:30pt}#bkPrint .bkcover small{color:#A9552C;font-size:14pt}#bkPrint .bkcover b{font-size:18pt}
-  #bkPrint p{font-size:14pt;orphans:2;widows:2}#bkPrint h3{font-size:22pt}#bkPrint h4{font-size:14pt;break-after:avoid}#bkPrint blockquote{font-size:18pt;break-inside:avoid}#bkPrint .bkk{font-size:13pt}#bkPrint .bkletter p{font-size:16pt}
+  #bkPrint .bk-ded{height:220mm}#bkPrint p{font-size:14pt;orphans:2;widows:2}#bkPrint h3{font-size:22pt}#bkPrint h4{font-size:14pt;break-after:avoid}#bkPrint blockquote{font-size:18pt;break-inside:avoid}#bkPrint .bkk{font-size:13pt}#bkPrint .bkletter p{font-size:16pt}#bkPrint .bk-ded p{font-size:24pt}
   #bkPrint button.bkplay{display:none}#bkPrint .bkv{background:none;border:1pt solid #CDBFAE;break-inside:avoid}#bkPrint .bkv b,#bkPrint .bkv span{font-size:13pt}#bkPrint .bktoc button{font-size:14pt;min-height:0;padding:7pt 0}#bkPrint .bktoc em{font-size:12pt}
 }
 </style>
@@ -2234,7 +2238,7 @@ window.MBVOICE = (() => {
     </div>
     <article class="bkleaf" id="bkLeaf" aria-live="polite"></article>
     <div class="bknav"><button id="bkPrev">‹ 앞쪽</button><span id="bkNo"></span><button id="bkNext">다음 쪽 ›</button></div>
-    <div class="bktools"><button id="bkTitle">책 제목 고르기</button><button id="bkHl">크게 보일 한마디 고르기</button><button id="bkOff">넣고 뺄 이야기 고르기</button><button id="bkPrn">인쇄하기</button></div>
+    <div class="bktools"><button id="bkTitle">책 제목 고르기</button><button id="bkTo">누구에게 남길지 정하기</button><button id="bkHl">크게 보일 한마디 고르기</button><button id="bkOff">넣고 뺄 이야기 고르기</button><button id="bkPrn">인쇄하기</button></div>
   </div>
   <div class="bkpick" id="bkPick" hidden><div class="bkpickin" id="bkPickIn" role="dialog" aria-modal="true" aria-label="고르기"></div></div>
 </section>
@@ -3122,6 +3126,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let set = {}; try { set = JSON.parse(localStorage.getItem('mb.book') || '{}') || {}; } catch (_) {}
     if (typeof set !== 'object' || Array.isArray(set)) set = {};
     if (!set.hl || typeof set.hl !== 'object') set.hl = {}; if (!Array.isArray(set.off)) set.off = [];
+    ['t', 'to', 'from'].forEach(k => { if (typeof set[k] !== 'string') set[k] = ''; });
     const save = () => { try { localStorage.setItem('mb.book', JSON.stringify(set)); } catch (_) {} };
     const dec = document.createElement('textarea'), raw = v => { dec.innerHTML = String(v || ''); return dec.value; };
     // 남기신 차례대로 정리
@@ -3142,6 +3147,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const leaves = paper => {
       const nm = MBME.name(), who = nm ? escT(nm) : '', L = [], t = title();
       L.push({ k: 'cover', h: `<div class="bkcover"><small>${t === '내 인생 이야기' ? '나의 자서전' : '내 인생 이야기'}</small><h2>${escT(t)}</h2><i></i>${who ? `<b>${who}</b>` : ''}</div>`, say: [t, nm] });
+      if (set.to) L.push({ k: 'ded', h: `<p>${escT(set.to)}</p>`, say: [set.to] }); // 헌사: 남기는 말을 받는 분
       const op = [`이 책은 ${nm ? nm + ' 님이' : '어르신이'} 직접 말씀하시고 적어 주신 이야기로 만들었습니다.`, '적어 주신 글은 한 글자도 바꾸지 않고 그대로 실었습니다. ' + (paper ? '목소리로 남기신 이야기는 자리만 표시해 두었습니다.' : '목소리로 남기신 이야기는 그 자리에서 들으실 수 있습니다.'), '하지 않으신 이야기는 한 줄도 넣지 않았습니다.'];
       L.push({ k: 'open', h: `<small class="bkk">여는 글</small><h3>직접 들려주신 이야기</h3>${op.map(s => `<p>${escT(s)}</p>`).join('')}`, say: op });
       const has = [1, 2, 3, 4, 5, 6, 7, 8].map(c => chap(c).length || (c === 8 && letter().length));
@@ -3149,7 +3155,7 @@ document.addEventListener("DOMContentLoaded", () => {
       CH.forEach((c, i) => { const xs = chap(i + 1); if (!xs.length) return; const q = pull(i + 1); let last = '';
         L.push({ k: 'ch', c: i + 1, h: `<small class="bkk">${i + 1}장</small><h3>${c.t}</h3>${q ? `<blockquote>${escT(q)}</blockquote>` : ''}${xs.map(x => { const h = x.h === last ? '' : `<h4>${escT(x.h)}</h4>`; last = x.h; return h + body(x); }).join('')}`,
           say: [`${i + 1}장, ${c.t}`, ...xs.flatMap(x => [x.h, x.a || '목소리로 남기신 이야기가 있어요. 듣기를 눌러 들어 보세요.'])] }); });
-      const lt = letter(); if (lt.length) L.push({ k: 'letter', c: 8, h: `<small class="bkk">남기는 말</small><div class="bkletter">${lt.map(body).join('')}${who ? `<p class="bksign">${who}</p>` : ''}</div>`, say: ['남기는 말', ...lt.map(x => x.a || '목소리로 남기신 말씀이 있어요.')] });
+      const lt = letter(); if (lt.length) L.push({ k: 'letter', c: 8, h: `<small class="bkk">남기는 말</small>${set.to ? `<h3>${escT(set.to)}</h3>` : ''}<div class="bkletter">${lt.map(body).join('')}${set.from || who ? `<p class="bksign">${set.from ? escT(set.from) : who}</p>` : ''}</div>`, say: ['남기는 말', set.to, ...lt.map(x => x.a || '목소리로 남기신 말씀이 있어요.'), set.from] });
       const mk = ['장마다 세 가지씩 여쭈었고, 들려주신 이야기를 장 차례대로 실었습니다.', '이야기마다 붙은 작은 제목은 여쭌 말에서 따왔습니다. 크게 보이는 한마디는 모두 직접 적으신 문장입니다.', '빼 두고 싶다고 하신 이야기는 싣지 않았습니다.'];
       L.push({ k: 'make', h: `<small class="bkk">이 책을 만든 과정</small><h3>말씀을 그대로</h3>${mk.map(s => `<p>${s}</p>`).join('')}`, say: mk });
       return L;
@@ -3160,7 +3166,7 @@ document.addEventListener("DOMContentLoaded", () => {
       L = leaves(); at = Math.max(0, Math.min(at, L.length - 1)); const x = L[at], el = $('#bkLeaf');
       el.className = 'bkleaf bk-' + x.k; el.innerHTML = x.h;
       $('#bkNo').textContent = `${at + 1} / ${L.length}쪽`; $('#bkPrev').disabled = !at; $('#bkNext').disabled = at === L.length - 1;
-      $('#bkTitle').hidden = x.k !== 'cover'; $('#bkHl').hidden = x.k !== 'ch' || !cand(x.c).length;
+      $('#bkTitle').hidden = x.k !== 'cover'; $('#bkTo').hidden = !['cover', 'ded', 'letter'].includes(x.k); $('#bkHl').hidden = x.k !== 'ch' || !cand(x.c).length;
       if (top) window.scrollTo(0, 0);
     };
     const turn = d => { const n = at + d; if (n < 0 || n >= L.length) return; at = n; draw(true); };
@@ -3168,21 +3174,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const box = $('#bkPick'); let from = null;
     const pick = html => { from = document.activeElement; box.hidden = false; $('#bkPickIn').innerHTML = html + '<button type="button" class="bkx" data-bkx>닫기</button>'; $('#bkPickIn').scrollTop = 0; $('#bkPickIn h2').focus({ preventScroll: true }); };
     const shut = () => { box.hidden = true; if (from && from.isConnected) from.focus({ preventScroll: true }); };
-    const pickTitle = () => { const c = []; [1, 2, 3, 4, 5, 6, 7].forEach(n => chap(n).forEach(x => sents(x.a).forEach(s => { s = s.replace(/[.…]+$/, ''); if (s.length >= 4 && s.length <= 22 && !c.includes(s)) c.push(s); })));
-      pick(`<h2 tabindex="-1">책 제목 고르기</h2><p>적어 주신 말씀 가운데 하나를 제목으로 쓰셔도 좋고, 새로 지으셔도 좋아요.</p><div class="bkopts"><button type="button" data-bkt="">내 인생 이야기</button>${c.slice(0, 8).map(s => `<button type="button" data-bkt="${escT(s)}">${escT(s)}</button>`).join('')}</div><label for="bkOwn">직접 짓기</label><input id="bkOwn" maxlength="30" value="${escT(set.t || '')}"><button type="button" class="bkok" data-bkown>이 제목으로 하기</button>`); };
+    // 제목 후보: 한 장에 몰리지 않게 장마다 돌아가며 뽑고, 어느 장의 말씀인지 함께 보여 드림
+    const titles = () => { const by = [1, 2, 3, 4, 5, 6, 7, 8].map(n => { const o = [], add = v => { v = v.replace(/[.…]+$/, '').trim(); if (v.length >= 4 && v.length <= 22 && !o.includes(v)) o.push(v); }; add(pull(n)); cand(n).forEach(add); chap(n).forEach(x => sents(x.a).forEach(add)); if (n === 8) letter().forEach(x => sents(x.a).forEach(add)); return o; });
+      const c = []; for (let i = 0; i < 8 && c.length < 8; i++) by.forEach((o, n) => { if (o[i] && c.length < 8 && !c.some(v => v.s === o[i])) c.push({ s: o[i], n: n + 1 }); }); return c; };
+    const pickTitle = () => { const c = titles();
+      pick(`<h2 tabindex="-1">책 제목 고르기</h2><p>적어 주신 말씀 가운데 하나를 제목으로 쓰셔도 좋고, 새로 지으셔도 좋아요.</p><div class="bkopts"><button type="button" data-bkt="">내 인생 이야기</button>${c.map(v => `<button type="button" data-bkt="${escT(v.s)}">${escT(v.s)}<small>${v.n}장에서 하신 말씀</small></button>`).join('')}</div><label for="bkOwn">직접 짓기</label><input id="bkOwn" maxlength="30" value="${escT(set.t || '')}"><button type="button" class="bkok" data-bkown>이 제목으로 하기</button>`); };
+    const TO = ['우리 아이들에게', '우리 손주들에게', '사랑하는 가족에게', '고마운 분들께'], FROM = ['엄마가', '아버지가', '할머니가', '할아버지가'];
+    const pickTo = () => { const row = (k, l) => `<div class="bkchips">${l.map(v => `<button type="button" data-bkf="${k}" data-v="${v}">${v}</button>`).join('')}</div>`;
+      pick(`<h2 tabindex="-1">누구에게 남기는 책인가요</h2><p>책 앞쪽과 남기는 말에 실려요. 비워 두셔도 괜찮아요.</p><label for="bkToIn">받는 분</label>${row('bkToIn', TO)}<input id="bkToIn" maxlength="24" value="${escT(set.to)}"><label for="bkFromIn">보내는 분</label>${row('bkFromIn', FROM)}<input id="bkFromIn" maxlength="20" value="${escT(set.from)}"><button type="button" class="bkok" data-bktook>이대로 하기</button>`); };
     const pickHl = c => { const cur = pull(c); pick(`<h2 tabindex="-1">크게 보일 한마디 고르기</h2><p>${c}장 첫머리에 크게 실을 문장이에요.</p><div class="bkopts">${cand(c).slice(0, 14).map(s => `<button type="button" data-bkh="${escT(s)}" aria-pressed="${s === cur}">${escT(s)}</button>`).join('')}<button type="button" data-bkh="" aria-pressed="${!cur}">넣지 않을게요</button></div>`); };
     const pickOff = () => { const xs = items().filter(x => x.a || x.v).sort((a, b) => a.ch - b.ch || a.n - b.n);
       pick(`<h2 tabindex="-1">넣고 뺄 이야기 고르기</h2><p>빼 두신 이야기는 지워지지 않고, 책에만 실리지 않아요.</p><div class="bkoff">${xs.map(x => { const f = set.off.includes(x.id); return `<div class="${f ? 'off' : ''}"><small>${x.ch}장 · ${escT(x.h)}</small><p>${x.a ? escT(x.a.length > 60 ? x.a.slice(0, 60) + '…' : x.a) : '목소리로 남긴 이야기'}</p><button type="button" data-bkoff="${escT(x.id)}">${f ? '책에 넣기' : '빼 두기'}</button></div>`; }).join('')}</div>`); };
     box.addEventListener('click', e => { const t = e.target, b = t.closest('button');
       if (t === box || (b && b.hasAttribute('data-bkx'))) return shut(); if (!b) return;
       if (b.dataset.bkt !== undefined) { set.t = b.dataset.bkt; save(); shut(); draw(); }
+      else if (b.dataset.bkf) $('#' + b.dataset.bkf).value = b.dataset.v;
+      else if (b.hasAttribute('data-bktook')) { const k = L[at].k; set.to = $('#bkToIn').value.trim(); set.from = $('#bkFromIn').value.trim(); save(); shut(); L = leaves(); const n = L.findIndex(x => x.k === (k === 'letter' ? k : set.to ? 'ded' : 'cover')); at = Math.max(0, n); draw(true); }
       else if (b.hasAttribute('data-bkown')) { const v = $('#bkOwn').value.trim(); if (!v) { toast('제목을 적어 주세요'); return $('#bkOwn').focus(); } set.t = v; save(); shut(); draw(); }
       else if (b.dataset.bkh !== undefined) { set.hl[L[at].c] = b.dataset.bkh; save(); shut(); draw(); }
       else if (b.dataset.bkoff !== undefined) { const id = b.dataset.bkoff, i = set.off.indexOf(id); if (i < 0) set.off.push(id); else set.off.splice(i, 1); save(); saveStory(); const y = $('#bkPickIn').scrollTop; const keep = from; draw(); pickOff(); from = keep; $('#bkPickIn').scrollTop = y; const nb = [...box.querySelectorAll('[data-bkoff]')].find(n => n.dataset.bkoff === id); if (nb) nb.focus({ preventScroll: true }); }
     });
     document.addEventListener('keydown', e => { if (!$('#mybook').classList.contains('on')) return; if (!box.hidden) { if (e.key === 'Escape') shut(); return; } if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
     $('#bkPrev').addEventListener('click', () => turn(-1)); $('#bkNext').addEventListener('click', () => turn(1));
-    $('#bkTitle').addEventListener('click', pickTitle); $('#bkHl').addEventListener('click', () => pickHl(L[at].c)); $('#bkOff').addEventListener('click', pickOff);
+    $('#bkTitle').addEventListener('click', pickTitle); $('#bkTo').addEventListener('click', pickTo); $('#bkHl').addEventListener('click', () => pickHl(L[at].c)); $('#bkOff').addEventListener('click', pickOff);
     $('#bkSay').addEventListener('click', () => { stopPlay(); SAY.say($('#bkSay'), L[at].say.filter(Boolean)); });
     $('#bkLeaf').addEventListener('click', async e => { const g = e.target.closest('[data-bkto]'); if (g) { const n = L.findIndex(x => x.c === +g.dataset.bkto); if (n >= 0) { at = n; draw(true); } return; }
       const b = e.target.closest('[data-bv]'); if (!b) return; try { SAY.stop(); } catch (_) {} const p = pages.find(x => x.vid === b.dataset.bv || x.url === b.dataset.bv); const u = p && (p.url || (p.url = await MBVOICE.url(p.vid))); if (u) playUrl(u, b, '🔈 듣기'); else toast('이 기기에 목소리가 남아 있지 않아요'); });
@@ -5905,7 +5919,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222172414' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222181044' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6014,7 +6028,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222172414';
+  const VER = '20261222181044';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
