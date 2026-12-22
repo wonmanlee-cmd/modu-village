@@ -1363,6 +1363,9 @@
   .uvstamp i{width:36px;height:36px;border-radius:50%;border:2.5px solid #C8465A;background:#FFF7F5;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;transform:rotate(-8deg)}
   .uvstamp i:nth-child(even){transform:rotate(7deg)}
   .uvstamp em{font-style:normal;font-weight:900;color:#C8465A}
+
+  /* 이번 주 프로그램: 좁은 화면에서 「15시 30분」이 옆 글자와 겹치지 않게 두 줄로 */
+  @media(max-width:560px){.wrow .wt{white-space:normal;word-break:keep-all;line-height:1.3}}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -2201,7 +2204,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="bar"><div class="track" id="allTrack"><b></b></div><div class="times"><span id="allCur">0:00</span><span id="allDur">0:00</span></div></div>
             </div>
             <div class="row2">
-              <div class="with">사랑방에 14분이 함께 계세요</div>
+              <div class="with">그림 이웃들과 함께 들어요</div>
               <button class="clap" id="clapBtn">박수 치기</button>
             </div>
           </div>
@@ -2309,7 +2312,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="hallskip"><button type="button" id="hallPrev">◀ 이전 동작</button><button type="button" id="hallNext">다음 동작 ▶</button></div>
           <div class="row2">
-            <div class="with">강당에 23분이 함께 계세요</div>
+            <div class="with">그림 이웃들과 함께해요</div>
             <button class="clap" id="hallClap">박수 치기</button>
           </div>
         </div>
@@ -5077,13 +5080,13 @@ document.addEventListener('DOMContentLoaded', () => {
     { h: 9, m: 30, dur: 30, b: 'garden', name: '꽃밭 물 주는 시간', go: '꽃밭에 물 주러 가요', who: '마을 이웃들', note: '하루 한 번, 내 꽃에 물을 주세요' },
   ];
   const WEEK = [ // 0=일 … 6=토
-    [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 함께 둘러보기', go: '전시관 가요', who: '진행 선생님과 함께', live: true, note: '이번 주에 걸린 작품과 자서전을 같이 봐요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '한 주 라디오 다시 듣기', go: '라디오 들으러 가요', who: '최상호·박다은' }],
-    [{ h: 14, m: 0, dur: 40, b: 'library', name: '그 시절 우리 동네', go: '자서전 도서관 가요', who: '진행 선생님과 함께', live: true, note: '고향 지도에 핀을 꽂고, 그 동네 이야기를 나눠요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '이웃들과 함께', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
-    [/* 노래 교실(14:00, 강당)은 문을 열 때 다시 넣어요 */ { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 같이 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', live: true, note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
-    [{ h: 14, m: 0, dur: 40, b: 'study', name: '활동지 같이 풀기', go: '공부방 가요', who: '진행 선생님과 함께', live: true, note: '이번 주 활동지를 같이 펴 놓고 풀어요' }],
-    [{ h: 16, m: 0, dur: 30, b: 'radio', name: '사연 읽어 주는 라디오', go: '라디오 들으러 가요', who: '진행 선생님과 함께', live: true, note: '이번 주에 보내 주신 사연을 읽어 드려요' }],
-    [{ h: 14, m: 0, dur: 40, b: 'club', name: '이번 주 작품 구경', go: '전시관 가요', who: '동아리 회원들', note: '이번 주에 새로 걸린 작품을 같이 봐요' }],
-    [{ h: 11, m: 30, dur: 30, b: 'library', name: '이번 주 이웃 이야기', go: '도서관 가요', who: '진행 선생님과 함께', live: true, note: '이웃들이 남긴 이야기 한 대목씩 읽어 드려요' }],
+    [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 둘러보기', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품과 자서전을 천천히 구경해요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '한 주 라디오 다시 듣기', go: '라디오 들으러 가요', who: '최상호·박다은 (녹음)' }],
+    [{ h: 14, m: 0, dur: 40, b: 'library', name: '그 시절 우리 동네', go: '자서전 도서관 가요', who: '편한 때 들러 보세요', note: '고향 지도에서 동네를 고르고, 그 시절 이야기를 읽어 봐요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '편한 때 들러 보세요', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
+    [/* 노래 교실(14:00, 강당)은 문을 열 때 다시 넣어요 */ { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
+    [{ h: 14, m: 0, dur: 40, b: 'study', name: '활동지 풀기', go: '공부방 가요', who: '편한 때 들러 보세요', note: '공부방에 있는 활동지를 한 장 풀어 봐요' }],
+    [{ h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「학교 가던 길」', go: '라디오 들으러 가요', who: '최상호·박다은 (녹음)', note: '어릴 적 학교 가던 길 이야기를 들려 드려요' }],
+    [{ h: 14, m: 0, dur: 40, b: 'club', name: '이번 주 작품 구경', go: '전시관 가요', who: '편한 때 들러 보세요', note: '이번 주 주제로 걸린 작품을 구경해요' }],
+    [{ h: 11, m: 30, dur: 30, b: 'library', name: '자서전 읽어 보기', go: '도서관 가요', who: '편한 때 들러 보세요', note: '책장에 꽂힌 자서전을 천천히 펼쳐 봐요' }],
   ];
   const dayProg = (wd = new Date().getDay()) => DAILY.concat(WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
   const PROG = dayProg();
@@ -5597,7 +5600,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222142214' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222143603' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5706,7 +5709,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222142214';
+  const VER = '20261222143603';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
