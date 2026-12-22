@@ -2223,12 +2223,13 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>강당</h1>
-      <button class="listen" data-say="강당입니다. 아침 체조와 마음 쉬는 시간을 고르시면, 무대 위 선생님을 보면서 그대로 따라 하실 수 있어요.">🔈 소리로 듣기</button>
+      <button class="listen" data-say="강당입니다. 아침 체조, 마음 쉬는 시간, 하루 마무리 스트레칭 가운데 고르시면, 무대 위 선생님을 보면서 그대로 따라 하실 수 있어요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="progs" role="tablist">
       <button class="pcard" role="tab" aria-selected="true" data-prog="gym"><b>아침 체조</b><span>앉아서 따라 해요 · 7분</span><i>10:00</i></button>
       <button class="pcard" role="tab" aria-selected="false" data-prog="calm"><b>마음 쉬는 시간</b><span>숨 고르기 · 4분</span><i>11:00</i></button>
+      <button class="pcard" role="tab" aria-selected="false" data-prog="eve"><b>하루 마무리 스트레칭</b><span>앉아서 몸 풀기 · 7분</span><i>19:00</i></button>
       <button class="pcard soon" data-toast="노래 교실은 다음 시안에서 열어요"><b>노래 교실</b><span>다 같이 불러요</span><i>14:00</i></button>
     </div>
 
@@ -3045,7 +3046,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const NS = 'http://www.w3.org/2000/svg';
     const el = (tag, at = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
     const rad = d => d * Math.PI / 180;
-    const REST = { la: 8, le: -28, ra: 8, re: -28, hd: 0, sh: 0, lean: 0, hand: .5, heel: 0, b: 0, eyes: 0 };
+    const REST = { la: 8, le: -28, ra: 8, re: -28, hd: 0, sh: 0, lean: 0, hand: .5, heel: 0, b: 0, eyes: 0, kl: 0, kr: 0 };
     const P = o => Object.assign({}, REST, o);
     const KEYS = Object.keys(REST);
     const lerp = (a, b, t) => { const o = {}; KEYS.forEach(k => o[k] = a[k] + (b[k] - a[k]) * t); return o; };
@@ -3066,8 +3067,8 @@ document.addEventListener("DOMContentLoaded", () => {
         r.legs = el('g', {}, g);
         el('ellipse', { cx: -14, cy: 6, rx: 16, ry: 10, fill: o.pants }, g);
         el('ellipse', { cx: 14, cy: 6, rx: 16, ry: 10, fill: o.pants }, g);
-        el('rect', { x: -24, y: 8, width: 16, height: 44, rx: 7, fill: o.pants }, r.legs);
-        el('rect', { x: 8, y: 8, width: 16, height: 44, rx: 7, fill: o.pants }, r.legs);
+        r.lL = el('rect', { x: -24, y: 8, width: 16, height: 44, rx: 7, fill: o.pants }, r.legs);
+        r.lR = el('rect', { x: 8, y: 8, width: 16, height: 44, rx: 7, fill: o.pants }, r.legs);
         r.fl = el('ellipse', { cx: -17, cy: 55, rx: 12, ry: 6, fill: o.shoe }, r.legs);
         r.fr = el('ellipse', { cx: 17, cy: 55, rx: 12, ry: 6, fill: o.shoe }, r.legs);
       } else {
@@ -3127,6 +3128,8 @@ document.addEventListener("DOMContentLoaded", () => {
       r.torso.setAttribute('transform', `translate(0 4) scale(${(1 + p.b * .04).toFixed(3)} ${(1 + p.b * .06).toFixed(3)}) translate(0 -4)`);
       r.head.setAttribute('transform', `translate(0 ${(p.sh * .35 - p.b * 2.5).toFixed(1)}) rotate(${p.hd.toFixed(2)} 0 -66)`);
       if (r.legs) r.legs.setAttribute('transform', `translate(0 ${(-p.heel * 7).toFixed(1)})`);
+      // 다리를 앞으로 펴면 앞에서 볼 때 다리가 짧아지고 신발 바닥이 동그랗게 보여요
+      if (r.lL) [[r.lL, r.fl, p.kl], [r.lR, r.fr, p.kr]].forEach(([lg, sh, k]) => { lg.setAttribute('height', (44 - 28 * k).toFixed(1)); sh.setAttribute('cy', (55 - 28 * k).toFixed(1)); sh.setAttribute('rx', (12 + 2 * k).toFixed(1)); sh.setAttribute('ry', (6 + 7 * k).toFixed(1)); });
       if (r.eyeO) { r.eyeO.setAttribute('opacity', p.eyes > .5 ? 0 : 1); r.eyeC.setAttribute('opacity', p.eyes > .5 ? 1 : 0); }
     }
 
@@ -3134,6 +3137,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const STYLE = {
       gym: { front: true, top: '#2E8B88', stripe: '#FFFFFF', pants: '#2C3E5A', shoe: '#F4F4F4', skin: '#F4D6BC', hair: '#3B2A22',
         hairFront: 'M-25 -92 Q-26 -120 0 -120 Q26 -120 25 -92 Q20 -106 6 -108 Q-6 -100 -25 -92 Z', hairBack: 'M-26 -94 Q-28 -70 -20 -64 L20 -64 Q28 -70 26 -94 Z', name: '한지영 선생님', banner: '아침 체조 시간' },
+      eve: { front: true, top: '#B0623F', stripe: '#F3E2C8', pants: '#3E3A52', shoe: '#F4F4F4', skin: '#F4D6BC', hair: '#3B2A22',
+        hairFront: 'M-25 -92 Q-26 -120 0 -120 Q26 -120 25 -92 Q20 -106 6 -108 Q-6 -100 -25 -92 Z', hairBack: 'M-26 -94 Q-28 -70 -20 -64 L20 -64 Q28 -70 26 -94 Z', name: '한지영 선생님', banner: '하루 마무리 스트레칭' },
       calm: { front: true, top: '#8C7BB0', pants: '#5B5170', shoe: '#E9E3D6', skin: '#F4D6BC', hair: '#2A221E',
         hairFront: 'M-25 -90 Q-27 -121 0 -121 Q27 -121 25 -90 Q14 -110 0 -110 Q-14 -110 -25 -90 Z', hairBack: 'M-25 -96 Q-30 -60 -22 -52 Q-10 -48 -8 -64 L8 -64 Q10 -48 22 -52 Q30 -60 25 -96 Z', name: '윤소리 선생님', banner: '마음 쉬는 시간' },
     };
@@ -3192,6 +3197,19 @@ document.addEventListener("DOMContentLoaded", () => {
       c07: '이제 천천히 손가락과 발가락을 꼼지락 움직여 보세요. 눈을 뜨시고, 주위를 한번 둘러보세요.',
       c08: '오늘 마음 쉬는 시간, 함께해 주셔서 고마워요. 편안한 하루 보내세요.',
       cin: '들이쉬고', cout: '내쉬고',
+      e00: "안녕하세요. 하루 마무리 스트레칭 시간입니다. 저는 한지영이에요. 오늘 하루도 애쓰셨어요. 의자에 앉아서, 굳은 몸을 천천히 풀어 볼게요. 아프거나 어지러우시면 바로 멈추고 쉬셔도 괜찮아요.",
+      e01: "먼저 허리를 펴고 편하게 앉아 주세요. 두 발은 바닥에 붙이고, 손은 무릎 위에 올려요.",
+      e02: "크게 숨 한 번 쉬어 볼게요. 팔을 옆으로 올리면서 들이쉬고, 천천히 내리면서 내쉬어요.",
+      e03: "이번엔 목이에요. 고개를 한쪽으로 기울였다가, 앞으로 살짝 숙이면서 반대쪽까지 천천히 넘겨요. 아프지 않을 만큼만 해요.",
+      e04: "어깨를 귀 쪽으로 올렸다가, 뒤로 둥글게 돌리면서 내려요. 천천히, 크게 그려 보세요.",
+      e05: "두 손을 깍지 끼고, 손바닥이 앞을 보게 팔을 앞으로 쭉 밀어요. 등이 둥글게 펴지는 걸 느껴 보세요.",
+      e06: "깍지 낀 채로 팔을 머리 위로 쭉 올려요. 올렸다가, 천천히 내려요.",
+      e07: "이번엔 허리를 살짝 비틀어요. 한 손으로 의자 옆을 잡고, 몸을 그쪽으로 천천히 돌려요. 넷을 세고 반대쪽도 해요.",
+      e08: "한쪽 다리를 앞으로 쭉 펴고, 발끝을 내 쪽으로 당겨요. 넷을 세고, 다른 다리도 해요.",
+      e09: "이제 두 손으로 어깨부터 무릎까지 토닥토닥 두드려 주세요. 오늘도 수고했다고 말해 주면서요.",
+      e10: "마지막으로 숨을 길게 한 번 쉬어요. 팔을 올리면서 들이쉬고, 내리면서 후 내쉬어요.",
+      e11: "오늘 하루도 수고 많으셨어요. 따뜻한 물 한 잔 드시고, 편안한 밤 보내세요. 내일 또 만나요.",
+
     };
     const NUMS = ['하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟'];
     const up = [P({ la: 55, ra: 55, le: -5, re: -5, b: .33 }), P({ la: 100, ra: 100, le: 0, re: 0, b: .66 }), P({ la: 140, ra: 140, le: 0, re: 0, b: 1 }), P({ la: 170, ra: 170, le: 0, re: 0, b: 1 }),
@@ -3206,6 +3224,18 @@ document.addEventListener("DOMContentLoaded", () => {
       side: [P({ ra: 100, re: 0, lean: -4 }), P({ ra: 150, re: 8, lean: -8 }), P({ ra: 165, re: 14, lean: -11 }), P({}), P({ la: 100, le: 0, lean: 4 }), P({ la: 150, le: 8, lean: 8 }), P({ la: 165, le: 14, lean: 11 }), P({})],
       heel: alt(P({ heel: 1 }), P({})),
       clap: alt(P({ la: 15, ra: 15, le: -125, re: -125, hand: 1 }), P({ la: 40, ra: 40, le: -80, re: -80, hand: 1 })),
+      neckroll: [P({ hd: -20 }), P({ hd: -15, sh: 4 }), P({ hd: -6, sh: 7 }), P({ sh: 8 }), P({ hd: 6, sh: 7 }), P({ hd: 15, sh: 4 }), P({ hd: 20 }), P({})],
+      shroll: [P({ sh: -8 }), P({ sh: -14 }), P({ sh: -9, la: 15, ra: 15 }), P({ sh: 2, la: 14, ra: 14 }), P({ sh: -8 }), P({ sh: -14 }), P({ sh: -9, la: 15, ra: 15 }), P({ sh: 2, la: 14, ra: 14 })],
+      push: [P({ la: 30, ra: 30, le: -125, re: -125, hand: .6 }), P({ la: 58, ra: 58, le: -112, re: -112, hand: 1.6, b: .3 }), P({ la: 62, ra: 62, le: -108, re: -108, hand: 1.8, b: .5 }), P({ la: 62, ra: 62, le: -108, re: -108, hand: 1.8, b: .5 }),
+        P({ la: 58, ra: 58, le: -112, re: -112, hand: 1.6, b: .3 }), P({ la: 40, ra: 40, le: -120, re: -120, hand: 1 }), P({ la: 30, ra: 30, le: -125, re: -125, hand: .6 }), P({})],
+      reach: [P({ la: 100, ra: 100, le: 10, re: 10, hand: .6 }), P({ la: 150, ra: 150, le: 30, re: 30, hand: .6, b: .5 }), P({ la: 176, ra: 176, le: 38, re: 38, hand: .6, b: 1 }), P({ la: 176, ra: 176, le: 38, re: 38, hand: .6, b: 1 }),
+        P({ la: 150, ra: 150, le: 30, re: 30, hand: .6, b: .6 }), P({ la: 100, ra: 100, le: 10, re: 10, hand: .6, b: .3 }), P({ la: 55, ra: 55, le: -5, re: -5 }), P({})],
+      twist: [P({ la: 50, le: -68, ra: 40, re: -120, lean: -3, hd: -6 }), P({ la: 50, le: -68, ra: 62, re: -125, lean: -6, hd: -12 }), P({ la: 50, le: -68, ra: 62, re: -125, lean: -6, hd: -12 }), P({}),
+        P({ ra: 50, re: -68, la: 40, le: -120, lean: 3, hd: 6 }), P({ ra: 50, re: -68, la: 62, le: -125, lean: 6, hd: 12 }), P({ ra: 50, re: -68, la: 62, le: -125, lean: 6, hd: 12 }), P({})],
+      legx: [P({ kl: .6, la: 20, ra: 20, le: -40, re: -40 }), P({ kl: 1, la: 20, ra: 20, le: -40, re: -40 }), P({ kl: 1, la: 20, ra: 20, le: -40, re: -40, lean: 2 }), P({}),
+        P({ kr: .6, la: 20, ra: 20, le: -40, re: -40 }), P({ kr: 1, la: 20, ra: 20, le: -40, re: -40 }), P({ kr: 1, la: 20, ra: 20, le: -40, re: -40, lean: -2 }), P({})],
+      pat: [P({ la: -48, le: -72, hand: .7 }), P({ ra: -48, re: -72, hand: .7 }), P({ la: -48, le: -72, hand: .7 }), P({ ra: -48, re: -72, hand: .7 }),
+        P({ la: 22, ra: 22, le: -30, re: -30, hand: .7 }), P({ la: 14, ra: 14, le: -24, re: -24, hand: .7 }), P({ la: 22, ra: 22, le: -30, re: -30, hand: .7 }), P({ la: 14, ra: 14, le: -24, re: -24, hand: .7 })],
     };
     const PROG = {
       gym: { name: '아침 체조', steps: [
@@ -3221,6 +3251,20 @@ document.addEventListener("DOMContentLoaded", () => {
         { title: '손뼉 치기', tip: '세면서 짝!', say: 'g09', move: 'clap', tempo: 1.1, sets: 2 },
         { title: '마무리 숨 쉬기', tip: '올리며 들이쉬고, 내리며 후', say: 'g10', move: 'breath', tempo: 1.8, sets: 1 },
         { title: '마치는 인사', say: 'g11', end: true },
+      ] },
+      eve: { name: '하루 마무리 스트레칭', steps: [
+        { title: '인사', say: 'e00' },
+        { title: '바르게 앉기', tip: '허리 펴고, 발은 바닥에', say: 'e01', pose: P({}) },
+        { title: '크게 숨 쉬기', tip: '넷에 올리며 들이쉬고, 넷에 내리며 내쉬어요', say: 'e02', move: 'breath', tempo: 1.9, sets: 1 },
+        { title: '목 천천히 돌리기', tip: '아프지 않을 만큼만, 천천히', say: 'e03', move: 'neckroll', tempo: 1.7, sets: 2 },
+        { title: '어깨 뒤로 돌리기', tip: '올리고, 뒤로, 내려요', say: 'e04', move: 'shroll', tempo: 1.5, sets: 2 },
+        { title: '팔 앞으로 쭉', tip: '깍지 끼고 앞으로 밀어요', say: 'e05', move: 'push', tempo: 1.7, sets: 1 },
+        { title: '팔 위로 쭉', tip: '깍지 낀 채 위로, 천천히 내려요', say: 'e06', move: 'reach', tempo: 1.8, sets: 1 },
+        { title: '허리 살짝 비틀기', tip: '넷 세고 반대쪽', say: 'e07', move: 'twist', tempo: 1.7, sets: 1 },
+        { title: '다리 펴서 발끝 당기기', tip: '넷 세고 다른 다리', say: 'e08', move: 'legx', tempo: 1.7, sets: 1 },
+        { title: '토닥토닥', tip: '어깨부터 무릎까지', say: 'e09', move: 'pat', tempo: 1.1, sets: 1 },
+        { title: '마무리 숨 쉬기', tip: '올리며 들이쉬고, 내리며 후', say: 'e10', move: 'breath', tempo: 2.0, sets: 1 },
+        { title: '마치는 인사', say: 'e11', end: true },
       ] },
       calm: { name: '마음 쉬는 시간', steps: [
         { title: '편하게 앉기', say: 'c00', pose: P({}) },
@@ -3268,7 +3312,7 @@ document.addEventListener("DOMContentLoaded", () => {
       PROG[prog].steps.forEach((s, i) => { const li = document.createElement('li'); li.textContent = s.title; if (i < idx) li.className = 'past'; if (i === idx && running) li.className = 'now'; ul.appendChild(li); });
       $('#hallPos').textContent = `${Math.min(idx + 1, PROG[prog].steps.length)} / ${PROG[prog].steps.length}`;
       $('#hallTrack b').style.width = (idx / PROG[prog].steps.length * 100) + '%';
-      $('#hallListTitle').textContent = prog === 'gym' ? '오늘 할 동작' : '오늘 순서';
+      $('#hallListTitle').textContent = prog !== 'calm' ? '오늘 할 동작' : '오늘 순서';
     }
     function setPlayUI() {
       const b = $('#hallPlay');
@@ -3285,7 +3329,7 @@ document.addEventListener("DOMContentLoaded", () => {
       buildTeacher(prog); teacher.pose = P({}); target = P({}); tAnim = null; apply(teacher, teacher.pose);
       clearNum(); breathC.setAttribute('opacity', 0); breathC.style.r = '18px'; $('#hallDim').setAttribute('opacity', 0); $('#hallSpot').setAttribute('opacity', .55);
       $('#hallStep').textContent = PROG[prog].name;
-      $('#hallTip').textContent = prog === 'gym' ? '의자에 앉아서 천천히 따라 해요.' : '편하게 앉아 숨을 고르는 시간이에요.';
+      $('#hallTip').textContent = prog === 'gym' ? '의자에 앉아서 천천히 따라 해요.' : prog === 'eve' ? '하루를 마치며 앉은 채로 몸을 풀어요.' : '편하게 앉아 숨을 고르는 시간이에요.';
       $('#hallDone').hidden = true;
       $$('.pcard[data-prog]').forEach(c => c.setAttribute('aria-selected', c.dataset.prog === prog ? 'true' : 'false'));
       renderList(); setPlayUI();
@@ -3313,6 +3357,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const steps = PROG[prog].steps;
       try { steps.forEach(st => { const u = st.say && clip(st.say); if (u && !/^data:/.test(u)) fetch(u).catch(() => {}); }); ['cin', 'cout'].forEach(c => { const u = clip(c); if (u && !/^data:/.test(u)) fetch(u).catch(() => {}); }); } catch (_) {}
       if (prog === 'calm') { $('#hallDim').setAttribute('opacity', .28); $('#hallSpot').setAttribute('opacity', .8); }
+      if (prog === 'eve') { $('#hallDim').setAttribute('opacity', .16); $('#hallSpot').setAttribute('opacity', .7); }
       for (; idx < steps.length; idx++) {
         if (my !== token) return;
         const s = steps[idx];
@@ -3346,8 +3391,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       running = false; renderList(); setPlayUI();
       $('#hallStep').textContent = '다 마쳤어요';
-      $('#hallTip').textContent = prog === 'gym' ? '수고 많으셨어요. 박수 한번 쳐 주세요.' : '편안한 하루 보내세요.';
-      $('#hallDoneText').textContent = prog === 'gym' ? '오늘 아침 체조를 함께했어요' : '오늘 마음 쉬는 시간을 함께했어요';
+      $('#hallTip').textContent = prog === 'gym' ? '수고 많으셨어요. 박수 한번 쳐 주세요.' : prog === 'eve' ? '오늘 하루도 수고 많으셨어요. 편안한 밤 보내세요.' : '편안한 하루 보내세요.';
+      $('#hallDoneText').textContent = prog === 'gym' ? '오늘 아침 체조를 함께했어요' : prog === 'eve' ? '오늘 하루 마무리 스트레칭을 함께했어요' : '오늘 마음 쉬는 시간을 함께했어요';
       $('#hallDone').hidden = false;
       if (typeof stamped !== 'undefined' && !stamped) { try { stamped = true; renderWeek(); } catch (e) {} }
       toast(`${PROG[prog].name} 참여 도장을 찍었어요`);
@@ -4995,6 +5040,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const DAILY = [
     { h: 10, m: 0, dur: 30, b: 'hall', name: '아침 체조', go: '체조하러 가요', who: '한지영 선생님 (녹음)' },
     { h: 11, m: 0, dur: 30, b: 'hall', name: '마음 쉬는 시간', go: '마음 쉬는 시간에 가요', who: '윤소리 선생님 (녹음)' },
+    { h: 19, m: 0, dur: 20, b: 'hall', name: '하루 마무리 스트레칭', go: '스트레칭하러 가요', who: '한지영 선생님 (녹음)' },
     { h: 9, m: 30, dur: 30, b: 'garden', name: '꽃밭 물 주는 시간', go: '꽃밭에 물 주러 가요', who: '마을 이웃들', note: '하루 한 번, 내 꽃에 물을 주세요' },
   ];
   const WEEK = [ // 0=일 … 6=토
@@ -5518,7 +5564,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222112010' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222120343' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5627,7 +5673,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222112010';
+  const VER = '20261222120343';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -7340,6 +7386,18 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
 <script type="application/octet-stream" id="hv-c06">a/hv-c06.mp3</script>
 <script type="application/octet-stream" id="hv-c07">a/hv-c07.mp3</script>
 <script type="application/octet-stream" id="hv-c08">a/hv-c08.mp3</script>
+<script type="application/octet-stream" id="hv-e00">a/hv-e00.mp3</script>
+<script type="application/octet-stream" id="hv-e01">a/hv-e01.mp3</script>
+<script type="application/octet-stream" id="hv-e02">a/hv-e02.mp3</script>
+<script type="application/octet-stream" id="hv-e03">a/hv-e03.mp3</script>
+<script type="application/octet-stream" id="hv-e04">a/hv-e04.mp3</script>
+<script type="application/octet-stream" id="hv-e05">a/hv-e05.mp3</script>
+<script type="application/octet-stream" id="hv-e06">a/hv-e06.mp3</script>
+<script type="application/octet-stream" id="hv-e07">a/hv-e07.mp3</script>
+<script type="application/octet-stream" id="hv-e08">a/hv-e08.mp3</script>
+<script type="application/octet-stream" id="hv-e09">a/hv-e09.mp3</script>
+<script type="application/octet-stream" id="hv-e10">a/hv-e10.mp3</script>
+<script type="application/octet-stream" id="hv-e11">a/hv-e11.mp3</script>
 <script type="application/octet-stream" id="hv-cin">a/hv-cin.mp3</script>
 <script type="application/octet-stream" id="hv-cout">a/hv-cout.mp3</script>
 <script type="application/octet-stream" id="hv-g00">a/hv-g00.mp3</script>
