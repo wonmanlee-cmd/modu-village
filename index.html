@@ -5518,7 +5518,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222105947' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222112010' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5627,7 +5627,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222105947';
+  const VER = '20261222112010';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -7262,19 +7262,22 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
   const open = idx => {
     const P = D[idx], ans = {};
     P.W.forEach(w => wordCells(w).forEach(([r, c], i) => { ans[key(r, c)] = w[0][i]; }));
-    let fill = {}; try { const s = JSON.parse(get('xw-cur') || 'null'); if (s && s.i === idx) fill = s.f || {}; } catch (_) {}
+    let fill = {}, lock = {}; try { const s = JSON.parse(get('xw-cur') || 'null'); if (s && s.i === idx) { fill = s.f || {}; lock = s.l || {}; } } catch (_) {}
     const syl = [...new Set(Object.values(ans))];
     const pool = [...new Set(D.flatMap(p => p.W.map(w => w[0])).join(''))].filter(x => !syl.includes(x));
     const rnd = (n => () => (n = (n * 9301 + 49297) % 233280) / 233280)(idx * 97 + 13);
     const extra = []; while (extra.length < Math.min(6, pool.length)) { const x = pool[Math.floor(rnd() * pool.length)]; if (!extra.includes(x)) extra.push(x); }
     const bank = syl.concat(extra).sort((a, b) => a.localeCompare(b, 'ko'));
-    S = { idx, P, ans, fill, bank, sel: 0, cur: null, wrong: {} };
+    S = { idx, P, ans, fill, lock, bank, sel: 0, cur: null, wrong: {} }; relock();
     if (!V) { V = document.createElement('div'); V.id = 'xwv'; V.className = 'libv xwv'; document.body.appendChild(V); V.addEventListener('click', onClick); }
     const w0 = P.W.slice().sort((a, b) => a[5] - b[5] || (a[3] === 'a' ? -1 : 1))[0]; S.sel = P.W.indexOf(w0); S.cur = firstEmpty(S.sel);
     draw(); V.classList.add('on'); document.documentElement.classList.add('libopen');
   };
-  const firstEmpty = wi => { const cs = wordCells(S.P.W[wi]); const e = cs.find(([r, c]) => !S.fill[key(r, c)]); return key(...(e || cs[0])); };
-  const save = () => set('xw-cur', JSON.stringify({ i: S.idx, f: S.fill }));
+  const firstEmpty = wi => { const cs = wordCells(S.P.W[wi]); const e = cs.find(([r, c]) => !S.fill[key(r, c)] && !(S.lock || {})[key(r, c)]) || cs.find(([r, c]) => !(S.lock || {})[key(r, c)]); return key(...(e || cs[0])); };
+  const save = () => set('xw-cur', JSON.stringify({ i: S.idx, f: S.fill, l: S.lock }));
+  // 다 맞힌 낱말의 칸, 「맞는지 보기」로 맞다고 확인된 칸, 알려 드린 칸은 잠가서 잘못 눌러도 바뀌지 않게 해요
+  const relock = () => S.P.W.forEach(w => { const cs = wordCells(w).map(([r, c]) => key(r, c)); if (cs.every(k => S.fill[k] === S.ans[k])) cs.forEach(k => { S.lock[k] = 1; }); });
+  const nextOpen = (from, dir = 1) => { const cs = wordCells(S.P.W[S.sel]).map(([r, c]) => key(r, c)); const i = cs.indexOf(from); const rest = dir > 0 ? cs.slice(i + 1).concat(cs.slice(0, i)) : cs.slice(0, i).reverse(); return rest.find(k => !S.lock[k]); };
   const clueLabel = w => `${w[5]}번 ${w[3] === 'a' ? '가로' : '세로'}`;
   const draw = () => {
     const P = S.P, w = P.W[S.sel], selC = new Set(wordCells(w).map(([r, c]) => key(r, c)));
@@ -7283,7 +7286,7 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
     for (let r = 0; r < P.h; r++) for (let c = 0; c < P.w; c++) {
       const k = key(r, c);
       if (!(k in S.ans)) { g += '<i class="xb"></i>'; continue; }
-      const v = S.fill[k] || '', cls = ['xc', selC.has(k) ? 'sel' : '', S.cur === k ? 'cur' : '', S.wrong[k] ? 'bad' : '', S.won ? 'ok' : ''].join(' ');
+      const v = S.fill[k] || '', cls = ['xc', selC.has(k) ? 'sel' : '', S.cur === k ? 'cur' : '', S.wrong[k] ? 'bad' : '', S.won || S.lock[k] ? 'ok' : ''].join(' ');
       g += `<button type="button" class="${cls}" data-xc="${k}" aria-label="${r + 1}째 줄 ${c + 1}째 칸${v ? ' ' + v : ' 빈칸'}">${nums[k] ? `<sup>${nums[k]}</sup>` : ''}<span>${esc(v)}</span></button>`;
     }
     const list = d => P.W.map((x, i) => [x, i]).filter(([x]) => x[3] === d).sort((a, b) => a[0][5] - b[0][5]).map(([x, i]) => `<button type="button" class="xl${i === S.sel ? ' on' : ''}${wordCells(x).every(([r, c]) => S.fill[key(r, c)]) ? ' full' : ''}" data-xl="${i}"><b>${x[5]}</b>${esc(x[4])}</button>`).join('');
@@ -7295,18 +7298,18 @@ ${S.won ? `<div class="xwwin"><b>🎉 다 채우셨어요!</b><p>지금까지 �
 <div class="xwgrid" style="--xw:${P.w};--xh:${P.h}">${g}</div>
 ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" data-xb="${esc(x)}">${esc(x)}</button>`).join('')}</div>
 <div class="xwrow"><button type="button" data-xdel="1">⌫ 지우기</button><button type="button" data-xhint="1">한 글자 알려 주기</button><button type="button" class="r2main" data-xcheck="1">맞는지 보기</button></div>
-<p class="xwmsg" aria-live="polite">${esc(S.msg || '칸을 누르고, 아래 보기 글자를 눌러 채워 보세요.')}</p>`}
+<p class="xwmsg" aria-live="polite">${esc(S.msg || '칸을 누르고, 아래 보기 글자를 눌러 채워 보세요. 다 맞힌 낱말은 초록색으로 바뀌고 더는 바뀌지 않아요.')}</p>`}
 <h3>가로 풀이</h3><div class="xwlist">${list('a')}</div><h3>세로 풀이</h3><div class="xwlist">${list('d')}</div>
 </div></div>`;
   };
-  const move = () => { const cs = wordCells(S.P.W[S.sel]).map(([r, c]) => key(r, c)); const i = cs.indexOf(S.cur); const nx = cs.slice(i + 1).find(k => !S.fill[k]); if (nx) S.cur = nx; else if (i < cs.length - 1) S.cur = cs[i + 1]; };
+  const move = () => { const cs = wordCells(S.P.W[S.sel]).map(([r, c]) => key(r, c)); const i = cs.indexOf(S.cur); const nx = cs.slice(i + 1).find(k => !S.fill[k] && !S.lock[k]) || cs.slice(i + 1).find(k => !S.lock[k]); if (nx) S.cur = nx; };
   const allFull = () => Object.keys(S.ans).every(k => S.fill[k]);
   const check = auto => {
     const bad = Object.keys(S.ans).filter(k => S.fill[k] && S.fill[k] !== S.ans[k]);
     if (allFull() && !bad.length) { S.won = true; const d = done(); if (!d.includes(S.idx)) { d.push(S.idx); set('xw-done', JSON.stringify(d)); } set('xw-cur', ''); say('다 채우셨어요. 참 잘하셨어요.'); return; }
     if (auto) return;
-    S.wrong = {}; bad.forEach(k => { S.wrong[k] = 1; });
-    S.msg = bad.length ? `빨간 칸 ${bad.length}곳은 다른 글자가 들어가요. 다시 골라 보세요.` : '지금까지 채운 칸은 모두 맞아요. 남은 칸도 채워 보세요.';
+    S.wrong = {}; bad.forEach(k => { S.wrong[k] = 1; }); Object.keys(S.ans).forEach(k => { if (S.fill[k] === S.ans[k]) S.lock[k] = 1; });
+    S.msg = bad.length ? `빨간 칸 ${bad.length}곳은 다른 글자가 들어가요. 다시 골라 보세요. 맞은 칸은 초록색으로 고정했어요.` : '지금까지 채운 칸은 모두 맞아서 초록색으로 고정했어요. 남은 칸도 채워 보세요.';
   };
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return; S.msg = '';
@@ -7316,9 +7319,9 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     if (t.dataset.xc) { const k = t.dataset.xc; const ws = S.P.W.map((w, i) => [w, i]).filter(([w]) => wordCells(w).some(([r, c]) => key(r, c) === k)).map(x => x[1]);
       if (S.cur === k && ws.length > 1) S.sel = ws.find(i => i !== S.sel) ?? ws[0]; else if (!ws.includes(S.sel)) S.sel = ws[0]; S.cur = k; draw(); return; }
     if (t.dataset.xl) { S.sel = +t.dataset.xl; S.cur = firstEmpty(S.sel); draw(); V.querySelector('.xwclue') && V.querySelector('.xwclue').scrollIntoView({ block: 'nearest' }); return; }
-    if (t.dataset.xb) { if (!S.cur) return; S.fill[S.cur] = t.dataset.xb; delete S.wrong[S.cur]; move(); save(); check(true); draw(); return; }
-    if (t.dataset.xdel) { if (S.cur && S.fill[S.cur]) delete S.fill[S.cur]; else { const cs = wordCells(S.P.W[S.sel]).map(([r, c]) => key(r, c)); const i = cs.indexOf(S.cur); if (i > 0) { S.cur = cs[i - 1]; delete S.fill[S.cur]; } } delete S.wrong[S.cur]; save(); draw(); return; }
-    if (t.dataset.xhint) { const cs = wordCells(S.P.W[S.sel]).map(([r, c]) => key(r, c)); const k = cs.find(x => S.fill[x] !== S.ans[x]); if (k) { S.fill[k] = S.ans[k]; delete S.wrong[k]; S.cur = k; move(); save(); check(true); S.msg = S.won ? '' : '한 글자를 채워 드렸어요.'; } draw(); return; }
+    if (t.dataset.xb) { if (!S.cur) return; if (S.lock[S.cur]) { const n = nextOpen(S.cur); if (!n) { S.msg = '이 낱말은 이미 다 맞히셨어요. 다른 풀이를 골라 보세요.'; draw(); return; } S.cur = n; } S.fill[S.cur] = t.dataset.xb; delete S.wrong[S.cur]; relock(); move(); save(); check(true); draw(); return; }
+    if (t.dataset.xdel) { if (S.cur && S.fill[S.cur] && !S.lock[S.cur]) delete S.fill[S.cur]; else { const p = nextOpen(S.cur, -1); if (p && S.fill[p]) { S.cur = p; delete S.fill[p]; } else if (S.lock[S.cur]) S.msg = '맞힌 칸은 지워지지 않아요.'; } delete S.wrong[S.cur]; save(); draw(); return; }
+    if (t.dataset.xhint) { const cs = wordCells(S.P.W[S.sel]).map(([r, c]) => key(r, c)); const k = cs.find(x => S.fill[x] !== S.ans[x]); if (k) { S.fill[k] = S.ans[k]; S.lock[k] = 1; delete S.wrong[k]; S.cur = k; relock(); move(); save(); check(true); S.msg = S.won ? '' : '한 글자를 채워 드렸어요.'; } draw(); return; }
     if (t.dataset.xcheck) { check(false); draw(); return; }
   }
   window.__xwOpen = which => open(which === 'other' ? (() => { const d = done(); let i = (today() + 1) % D.length; for (let k = 0; k < D.length && (d.includes(i) || i === today()); k++) i = (i + 1) % D.length; return i; })() : today());
