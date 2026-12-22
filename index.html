@@ -1784,6 +1784,53 @@ window.MBVOICE = (() => {
 })();
 
 </script>
+<style>
+/* 내 자서전 미리보기 */
+.bkopen{width:100%;min-height:60px;margin:0 0 12px;border:0;border-radius:18px;background:#203040;color:#fff;font-family:inherit;font-size:calc(20px*var(--s));font-weight:800;cursor:pointer}
+.bkopen[hidden]{display:none}
+#mybook .lib-body{max-width:860px;background:none}
+.bkleaf{box-sizing:border-box;min-height:min(62vh,640px);padding:clamp(26px,6vw,64px) clamp(22px,7vw,76px) clamp(26px,5vw,56px);background:#FAF6F1;border:1px solid #E4DACB;border-left:10px solid #E2D5C2;border-radius:6px 16px 16px 6px;box-shadow:0 10px 26px rgba(60,40,20,.12);color:#2A2620;word-break:keep-all;overflow-wrap:anywhere}
+.bkleaf p{margin:0 0 .75em;font-size:calc(21px*var(--s));line-height:1.85}
+.bkleaf .bkk{display:block;margin:0 0 6px;font-size:calc(18px*var(--s));font-weight:800;color:#A9552C}
+.bkleaf h3{margin:0 0 22px;font-size:calc(30px*var(--s));line-height:1.35;color:#203040}
+.bkleaf h4{margin:30px 0 8px;font-size:calc(21px*var(--s));color:#A9552C}
+.bkleaf blockquote{margin:0 0 30px;padding:20px 0;border-top:2px solid #E2C9B6;border-bottom:2px solid #E2C9B6;font-size:calc(27px*var(--s));line-height:1.6;font-weight:800;color:#203040}
+.bkleaf blockquote::before{content:'“'}.bkleaf blockquote::after{content:'”'}
+.bk-cover{display:flex;background:#203040;border-color:#203040;border-left-color:#16222E;color:#fff}
+.bkcover{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.bkcover small{font-size:calc(18px*var(--s));color:#E7C9B4}.bkcover h2{margin:0;font-size:calc(38px*var(--s));line-height:1.4;color:#fff}
+.bkcover i{width:44px;height:3px;background:#D98B5F}.bkcover b{font-size:calc(24px*var(--s))}
+.bktoc{list-style:none;margin:0;padding:0}.bktoc button{width:100%;min-height:56px;display:flex;align-items:center;gap:14px;border:0;border-bottom:1px solid #E4DACB;background:none;font-family:inherit;font-size:calc(20px*var(--s));color:#2A2620;text-align:left;cursor:pointer;padding:6px 2px}
+.bktoc b{flex:none;color:#A9552C}.bktoc span{flex:1}.bktoc em{flex:none;font-style:normal;font-size:calc(16px*var(--s));color:#726E68}.bktoc .no button{color:#726E68;cursor:default}.bktoc .no b{color:#726E68}
+.bkv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 16px;padding:14px 16px;border-radius:14px;background:#F0E7DA}
+.bkv b{font-size:calc(19px*var(--s))}.bkv span{font-size:calc(17px*var(--s));color:#5F5A53}.bkv button{margin-left:auto;min-height:50px;padding:0 18px;border:0;border-radius:14px;background:#203040;color:#fff;font-family:inherit;font-size:calc(18px*var(--s));font-weight:700;cursor:pointer}
+.bkletter{padding-top:14px}.bkletter p{font-size:calc(24px*var(--s));line-height:1.9}.bkleaf .bksign{text-align:right;margin-top:28px;font-weight:800;color:#203040}
+.bknav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.bknav span{font-size:calc(18px*var(--s));color:var(--ink2);min-width:5em;text-align:center}
+.bknav button,.bktools button{min-height:58px;padding:6px 14px;border-radius:16px;font-family:inherit;font-size:calc(19px*var(--s));font-weight:800;cursor:pointer;word-break:keep-all}
+.bknav button{border:0;background:var(--blue);color:#fff}.bknav button:disabled{background:#E3DFD7;color:#77726A;cursor:default}
+.bktools{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.bktools button{border:2px solid var(--line);background:#fff;color:var(--ink)}.bktools [hidden]{display:none}
+.bkpick{position:fixed;inset:0;z-index:8000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(31,35,41,.55)}.bkpick[hidden]{display:none}
+.bkpickin{box-sizing:border-box;width:min(620px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:22px;border-radius:22px;background:#fff;word-break:keep-all}
+.bkpickin h2{margin:0 0 6px;font-size:calc(25px*var(--s));outline:0}.bkpickin p{margin:0 0 14px;font-size:calc(18px*var(--s));line-height:1.55;color:var(--ink2)}
+.bkopts{display:flex;flex-direction:column;gap:8px}.bkpickin button{min-height:54px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;font-family:inherit;font-size:calc(19px*var(--s));line-height:1.45;color:var(--ink);text-align:left;cursor:pointer}
+.bkopts button[aria-pressed="true"]{border-color:var(--blue);background:#EEF4FA;font-weight:800}
+.bkpickin label{display:block;margin:18px 0 6px;font-size:calc(18px*var(--s));font-weight:800}.bkpickin input{box-sizing:border-box;width:100%;min-height:56px;padding:0 14px;border-radius:14px;border:2px solid var(--line);font-family:inherit;font-size:calc(20px*var(--s))}
+.bkpickin .bkok{width:100%;margin-top:8px;border:0;background:var(--blue);color:#fff;text-align:center;font-weight:800}.bkpickin .bkx{position:sticky;bottom:-22px;width:100%;margin-top:14px;border:0;background:#EFEAE1;text-align:center;font-weight:800;box-shadow:0 -10px 14px #fff}
+.bkoff>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 0;border-bottom:1px solid #EDE8DE}.bkoff small{grid-column:1/-1;font-size:calc(17px*var(--s));font-weight:700;color:#A9552C}.bkoff p{margin:0;color:var(--ink)}.bkoff .off p{color:#77726A;text-decoration:line-through}
+#bkPrint{display:none}
+@media print{
+  @page{size:A4;margin:20mm 18mm}
+  body.bkprinting{background:#fff!important}
+  body.bkprinting>*:not(#bkPrint){display:none!important}
+  body.bkprinting #bkPrint{display:block}
+  #bkPrint .bkleaf{min-height:0;padding:0;border:0;box-shadow:none;background:none;break-after:page;color:#000}
+  #bkPrint .bkleaf:last-child{break-after:auto}
+  #bkPrint .bk-cover{height:240mm;color:#203040}#bkPrint .bkcover h2{color:#203040;font-size:30pt}#bkPrint .bkcover small{color:#A9552C;font-size:14pt}#bkPrint .bkcover b{font-size:18pt}
+  #bkPrint p{font-size:14pt;orphans:2;widows:2}#bkPrint h3{font-size:22pt}#bkPrint h4{font-size:14pt;break-after:avoid}#bkPrint blockquote{font-size:18pt;break-inside:avoid}#bkPrint .bkk{font-size:13pt}#bkPrint .bkletter p{font-size:16pt}
+  #bkPrint button.bkplay{display:none}#bkPrint .bkv{background:none;border:1pt solid #CDBFAE;break-inside:avoid}#bkPrint .bkv b,#bkPrint .bkv span{font-size:13pt}#bkPrint .bktoc button{font-size:14pt;min-height:0;padding:7pt 0}#bkPrint .bktoc em{font-size:12pt}
+}
+</style>
 </head>
 <body>
 
@@ -2110,6 +2157,7 @@ window.MBVOICE = (() => {
 
           <div class="mine">
             <h2>내가 남긴 이야기</h2>
+            <button class="bkopen" id="bkOpen" type="button" hidden>📖 내 자서전 미리보기</button>
             <div id="myPages"><div class="empty">아직 남기신 이야기가 없어요.<br>말씀하시거나 글로 적어 첫 이야기를 남겨 보세요.</div></div>
           </div>
         </div>
@@ -2175,6 +2223,22 @@ window.MBVOICE = (() => {
   <div id="sampleMsg" class="note" style="padding:16px 18px" hidden>자서전을 펼치고 있어요. 잠시만 기다려 주세요.</div>
   <iframe id="sampleFrame" title="윤정자 님 웹 자서전"></iframe>
 </section>
+
+<!-- 내 자서전 미리보기 -->
+<section class="screen lib" id="mybook">
+  <div class="lib-body">
+    <div class="lib-head">
+      <button class="back" data-go="library" aria-label="자서전 도서관으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
+      <h1>내 자서전 미리보기</h1>
+      <button class="listen" id="bkSay">🔈 읽어 주기</button>
+    </div>
+    <article class="bkleaf" id="bkLeaf" aria-live="polite"></article>
+    <div class="bknav"><button id="bkPrev">‹ 앞쪽</button><span id="bkNo"></span><button id="bkNext">다음 쪽 ›</button></div>
+    <div class="bktools"><button id="bkTitle">책 제목 고르기</button><button id="bkHl">크게 보일 한마디 고르기</button><button id="bkOff">넣고 뺄 이야기 고르기</button><button id="bkPrn">인쇄하기</button></div>
+  </div>
+  <div class="bkpick" id="bkPick" hidden><div class="bkpickin" id="bkPickIn" role="dialog" aria-modal="true" aria-label="고르기"></div></div>
+</section>
+<div id="bkPrint" aria-hidden="true"></div>
 
 <!-- 방송실 -->
 <section class="screen lib" id="radio">
@@ -2962,8 +3026,8 @@ document.addEventListener("DOMContentLoaded", () => {
     [2, 1, '11월 13일', 96, '영자라고 단짝이 있었어. 학교 끝나면 둘이 성북천에 가서 빨래도 하고 물장구도 치고.'],
     [2, 2, '11월 13일', 63, '선생님이 되고 싶었어. 칠판 앞에 서 있는 게 그렇게 멋있어 보였어.']
   ];
-  const pages = (Array.isArray(story.pages) ? story.pages : []).filter(p => p && okKey(p.k) && (p.vid || p.a)).map(p => ({ mine: true, k: p.k, vid: p.vid ? String(p.vid) : '', a: String(p.a || '').slice(0, 3000), len: +p.len || 0, when: String(p.when || '').replace(/[<>&"]/g, ''), ch: +p.k[0] + 1, get q() { return CH[+p.k[0]].q[+p.k[2]]; } }));
-  const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ k, vid, a, len, when }) => ({ k, vid, a, len, when })) })); return true; } catch (_) { return false; } };
+  const pages = (Array.isArray(story.pages) ? story.pages : []).filter(p => p && okKey(p.k) && (p.vid || p.a)).map(p => ({ mine: true, id: String(p.id || p.vid || 't' + Math.random().toString(36).slice(2, 10)), k: p.k, vid: p.vid ? String(p.vid) : '', a: String(p.a || '').slice(0, 3000), len: +p.len || 0, when: String(p.when || '').replace(/[<>&"]/g, ''), ch: +p.k[0] + 1, get q() { return CH[+p.k[0]].q[+p.k[2]]; } }));
+  const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ id, k, vid, a, len, when }) => ({ id, k, vid, a, len, when })) })); return true; } catch (_) { return false; } };
   const fmt = s => `${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
   let asking = false, blobP = null;
   const afterMode = voice => { $('.qcard').classList.toggle('hasvoice', voice); $('#replay').hidden = !voice; $('#keep').textContent = voice ? '이대로 남기기' : '다음 질문으로'; $('#redo').textContent = voice ? '다시 말하기' : '마이크 다시 켜 보기'; };
@@ -3007,10 +3071,10 @@ document.addEventListener("DOMContentLoaded", () => {
     answered.add(k);
     if (tx) {
       const d = new Date(); putDraft(k, ''); toast(`${ci + 1}장에 담깁니다`);
-      pages.unshift({ mine: true, k, vid: '', a: tx, q: CH[ci].q[qi], ch: ci + 1, len: 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일` });
+      pages.unshift({ mine: true, id: 't' + d.getTime().toString(36), k, vid: '', a: tx, q: CH[ci].q[qi], ch: ci + 1, len: 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일` });
     }
     if (bp) {
-      const d = new Date(), page = { mine: true, k, vid: 's' + d.getTime().toString(36), q: CH[ci].q[qi], ch: ci + 1, len: sec, when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
+      const d = new Date(), page = { mine: true, id: 's' + d.getTime().toString(36), k, vid: 's' + d.getTime().toString(36), q: CH[ci].q[qi], ch: ci + 1, len: sec, when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
       pages.unshift(page); toast(`${ci + 1}장에 담깁니다`);
       bp.then(b => { page.url = URL.createObjectURL(b); return MBVOICE.put(page.vid, b); }).then(ok => { if (!ok) toast('이 기기에 목소리를 저장하지 못했어요. 화면을 닫기 전까지만 들으실 수 있어요'); });
     }
@@ -3032,6 +3096,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const renderPages = () => {
     const box = $('#myPages');
+    $('#bkOpen').hidden = !pages.length;
     if (!pages.length) return;
     if (typeof stopPlay === 'function') stopPlay();
     box.innerHTML = '';
@@ -3048,6 +3113,90 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener('mb:addPage', e => { try { const d = e.detail || {}; const esc = v => String(v || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); pages.unshift({ ch: +d.ch || 1, q: esc(d.q), a: esc(d.a), len: +d.len || 0, url: d.url || null, vid: d.vid || null, when: esc(d.when) }); renderPages(); } catch (_) {} });
   document.addEventListener('mb:screen', e => { if (e.detail === 'library') pages.forEach(p => { if (!p.url && p.vid) MBVOICE.url(p.vid).then(u => { p.url = u; }); }); });
+  // ───────── 내 자서전 미리보기 ─────────
+  // 성북 1기 여덟 권과 같은 원칙: 하신 말씀은 그대로, 하지 않으신 이야기는 넣지 않음, 넣고 뺄 이야기는 어르신이 정함
+  const BOOK = (() => {
+    const SUB = [['태어나고 자란 곳', '한집에 살던 식구', '그 동네를 떠올리면'], ['아침에 눈을 뜨면', '자주 만나던 사람', '하고 싶었던 것'], ['제일 바빴던 시절', '나름대로의 요령', '떠오르는 모습'],
+      ['제일 기뻤던 때', '그때의 이야기', '그 뒤로 달라진 것'], ['힘들었던 고비', '버티게 한 힘', '고비를 넘기고 나서'], ['곁에서 돌본 사람', '바라던 모습', '하고 싶은 한마디'],
+      ['달라진 하루', '새로 하게 된 일', '일할 때와 그만둔 뒤'], ['요즘의 하루', '제일 잘한 일', '남기는 말']];
+    let set = {}; try { set = JSON.parse(localStorage.getItem('mb.book') || '{}') || {}; } catch (_) {}
+    if (typeof set !== 'object' || Array.isArray(set)) set = {};
+    if (!set.hl || typeof set.hl !== 'object') set.hl = {}; if (!Array.isArray(set.off)) set.off = [];
+    const save = () => { try { localStorage.setItem('mb.book', JSON.stringify(set)); } catch (_) {} };
+    const dec = document.createElement('textarea'), raw = v => { dec.innerHTML = String(v || ''); return dec.value; };
+    // 남기신 차례대로 정리
+    const items = () => pages.slice().reverse().map(p => p.mine
+      ? { p, id: p.id, ch: +p.k[0] + 1, n: +p.k[2], h: SUB[+p.k[0]][+p.k[2]], a: p.a || '', v: p.vid, len: p.len }
+      : (q => ({ p, id: 'q' + p.when + q, ch: p.ch, n: 9, h: q.replace(/^오늘의 질문 · /, ''), a: raw(p.a), v: p.vid || p.url, len: p.len }))(raw(p.q)));
+    const on = x => !set.off.includes(x.id) && (x.a || x.v);
+    const sents = t => String(t).replace(/([.!?…]+["”’']?)\s+/g, '$1\n').split('\n').map(s => s.trim()).filter(Boolean);
+    const chap = c => items().filter(x => x.ch === c && on(x) && !(c === 8 && x.n === 2)).sort((a, b) => a.n - b.n);
+    const letter = () => items().filter(x => x.ch === 8 && x.n === 2 && on(x));
+    const cand = c => { const L = chap(c), o = []; [2, 1, 0, 9].forEach(n => L.filter(x => x.n === n && x.a).forEach(x => sents(x.a).forEach(s => { if (s.length >= 6 && s.length <= 60 && !o.includes(s)) o.push(s); }))); return o; };
+    // 대표 한마디: 고르신 문장이 아직 글에 있으면 그것, 아니면 한 문장을 통째로. 글이 한 문장뿐이면 두 번 보이지 않게 비움
+    const pull = c => { const L = cand(c), total = chap(c).reduce((s, x) => s + x.a.length, 0); if (set.hl[c] === '') return ''; if (L.includes(set.hl[c])) return set.hl[c]; const s = L.find(v => v.length >= 10); return s && total > s.length * 1.8 ? s : ''; };
+    const title = () => set.t || '내 인생 이야기';
+    const vo = x => `<div class="bkv"><b>목소리로 남긴 이야기</b><span>${x.len ? fmt(x.len) : ''}</span><button type="button" class="bkplay" data-bv="${escT(x.v)}">🔈 듣기</button></div>`;
+    const para = t => t.split(/\n+/).map(s => s.trim()).filter(Boolean).map(s => `<p>${escT(s)}</p>`).join('');
+    const body = x => (x.a ? para(x.a) : '') + (x.v ? vo(x) : '');
+    const leaves = paper => {
+      const nm = MBME.name(), who = nm ? escT(nm) : '', L = [], t = title();
+      L.push({ k: 'cover', h: `<div class="bkcover"><small>${t === '내 인생 이야기' ? '나의 자서전' : '내 인생 이야기'}</small><h2>${escT(t)}</h2><i></i>${who ? `<b>${who}</b>` : ''}</div>`, say: [t, nm] });
+      const op = [`이 책은 ${nm ? nm + ' 님이' : '어르신이'} 직접 말씀하시고 적어 주신 이야기로 만들었습니다.`, '적어 주신 글은 한 글자도 바꾸지 않고 그대로 실었습니다. ' + (paper ? '목소리로 남기신 이야기는 자리만 표시해 두었습니다.' : '목소리로 남기신 이야기는 그 자리에서 들으실 수 있습니다.'), '하지 않으신 이야기는 한 줄도 넣지 않았습니다.'];
+      L.push({ k: 'open', h: `<small class="bkk">여는 글</small><h3>직접 들려주신 이야기</h3>${op.map(s => `<p>${escT(s)}</p>`).join('')}`, say: op });
+      const has = [1, 2, 3, 4, 5, 6, 7, 8].map(c => chap(c).length || (c === 8 && letter().length));
+      L.push({ k: 'toc', h: `<small class="bkk">차례</small><h3>${paper ? '들려주신 이야기' : '여덟 개의 장'}</h3><ol class="bktoc">${CH.map((c, i) => paper && !has[i] ? '' : `<li class="${has[i] ? '' : 'no'}"><button type="button" ${has[i] ? `data-bkto="${i + 1}"` : 'disabled'}><b>${i + 1}장</b><span>${c.t}</span>${has[i] ? '' : '<em>아직 비어 있어요</em>'}</button></li>`).join('')}</ol>`, say: ['차례', ...CH.map((c, i) => `${i + 1}장, ${c.t}`)] });
+      CH.forEach((c, i) => { const xs = chap(i + 1); if (!xs.length) return; const q = pull(i + 1); let last = '';
+        L.push({ k: 'ch', c: i + 1, h: `<small class="bkk">${i + 1}장</small><h3>${c.t}</h3>${q ? `<blockquote>${escT(q)}</blockquote>` : ''}${xs.map(x => { const h = x.h === last ? '' : `<h4>${escT(x.h)}</h4>`; last = x.h; return h + body(x); }).join('')}`,
+          say: [`${i + 1}장, ${c.t}`, ...xs.flatMap(x => [x.h, x.a || '목소리로 남기신 이야기가 있어요. 듣기를 눌러 들어 보세요.'])] }); });
+      const lt = letter(); if (lt.length) L.push({ k: 'letter', c: 8, h: `<small class="bkk">남기는 말</small><div class="bkletter">${lt.map(body).join('')}${who ? `<p class="bksign">${who}</p>` : ''}</div>`, say: ['남기는 말', ...lt.map(x => x.a || '목소리로 남기신 말씀이 있어요.')] });
+      const mk = ['장마다 세 가지씩 여쭈었고, 들려주신 이야기를 장 차례대로 실었습니다.', '이야기마다 붙은 작은 제목은 여쭌 말에서 따왔습니다. 크게 보이는 한마디는 모두 직접 적으신 문장입니다.', '빼 두고 싶다고 하신 이야기는 싣지 않았습니다.'];
+      L.push({ k: 'make', h: `<small class="bkk">이 책을 만든 과정</small><h3>말씀을 그대로</h3>${mk.map(s => `<p>${s}</p>`).join('')}`, say: mk });
+      return L;
+    };
+    let L = [], at = 0;
+    const draw = top => {
+      stopPlay(); try { SAY.stop(); } catch (_) {}
+      L = leaves(); at = Math.max(0, Math.min(at, L.length - 1)); const x = L[at], el = $('#bkLeaf');
+      el.className = 'bkleaf bk-' + x.k; el.innerHTML = x.h;
+      $('#bkNo').textContent = `${at + 1} / ${L.length}쪽`; $('#bkPrev').disabled = !at; $('#bkNext').disabled = at === L.length - 1;
+      $('#bkTitle').hidden = x.k !== 'cover'; $('#bkHl').hidden = x.k !== 'ch' || !cand(x.c).length;
+      if (top) window.scrollTo(0, 0);
+    };
+    const turn = d => { const n = at + d; if (n < 0 || n >= L.length) return; at = n; draw(true); };
+    // 고르는 창
+    const box = $('#bkPick'); let from = null;
+    const pick = html => { from = document.activeElement; box.hidden = false; $('#bkPickIn').innerHTML = html + '<button type="button" class="bkx" data-bkx>닫기</button>'; $('#bkPickIn').scrollTop = 0; $('#bkPickIn h2').focus({ preventScroll: true }); };
+    const shut = () => { box.hidden = true; if (from && from.isConnected) from.focus({ preventScroll: true }); };
+    const pickTitle = () => { const c = []; [1, 2, 3, 4, 5, 6, 7].forEach(n => chap(n).forEach(x => sents(x.a).forEach(s => { s = s.replace(/[.…]+$/, ''); if (s.length >= 4 && s.length <= 22 && !c.includes(s)) c.push(s); })));
+      pick(`<h2 tabindex="-1">책 제목 고르기</h2><p>적어 주신 말씀 가운데 하나를 제목으로 쓰셔도 좋고, 새로 지으셔도 좋아요.</p><div class="bkopts"><button type="button" data-bkt="">내 인생 이야기</button>${c.slice(0, 8).map(s => `<button type="button" data-bkt="${escT(s)}">${escT(s)}</button>`).join('')}</div><label for="bkOwn">직접 짓기</label><input id="bkOwn" maxlength="30" value="${escT(set.t || '')}"><button type="button" class="bkok" data-bkown>이 제목으로 하기</button>`); };
+    const pickHl = c => { const cur = pull(c); pick(`<h2 tabindex="-1">크게 보일 한마디 고르기</h2><p>${c}장 첫머리에 크게 실을 문장이에요.</p><div class="bkopts">${cand(c).slice(0, 14).map(s => `<button type="button" data-bkh="${escT(s)}" aria-pressed="${s === cur}">${escT(s)}</button>`).join('')}<button type="button" data-bkh="" aria-pressed="${!cur}">넣지 않을게요</button></div>`); };
+    const pickOff = () => { const xs = items().filter(x => x.a || x.v).sort((a, b) => a.ch - b.ch || a.n - b.n);
+      pick(`<h2 tabindex="-1">넣고 뺄 이야기 고르기</h2><p>빼 두신 이야기는 지워지지 않고, 책에만 실리지 않아요.</p><div class="bkoff">${xs.map(x => { const f = set.off.includes(x.id); return `<div class="${f ? 'off' : ''}"><small>${x.ch}장 · ${escT(x.h)}</small><p>${x.a ? escT(x.a.length > 60 ? x.a.slice(0, 60) + '…' : x.a) : '목소리로 남긴 이야기'}</p><button type="button" data-bkoff="${escT(x.id)}">${f ? '책에 넣기' : '빼 두기'}</button></div>`; }).join('')}</div>`); };
+    box.addEventListener('click', e => { const t = e.target, b = t.closest('button');
+      if (t === box || (b && b.hasAttribute('data-bkx'))) return shut(); if (!b) return;
+      if (b.dataset.bkt !== undefined) { set.t = b.dataset.bkt; save(); shut(); draw(); }
+      else if (b.hasAttribute('data-bkown')) { const v = $('#bkOwn').value.trim(); if (!v) { toast('제목을 적어 주세요'); return $('#bkOwn').focus(); } set.t = v; save(); shut(); draw(); }
+      else if (b.dataset.bkh !== undefined) { set.hl[L[at].c] = b.dataset.bkh; save(); shut(); draw(); }
+      else if (b.dataset.bkoff !== undefined) { const id = b.dataset.bkoff, i = set.off.indexOf(id); if (i < 0) set.off.push(id); else set.off.splice(i, 1); save(); saveStory(); const y = $('#bkPickIn').scrollTop; const keep = from; draw(); pickOff(); from = keep; $('#bkPickIn').scrollTop = y; const nb = [...box.querySelectorAll('[data-bkoff]')].find(n => n.dataset.bkoff === id); if (nb) nb.focus({ preventScroll: true }); }
+    });
+    document.addEventListener('keydown', e => { if (!$('#mybook').classList.contains('on')) return; if (!box.hidden) { if (e.key === 'Escape') shut(); return; } if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
+    $('#bkPrev').addEventListener('click', () => turn(-1)); $('#bkNext').addEventListener('click', () => turn(1));
+    $('#bkTitle').addEventListener('click', pickTitle); $('#bkHl').addEventListener('click', () => pickHl(L[at].c)); $('#bkOff').addEventListener('click', pickOff);
+    $('#bkSay').addEventListener('click', () => { stopPlay(); SAY.say($('#bkSay'), L[at].say.filter(Boolean)); });
+    $('#bkLeaf').addEventListener('click', async e => { const g = e.target.closest('[data-bkto]'); if (g) { const n = L.findIndex(x => x.c === +g.dataset.bkto); if (n >= 0) { at = n; draw(true); } return; }
+      const b = e.target.closest('[data-bv]'); if (!b) return; try { SAY.stop(); } catch (_) {} const p = pages.find(x => x.vid === b.dataset.bv || x.url === b.dataset.bv); const u = p && (p.url || (p.url = await MBVOICE.url(p.vid))); if (u) playUrl(u, b, '🔈 듣기'); else toast('이 기기에 목소리가 남아 있지 않아요'); });
+    let sx = 0, sy = 0; const lf = $('#bkLeaf');
+    lf.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    lf.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 45) turn(dx < 0 ? 1 : -1); }, { passive: true });
+    // 인쇄: 모든 쪽을 한꺼번에. 목소리는 남기셨다는 표시만
+    const pr = $('#bkPrint'), endPrint = () => { document.body.classList.remove('bkprinting'); pr.innerHTML = ''; };
+    $('#bkPrn').addEventListener('click', () => { stopPlay(); pr.innerHTML = leaves(true).map(x => `<article class="bkleaf bk-${x.k}">${x.h}</article>`).join(''); document.body.classList.add('bkprinting'); if (!window.print) return toast('이 기기에서는 인쇄하기 어려워요'); setTimeout(() => window.print(), 60); });
+    window.addEventListener('afterprint', endPrint);
+    document.addEventListener('mb:screen', e => { if (e.detail === 'mybook') { L = []; draw(true); } else { shut(); endPrint(); } });
+    $('#bkOpen').addEventListener('click', () => { at = 0; go('mybook'); });
+    return { leaves };
+  })();
   // 공개 범위
   const shareNotes = { '나만': '어르신만 보실 수 있어요.', '가족': '가족에게만 보여요. 책장에는 꽂히지 않아요.', '모두': '책장에 꽂혀서 전국 어르신들도 읽으실 수 있어요.' };
   $$('#shareSeg button').forEach(b => b.addEventListener('click', () => {
@@ -5756,7 +5905,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222163038' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222172414' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5865,7 +6014,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222163038';
+  const VER = '20261222172414';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
