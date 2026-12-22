@@ -1355,6 +1355,14 @@
   .xwwin{background:#fff;border:2px solid #7FB561;border-radius:16px;padding:14px;margin-bottom:12px;text-align:center}
   .xwwin b{font-size:calc(22px*var(--s))}
   .xwwin p{margin:6px 0 12px;font-size:calc(17px*var(--s));line-height:1.6}
+
+  /* 학생증 놀이 도장 */
+  .uvstamp{order:9;margin-top:8px;padding-top:8px;border-top:1px dashed #CDBB9A}
+  .uvid-b .uvstamp b{font-size:calc(16px*var(--s))}
+  .uvstamp p{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;align-items:center}
+  .uvstamp i{width:36px;height:36px;border-radius:50%;border:2.5px solid #C8465A;background:#FFF7F5;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;transform:rotate(-8deg)}
+  .uvstamp i:nth-child(even){transform:rotate(7deg)}
+  .uvstamp em{font-style:normal;font-weight:900;color:#C8465A}
 #hk .hide{display:none!important}
 #hk button{font-family:"Noto Sans KR",system-ui,sans-serif;cursor:pointer;border:0}
 #hk textarea{width:100%;min-height:110px;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #d8cdb8;box-sizing:border-box}
@@ -1979,7 +1987,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <button class="room" data-room="자서전 도서관"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 H22 a6 6 0 0 1 6 6 V46 a5 5 0 0 0 -5 -5 H8 Z"/><path d="M48 12 H34 a6 6 0 0 0 -6 6 V46 a5 5 0 0 1 5 -5 H48 Z"/></svg><div><b>자서전 도서관</b><p>내 인생 이야기를 남기고 읽어요</p></div></button>
         <button class="room" data-room="방송실"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="40" height="28" rx="5"/><circle cx="20" cy="34" r="7"/><path d="M34 30 H42 M34 38 H42"/><path d="M16 20 L38 8"/></svg><span class="badge live">방송 중</span></div><div><b>라디오 사랑방</b><p>다 같이 듣는 방송과 내 라디오</p></div></button>
         <button class="room" data-room="공부방"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="8" width="32" height="42" rx="4"/><path d="M19 20 H37 M19 28 H37 M19 36 H30"/></svg><span class="badge today">오늘 1장</span></div><div><b>공부방</b><p>오늘의 활동지 풀기</p></div></button>
-        <button class="room" data-room="강당"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 48 H50"/><path d="M10 48 V22 L28 10 L46 22 V48"/><path d="M22 48 V34 H34 V48"/></svg><div><b>강당</b><p>체조·마음 쉬는 시간·노래 교실</p></div></button>
+        <button class="room" data-room="강당"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 48 H50"/><path d="M10 48 V22 L28 10 L46 22 V48"/><path d="M22 48 V34 H34 V48"/></svg><div><b>강당</b><p>체조·스트레칭·마음 쉬는 시간</p></div></button>
         <button class="room" data-room="동아리방"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="40" height="32" rx="3"/><path d="M8 34 L20 24 L30 32 L38 26 L48 34"/><circle cx="36" cy="18" r="3"/><path d="M28 42 V48 M20 48 H36"/></svg><div><b>전시관</b><p>동아리 작품과 자서전 전시</p></div></button>
         <button class="room" data-room="우리 동네 방"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M28 50 C28 50 12 34 12 22 a16 16 0 0 1 32 0 C44 34 28 50 28 50 Z"/><circle cx="28" cy="22" r="6"/></svg><div><b>우리 동네 방</b><p>고향 지도와 그때 그 동네 이야기</p></div></button>
         <button class="room" data-room="뉴스방"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="34" height="38" rx="3"/><path d="M42 18 H48 V44 a4 4 0 0 1 -8 0"/><path d="M15 19 H35 M15 27 H35 M15 35 H28"/></svg><span class="badge today">새 소식 5</span></div><div><b>뉴스방</b><p>오늘의 쉬운 뉴스</p></div></button>
@@ -1990,7 +1998,6 @@ document.addEventListener('DOMContentLoaded', () => {
           <h2>오늘의 프로그램</h2>
           <div class="prog"><span>10:00</span>아침 체조<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>11:00</span>마음 쉬는 시간<button class="where" data-room="강당">강당</button></div>
-          <div class="prog"><span>14:00</span>노래 교실<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>16:00</span>리마인드 라디오<button class="where" data-room="방송실">방송실</button></div>
         </section>
         <section class="panel">
@@ -2235,7 +2242,6 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="pcard" role="tab" aria-selected="true" data-prog="gym"><b>아침 체조</b><span>앉아서 따라 해요 · 7분</span><i>10:00</i></button>
       <button class="pcard" role="tab" aria-selected="false" data-prog="calm"><b>마음 쉬는 시간</b><span>숨 고르기 · 4분</span><i>11:00</i></button>
       <button class="pcard" role="tab" aria-selected="false" data-prog="eve"><b>하루 마무리 스트레칭</b><span>앉아서 몸 풀기 · 7분</span><i>19:00</i></button>
-      <button class="pcard soon" data-toast="노래 교실은 다음 시안에서 열어요"><b>노래 교실</b><span>다 같이 불러요</span><i>14:00</i></button>
     </div>
 
     <div class="twocol">
@@ -4300,7 +4306,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '다 같이 듣는 방송과 내 라디오', gx: 19, gy: -2, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: 13, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
     { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
-    { id: 'hall', room: '강당', sub: '체조·마음 쉬는 시간·노래 교실', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
+    { id: 'hall', room: '강당', sub: '체조·스트레칭·마음 쉬는 시간', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
     { id: 'club', room: '전시관', sub: '동아리 작품과 자서전 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
     { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
@@ -4312,7 +4318,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'uvsci', room: '자연과학대학', sub: '생물학 · 별과 하늘 강의', gx: 31, gy: 9, w: 3, d: 2, h: 62, wall: '#EEF3F5', roof: '#2E6A7A', key: '#2E6A7A', em: '🔭', uv: true },
     { id: 'uvhum', room: '인문대학', sub: '철학 · 한국사 강의', gx: 22, gy: 21, w: 3, d: 2, h: 62, wall: '#F6EFE2', roof: '#8A5A2E', key: '#8A5A2E', em: '📜', uv: true },
     { id: 'uvsoc', room: '사회과학대학', sub: '경제학 · 민속학 강의', gx: 27, gy: 21, w: 3, d: 2, h: 56, wall: '#F1F0F6', roof: '#5A4A8A', key: '#5A4A8A', em: '⚖️', uv: true },
-    { id: 'uvlib', room: '대학 도서관', sub: '곧 열려요 · 함께 읽는 고전', gx: 32, gy: 21, w: 3, d: 2, h: 56, wall: '#F4EEE6', roof: '#6A4A3A', key: '#6A4A3A', em: '🏛️', uv: true },
+    { id: 'uvlib', room: '대학 도서관', sub: '들은 강의를 다시 읽는 강의 노트', gx: 32, gy: 21, w: 3, d: 2, h: 56, wall: '#F4EEE6', roof: '#6A4A3A', key: '#6A4A3A', em: '🏛️', uv: true },
     { id: 'uvunion', room: '학생회관', sub: '동기들과 쉬어 가며 낱말 퍼즐 풀기', gx: 38, gy: 22, w: 3, d: 2, h: 50, wall: '#FFF4E6', roof: '#C8703A', key: '#C8703A', em: '☕', uv: true },
   ];
   B.forEach(b => { b.door = [b.gx + Math.floor(b.w / 2), b.gy + b.d]; b.name = b.name || b.room; });
@@ -5073,7 +5079,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const WEEK = [ // 0=일 … 6=토
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 함께 둘러보기', go: '전시관 가요', who: '진행 선생님과 함께', live: true, note: '이번 주에 걸린 작품과 자서전을 같이 봐요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '한 주 라디오 다시 듣기', go: '라디오 들으러 가요', who: '최상호·박다은' }],
     [{ h: 14, m: 0, dur: 40, b: 'library', name: '그 시절 우리 동네', go: '자서전 도서관 가요', who: '진행 선생님과 함께', live: true, note: '고향 지도에 핀을 꽂고, 그 동네 이야기를 나눠요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '이웃들과 함께', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
-    [{ h: 14, m: 0, dur: 40, b: 'hall', name: '노래 교실', go: '노래 교실 가요', who: '진행 선생님과 함께', live: true, note: '그 시절 노래를 같이 불러요' }, { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 같이 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', live: true, note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
+    [/* 노래 교실(14:00, 강당)은 문을 열 때 다시 넣어요 */ { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 같이 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', live: true, note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
     [{ h: 14, m: 0, dur: 40, b: 'study', name: '활동지 같이 풀기', go: '공부방 가요', who: '진행 선생님과 함께', live: true, note: '이번 주 활동지를 같이 펴 놓고 풀어요' }],
     [{ h: 16, m: 0, dur: 30, b: 'radio', name: '사연 읽어 주는 라디오', go: '라디오 들으러 가요', who: '진행 선생님과 함께', live: true, note: '이번 주에 보내 주신 사연을 읽어 드려요' }],
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '이번 주 작품 구경', go: '전시관 가요', who: '동아리 회원들', note: '이번 주에 새로 걸린 작품을 같이 봐요' }],
@@ -5591,7 +5597,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222135329' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222142214' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5700,7 +5706,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222135329';
+  const VER = '20261222142214';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -6735,6 +6741,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="r2hero" data-hero="${id}"><svg viewBox="0 0 360 170" role="img" aria-label="${U.t} 안">${uvHero(id, U)}<g class="r2ppl"></g></svg></div><div class="r2who" data-who="${id}"></div><div class="uvbody" id="${id}Body"></div></div></section>`;
   });
   document.getElementById('uvRooms').outerHTML = html;
+  // 학생증 놀이 도장: 낱말 퍼즐을 한 판 다 채울 때마다 하나 (열 개까지 그림으로, 그 뒤로는 개수로)
+  const xwStamps = () => { const n = window.__xwCount ? window.__xwCount() : 0; return n ? `<div class="uvstamp" aria-label="놀이 도장 ${n}개"><b>놀이 도장 ${n}개</b><p>${Array.from({ length: Math.min(n, 10) }, () => '<i>🧩</i>').join('')}${n > 10 ? '<em>…</em>' : ''}</p></div>` : ''; };
   const uvLS = k => { try { return LS.getItem(k); } catch (_) { return null; } };
   let uvId = (() => { try { return JSON.parse(uvLS('uv-id') || 'null'); } catch (_) { return null; } })();
   const done = () => !!uvLS('lec-bio1-w1'), done2 = () => !!uvLS('lec-bio1-w2'), done3 = () => !!uvLS('lec-bio1-w3'), done4 = () => !!uvLS('lec-bio1-w4'), done5 = () => !!uvLS('lec-bio1-w5'), done6 = () => !!uvLS('lec-bio1-w6'), done7 = () => !!uvLS('lec-bio1-w7'), done8 = () => !!uvLS('lec-bio1-w8');
@@ -6970,7 +6978,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const st = o => o.n === 8 ? '🎉 8주 모두 수료' : `${o.n}주 수료 · ${o.n + 1}주차 차례`;
     B.innerHTML = `<div class="r2card meprof"><svg class="meav" viewBox="-44 -72 88 84" aria-hidden="true">${avatar(0, 0, me.look, me.nick, 'me', 'stand')}</svg>
 <div class="meinfo"><small>내 별명</small><b>${esc(me.nick)}</b><span>마을에서 이 별명과 모습으로 보여요.</span>${window.MBME && MBME.name() ? `<span class="menm">성함 ${esc(MBME.name())} · 이 기기에만 남아요</span>` : ''}</div></div>`
-      + (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span></div></div></div>`
+      + (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}</div></div></div>`
         : `<div class="r2card"><h2>학생증이 아직 없어요</h2><p class="r2p">대학 본관에서 학생증을 받으시면 들은 수업과 수료 도장이 모여요.</p><div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 대학 본관으로 가기</button></div></div>`)
       + `<h2 class="r2h">듣고 있는 과목</h2>`
       + (mine.length ? mine.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>${st(o)}${o.last ? ` · 마지막 수업 ${o.last}` : ''}</span><div class="mebar" aria-hidden="true"><i style="width:${o.n / 8 * 100}%"></i></div></div><em>🏅 ${o.n}개</em></button>`).join('')
@@ -7051,7 +7059,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
     if (id === 'uvmain') {
-      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${!done() && (phDone(1) || ecDone(1) || stDone(1) || hsDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div></div>`
+      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${!done() && (phDone(1) || ecDone(1) || stDone(1) || hsDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div></div>`
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '강의 노트를 볼 수 있어요' : k === 'uvunion' ? '낱말 퍼즐을 풀 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
@@ -7327,6 +7335,8 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
   const set = (k, v) => { try { LS.setItem(k, v); } catch (_) {} };
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .9; speechSynthesis.speak(u); } catch (_) {} };
+  // 학생증은 대학 쪽 저장소(HK_LS)에 있어요. 퍼즐 기록은 그대로 따로 둬요 (이미 푼 기록이 사라지지 않게)
+  const hasId = () => { try { return !!(window.HK_LS || LS).getItem('uv-id') || !!localStorage.getItem('hk.uv-id'); } catch (_) { return false; } };
   const done = () => { try { return JSON.parse(get('xw-done') || '[]'); } catch (_) { return []; } };
   const today = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5)) % D.length; };
   let S = null, V = null;
@@ -7366,7 +7376,7 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
     const n = done().length;
     V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-xclose="1">← 학생회관</button><b>🧩 낱말 퍼즐</b></div>
 <div class="libv-sc"><div class="xwpg">
-${S.won ? `<div class="xwwin"><b>🎉 다 채우셨어요!</b><p>지금까지 낱말 퍼즐 ${n}판을 채우셨어요. 학생증에 놀이 도장이 하나 찍혔어요.</p><div class="xwrow"><button type="button" class="r2main" data-xnext="1">다른 퍼즐 풀기</button><button type="button" data-xclose="1">학생회관으로</button></div></div>`
+${S.won ? `<div class="xwwin"><b>🎉 다 채우셨어요!</b><p>지금까지 낱말 퍼즐 ${n}판을 채우셨어요. ${hasId() ? '대학 본관의 학생증에 놀이 도장이 찍혔어요.' : '대학 본관에서 학생증을 만드시면 놀이 도장을 볼 수 있어요.'}</p><div class="xwrow"><button type="button" class="r2main" data-xnext="1">다른 퍼즐 풀기</button><button type="button" data-xclose="1">학생회관으로</button></div></div>`
 : `<div class="xwclue"><small>${clueLabel(w)} · ${w[0].length}글자</small><p>${esc(w[4])}</p><button type="button" class="xwsay" data-xsay="1" aria-label="풀이 소리로 듣기">🔈</button></div>`}
 <div class="xwgrid" style="--xw:${P.w};--xh:${P.h}">${g}</div>
 ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" data-xb="${esc(x)}">${esc(x)}</button>`).join('')}</div>
