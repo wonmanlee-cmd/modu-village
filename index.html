@@ -1439,6 +1439,22 @@
 #pane-mine .qcard .qtip{order:2;margin:0 0 16px;max-width:20em;font-size:calc(18px*var(--s));line-height:1.55;color:var(--ink2);word-break:keep-all}
 #pane-mine .qcard .qtip[hidden]{display:none}
 #todayQ{word-break:keep-all}
+/* 자서전 글로 남기기 */
+#pane-mine .qcard .wtog{order:6;margin-top:22px;min-height:52px;padding:0 22px;border-radius:26px;border:2px solid #CFE0F0;background:#fff;color:var(--blue);font-family:inherit;font-size:calc(18px*var(--s));font-weight:700;cursor:pointer}
+#pane-mine .qcard .wtog[hidden],#pane-mine .qcard .wbox[hidden]{display:none}
+#pane-mine .qcard.writing .mic,#pane-mine .qcard.writing .timer,#pane-mine .qcard.writing .after-rec{display:none}
+#pane-mine .qcard.hasvoice:has(.after-rec.on):not(.writing) .wtog,#pane-mine .qcard:has(.mic.rec) .wtog{display:none}
+#pane-mine .qcard .wbox{order:5;align-self:stretch;display:flex;flex-direction:column;gap:10px;text-align:left}
+#pane-mine .wlab{font-size:calc(17px*var(--s));color:var(--ink2);font-weight:700}
+#pane-mine .wbox textarea,#pane-mine .page.editing textarea{width:100%;box-sizing:border-box;font:inherit;font-size:calc(20px*var(--s));line-height:1.6;color:var(--ink);padding:14px;border-radius:16px;border:2px solid var(--line);background:#FFFDF9;resize:vertical}
+#pane-mine .wbox textarea:focus,#pane-mine .page.editing textarea:focus{outline:3px solid #9FC2E4;outline-offset:0}
+#pane-mine .page>div:first-child{min-width:0}
+#pane-mine .page .ans{white-space:pre-wrap;overflow-wrap:anywhere}
+#pane-mine .page .ans.cut{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#pane-mine .page .amore{display:block;min-height:44px;padding:0 14px;margin:2px 0 8px}
+#pane-mine .page.editing{flex-direction:column;align-items:stretch}
+#pane-mine .page .erow{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+#pane-mine .page .eok{background:var(--blue);color:#fff}
 
   /* ═══ 화면 크기에 맞춰 부드럽게 ═══
      · 글자 배율 --s = 어르신이 고른 크기(--su) × 화면 크기 배율(--vs)
@@ -2058,7 +2074,7 @@ window.MBVOICE = (() => {
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>자서전 도서관</h1>
-      <button class="listen" data-say="자서전 도서관입니다. 내 자서전에서는 오늘의 이야기를 목소리로 남기실 수 있고, 책장 둘러보기에서는 다른 어르신들의 이야기를 읽고 들으실 수 있어요.">🔈 소리로 듣기</button>
+      <button class="listen" data-say="자서전 도서관입니다. 내 자서전에서는 오늘의 이야기를 목소리나 글로 남기실 수 있고, 책장 둘러보기에서는 다른 어르신들의 이야기를 읽고 들으실 수 있어요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="tabs" role="tablist">
@@ -2087,12 +2103,14 @@ window.MBVOICE = (() => {
               <button class="primary" id="keep">이대로 남기기</button>
               <button class="secondary" id="redo" style="border-color:transparent;background:transparent;color:var(--ink3)">다시 말하기</button>
             </div>
+            <button class="wtog" id="wTog" type="button">✏️ 글로 적을게요</button>
+            <div class="wbox" id="wBox" hidden><label for="wText" class="wlab">떠오르는 대로 편하게 적어 주세요</label><textarea id="wText" rows="5" maxlength="3000"></textarea><button class="primary" id="wSend" type="button">이대로 남기기</button></div>
             <div class="qsteps" id="qSteps"></div>
           </div>
 
           <div class="mine">
             <h2>내가 남긴 이야기</h2>
-            <div id="myPages"><div class="empty">아직 남기신 이야기가 없어요.<br>위의 동그라미를 눌러 첫 이야기를 남겨 보세요.</div></div>
+            <div id="myPages"><div class="empty">아직 남기신 이야기가 없어요.<br>말씀하시거나 글로 적어 첫 이야기를 남겨 보세요.</div></div>
           </div>
         </div>
 
@@ -2890,6 +2908,12 @@ document.addEventListener("DOMContentLoaded", () => {
   while (ci < CH.length && [0, 1, 2].every(q => answered.has(ci + '-' + q))) ci++;
   if (ci < CH.length) qi = [0, 1, 2].find(q => !answered.has(ci + '-' + q));
   let resumed = answered.size > 0;
+  const escT = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let drafts = {}; try { drafts = JSON.parse(localStorage.getItem('mb.storydraft') || '{}') || {}; } catch (_) {}
+  if (typeof drafts !== 'object' || Array.isArray(drafts)) drafts = {};
+  const putDraft = (k, t) => { if (t) drafts[k] = t; else delete drafts[k]; try { localStorage.setItem('mb.storydraft', JSON.stringify(drafts)); } catch (_) {} };
+  let writing = false, typed = '';
+  const drawWrite = () => { const end = ci >= CH.length; $('.qcard').classList.toggle('writing', writing && !end); $('#wTog').hidden = end; $('#wBox').hidden = !writing || end; $('#wTog').textContent = writing ? '🎙️ 말로 할게요' : '✏️ 글로 적을게요'; };
   const isDone = (c, q) => answered.has(c + '-' + q);
   const ORD = ['첫째', '둘째', '셋째'];
   const renderQ = () => {
@@ -2897,7 +2921,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ci >= CH.length) {
       $('#progLabel').textContent = '여덟 장을 모두 채우셨어요';
       $('#qKicker').textContent = '수고 많으셨어요';
-      $('#qTip').hidden = true;
+      $('#qTip').hidden = true; drawWrite();
       $('#todayQ').textContent = '이제 자서전 책을 만들어 드릴게요. 이어 쓸 이야기도 골라 보세요.';
       $('#mic').style.display = 'none'; $('#qListen').style.display = 'none'; $('#qSteps').innerHTML = '';
       renderChList();
@@ -2906,6 +2930,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#progLabel').innerHTML = `<span class="pl-no">${ci + 1}장</span><span class="pl-t">${CH[ci].t}</span><span class="pl-of">${ci + 1} / ${CH.length}</span>`;
     $('#qKicker').textContent = resumed ? '지난번에 이어서 들려주세요' : '오늘의 이야기'; $('#qListen').innerHTML = '🔈 질문 듣기';
     $('#todayQ').textContent = CH[ci].q[qi];
+    const dr = String(drafts[ci + '-' + qi] || ''); $('#wText').value = dr; if (dr) writing = true; drawWrite();
     const tip = QTIP[ci + '-' + qi] || ''; $('#qTip').textContent = tip; $('#qTip').hidden = !tip;
     $('#qListen').dataset.say = CH[ci].q[qi].replace('자식들한테(돌보신 분께)', '자식들한테, 또는 돌보신 분께') + (tip ? ' ' + tip : '');
     $('#qSteps').innerHTML = ORD.map((o, i) => `<button type="button" data-q="${i}" class="${isDone(ci, i) ? 'done' : ''}" aria-current="${i === qi}" aria-label="${o} 질문${isDone(ci, i) ? ', 남기셨어요' : ''}">${isDone(ci, i) ? '✓ ' : ''}${o}</button>`).join('');
@@ -2937,18 +2962,18 @@ document.addEventListener("DOMContentLoaded", () => {
     [2, 1, '11월 13일', 96, '영자라고 단짝이 있었어. 학교 끝나면 둘이 성북천에 가서 빨래도 하고 물장구도 치고.'],
     [2, 2, '11월 13일', 63, '선생님이 되고 싶었어. 칠판 앞에 서 있는 게 그렇게 멋있어 보였어.']
   ];
-  const pages = (Array.isArray(story.pages) ? story.pages : []).filter(p => p && okKey(p.k) && p.vid).map(p => ({ mine: true, k: p.k, vid: String(p.vid), len: +p.len || 0, when: String(p.when || '').replace(/[<>&"]/g, ''), ch: +p.k[0] + 1, get q() { return CH[+p.k[0]].q[+p.k[2]]; } }));
-  const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ k, vid, len, when }) => ({ k, vid, len, when })) })); return true; } catch (_) { return false; } };
+  const pages = (Array.isArray(story.pages) ? story.pages : []).filter(p => p && okKey(p.k) && (p.vid || p.a)).map(p => ({ mine: true, k: p.k, vid: p.vid ? String(p.vid) : '', a: String(p.a || '').slice(0, 3000), len: +p.len || 0, when: String(p.when || '').replace(/[<>&"]/g, ''), ch: +p.k[0] + 1, get q() { return CH[+p.k[0]].q[+p.k[2]]; } }));
+  const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ k, vid, a, len, when }) => ({ k, vid, a, len, when })) })); return true; } catch (_) { return false; } };
   const fmt = s => `${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
   let asking = false, blobP = null;
-  const afterMode = voice => { $('#replay').hidden = !voice; $('#keep').textContent = voice ? '이대로 남기기' : '다음 질문으로'; $('#redo').textContent = voice ? '다시 말하기' : '마이크 다시 켜 보기'; };
+  const afterMode = voice => { $('.qcard').classList.toggle('hasvoice', voice); $('#replay').hidden = !voice; $('#keep').textContent = voice ? '이대로 남기기' : '다음 질문으로'; $('#redo').textContent = voice ? '다시 말하기' : '마이크 다시 켜 보기'; };
   const startRec = async () => {
     if (asking) return; asking = true; stopPlay();
     try { SAY.stop(); } catch (_) {}
     after.classList.remove('on'); timer.textContent = '마이크를 켜고 있어요'; blobP = null; lastUrl = null;
     recorder = await MBVOICE.open(); asking = false;
     if (!recorder) {
-      timer.textContent = '마이크가 꺼져 있어 목소리를 담을 수 없어요. 마이크를 쓰겠냐고 물으면 「허용」을 눌러 주세요.';
+      timer.textContent = '마이크가 꺼져 있어 목소리를 담을 수 없어요. 마이크를 쓰겠냐고 물으면 「허용」을 눌러 주시거나, 글로 적어 주세요.';
       afterMode(false); after.classList.add('on'); return;
     }
     recording = true; sec = 0;
@@ -2977,9 +3002,13 @@ document.addEventListener("DOMContentLoaded", () => {
   $('#keep').addEventListener('click', () => {
     if (ci >= CH.length) return;
     stopPlay(); resumed = false;
-    const k = ci + '-' + qi, bp = blobP; blobP = null;
+    const k = ci + '-' + qi, tx = typed, bp = tx ? null : blobP; blobP = null; typed = '';
     after.classList.remove('on'); timer.textContent = '';
     answered.add(k);
+    if (tx) {
+      const d = new Date(); putDraft(k, ''); toast(`${ci + 1}장에 담깁니다`);
+      pages.unshift({ mine: true, k, vid: '', a: tx, q: CH[ci].q[qi], ch: ci + 1, len: 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일` });
+    }
     if (bp) {
       const d = new Date(), page = { mine: true, k, vid: 's' + d.getTime().toString(36), q: CH[ci].q[qi], ch: ci + 1, len: sec, when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
       pages.unshift(page); toast(`${ci + 1}장에 담깁니다`);
@@ -2991,6 +3020,16 @@ document.addEventListener("DOMContentLoaded", () => {
     else { qi = 0; ci++; setTimeout(() => toast(ci < CH.length ? `${ci}장을 다 채우셨어요` : '여덟 장을 모두 채우셨어요'), 2300); }
     renderQ();
   });
+  $('#wTog').addEventListener('click', () => { if (recording || asking) return; writing = !writing; stopPlay(); if (writing) { after.classList.remove('on'); timer.textContent = ''; } drawWrite(); if (writing) $('#wText').focus(); });
+  $('#wText').addEventListener('input', () => { if (ci < CH.length) putDraft(ci + '-' + qi, $('#wText').value); });
+  $('#wSend').addEventListener('click', () => { const v = $('#wText').value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); $('#wText').focus(); return; } typed = v; $('#keep').click(); $('#pane-mine .progress').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const editPage = (p, row) => {
+    row.classList.add('editing');
+    row.innerHTML = `<b>${escT(p.q)}</b><textarea rows="6" maxlength="3000" aria-label="적으신 글 고치기"></textarea><div class="erow"><button type="button" class="eno">그만두기</button><button type="button" class="eok">고친 글로 바꾸기</button></div>`;
+    const ta = row.querySelector('textarea'); ta.value = p.a; ta.focus();
+    row.querySelector('.eno').addEventListener('click', () => renderPages());
+    row.querySelector('.eok').addEventListener('click', () => { const v = ta.value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); ta.focus(); return; } p.a = v; toast(saveStory() ? '고친 글로 바꾸었어요' : '이 기기에 저장하지 못했어요'); renderPages(); });
+  };
   const renderPages = () => {
     const box = $('#myPages');
     if (!pages.length) return;
@@ -2998,8 +3037,10 @@ document.addEventListener("DOMContentLoaded", () => {
     box.innerHTML = '';
     pages.forEach(p => {
       const row = document.createElement('div'); row.className = 'page';
-      row.innerHTML = `<div><b>${p.q}</b>${p.a ? `<div class="ans">“${p.a}”</div>` : ''}<small>${p.ch}장 · ${p.when}${p.len ? ' · ' + fmt(p.len) : ''}</small></div>${p.url || p.vid ? '<button>듣기</button>' : ''}`;
-      const pb = row.querySelector('button');
+      row.innerHTML = `<div><b>${p.mine ? escT(p.q) : p.q}</b>${p.a ? `<div class="ans${p.a.length > 140 ? ' cut' : ''}">${p.mine ? escT(p.a) : p.a}</div>${p.a.length > 140 ? '<button type="button" class="amore">이어서 보기</button>' : ''}` : ''}<small>${p.ch}장 · ${p.when}${p.len ? ' · ' + fmt(p.len) : ''}</small></div>${p.url || p.vid ? '<button class="plis">듣기</button>' : p.mine && p.a ? '<button class="pedit">고치기</button>' : ''}`;
+      const pe = row.querySelector('.pedit'); if (pe) pe.addEventListener('click', () => editPage(p, row));
+      const am = row.querySelector('.amore'); if (am) am.addEventListener('click', () => { const c = row.querySelector('.ans').classList.toggle('cut'); am.textContent = c ? '이어서 보기' : '접기'; });
+      const pb = row.querySelector('.plis');
       if (pb) pb.addEventListener('click', async () => { const u = p.url || (p.url = await MBVOICE.url(p.vid)); if (u) playUrl(u, pb, '듣기'); else toast('이 기기에 목소리가 남아 있지 않아요'); });
       box.appendChild(row);
     });
@@ -5715,7 +5756,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222154154' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222163038' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5824,7 +5865,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222154154';
+  const VER = '20261222163038';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
