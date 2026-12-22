@@ -5008,7 +5008,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const setTod = () => { if (wrap.dataset.tod !== tod()) wrap.dataset.tod = tod(); };
   setTod(); setInterval(setTod, 60000);
   const WORLD = { x: (LO - NY) * TW / 2 - 24, y: (LO + LY) * TH / 2 - 120, w: NW * TW + 48, h: NW * TH + 150 };
-  let fit = false, uz = 1, manual = null, dragging = false, cx = 0, cy = 0, k = 1, lastLabK = 0;
+  let fit = false, uz = 1, manual = null, dragging = false, cx = 0, cy = 0, k = 1, lastLabK = 0, firstCam = true;
   const clampV = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
   // 화면 크기는 바뀔 때만 다시 재요 (매 프레임 레이아웃 계산을 막아요)
   let wrapW = 0, wrapH = 0;
@@ -5022,6 +5022,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let tx, ty;
     if (kk <= fitK * 1.001) { tx = WORLD.x + WORLD.w / 2; ty = WORLD.y + WORLD.h / 2; }
     else {
+      // 휴대폰 세로 화면 첫 시점: 광장의 나와 대학교 정문·가운데 거리가 함께 보이게, 내 자리와 정문 사이를 가운데로 (걷기 시작하면 다시 나를 따라가요)
+      if (firstCam && wrapW) { firstCam = false; if (W < 700 && H > W && !fit && Math.hypot(I.gx - 12, I.gy - 16) < 6) { const [a, b] = P((I.gx + 23) / 2 + .5, (I.gy + 15) / 2 + .5); manual = [a, b - 40]; } }
       if (manual) [tx, ty] = manual; else { const [px, py] = P(I.gx + .5, I.gy + .5); tx = px; ty = py - 30; }
       tx = clampV(tx, WORLD.x + hw, WORLD.x + WORLD.w - hw); ty = clampV(ty, WORLD.y + hh, WORLD.y + WORLD.h - hh);
       if (manual) manual = [tx, ty];
@@ -5480,7 +5482,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261222091014' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261222094508' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -5589,7 +5591,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261222091014';
+  const VER = '20261222094508';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
