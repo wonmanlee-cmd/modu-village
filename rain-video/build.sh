@@ -1,5 +1,5 @@
 #!/bin/sh
-# 「비 오는 날」 30초 다시 만들기. 필요: node + playwright, ffmpeg, python3 (numpy scipy soundfile pillow opencv-python-headless numba fonttools brotli)
+# 「비 오는 날」 다시 만들기. 필요: node + playwright, ffmpeg, python3 (numpy scipy soundfile pillow opencv-python-headless numba fonttools brotli)
 set -e
 cd "$(dirname "$0")"; PY=${PY:-python3}; mkdir -p baked
 [ -f notokr900.ttf ] || $PY -c "from fontTools.ttLib import TTFont as T;f=T('noto900.woff2');f.flavor=None;f.save('notokr900.ttf')"

@@ -52,45 +52,26 @@ def room(G,cam,t,fr,scr,p,tap):
     for m,cc,ik in bd:
         ik=ik[:,:,None]*.80;img=((img*(1-m)+G['paper']*m)*tint(cc,f,p))*(1-ik)+INK*ik
     return img
-# ---- 다섯 사람, 하나의 마을 ----  칸 원점(방 그림이 0,0), 화면 자리, 이름표
-PX,PY=2040,1290;OV=(3000,1185,.312)
+# ---- 다섯 사람 ----  칸 원점(방 그림이 0,0), 화면 자리, 이름표
+PX,PY=2040,1290
 CELL=[('p1',1,0,(330,440,520),3.33,'거동이 불편하셔도',820,60),('p2',2,0,(610,300,430),5.83,'댁에서 돌봄을 받으셔도',590,30),('p3',0,1,(1020,470,500),8.33,'가까운 복지관이 없어도',560,14),('p4',1,1,(710,300,500),10.83,'복지관에 나오신 날에도',470,34)]
-RC=[(3.45,(PX+960,PY+540,1.03)),(4.85,OV),(6.35,(3000,1185,.316)),(8.2,(1282,653,1920/544))]
-RC2=[(22.35,(1282,653,1920/544)),(24.0,OV),(27.3,(3000,1185,.316))]
+RC=[(4.9,(960,540,1.0)),(6.35,(960,540,1.012)),(8.2,(1282,653,1920/544))]
 TOUCH=5.9
 NB=[Note('비 오는 날에도',770,70,190,.35,9,q=1)]+[Note(l,c*PX+x,r*PY+y,190,t+.45,15,q=1) for _,c,r,_,t,l,x,y in CELL]
-N1=[Note('어르신의 하루는',2*PX+230,PY+300,250,4.55,15,q=1),Note('저마다 다릅니다.',2*PX+230,PY+590,250,5.05,15,q=1)]
-N2=[Note('어디에 계셔도,',2*PX+180,PY+180,240,23.95,14,q=1),Note('복지관은',2*PX+180,PY+470,300,24.6,12,q=1,col=np.array([0x99,0x54,0x0D],np.float32)/255),Note('열려 있습니다.',2*PX+180,PY+790,300,24.95,12,q=1,col=np.array([0x99,0x54,0x0D],np.float32)/255)]
-def put(im,scr,x,y,w,cam):         # 화면(16:9)에 마을을 넣는다
-    z=cam[2];x0,y0=W/2+(x-cam[0])*z,H/2+(y-cam[1])*z;ww=w*z;hh=ww*9/16
-    X,Y=int(np.floor(x0)),int(np.floor(y0));a0,b0,a1,b1=max(0,X),max(0,Y),min(W,X+int(ww)+2),min(H,Y+int(hh)+2)
-    if a1<=a0 or b1<=b0:return
-    k=ww/W;M=np.array([[k,0,x0-a0],[0,k,y0-b0]]);s=cv2.GaussianBlur(scr,(0,0),.4/k) if k<.6 else scr
-    s=cv2.warpAffine(s,M,(a1-a0,b1-b0),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);yy,xx=np.mgrid[b0:b1,a0:a1].astype(np.float32)
-    m=(np.clip(xx+.5-x0,0,1)*np.clip(x0+ww-xx-.5,0,1)*np.clip(yy+.5-y0,0,1)*np.clip(y0+hh-yy-.5,0,1))[:,:,None]
-    im[b0:b1,a0:a1]=im[b0:b1,a0:a1]*(1-m)+s*m
-def people(G,im,cam,t,scr,p,on):      # 나머지 네 칸
-    for n,c,r,sc,t0,*_ in CELL:
-        x,y=c*PX,r*PY;q=(cam[0]-x,cam[1]-y,cam[2])
-        if (W/2-q[0]*q[2])>W or (H/2-q[1]*q[2])>H or (W/2+(1920-q[0])*q[2])<0 or (H/2+(1080-q[1])*q[2])<0:continue
-        col,ink,tm=[L.warp(q) for L in G[n]];i=ink*1.35;d=1
-        if t<t0+1.4:
-            f=np.clip((W/2+0-q[0]*q[2]-np.arange(W))/(-1920*q[2]),0,1)[None].astype(np.float32);u=seg(t,t0,t0+.9);i=i*np.clip((u*1.15-f)/.1,0,1);d=ss(seg(t,t0+.25,t0+1.3))
-        f=np.clip(np.hypot(np.arange(W)[None]-(W/2+(960-q[0])*q[2]),np.arange(H)[:,None]-(H/2+(540-q[1])*q[2]))/(1150*q[2])+(G['fr']-.5)*.5,0,1).astype(np.float32)
-        pp=(p*1.5-.12*(c+r)) if p>0 else 0;j=1-(1-tint(col,f,max(0,pp)))*d;j=np.clip(i,0,1)[:,:,None]*.8*1.0,j;im=im*j[1]*(1-j[0])+INK*j[0]
-        if scr is not None and on:put(im,scr,x+sc[0],y+sc[1],sc[2],cam)
-        elif t>t0+1.4:pass
+SKY=np.array([0x99,0x54,0x0D],np.float32)/255
+N1=[Note('어르신의 하루는 저마다 다릅니다.',960,96,176,13.95,14,center=True)]                       # 한 장면: 나란히 앉은 다섯 사람
+_a,_b=Note('어디에 계셔도,',0,100,146,50.0,13),Note('복지관은 열려 있습니다.',0,100,146,50.75,12,col=SKY)  # 한 장면: 문이 열린 복지관
+_x=960-(_a.w+_b.w-54)/2;N2=[Note('어디에 계셔도,',_x,100,146,50.0,13),Note('복지관은 열려 있습니다.',_x+_a.w-34,100,146,50.75,12,col=SKY)]
+SGN=Note('모두의 복지관',960,392,62,0,99,col=SKY,font=BOLD,center=True)
+def solo(G,n,t,t0,p):
+    cam=(960,540+0*t,1+.022*seg(t,t0,t0+3.6));c,k=G[n][0].warp(cam),G[n][1].warp(cam);im=lay(G['paper'],pale(c) if p is None else tint(c,G['door'].warp(cam),p),k,1.0)
+    if n=='p6':SGN.on(im,99,cam)
     return im
 def cell(G,i,t,fr):                # 한 분씩 크게
     if i==0:
         im=room(G,(960,540,1+.012*seg(t,0,3.3)),t,fr,None,0,0);NB[0].on(im,t);return im
     n,c,r,sc,t0,*_=CELL[i-1];cam=(c*PX+960,r*PY+540,1.0+.03*seg(t,t0,t0+2.9));q=(cam[0]-c*PX,cam[1]-r*PY,cam[2])
     col,ink=G[n][0].warp(q),G[n][1].warp(q);im=lay(G['paper'],pale(col),ink,1.0);NB[i].on(im,t,cam);return im
-def scene(G,cam,t,fr,scr,p,tap):
-    im=room(G,cam,t,fr,scr,p,tap);im=people(G,im,cam,t+20,scr,p,t>TOUCH)
-    for n in NB:
-        n.on(im,99,cam)
-    return im
 CAPS=[(22.6,25.0,'앉아서 따라 하는 아침 체조'),(25.3,33.3,'집에서 듣는 대학 강의'),(33.75,36.75,'말로 남기는 내 이야기'),(37.05,39.65,'함께 듣는 추억의 라디오'),(39.97,42.57,'지도에서 만나는 고향 이야기'),(42.88,45.48,'놀면서 하는 기억력 놀이'),(45.8,48.5,'날마다 돌보는 내 꽃밭')]
 CN=[Note(s,960,905,132,a+.15,17,center=True,t1=b) for a,b,s in CAPS]
 LEC=[(w,0,0) for w in('901','802','701','607')]   # 앱의 실제 강의 첫 슬라이드(사진이 든 것): 한국사 심화, 별과 하늘 심화, 클래식 음악, 미술사
@@ -152,7 +133,10 @@ def wet(G,A,Bb,t,a,b,c):   # 장면 전환: 새 그림이 물감처럼 번져 �
 CUT=[0,3.33,5.83,8.33,10.83]
 E0=80/3                            # 끝 장면: 30초판의 시계(t-E0)
 def frame(G,fr):
-    t=fr/FPS;o=t-10                # o: 30초판의 시계
+    rt=fr/FPS;t=rt if rt<40/3 else 40/3 if rt<15 else rt-B;o=t-10                # o: 30초판의 시계. 다섯 사람 장면만큼 한 마디 늘어난다
+    A=lambda:solo(G,'p5',rt,40/3,None)
+    def home():
+        c=mix(RC,o);return room(G,c,max(o,2),fr,V1() if o>TOUCH else None,0,io(seg(o,TOUCH-.5,TOUCH)))
     def V1(o=o):return village(G,mix(VC,o),seg(o,8.33,10.4)*1.18,None if o>8.1 else (o-TOUCH)*10)
     def V2(o):
         cam=mix(VC2,o);im=village(G,cam,2);ps=[]
@@ -162,12 +146,16 @@ def frame(G,fr):
         if o>18.9:SIGN.on(im,o,cam);leader(im,o,cam)
         return im
     WV=lambda:village(G,WHOLE,2)
-    if t<13.45:
+    if rt<40/3:
         i=max(k for k in range(5) if t>=CUT[k]);im=cell(G,i,t,fr) if i==0 else wet(G,lambda:cell(G,i-1,t,fr),lambda:cell(G,i,t,fr),t,CUT[i]-.0,CUT[i]+.6,(960,560));return im
-    if o<8.2:
-        c=mix(RC,o);im=scene(G,c,o,fr,V1() if o>TOUCH else None,0,io(seg(o,TOUCH-.5,TOUCH)))
-        for n in N1:n.on(im,o,c)
+    if rt<16.6:
+        im=wet(G,lambda:cell(G,4,t,fr),A,rt,40/3,40/3+.6,(960,560))
+        for n in N1:n.on(im,rt)
         return im
+    if o<8.2:
+        def A1():
+            im=A();[n.on(im,rt) for n in N1];return im
+        return wet(G,A1,home,rt,16.6,17.2,(1282,653))
     lib=lambda:V2(t-14)
     S_=[(0,V1),(22.15,lambda:hall(G,o)),(24.95,lambda:V2(o)),(26.75,lambda:lecture(G,t)),(33.33,lib),(36.67,lambda:place(G,'radio',t,36.67,fr)),(39.58,lambda:place(G,'town',t,39.58,fr)),(42.5,lambda:place(G,'market',t,42.5,fr)),(45.42,lambda:place(G,'garden',t,45.42,fr)),(48.33,WV)]
     if t<E0+22.35:
@@ -176,10 +164,12 @@ def frame(G,fr):
         im=strip(G,im,t)
         for n in CN:n.on(im,t)
         return im
-    e=t-E0;c=mix(RC2,e);up=H*io(seg(e,26.6,27.45));q=(c[0],c[1]+up/c[2],c[2])
-    im=scene(G,q,e,fr,WV(),seg(e,23.0,25.2)*1.18,1-io(seg(e,24.2,25.0)))
-    for n in N2:n.on(im,e,q)
-    return endpage(G,im,int(round(H-up)),e) if up>0 else im
+    e=t-E0;up=H*io(seg(e,26.6,27.45));C=lambda:solo(G,'p6',t,49.6,seg(t,49.75,51.6)*1.18)
+    im=wet(G,WV,C,t,49.6,50.25,(960,640))
+    for n in N2:n.on(im,t)
+    if up<=0:return im
+    M=np.float32([[1,0,0],[0,1,-up]]);im=cv2.warpAffine(im,M,(W,H),borderMode=cv2.BORDER_REPLICATE)
+    return endpage(G,im,int(round(H-up)),e)
 def endpage(G,im,top,t):
     c=(960,H/2+H-top,1.0)
     if top>=H:return im

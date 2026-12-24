@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><script type="module">
-// 여러 상황의 어르신들. 네 장 모두 1920x1080 좌표, 화면(16:9)은 story.py 의 CELL 과 같은 자리.
+// 여러 상황의 어르신들. 모두 1920x1080 좌표, 화면(16:9)은 story.py 의 CELL 과 같은 자리.
 import { ellipse, spline, rng } from './engine.mjs'; import { layers } from './sketch.mjs'; import { makeKit } from './kit.mjs';
 const S = +(new URLSearchParams(location.search).get('s') || 1.4), kit = makeKit(S), t = performance.now(), el = (x, y, a, b) => ellipse(x, y, a, b, 48), SKIN = '#edc9aa', W = 5.4;
 const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
@@ -64,5 +64,43 @@ const out = {}, fin = (n, k) => { out[n + '_col'] = k.L.col; out[n + '_ink'] = k
   const seat = (x, c) => { k.blob([[x - 128, 850], [x + 128, 850], [x + 136, 1010], [x - 136, 1010]], '#b98a5e', W, .92); k.line([x - 110, 930], [x + 110, 930], W * .6); for (const d of [-1, 1]) k.poly(box(x + d * 112 - 9, 1010, 18, 50), '#a97a4c', W * .8, .85); };
   back(k, 520, 690, .8, { coat: '#dd7f9b', type: 'curl', len: 370 }); seat(520); back(k, 960, 700, .8, { coat: '#d9a441', type: 'short', cap: '#4f6f8c', len: 370 }); seat(960); back(k, 1400, 690, .8, { coat: '#8a77b5', type: 'bun', len: 370 }); seat(1400);
   fin('p4', k); }
+// 휠체어에 앉은 뒷모습 (p1 과 같은 그림, 크기만 다름)
+const wheel = (k, cx, hy, s, coat, cap) => { const q = (x, y) => [cx + x * s, hy + y * s], w = W * Math.max(.6, s), O = (x, y, a, b) => { const p = q(x, y); return el(p[0], p[1], a * s, b * s); };
+  for (const d of [-1, 1]) { k.blob(O(d * 232, 380, 44, 176), '#76808c', w * 1.6, .5); k.blob(O(d * 232, 380, 22, 130), '#eef0ee', w * .6, .8); k.blob(O(d * 232, 380, 9, 22), '#59636f', w * .6, .8); }
+  back(k, cx, hy, s * 1.05, { coat, type: 'short', cap, len: 470 });
+  k.blob([q(-176, 278), q(176, 278), q(186, 490), q(-186, 490)], '#39556f', w, .92); k.line(q(-170, 316), q(170, 316), w * .6);
+  for (const d of [-1, 1]) { k.poly(box(cx + (d * 180 - 9) * s, hy + 220 * s, 18 * s, 320 * s), '#8d97a2', w * .8, .85); k.blob([q(d * 180 - 14, 202), q(d * 180 + 14, 202), q(d * 180 + 16, 246), q(d * 180 - 16, 246)], '#3c4550', w * .8, .9); k.blob(O(d * 130, 540, 14, 32), '#59636f', w, .8); } k.poly(box(cx - 170 * s, hy + 492 * s, 340 * s, 16 * s), '#8d97a2', w * .8, .85); };
+const land = (k, T, y1, c, a) => { const P = spline(T, 12), n = P.length - 1, Q = [...P, [P[n][0], y1], [P[0][0], y1]]; k.knock(Q); k.wash(Q, c, a, { j: 26, edge: .03 }); k.pen(P.filter((_, i) => i % 4 === 0), W * .7, { over: 0, a: .75 }); };
+const tree = (k, x, y, r, c) => { k.poly([[x - r * .12, y - r * .3], [x + r * .12, y - r * .3], [x + r * .15, y + r * .9], [x - r * .15, y + r * .9]], '#a97a4c', W * .8, .85); k.blob([[x - r, y - r * .5], [x - r * .72, y - r * 1.25], [x, y - r * 1.6], [x + r * .75, y - r * 1.22], [x + r, y - r * .5], [x + r * .5, y - r * .05], [x - r * .5, y - r * .05]], c, W, .85); };
+
+{ // 5. 어르신의 하루는 저마다 다릅니다: 나란히 앉은 다섯 사람, 비와 해와 저녁이 한 하늘에
+  const k = page(43);
+  k.wash(box(110, 330, 500, 330), '#b9cad6', .7, { j: 34, edge: .03 }); k.wash(box(690, 330, 540, 330), '#f6e6b8', .8, { j: 34, edge: .03 }); k.wash(box(1310, 330, 500, 330), '#eec3ae', .75, { j: 34, edge: .03 });
+  k.blob([[170, 440], [200, 386], [270, 372], [320, 344], [400, 356], [440, 396], [500, 404], [516, 446], [470, 470], [220, 470]], '#9fb0bf', W, .8);
+  for (let i = 0; i < 9; i++) { const x = 206 + i * 34, y = 492 + (i % 3) * 16; k.line([x, y], [x - 9, y + 42], W * .7, { a: .75, over: 2 }); }
+  k.blob(el(960, 420, 50, 50), '#f0b94a', W, .88); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; k.line([960 + Math.cos(a) * 66, 420 + Math.sin(a) * 66], [960 + Math.cos(a) * 90, 420 + Math.sin(a) * 90], W * .8, { over: 1 }); }
+  k.blob([[1660, 372], [1626, 392], [1614, 430], [1632, 468], [1672, 482], [1706, 468], [1672, 452], [1656, 424], [1660, 396]], '#f3d27a', W, .9); for (const [x, y] of [[1540, 400], [1776, 420], [1470, 456]]) { k.line([x - 13, y], [x + 13, y], W * .6, { over: 1 }); k.line([x, y - 13], [x, y + 13], W * .6, { over: 1 }); }
+  land(k, [[90, 640], [330, 560], [620, 620], [900, 556], [1220, 620], [1520, 560], [1830, 636]], 800, '#a9bf9d', .7); land(k, [[60, 716], [500, 700], [960, 706], [1420, 698], [1860, 714]], 1000, '#bfd3a0', .75);
+  shade(k, 800, 1030, 700, 30); shade(k, 1640, 1034, 230, 26);
+  back(k, 310, 590, .8, { coat: '#dd7f9b', type: 'curl', len: 420 }); back(k, 610, 604, .8, { coat: '#8a77b5', type: 'bun', len: 420 }); back(k, 920, 604, .8, { coat: '#e3cda0', type: 'short', straw: 1, len: 420 }); back(k, 1220, 600, .8, { coat: '#6b9a78', type: 'short', cap: '#4f6f8c', len: 420 });
+  for (const x of [180, 740, 1310]) k.poly(box(x, 780, 26, 260), '#a97a4c', W, .88); for (const y of [800, 868]) k.poly(box(140, y, 1240, 50), '#c99b68', W, .94); k.poly(box(130, 940, 1260, 30), '#b98a5e', W, .94);
+  k.blob([[92, 772], [120, 772], [128, 990], [106, 1030], [84, 990]], '#c4603c', W, .9); k.line([106, 772], [106, 716], W * 1.2); k.pen([[106, 720], [104, 694], [82, 690], [76, 712]], W * 1.3, { over: 0 });
+  k.pen([[1432, 1036], [1424, 800], [1420, 740], [1444, 712], [1470, 730]], W * 2.2, { over: 0 });
+  wheel(k, 1650, 610, .8, '#5f8fb0', '#7d6a55'); fin('p5', k); }
+{ // 6. 어디에 계셔도, 복지관은 열려 있습니다: 문이 활짝 열린 복지관으로
+  const k = page(61);
+  k.wash([[40, 420], [1880, 420], [1880, 760], [40, 760]], '#d3e2e6', .7, { j: 40, edge: .03 }); land(k, [[70, 640], [260, 540], [520, 590], [960, 500], [1400, 590], [1660, 536], [1850, 630]], 820, '#a9c2a0', .7); land(k, [[50, 776], [500, 768], [960, 772], [1420, 768], [1870, 778]], 1030, '#b9d39a', .8);
+  tree(k, 200, 690, 120, '#8fb87c'); tree(k, 1720, 690, 124, '#8fb87c'); tree(k, 380, 720, 84, '#e0a25c'); tree(k, 1548, 720, 84, '#d98266');
+  k.poly(box(500, 470, 920, 330), '#f3e4c8', W, .92); k.poly([[450, 474], [1470, 474], [1390, 344], [530, 344]], '#3f79a8', W * 1.1, .9); for (let i = 1; i < 12; i++) k.line([450 + i * 85, 470], [530 + i * 71.6, 348], W * .5, { a: .5, over: 1 });
+  k.poly(box(720, 392, 480, 92), '#fbf4e4', W, .97);
+  for (const x of [548, 1192]) { k.poly(box(x, 540, 180, 150), '#fbe3a0', W, .92); k.line([x + 90, 540], [x + 90, 690], W * .8); k.line([x, 612], [x + 180, 612], W * .6); k.poly(box(x - 12, 690, 204, 18), '#c99b68', W * .8, .9); for (let i = 0; i < 4; i++) k.blob(el(x + 28 + i * 42, 684, 16, 14), ['#e08a9b', '#e9b04f', '#e08a9b', '#c86a55'][i], W * .6, .9); }
+  // 활짝 열린 문, 안쪽의 불빛
+  k.poly(box(830, 524, 260, 276), '#ffd978', W, .95); k.wash(el(960, 690, 100, 90), '#fff3c8', .8, { j: 8, edge: 0 }); k.poly(box(884, 640, 152, 66), '#c99b68', W * .7, .85); k.blob([[948, 640], [972, 640], [968, 612], [952, 612]], '#8fb3c4', W * .6, .9); for (const [x, y] of [[938, 598], [960, 588], [982, 598]]) k.blob(el(x, y, 12, 11), '#e08a9b', W * .6, .9);
+  for (const d of [-1, 1]) { const a = 960 + d * 130, b = 960 + d * 214; k.poly([[a, 524], [b, 548], [b, 832], [a, 800]], '#2f7f78', W, .92); k.poly([[a + d * 18, 556], [b - d * 16, 572], [b - d * 16, 690], [a + d * 18, 676]], '#cfe6ea', W * .7, .9); k.blob(el(b - d * 14, 722, 6, 10), '#e9c36a', W * .5, .9); }
+  k.blob([[832, 802], [1088, 802], [1180, 900], [1340, 1056], [580, 1056], [740, 900]], '#ecd6a8', 0, .9); k.wash([[840, 806], [1080, 806], [1150, 940], [770, 940]], '#ffdf8c', .7, { j: 12, edge: 0 });
+  const walk = (x, y, s, o) => { shade(k, x, y + 512 * s, 200 * s, 16); for (const d of [-1, 1]) k.blob(el(x + d * 66 * s, y + 500 * s, 46 * s, 26 * s), '#5b4a3f', W * .7, .9); back(k, x, y, s, { ...o, len: 490 }); };
+  walk(866, 690, .33, { coat: '#d9a441', type: 'short', cap: '#4f6f8c' }); walk(1056, 696, .34, { coat: '#8a77b5', type: 'bun' });
+  walk(676, 800, .44, { coat: '#dd7f9b', type: 'curl' }); shade(k, 960, 1042, 130, 14); wheel(k, 960, 800, .44, '#5f8fb0', '#7d6a55'); walk(1244, 800, .44, { coat: '#e3cda0', type: 'short', straw: 1 });
+  fin('p6', k); }
 window.L = out; window.MS = performance.now() - t; window.READY = true;
 </script>

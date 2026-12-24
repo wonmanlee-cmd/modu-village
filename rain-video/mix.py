@@ -2,11 +2,12 @@ import sys,numpy as np,soundfile as sf
 sys.path.insert(0,'engine')
 import pluck as P,sfx as X
 from scipy.signal import fftconvolve
-SR=X.SR;N=round(170/3*SR);B=5/3;b=B/3;R=np.random.default_rng(3)
+SR=X.SR;N=round(175/3*SR);B=5/3;b=B/3;R=np.random.default_rng(3)
 def bus():return np.zeros((N+SR*4,2),np.float32)
 mus,fx,amb=bus(),bus(),bus()
-def put(bf,x,t,g=1,pan=0):
-    i=int(t*SR);x=np.asarray(x,np.float32)[:len(bf)-i];a=(pan+1)*np.pi/4;bf[i:i+len(x),0]+=x*g*np.cos(a)*1.2;bf[i:i+len(x),1]+=x*g*np.sin(a)*1.2
+TS=lambda t:np.where(np.asarray(t)>=14.95,np.asarray(t)+5/3,t)   # 다섯 사람 장면만큼 한 마디 늘림
+def put(bf,x,t,g=1,pan=0,raw=0):
+    i=int((t if raw else float(TS(t)))*SR);x=np.asarray(x,np.float32)[:len(bf)-i];a=(pan+1)*np.pi/4;bf[i:i+len(x),0]+=x*g*np.cos(a)*1.2;bf[i:i+len(x),1]+=x*g*np.sin(a)*1.2
 hum=lambda:R.normal(0,.007)
 def g(p,t,d=2.2,v=.6,pan=-.15,k=1):put(mus,P.pluck('nylon_guitar',p,d,vel=v),max(0,t+hum()),.5*k,pan)
 def bass(p,t,v=.6):put(mus,P.pluck('upright_bass_pizz',p,1.5,vel=v),t,.5,0)
@@ -16,6 +17,7 @@ A0=[('A2','E3','C4','B3'),('F2','C3','A3','C4'),('C3','G3','E4','D4'),('G2','D3'
 for i,t0 in enumerate([0,3.33,5.83,8.33,10.83,13.33]):
     for j,p in enumerate(A0[i]):g(p,t0+.12+j*b,3,.42,k=.8)
     if i:box(P.midi(A0[i][2])+12,t0+.12+3*b,.35)
+for j,p in enumerate(('D3','A3','F4','E4')):put(mus,P.pluck('nylon_guitar',p,3,vel=.42),15.0+.12+j*b,.4,-.15,1)
 for t,p in [(15.0,'G2'),(15.5,'D3')]:g(p,t,3,.42,k=.8)
 D=10
 for i,p in enumerate(['G4','B4','D5','G5']):put(mus,P.pluck('harp',p,3,vel=.4),D+6.67+i*b*.75,.3,.2)
@@ -39,7 +41,7 @@ for i,p in enumerate(['E5','G5','C6']):box(P.midi(p)+0,E+27.8+i*b,.4)
 # 빗소리: 창밖 소리. 화면 속으로 들어가면 멀어지고, 돌아오면 조용히
 n=N+SR*4;t=np.arange(n)/SR;w=X.bp(np.resize(X.noise(n/SR),n),900,7000)*.5+X.bp(np.resize(X.noise(n/SR),n),250,900)*.35
 drop=np.zeros(n);k=R.random(n)<55/SR;drop[k]=R.random(k.sum())**3;drop=X.bp(np.convolve(drop,np.exp(-np.arange(400)/60),'same'),1500,8000)*2.2
-env=np.interp(t,[0,.05,3.2,4.2,15,16.5,18,E+22.9,E+24.2,E+26.3,E+27.6,70],[.75,1,1,.3,.28,.1,0,0,.22,.2,0,0])
+env=np.interp(t,TS([0,.05,3.2,4.2,15,16.5,18,E+22.9,E+24.2,E+26.3,E+27.6,70]),[.75,1,1,.3,.28,.1,0,0,.22,.2,0,0])
 rn=(w/np.std(w)*.030+drop/np.std(drop)*.010)*env;amb[:,0]+=rn;amb[:,1]+=np.roll(rn,331)*.95
 # 마을: 새소리 조금
 for q in (19.1,20.6,25.4,26.4,34.0,35.6,45.9,47.2):
@@ -50,12 +52,12 @@ def pen(t,d,v=1,pan=0):      # 펜촉이 종이를 긁는 소리
 def brush(t,d,v=1,pan=0):    # 젖은 붓
     x=X.bp(X.noise(d),350,3200);e=np.sin(np.pi*np.linspace(0,1,len(x))**.6)**1.3;put(fx,x*e*(1+.25*np.sin(np.arange(len(x))/SR*2*np.pi*7)),t,.034*v,pan)
 pen(0,.8,1,-.3)
-for t0,d in [(.35,.8),(3.78,.6),(6.28,.8),(8.78,.8),(11.28,.8),(14.55,1.0),(19.6,.9),(22.75,.9),(25.45,.8),(33.75,1.0),(34.3,.35),(37.2,.8),(40.1,.9),(43.0,.8),(45.95,.8),(E+23.95,.6),(E+24.6,.9),(E+27.0,1.0)]:pen(t0,d,.9)
+for t0,d in [(.35,.8),(3.78,.6),(6.28,.8),(8.78,.8),(11.28,.8),(13.95,1.1),(19.6,.9),(22.75,.9),(25.45,.8),(33.75,1.0),(34.3,.35),(37.2,.8),(40.1,.9),(43.0,.8),(45.95,.8),(50.0,.6),(50.75,.9),(E+27.0,1.0)]:pen(t0,d,.9)
 put(fx,X.thump(.5,150)[:int(.2*SR)],15.92,.10);put(fx,P.pluck('music_box','G5',2,vel=.5),15.94,.16,.2);pen(16.0,1.2,.7,.3)
 brush(18.3,2.4,1.4)
-for t0 in (3.33,5.83,8.33,10.83,22.15,24.95,26.75,33.33,36.67,39.58,42.5,45.42,48.33):brush(t0,.8,.9)
-brush(E+22.95,2.4,1.2,-.2)
-for t0,d in [(13.4,1.4),(16.4,1.6),(E+22.3,1.6),(E+26.6,.8)]:put(fx,X.bp(X.noise(d),200,1100)*np.hanning(int(round(d*SR))),t0,.018)
+for t0 in (3.33,5.83,8.33,10.83,13.33,14.96,22.15,24.95,26.75,33.33,36.67,39.58,42.5,45.42,48.33):brush(t0,.8,.9)
+brush(49.6,2.2,1.2)
+for t0,d in [(16.4,1.6),(E+26.6,.8)]:put(fx,X.bp(X.noise(d),200,1100)*np.hanning(int(round(d*SR))),t0,.018)
 for i in range(1,4):put(fx,X.bp(X.noise(.3),500,2600)*np.hanning(int(round(.3*SR))),26.95+i*1.6,.03)   # 강의 화면 넘김
 for i in range(6):put(fx,X.step(.4),25.2+i*.36,.035,-.1+i*.03)
 for j in range(4):box(['E5','G5','A5','C6'][j],46.4+j*.22,.35)                                          # 꽃이 핀다
@@ -64,7 +66,7 @@ ir=np.exp(-np.arange(int(1.6*SR))/(.32*SR))[:,None]*R.standard_normal((int(1.6*S
 wet=np.stack([fftconvolve(mus[:,c],ir[:,c])[:len(mus)] for c in(0,1)],1)
 m=mus+wet*.2
 rms=lambda x,a,z:20*np.log10(np.sqrt((x[int(a*SR):int(z*SR)]**2).mean())+1e-9)
-fx*=2.6;m*=10**((-20-rms(m,19,48))/20)
-out=(m+fx+amb)[:N];fo=np.interp(np.arange(N)/SR,[0,.02,E+29.0,E+29.95,E+30],[0,1,1,0,0]);out*=fo[:,None]
+fx*=2.6;m*=10**((-20-rms(m,21,49))/20)
+out=(m+fx+amb)[:N];fo=np.interp(np.arange(N)/SR,TS([0,.02,E+29.0,E+29.95,E+30]),[0,1,1,0,0]);out*=fo[:,None]
 pk=np.abs(out).max();print('peak',pk,{k:[round(rms(v,*r),1) for r in((0,15),(16,17.5),(19,48),(51,53))] for k,v in dict(music=m,fx=fx,amb=amb).items()})
 sf.write('mix.wav',out/max(1,pk/.95),SR,subtype='PCM_24')
