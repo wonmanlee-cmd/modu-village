@@ -2,10 +2,10 @@ import sys,numpy as np,soundfile as sf
 sys.path.insert(0,'engine')
 import pluck as P,sfx as X
 from scipy.signal import fftconvolve
-SR=X.SR;N=round(65*SR);B=5/3;b=B/3;R=np.random.default_rng(3)
+SR=X.SR;N=round(185/3*SR);B=5/3;b=B/3;R=np.random.default_rng(3)
 def bus():return np.zeros((N+SR*4,2),np.float32)
 mus,fx,amb=bus(),bus(),bus()
-RAW=0;TS=lambda t:np.asarray(t)+5/3*(np.asarray(t)>=14.95)+20/3*(np.asarray(t)>=33.2)   # 다섯 사람 장면 한 마디, 강의 장면 네 마디 늘림
+RAW=0;TS=lambda t:np.asarray(t)+5/3*(np.asarray(t)>=14.95)+10/3*(np.asarray(t)>=33.2)   # 다섯 사람 장면 한 마디, 강의 장면 두 마디 늘림
 def put(bf,x,t,g=1,pan=0,raw=0):
     i=int((t if raw or RAW else float(TS(t)))*SR);x=np.asarray(x,np.float32)[:len(bf)-i];a=(pan+1)*np.pi/4;bf[i:i+len(x),0]+=x*g*np.cos(a)*1.2;bf[i:i+len(x),1]+=x*g*np.sin(a)*1.2
 hum=lambda:R.normal(0,.007)
@@ -27,10 +27,10 @@ CH={'C':('C2',['G3','C4','E4']),'G':('G2',['G3','B3','D4']),'Am':('A2',['A3','C4
 PR=['C','G','Am','Em','F','C','D','G7','C','F','G7','C','F','G7','C','C']
 ME=[[('E5',0,2),('G5',2,1)],[('D5',0,2),('B4',2,1)],[('C5',0,1),('D5',1,1),('E5',2,1)],[('B4',0,3)],[('A4',0,2),('C5',2,1)],[('G4',0,1),('C5',1,1),('E5',2,1)],[('F5',0,2),('E5',2,1)],[('D5',0,3)],
     [('E5',0,2),('G5',2,1)],[('A5',0,1),('G5',1,1),('F5',2,1)],[('E5',0,1),('D5',1,1),('B4',2,1)],[('C5',0,2),('E5',2,1)],[('F5',0,2),('A5',2,1)],[('G5',0,1),('F5',1,1),('D5',2,1)]]
-SEQ=[0,1,2,3,4,5,6,7,8,9,10,11,4,5,6,7,0,1,2,3,4,5,8,9,13]   # 25마디
+SEQ=[0,1,2,3,4,5,6,7,8,9,10,11,6,7,0,1,2,3,4,5,8,9,13]   # 23마디
 RAW=1
 for k,n in enumerate(SEQ):
-    t0=(k+12)*B;root,ch=CH[PR[n]];soft=.82 if k>=22 else 1.0
+    t0=(k+12)*B;root,ch=CH[PR[n]];soft=.82 if k>=20 else 1.0
     bass(root,t0,.62*soft);[g(p,t0+b+i*.012,1.0,.34*soft,k=.75) for i,p in enumerate(ch)];[g(p,t0+2*b+i*.012,1.0,.28*soft,k=.7) for i,p in enumerate(ch)]
     for p,o,d in ME[n]:
         g(p,t0+o*b,d*b+1.3,.72*soft,.1,1.15)
@@ -60,7 +60,7 @@ brush(18.3,2.4,1.4)
 for t0 in (3.33,5.83,8.33,10.83,13.33,14.96,22.15,24.95,26.75,33.33,36.67,39.58,42.5,45.42,48.33):brush(t0,.8,.9)
 brush(49.6,2.2,1.2)
 for t0,d in [(16.4,1.6),(E+26.6,.8)]:put(fx,X.bp(X.noise(d),200,1100)*np.hanning(int(round(d*SR))),t0,.018)
-for i in range(1,16):put(fx,X.bp(X.noise(.3),500,2600)*np.hanning(int(round(.3*SR))),26.95+5/3+i//4*13.05/4+(0,.86,1.66,2.46)[i%4],.024,0,1)   # 강의 화면 넘김
+for i in range(1,12):put(fx,X.bp(X.noise(.3),500,2600)*np.hanning(int(round(.3*SR))),26.95+5/3+i//4*9.71/3+(0,.86,1.66,2.46)[i%4],.024,0,1)   # 강의 화면 넘김
 for i in range(6):put(fx,X.step(.4),25.2+i*.36,.035,-.1+i*.03)
 for j in range(4):box(['E5','G5','A5','C6'][j],46.4+j*.22,.35)                                          # 꽃이 핀다
 # 울림
@@ -68,7 +68,7 @@ ir=np.exp(-np.arange(int(1.6*SR))/(.32*SR))[:,None]*R.standard_normal((int(1.6*S
 wet=np.stack([fftconvolve(mus[:,c],ir[:,c])[:len(mus)] for c in(0,1)],1)
 m=mus+wet*.2
 rms=lambda x,a,z:20*np.log10(np.sqrt((x[int(a*SR):int(z*SR)]**2).mean())+1e-9)
-fx*=2.6;m*=10**((-20-rms(m,21,55))/20)
+fx*=2.6;m*=10**((-20-rms(m,21,52))/20)
 out=(m+fx+amb)[:N];fo=np.interp(np.arange(N)/SR,TS([0,.02,E+29.0,E+29.95,E+30]),[0,1,1,0,0]);out*=fo[:,None]
 pk=np.abs(out).max();print('peak',pk,{k:[round(rms(v,*r),1) for r in((0,15),(16,17.5),(19,48),(51,53))] for k,v in dict(music=m,fx=fx,amb=amb).items()})
 sf.write('mix.wav',out/max(1,pk/.95),SR,subtype='PCM_24')

@@ -74,16 +74,15 @@ def cell(G,i,t,fr):                # 한 분씩 크게
     col,ink=G[n][0].warp(q),G[n][1].warp(q);im=lay(G['paper'],pale(col),ink,1.0);NB[i].on(im,t,cam);return im
 CAPS=[(22.6,25.0,'앉아서 따라 하는 아침 체조'),(25.3,33.3,'집에서 듣는 대학 강의'),(33.75,36.75,'말로 남기는 내 이야기'),(37.05,39.65,'함께 듣는 추억의 라디오'),(39.97,42.57,'지도에서 만나는 고향 이야기'),(42.88,45.48,'놀면서 하는 기억력 놀이'),(45.8,48.5,'날마다 돌보는 내 꽃밭')]
 CN=[Note(s,960,905,132,a+.15,17,center=True,t1=b) for a,b,s in CAPS]
-LEC=['901','802','701','607']      # 삼국 통일 이야기, 태양계 구석구석, 클래식 음악, 미술사. 앱을 실제로 띄워 찍은 강의 화면(lecture/과목-a~d.jpg): 첫 화면, 듣기, 읽기, 말하기
-LT,LD=26.95,13.05/4;STEP=[0,.86,1.66,2.46]
-TAG=[Note(x,285,215,170,0,99,col=np.array([0x99,0x54,0x0D],np.float32)/255,center=True) for x in('듣기','읽기','말하기')]
-def slide(G,i):                    # i: 0~15
+LEC=['901','802','701']            # 삼국 통일 이야기, 태양계 구석구석, 클래식 음악. 앱을 실제로 띄워 찍은 강의 화면(lecture/과목-a~d.jpg): 첫 화면, 듣기, 읽기, 말하기
+LT,LD=26.95,9.71/3;STEP=[0,.86,1.66,2.46]
+def slide(G,i):                    # i: 0~11
     k=('sl',i)
     if k not in G:G[k]=cv2.resize(cv2.imread(f'lecture/{LEC[i//4]}-{"abcd"[i%4]}.jpg'),(1200,675),interpolation=cv2.INTER_AREA).astype(np.float32)/255
     return G[k]
 def lecture(G,t):                  # t: 강의 장면이 늘어난 만큼 계속 흐르는 시계
     im=G['paper'].copy();x,y,w,h=560,60,1200,675
-    u=max(0,t-LT);L=min(3,int(u/LD));q=u-L*LD;j=max(i for i in range(4) if q>=STEP[i]);i=L*4+j;v=io((q-STEP[j])/.3) if i>0 else 1
+    u=max(0,t-LT);L=min(2,int(u/LD));q=u-L*LD;j=max(i for i in range(4) if q>=STEP[i]);i=L*4+j;v=io((q-STEP[j])/.3) if i>0 else 1
     a=slide(G,i);sc=a if v>=1 else np.hstack([slide(G,i-1),a])[:,int(1200*v):int(1200*v)+1200]
     d=np.zeros((H,W),np.uint8);rr=lambda m,p,q,r_,c:(cv2.rectangle(m,(p[0]+r_,p[1]),(q[0]-r_,q[1]),c,-1),cv2.rectangle(m,(p[0],p[1]+r_),(q[0],q[1]-r_),c,-1),[cv2.circle(m,z,r_,c,-1,cv2.LINE_AA) for z in((p[0]+r_,p[1]+r_),(q[0]-r_,p[1]+r_),(p[0]+r_,q[1]-r_),(q[0]-r_,q[1]-r_))])
     cv2.ellipse(d,(1160,812),(520,18),0,0,360,70,-1,cv2.LINE_AA);cv2.ellipse(d,(285,1004),(190,14),0,0,360,70,-1,cv2.LINE_AA);s_=cv2.GaussianBlur(d,(0,0),8).astype(np.float32)[:,:,None]/255;im=im*(1-s_)+INK*s_
@@ -93,7 +92,6 @@ def lecture(G,t):                  # t: 강의 장면이 늘어난 만큼 계속
     im[y:y+h,x:x+w]=sc
     for nm in('body0','arm0'):
         c,k,m=[Z.warp((1491,494,.86)) for Z in G[nm]];m=m[:,:,None];k=k[:,:,None]*.8;im=((im*(1-m)+G['paper']*m)*c)*(1-k)+INK*k
-    if j>0:TAG[j-1].on(im,99,(960,540+10*(1-ss((q-STEP[j])/.25)),1))
     return im
 def place(G,n,t,t0,fr):            # 앱의 방 한 곳
     c,k,w,h=G['room'][n];z=min(1700/w,815/h)*(1+.02*seg(t,t0,t0+3));cam=(w/2,h/2+(540-448)/z,z);im=lay(G['paper'],c.warp(cam),k.warp(cam),1)
@@ -135,7 +133,7 @@ def wet(G,A,Bb,t,a,b,c):   # 장면 전환: 새 그림이 물감처럼 번져 �
 CUT=[0,3.33,5.83,8.33,10.83]
 E0=80/3                            # 끝 장면: 30초판의 시계(t-E0)
 def frame(G,fr):
-    rt=fr/FPS;tl=rt-B;t=rt if rt<40/3 else 40/3 if rt<15 else tl if tl<32.5 else max(32.5,tl-4*B);o=t-10                # o: 30초판의 시계. 다섯 사람 장면만큼 한 마디 늘어난다
+    rt=fr/FPS;tl=rt-B;t=rt if rt<40/3 else 40/3 if rt<15 else tl if tl<32.5 else max(32.5,tl-2*B);o=t-10                # o: 30초판의 시계. 다섯 사람 장면만큼 한 마디 늘어난다
     A=lambda:solo(G,'p5',rt,40/3,None)
     def home():
         c=mix(RC,o);return room(G,c,max(o,2),fr,V1() if o>TOUCH else None,0,io(seg(o,TOUCH-.5,TOUCH)))

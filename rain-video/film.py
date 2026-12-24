@@ -1,7 +1,7 @@
 import cv2,numpy as np,sys,json,os
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1)
-W,H,FPS,DUR=1920,1080,24,65
+W,H,FPS,DUR=1920,1080,24,185/3
 PAPER=np.array([222,238,245],np.float32)/255;INK=np.array([32,37,43],np.float32)/255
 ss=lambda x:(lambda t:t*t*(3-2*t))(min(1,max(0,x)))
 io=lambda x:(lambda t:4*t**3 if t<.5 else 1-(-2*t+2)**3/2)(min(1,max(0,x)))
