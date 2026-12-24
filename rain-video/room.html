@@ -1,0 +1,75 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import { penStroke, drawPen, rasterPen, wash, reserve, rng, fbm, dab, ellipse, spline, TAU, clamp, hex, mix3 } from './engine.mjs'; import { layers, mk } from './sketch.mjs';
+const S = +(new URLSearchParams(location.search).get('s') || 3), W = 1920, H = 1080, t = performance.now(), L0 = layers(W * S, H * S);
+const Z = P => P.map(p => [p[0] * S, p[1] * S]); let sd = 11;
+// 한 장(L)에 그리는 도구
+const kit = (L, seed0) => { let sd = seed0; const { col, ink, tim } = L;
+  const path = (c, P) => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); };
+  const k = {
+    pen(P, w = 2.6, o = {}) { rasterPen(ink, tim, penStroke(Z(P), { w: w * S, wob: (o.wob ?? 1.3) * S, over: (o.over ?? 5) * S, gap: o.gap ?? .4, seed: sd = sd * 7 % 99991 + 3, smooth: o.smooth ?? true, alpha: o.a ?? 1, freq: .018 / S }), o.t ?? 0, o.d ?? .6, [0, 10]); },
+    line(a, b, w, o = {}) { k.pen([a, b], w, { smooth: false, over: 8, ...o }); },
+    knock(P, a = 1) { const q = Z(P); ink.save(); ink.globalCompositeOperation = 'destination-out'; ink.globalAlpha = a; path(ink, q); ink.fill(); ink.restore(); col.fillStyle = `rgba(255,255,255,${a})`; path(col, q); col.fill(); if (L.msk) { L.msk.fillStyle = '#000'; path(L.msk, q); L.msk.fill(); } },
+    wash(P, c, a = .7, o = {}) { wash(col, Z(P), hex(c), { a, j: (o.j ?? 5) * S, layers: 3, edge: o.edge ?? .32, edgeW: 2 * S, dx: (o.dx ?? 3) * S, dy: (o.dy ?? 2) * S, seed: sd = sd * 7 % 99991 + 3, step: 6 * S, freq: (o.f ?? .02) / S }); },
+    poly(P, c, w = 2.6, a = .7, o = {}) { k.knock(P); if (c) k.wash(P, c, a, o); for (let i = 0; i < P.length; i++) k.line(P[i], P[(i + 1) % P.length], w, o); },
+    blob(P, c, w = 2.6, a = .7, o = {}) { const Q = spline(P, 10, true); k.knock(Q); if (c) k.wash(Q, c, a, o); if (w) k.pen([...Q.filter((_, i) => i % 3 === 0), Q[0], Q[2]], w, o); return Q; },
+    in(P, f) { for (const c of [col, ink]) { c.save(); path(c, Z(P)); c.clip(); } f(); for (const c of [col, ink]) c.restore(); }
+  }; return k; };
+const K = kit(L0, 5);
+// ---------- 벽과 바닥 (수채만, 가장자리는 종이로) ----------
+const el = (x, y, rx, ry) => ellipse(x, y, rx, ry, 60);
+K.wash(el(360, 360, 420, 330), '#e6d3ae', .55, { j: 26, f: .004, edge: .08 }); K.wash(el(820, 520, 620, 330), '#ecd9b8', .5, { j: 30, f: .004, edge: .06 }); K.wash(el(1330, 640, 420, 220), '#ead2b0', .45, { j: 26, f: .004, edge: .06 }); K.wash(el(300, 640, 300, 200), '#d8c6b4', .35, { j: 24, f: .005, edge: .06 });
+// ---------- 창 ----------
+const wx0 = 150, wy0 = 96, wx1 = 640, wy1 = 640;
+K.poly([[wx0 - 26, wy0 - 26], [wx1 + 26, wy0 - 26], [wx1 + 26, wy1 + 26], [wx0 - 26, wy1 + 26]], '#b98a5e', 3, .8, { t: .1 });
+const win = [[wx0, wy0], [wx1, wy0], [wx1, wy1], [wx0, wy1]]; K.knock(win);
+K.in(win, () => { // 비 오는 바깥
+  K.wash([[wx0 - 20, wy0 - 20], [wx1 + 20, wy0 - 20], [wx1 + 20, 420], [wx0 - 20, 430]], '#a9bccb', .75, { j: 14, f: .01 }); K.wash(el(300, 210, 190, 70), '#8fa5b8', .5, { j: 14, f: .01, edge: .1 }); K.wash(el(520, 280, 170, 60), '#93a8ba', .45, { j: 14, f: .01, edge: .1 });
+  const house = (x, y, w, h, c, r) => { K.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], '#e2dccf', 2, .6, { t: .5 }); K.poly([[x - 14, y + 4], [x + w * .5, y - r], [x + w + 14, y + 4]], c, 2.2, .75, { t: .5 }); for (let i = 0; i < 2; i++) K.poly([[x + w * (.18 + i * .42), y + h * .28], [x + w * (.38 + i * .42), y + h * .28], [x + w * (.38 + i * .42), y + h * .58], [x + w * (.18 + i * .42), y + h * .58]], '#9fb6c6', 1.6, .6, { t: .6 }); };
+  house(196, 400, 130, 150, '#7d8ba0', 62); house(470, 380, 150, 170, '#a5705a', 70); house(330, 430, 140, 140, '#6f8f7d', 56);
+  K.wash([[wx0 - 10, 556], [wx1 + 10, 548], [wx1 + 10, wy1 + 20], [wx0 - 10, wy1 + 20]], '#9aa7a4', .7, { j: 8 }); for (let i = 0; i < 5; i++) K.pen(ellipse(200 + i * 98, 596 + (i % 2) * 18, 26, 6, 14), 1.3, { t: .7, a: .7 });
+  // 앙상한 나무
+  K.pen([[596, 600], [590, 500], [600, 400], [592, 300]], 4, { t: .6 }); for (const [a, b, c] of [[[598, 420], [560, 360], [548, 300]], [[596, 380], [626, 320], [632, 268]], [[594, 340], [570, 296], [566, 256]], [[592, 466], [630, 420], [650, 400]]]) K.pen([a, b, c], 2, { t: .7 });
+});
+for (const [a, b] of [[[wx0, wy0], [wx1, wy0]], [[wx1, wy0], [wx1, wy1]], [[wx1, wy1], [wx0, wy1]], [[wx0, wy1], [wx0, wy0]]]) K.line(a, b, 2.6, { t: .2 });
+K.poly([[388, wy0], [402, wy0], [402, wy1], [388, wy1]], '#b98a5e', 2.2, .8, { t: .3 }); K.poly([[wx0, 300], [wx1, 300], [wx1, 313], [wx0, 313]], '#b98a5e', 2.2, .8, { t: .3 });
+K.poly([[wx0 - 48, wy1 + 26], [wx1 + 48, wy1 + 26], [wx1 + 48, wy1 + 50], [wx0 - 48, wy1 + 50]], '#c69a6c', 3, .8, { t: .3 });
+// 화분
+K.poly([[196, 596], [262, 596], [252, 664], [206, 664]], '#c4603c', 2.6, .8, { t: .6 }); for (const [x, y, a] of [[228, 560, -1.6], [206, 566, -2.4], [252, 568, -.7], [216, 540, -2], [244, 536, -1.1]]) { const E = [[228, 596], [x + Math.cos(a) * 14 - 12, y - 6], [x + Math.cos(a) * 40, y + Math.sin(a) * 40], [x + Math.cos(a) * 14 + 12, y + 4]]; K.blob(E, '#6f9a56', 2, .75, { t: .7 }); }
+// 접어 둔 우산
+K.blob([[118, 742], [140, 736], [160, 760], [172, 860], [168, 960], [158, 1000], [146, 960], [124, 860], [112, 770]], '#c4502a', 2.8, .85, { t: .8 }); K.pen([[139, 738], [136, 690], [120, 676], [102, 690], [104, 712]], 5, { t: .8 }); K.line([158, 1000], [161, 1030], 4, { t: .9, over: 2 }); for (const x of [128, 148]) K.pen([[x, 752], [x + 14, 860], [158, 986]], 1.6, { t: .9 }); K.pen([[114, 822], [142, 834], [172, 822]], 3, { t: .9 });
+// ---------- 식탁 ----------
+const ty = 838; K.poly([[470, ty], [1780, ty], [1812, ty + 40], [440, ty + 40]], '#c99b68', 3, .85, { t: .4 }); K.poly([[440, ty + 40], [1812, ty + 40], [1812, ty + 66], [440, ty + 66]], '#a97a4c', 2.8, .85, { t: .4 });
+K.poly([[1716, ty + 66], [1760, ty + 66], [1752, 1120], [1722, 1120]], '#a97a4c', 2.8, .8, { t: .5 }); K.wash(el(1130, 1010, 600, 60), '#cbb79c', .4, { j: 14, f: .01, edge: .08 }); for (const [a, b] of [[540, 700], [1180, 1420], [1500, 1690]]) K.line([a, ty + 16], [b, ty + 18], 1.2, { a: .6, t: .6 });
+// 태블릿 (화면은 정확히 16:9)
+const sx = 1010, sy = 500, sw = 544, sh = 306; const rr = (x, y, w, h, r) => { const P = []; for (const [cx, cy, a0] of [[x + w - r, y + r, -Math.PI / 2], [x + w - r, y + h - r, 0], [x + r, y + h - r, Math.PI / 2], [x + r, y + r, Math.PI]]) for (let i = 0; i <= 6; i++) P.push([cx + Math.cos(a0 + i / 6 * Math.PI / 2) * r, cy + Math.sin(a0 + i / 6 * Math.PI / 2) * r]); return P; };
+K.wash(el(sx + sw / 2 + 20, ty + 14, 330, 14), '#7d6a72', .45, { j: 6, edge: .05 });
+{ const B = rr(sx - 20, sy - 20, sw + 40, sh + 40, 30); K.knock(B); K.wash(B, '#5b6674', .85, { j: 2 }); K.pen([...B, B[0], B[1], B[2]], 3.2, { t: .3, wob: .7, smooth: false, over: 2 }); K.knock([[sx, sy], [sx + sw, sy], [sx + sw, sy + sh], [sx, sy + sh]]); for (const [a, b] of [[[sx, sy], [sx + sw, sy]], [[sx + sw, sy], [sx + sw, sy + sh]], [[sx + sw, sy + sh], [sx, sy + sh]], [[sx, sy + sh], [sx, sy]]]) K.line(a, b, 1.8, { over: 1, wob: .5, t: .4 }); }
+K.poly([[sx + 170, ty - 9], [sx + sw - 170, ty - 9], [sx + sw - 150, ty + 12], [sx + 150, ty + 12]], '#6b7684', 2.6, .8, { t: .5 });
+// 찻잔
+K.blob([[1640, 782], [1724, 782], [1716, 830], [1694, 850], [1668, 850], [1648, 830]], '#e9e2d2', 2.6, .5, { t: .6 }); K.pen(ellipse(1682, 782, 42, 9, 18).concat([[1724, 782]]), 2.4, { t: .6 }); K.wash(ellipse(1682, 783, 34, 6, 18), '#b5834f', .9, { j: 1, edge: 0 }); K.pen([[1720, 794], [1748, 792], [1748, 822], [1716, 826]], 2.6, { t: .6 });
+// ---------- 사람: 뒷모습 ----------
+const PINK = '#dd7f9b', SKIN = '#edc9aa', HAIR = '#dcd8d0', fig = (seed, what, p = 0) => { const L = layers(1000 * S, 760 * S); L.msk = mk(1000 * S, 760 * S); for (const c of [L.col, L.ink, L.tim, L.msk]) c.translate(-420 * S, -330 * S); const k = kit(L, seed), cx = 760;
+  if (what === 'body') {
+    // 의자 등받이 뒤, 몸통
+    k.blob([[cx - 34, 690], [cx + 34, 690], [cx + 92, 716], [cx + 146, 764], [cx + 172, 860], [cx + 182, 980], [cx + 186, 1110], [cx - 186, 1110], [cx - 182, 980], [cx - 172, 860], [cx - 146, 764], [cx - 92, 716]], PINK, 3.4, .85, { j: 6 });
+    k.pen([[cx - 118, 1080], [cx - 122, 960], [cx - 108, 850]], 2); k.pen([[cx + 118, 1080], [cx + 122, 960], [cx + 106, 850]], 2); k.pen([[cx - 6, 1010], [cx - 2, 900], [cx + 4, 800]], 1.4, { a: .6 });
+    k.wash([[cx + 40, 760], [cx + 150, 800], [cx + 176, 1090], [cx + 60, 1090]], '#a05a80', .32, { j: 16, edge: .1 });
+    k.blob([[cx - 32, 640], [cx + 32, 640], [cx + 36, 704], [cx, 716], [cx - 36, 704]], SKIN, 2.6, .85); k.blob([[cx - 50, 690], [cx, 708], [cx + 50, 690], [cx + 56, 712], [cx, 736], [cx - 56, 712]], '#f0c3cf', 2.6, .8);
+    // 귀와 고불고불한 흰머리
+    for (const s of [-1, 1]) k.blob([[cx + s * 88, 572], [cx + s * 106, 562], [cx + s * 110, 588], [cx + s * 94, 606]], SKIN, 2.2, .85);
+    const R = rng(4), C = []; for (let i = 0; i < 11; i++) { const a = Math.PI * (.86 + i / 10 * 1.28); C.push([cx + Math.cos(a) * 78, 556 + Math.sin(a) * 80, 36]); } for (let i = 0; i < 6; i++) C.push([cx - 62 + i * 25, 622 + (i % 2) * 8, 27]);
+    k.knock(ellipse(cx, 560, 96, 92, 40)); for (const [x, y, r] of C) { const E = ellipse(x, y, r, r, 14, R() * 6); k.knock(E); k.wash(E, HAIR, .8, { j: 3, edge: .25 }); k.pen([...E, E[0], E[1]], 2.6, { wob: 1.8 }); }
+    k.knock(ellipse(cx, 562, 70, 66, 30)); k.wash(ellipse(cx, 562, 74, 70, 30), HAIR, .8, { j: 4, edge: .1 }); for (let i = 0; i < 15; i++) { const a = i * 2.4, q = 14 + i * 4, x = cx + Math.cos(a) * q, y = 562 + Math.sin(a) * q, b = R() * 6; k.pen([0, 1, 2, 3, 4].map(j => [x + Math.cos(b + j * .9) * 17, y + Math.sin(b + j * .9) * 15]), 2.1, { over: 2, a: .85 }); }
+    k.wash(ellipse(cx + 40, 596, 52, 48, 30), '#a79fb4', .4, { j: 8, edge: .05 });
+  } else { // 팔: p 0 = 식탁에 놓인 손, 1 = 화면에 닿은 손
+    const l = (a, b) => a + (b - a) * p, sh = [cx + 140, 800], h = [l(930, 1030), l(842, 716)], e = [l(984, 962), l(930, 872)];
+    const arm = (a, b, c, w0, w1, w2) => { const n = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return [-(q[1] - p[1]) / d, (q[0] - p[0]) / d]; }, n1 = n(a, b), n2 = n(b, c), m = [(n1[0] + n2[0]) / 2, (n1[1] + n2[1]) / 2]; return [[a[0] + n1[0] * w0, a[1] + n1[1] * w0], [b[0] + m[0] * w1, b[1] + m[1] * w1], [c[0] + n2[0] * w2, c[1] + n2[1] * w2], [c[0] - n2[0] * w2, c[1] - n2[1] * w2], [b[0] - m[0] * w1 * 1.05, b[1] - m[1] * w1 * 1.05], [a[0] - n1[0] * w0, a[1] - n1[1] * w0]]; };
+    const d = Math.atan2(h[1] - e[1], h[0] - e[0]), F = (x, y) => [h[0] + Math.cos(d) * x - Math.sin(d) * y, h[1] + Math.sin(d) * x + Math.cos(d) * y];
+    k.blob([F(-14, -20), F(18, -22), F(40, -16), F(62, -8 - p * 2), F(64, 2), F(42, 6), F(26, 20), F(-10, 20)], SKIN, 2.6, .85, { j: 2 }); k.pen([F(40, 6), F(26, 4), F(18, -4)], 1.6, { over: 1 });
+    const A = arm(sh, e, h, 58, 50, 33); k.blob(A, PINK, 3.2, .85, { j: 5 }); k.wash([A[3], A[4], A[5], sh, e, h].map(q => q), '#a05a80', .22, { j: 8, edge: .05 }); k.pen([F(-8, -26), F(-3, 0), F(-8, 26)], 2.2, { over: 1 });
+  } return L; };
+window.L = { 'bg_col': L0.col, 'bg_ink': L0.ink, 'bg_tim': L0.tim };
+for (let i = 0; i < 3; i++) { const f = fig(21 + i * 40, 'body'); L[`body${i}_col`] = f.col; L[`body${i}_ink`] = f.ink; L[`body${i}_msk`] = f.msk; }
+for (let i = 0; i < 6; i++) { const f = fig(301, 'arm', i / 5); L[`arm${i}_col`] = f.col; L[`arm${i}_ink`] = f.ink; L[`arm${i}_msk`] = f.msk; }
+window.MS = performance.now() - t; window.READY = true;
+</script>

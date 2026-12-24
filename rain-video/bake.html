@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:'Noto Sans KR';font-weight:900;src:url(/noto900.woff2)}body{margin:0;font-family:'Noto Sans KR'}svg{position:absolute;left:0;top:0}</style><script src="raw.js"></script><script type="module">
+import { draw, layers, mk, reseed } from './sketch.mjs'; import { penStroke, rasterPen, wash, rng, fbm, dab, TAU, clamp, hex } from './engine.mjs';
+const q = new URLSearchParams(location.search), what = q.get('w'), S = +(q.get('s') || 2.8);
+await document.fonts.load('900 17px "Noto Sans KR"', '모두 대학교'); 
+const add = (h, vb, w, hh) => { const d = document.createElement('div'); d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${hh}">${h}</svg>`; document.body.append(d); return d.firstChild; };
+let L, t = performance.now();
+if (what === 'village') {
+  const X = -1340, Y = -380, W = 3392, H = 1824; L = layers(Math.round(W * S), Math.round(H * S)); const { col, ink, tim } = L, k = S;
+  const P = pts => pts.map(p => [(p[0] - X) * S, (p[1] - Y) * S]), top = P([[224, -272], [1984, 608], [480, 1360], [-1280, 480]]);
+  // 땅: 앱의 바둑판 무늬 대신 한 번에 칠한 풀밭
+  const g = [hex('#c3cf82'), hex('#b4cc8c'), hex('#a5c07a'), hex('#d3d48a')], R = rng(5);
+  wash(col, top, g[1], { a: .62, j: 26 * k, layers: 3, edge: .25, edgeW: 2 * k, seed: 3, step: 9 * k, freq: .012 / k * 2 });
+  const inside = (x, y) => { const u = (x - 352) / 1, v = y - 544; return Math.abs(u) / 1632 + Math.abs(v) / 816 < .82 };
+  for (let i = 0; i < 90; i++) { const x = -1280 + R() * 3264, y = -272 + R() * 1632; if (!inside(x, y)) continue; const r = 60 + R() * 170, E = P([...Array(48)].map((_, a) => [x + Math.cos(a / 48 * TAU) * r, y + Math.sin(a / 48 * TAU) * r * .42])); wash(col, E, g[R() * 4 | 0], { a: .2 + R() * .16, j: 24 * k, layers: 2, edge: .1, edgeW: 1.2 * k, seed: 40 + i, step: 6 * k, freq: .012 / k }); }
+  // 옆면
+  for (const [p, c] of [[[[-1280, 480], [480, 1360], [480, 1386], [-1280, 506]], '#a98560'], [[[1984, 608], [480, 1360], [480, 1386], [1984, 634]], '#c09a70']]) wash(col, P(p), hex(c), { a: .85, j: 5 * k, layers: 3, edge: .3, seed: 9, step: 6 * k });
+  const off = c => { const x = c.x + c.width / 2, y = c.y + c.height, p = x + 2 * y, q = x - 2 * y; return p < -380 || p > 3260 || q > 830 || q < -2300; };
+  const T0 = (x, y) => Math.min(9, Math.hypot(x / S + X - 352, (y / S + Y - 200) * 1.7) / 330), pen = (p, w) => rasterPen(ink, tim, penStroke(P(p), { w: w * k, wob: 1.6 * k, over: 10 * k, gap: .8, seed: 77 + p[0][0] | 0, smooth: false }), 5, 1, [0, 10]);
+  for (const [a, b] of [[[-1280, 480], [480, 1360]], [[480, 1360], [1984, 608]], [[-1280, 506], [480, 1386]], [[480, 1386], [1984, 634]]]) pen([a, b], 1.5);
+  const o = { S, x0: X, y0: Y, lw: 1.25 * k, k: k, trees: true, t0: T0 };
+  const run = (h, x) => { const s = add(h, `${X} ${Y} ${W} ${H}`, W, H), m = s.getScreenCTM(); if (x.obj) { const c = s.firstElementChild.getBBox(), u = off(c); if (u) { s.parentNode.remove(); return 0; } } const n = draw(L, s, m, { ...o, ...x }); s.parentNode.remove(); return n; };
+  // 가장자리: 붓 자국이 종이로 흩어짐
+  const rim = (a, b, sd) => { const r = rng(sd), d = Math.hypot(b[0] - a[0], b[1] - a[1]) / 7; for (let i = 0; i < d; i++) { const u = r(), x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, z = P([[x + (r() - .5) * 46, y + (r() - .5) * 30]])[0]; if (r() < .45) { col.fillStyle = '#fff'; dab(col, z[0], z[1], (2 + r() * 6) * k, r() * 6, [255, 255, 255], .85, i + sd); } else { col.save(); col.globalCompositeOperation = 'multiply'; dab(col, z[0], z[1], (1.5 + r() * 5) * k, r() * 6, g[r() * 4 | 0], .5, i + sd); col.restore(); } } };
+  rim([224, -272], [1984, 608], 1); rim([224, -272], [-1280, 480], 2);
+  // 길과 광장
+  run(RAW.ground, { skip: e => /BFDCA2|B6D697|9C7A55|B48A62/i.test(e.getAttribute('fill')), noInk: () => true });
+  run(RAW.marks, { skip: e => { const c = e.getBBox(); return off(c); } }); let n = 0; for (const x of RAW.obj) if (!/class="vp"/.test(x)) n += run(x, { obj: 1 });
+  document.title = 'n' + n;
+} else if (what === 'hall') {
+  const all = await (await fetch('hallposes.json')).json(), G = (c, a = 1) => [hex(c), a]; L = {};
+  all.forEach((svg, n) => { reseed(1); const d = document.createElement('div'); d.innerHTML = svg; document.body.append(d); const s = d.querySelector('svg'); s.style.width = '1000px'; s.style.height = '600px'; const l = layers(1000 * S, 600 * S);
+    draw(l, s, s.getScreenCTM(), { S, x0: 0, y0: 0, lw: 1.15 * S, k: S * .8, skip: e => e.id === 'hallTeacherName', t0: () => 0, grad: { hwall: G('#f3e6cd'), hfloor: G('#d2b28a'), hstage: G('#bd875a'), hcurt: G('#b2433a'), hspot: G('#fff6d8', .2) } }); d.remove(); L[n + '_col'] = l.col; L[n + '_ink'] = l.ink; });
+} else if (what === 'npc') {
+  const all = await (await fetch('npc.json')).json(), CW = 40 * S, CH = 66 * S; L = layers(all.length * CW, 6 * CH);
+  all.forEach((g, i) => { for (let r = 0; r < 6; r++) { reseed(1 + r * 977 + i * 31); const s = add(g[r % 2], '-20 -60 40 66', 40, 66), m = s.getScreenCTM(); draw(L, s, m, { S, x0: -20 - i * 40, y0: -60 - r * 66, lw: 1.1 * S * .8, k: S * .28, t0: () => 0 }); s.parentNode.remove(); } });
+}
+window.L = L; window.MS = performance.now() - t; window.READY = true;
+</script>
