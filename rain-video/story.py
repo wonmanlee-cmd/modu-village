@@ -168,7 +168,7 @@ def frame(G,fr):
     im=wet(G,WV,C,t,49.6,50.25,(960,640))
     for n in N2:n.on(im,t)
     if up<=0:return im
-    M=np.float32([[1,0,0],[0,1,-up]]);im=cv2.warpAffine(im,M,(W,H),borderMode=cv2.BORDER_REPLICATE)
+    M=np.float32([[1,0,0],[0,1,-up]]);im=cv2.warpAffine(im,M,(W,H),borderMode=cv2.BORDER_REPLICATE);m=ss_a((np.arange(H,dtype=np.float32)[:,None]-(H-up)+70+(G['fr']-.5)*60)/30)[:,:,None];im=im*(1-m)+G['paper']*m   # 그림 아래쪽은 종이로
     return endpage(G,im,int(round(H-up)),e)
 def endpage(G,im,top,t):
     c=(960,H/2+H-top,1.0)
