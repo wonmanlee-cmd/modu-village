@@ -1,7 +1,7 @@
 B=5/3
 WHOLE=(352,556,.535);WHOLE2=(352,500,.535)
 # ---- 마을 카메라 ----
-VC=[(8.2,(352,556,.535)),(8.9,(352,556,.535)),(11.85,(352,552,.555)),(12.8,(66,30,2.3))]   # 옛 시계(t-10)
+VC=[(8.2,(352,556,.535)),(9.6,(352,754,.455)),(11.85,(352,750,.463)),(12.8,(66,30,2.3))]   # 옛 시계(t-10)
 VC2=[(14.7,(55,560,2.2)),(18.25,(300,640,2.2)),(19.35,(-215,185,2.35,.42)),(21.55,(-222,178,2.45)),(23.2,(-222,178,2.47))]
 WALK2=[(14.7,(-70,474)),(18.4,(330,674))]
 WALK3=[(18.4,(-60,330)),(20.3,(-186,267))]
@@ -57,11 +57,12 @@ PX,PY=2040,1290
 CELL=[('p1',1,0,(330,440,520),3.33,'거동이 불편하셔도',820,60),('p2',2,0,(610,300,430),5.83,'댁에서 돌봄을 받으셔도',590,30),('p3',0,1,(1020,470,500),8.33,'가까운 복지관이 없어도',560,14),('p4',1,1,(710,300,500),10.83,'복지관에 나오신 날에도',470,34)]
 RC=[(4.9,(960,540,1.0)),(6.35,(960,540,1.012)),(8.2,(1282,653,1920/544))]
 TOUCH=5.9
-NB=[Note('비 오는 날에도',770,70,190,.35,9,q=1)]+[Note(l,c*PX+x,r*PY+y,190,t+.45,15,q=1) for _,c,r,_,t,l,x,y in CELL]
+CAP=160                            # 모든 장면의 글: 같은 크기, 화면 한가운데
+NB=[Note('비 오는 날에도',960,48,CAP,.35,9,q=1,center=True)]+[Note(l,960,48,CAP,t+.45,15,q=1,center=True) for _,c,r,_,t,l,x,y in CELL]
 SKY=np.array([0x99,0x54,0x0D],np.float32)/255
-N1=[Note('어르신의 하루는 저마다 다릅니다.',960,96,176,13.95,14,center=True)]                       # 한 장면: 나란히 앉은 다섯 사람
-_a,_b=Note('어디에 계셔도,',0,100,146,50.0,13),Note('복지관은 열려 있습니다.',0,100,146,50.75,12,col=SKY)  # 한 장면: 문이 열린 복지관
-_x=960-(_a.w+_b.w-54)/2;N2=[Note('어디에 계셔도,',_x,100,146,50.0,13),Note('복지관은 열려 있습니다.',_x+_a.w-34,100,146,50.75,12,col=SKY)]
+N1=[Note('어르신의 하루는 저마다 다릅니다.',960,96,CAP,13.95,14,center=True)]                       # 한 장면: 나란히 앉은 다섯 사람
+_a,_b=Note('어디에 계셔도,',0,92,CAP,50.0,13),Note('복지관은 열려 있습니다.',0,92,CAP,50.75,12,col=SKY)  # 한 장면: 문이 열린 복지관
+_x=960-(_a.w+_b.w-54)/2;N2=[Note('어디에 계셔도,',_x,92,CAP,50.0,13),Note('복지관은 열려 있습니다.',_x+_a.w-34,92,CAP,50.75,12,col=SKY)]
 SGN=Note('모두의 복지관',960,392,62,0,99,col=SKY,font=BOLD,center=True)
 def solo(G,n,t,t0,p):
     cam=(960,540+0*t,1+.022*seg(t,t0,t0+3.6));c,k=G[n][0].warp(cam),G[n][1].warp(cam);im=lay(G['paper'],pale(c) if p is None else tint(c,G['door'].warp(cam),p),k,1.0)
@@ -69,29 +70,29 @@ def solo(G,n,t,t0,p):
     return im
 def cell(G,i,t,fr):                # 한 분씩 크게
     if i==0:
-        im=room(G,(960,540,1+.012*seg(t,0,3.3)),t,fr,None,0,0);NB[0].on(im,t);return im
+        im=room(G,(1000,540,1+.012*seg(t,0,3.3)),t,fr,None,0,0);NB[0].on(im,t);return im
     n,c,r,sc,t0,*_=CELL[i-1];cam=(c*PX+960,r*PY+540,1.0+.03*seg(t,t0,t0+2.9));q=(cam[0]-c*PX,cam[1]-r*PY,cam[2])
-    col,ink=G[n][0].warp(q),G[n][1].warp(q);im=lay(G['paper'],pale(col),ink,1.0);NB[i].on(im,t,cam);return im
+    col,ink=G[n][0].warp(q),G[n][1].warp(q);im=lay(G['paper'],pale(col),ink,1.0);NB[i].on(im,t);return im
 CAPS=[(22.6,25.0,'앉아서 따라 하는 아침 체조'),(25.3,33.3,'집에서 듣는 대학 강의'),(33.75,36.75,'말로 남기는 내 이야기'),(37.05,39.65,'함께 듣는 추억의 라디오'),(39.97,42.57,'지도에서 만나는 고향 이야기'),(42.88,45.48,'놀면서 하는 기억력 놀이'),(45.8,48.5,'날마다 돌보는 내 꽃밭')]
-CN=[Note(s,960,905,132,a+.15,17,center=True,t1=b) for a,b,s in CAPS]
+CN=[Note(s,960,872,CAP,a+.15,17,center=True,t1=b) for a,b,s in CAPS]
 LEC=['901','802','701']            # 삼국 통일 이야기, 태양계 구석구석, 클래식 음악. 앱을 실제로 띄워 찍은 강의 화면(lecture/과목-a~d.jpg): 첫 화면, 듣기, 읽기, 말하기
 LT,LD=26.95,9.71/3;STEP=[0,.86,1.66,2.46]
 def slide(G,i):                    # i: 0~11
     k=('sl',i)
-    if k not in G:G[k]=cv2.resize(cv2.imread(f'lecture/{LEC[i//4]}-{"abcd"[i%4]}.jpg'),(1200,675),interpolation=cv2.INTER_AREA).astype(np.float32)/255
+    if k not in G:G[k]=cv2.resize(cv2.imread(f'lecture/{LEC[i//4]}-{"abcd"[i%4]}.jpg'),(1120,630),interpolation=cv2.INTER_AREA).astype(np.float32)/255
     return G[k]
 def lecture(G,t):                  # t: 강의 장면이 늘어난 만큼 계속 흐르는 시계
-    im=G['paper'].copy();x,y,w,h=560,60,1200,675
+    im=G['paper'].copy();x,y,w,h=400,60,1120,630
     u=max(0,t-LT);L=min(2,int(u/LD));q=u-L*LD;j=max(i for i in range(4) if q>=STEP[i]);i=L*4+j;v=io((q-STEP[j])/.3) if i>0 else 1
-    a=slide(G,i);sc=a if v>=1 else np.hstack([slide(G,i-1),a])[:,int(1200*v):int(1200*v)+1200]
+    a=slide(G,i);sc=a if v>=1 else np.hstack([slide(G,i-1),a])[:,int(w*v):int(w*v)+w]
     d=np.zeros((H,W),np.uint8);rr=lambda m,p,q,r_,c:(cv2.rectangle(m,(p[0]+r_,p[1]),(q[0]-r_,q[1]),c,-1),cv2.rectangle(m,(p[0],p[1]+r_),(q[0],q[1]-r_),c,-1),[cv2.circle(m,z,r_,c,-1,cv2.LINE_AA) for z in((p[0]+r_,p[1]+r_),(q[0]-r_,p[1]+r_),(p[0]+r_,q[1]-r_),(q[0]-r_,q[1]-r_))])
-    cv2.ellipse(d,(1160,812),(520,18),0,0,360,70,-1,cv2.LINE_AA);cv2.ellipse(d,(285,1004),(190,14),0,0,360,70,-1,cv2.LINE_AA);s_=cv2.GaussianBlur(d,(0,0),8).astype(np.float32)[:,:,None]/255;im=im*(1-s_)+INK*s_
+    cv2.ellipse(d,(960,767),(490,18),0,0,360,70,-1,cv2.LINE_AA);cv2.ellipse(d,(190,1004),(165,14),0,0,360,70,-1,cv2.LINE_AA);s_=cv2.GaussianBlur(d,(0,0),8).astype(np.float32)[:,:,None]/255;im=im*(1-s_)+INK*s_
     for g,c in((30,INK),(26,np.array([.50,.43,.37],np.float32))):
         for p,q_,r_ in(((x-g,y-g),(x+w+g,y+h+g),34),((x+420-(g-26),y+h+26),(x+w-420+(g-26),y+h+70+(g-26)),6)):
             d[:]=0;rr(d,p,q_,r_,255);m=d.astype(np.float32)[:,:,None]/255;im=im*(1-m)+G['paper']*c*m
     im[y:y+h,x:x+w]=sc
     for nm in('body0','arm0'):
-        c,k,m=[Z.warp((1491,494,.86)) for Z in G[nm]];m=m[:,:,None];k=k[:,:,None]*.8;im=((im*(1-m)+G['paper']*m)*c)*(1-k)+INK*k
+        c,k,m=[Z.warp((1601,494,.86)) for Z in G[nm]];m=m[:,:,None];k=k[:,:,None]*.8;im=((im*(1-m)+G['paper']*m)*c)*(1-k)+INK*k
     return im
 def place(G,n,t,t0,fr):            # 앱의 방 한 곳
     c,k,w,h=G['room'][n];z=min(1700/w,815/h)*(1+.02*seg(t,t0,t0+3));cam=(w/2,h/2+(540-448)/z,z);im=lay(G['paper'],c.warp(cam),k.warp(cam),1)
@@ -107,7 +108,7 @@ def place(G,n,t,t0,fr):            # 앱의 방 한 곳
             C,K_,m_=w_(c,(1,1,1)),w_(k,0)[:,:,None]*.8,w_(m,0)[:,:,None];im=((im*(1-m_)+G['paper']*m_)*C)*(1-K_)+INK*K_
         npc(G,im,V,0,X(229),Y(132),fr,False,1.05);npc(G,im,V,5,X(121),Y(136),fr,False,1.0);npc(G,im,V,1,X(340),Y(135),fr,False,1.0)
     return im
-OPEN=Note('그래서, 마을을 열었습니다.',60,925,100,9.6,17,t1=12.15)
+OPEN=Note('그래서, 마을을 열었습니다.',960,872,CAP,9.6,17,t1=12.15,center=True)
 BLUE=np.array([0x99,0x54,0x0D],np.float32)/255
 END=[Note('모두의 복지관',960,1080+706,116,0,99,col=BLUE,font=BOLD,center=True),Note('오늘, 마을에 놀러 오세요',960,1080+872,96,27.15,19,center=True)]
 LOGO=None
@@ -122,7 +123,7 @@ def strip(G,img,t):
         k=ss(seg(t,a,a+.4))*(1-ss(seg(t,b-.3,b)))
         if _ not in('집에서 듣는 대학 강의','말로 남기는 내 이야기') or 27.2<t<33.35:k=0
         if k>0:
-            y=np.arange(H,dtype=np.float32)[:,None];m=ss_a((y-(1090-245*k)+(G['fr']-.5)*230)/16)[:,:,None];img=img*(1-m)+G['paper']*m
+            y=np.arange(H,dtype=np.float32)[:,None];m=ss_a((y-(1090-285*k)+(G['fr']-.5)*230)/16)[:,:,None];img=img*(1-m)+G['paper']*m
     return img
 def ss_a(x):x=np.clip(x,0,1);return x*x*(3-2*x)
 def wet(G,A,Bb,t,a,b,c):   # 장면 전환: 새 그림이 물감처럼 번져 들어옴
