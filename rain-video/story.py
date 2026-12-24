@@ -109,7 +109,7 @@ def place(G,n,t,t0,fr):            # 앱의 방 한 곳
     return im
 OPEN=Note('그래서, 마을을 열었습니다.',60,925,100,9.6,17,t1=12.15)
 BLUE=np.array([0x99,0x54,0x0D],np.float32)/255
-END=[Note('모두의 복지관',960,1080+706,116,0,99,col=BLUE,font=BOLD,center=True),Note('우리 복지관에도 마을을 열어 보세요',960,1080+872,96,27.15,19,center=True)]
+END=[Note('모두의 복지관',960,1080+706,116,0,99,col=BLUE,font=BOLD,center=True),Note('오늘, 마을에 놀러 오세요',960,1080+872,96,27.15,19,center=True)]
 LOGO=None
 SIGN=Note('자서전 도서관',-585,-22,44,19.75,12,q=5,t1=23.4)
 def leader(im,t,cam):
