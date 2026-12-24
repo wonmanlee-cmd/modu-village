@@ -93,8 +93,8 @@ def scene(G,cam,t,fr,scr,p,tap):
     return im
 CAPS=[(22.6,25.0,'앉아서 따라 하는 아침 체조'),(25.3,33.3,'집에서 듣는 대학 강의'),(33.75,36.75,'말로 남기는 내 이야기'),(37.05,39.65,'함께 듣는 추억의 라디오'),(39.97,42.57,'지도에서 만나는 고향 이야기'),(42.88,45.48,'놀면서 하는 기억력 놀이'),(45.8,48.5,'날마다 돌보는 내 꽃밭')]
 CN=[Note(s,960,905,132,a+.15,17,center=True,t1=b) for a,b,s in CAPS]
-LEC=[(w,0,0) for w in('401','301','701','201','501')]   # 앱의 실제 강의 1주차 첫 슬라이드: 한국사, 별과 하늘, 클래식 음악, 경제학, 문화인류학·민속학
-LT,LD=27.0,1.3
+LEC=[(w,0,0) for w in('901','802','701','607')]   # 앱의 실제 강의 첫 슬라이드(사진이 든 것): 한국사 심화, 별과 하늘 심화, 클래식 음악, 미술사
+LT,LD=26.95,1.6
 def slide(G,i):                    # 강의 화면 한 장: 앱의 슬라이드 그대로
     k=('sl',i)
     if k not in G:G[k]=cv2.resize(G['lec'][i],(1200,675),interpolation=cv2.INTER_AREA).astype(np.float32)/255
@@ -110,7 +110,8 @@ def lecture(G,t):
             d[:]=0;rr(d,p,q,r_,255);m=d.astype(np.float32)[:,:,None]/255;im=im*(1-m)+G['paper']*c*m
     im[y:y+h,x:x+w]=sc
     c,k,m=[L.warp((1565,558,.86)) for L in G['body0']];m=m[:,:,None];k=k[:,:,None]*.8;im=((im*(1-m)+G['paper']*m)*c)*(1-k)+INK*k
-    y=np.arange(H,dtype=np.float32)[:,None];m=ss_a((y-900+(G['fr']-.5)*110)/16)[:,:,None];return im*(1-m)+G['paper']*m
+    y=np.arange(H,dtype=np.float32)[:,None];m=ss_a((y-900+(G['fr']-.5)*110)/16)[:,:,None];im=im*(1-m)+G['paper']*m
+    c=text('사진: 한국민족문화대백과사전, 국립중앙박물관, 국립경주박물관 (공공누리 제1유형)',24,'notokr900.ttf').astype(np.float32)/255*.55*(1-ss(seg(t,LT+LD-.1,LT+LD+.2)));x0=1160-c.shape[1]//2;im[836:836+c.shape[0],x0:x0+c.shape[1]]=im[836:836+c.shape[0],x0:x0+c.shape[1]]*(1-c[:,:,None])+INK*c[:,:,None];return im
 def place(G,n,t,t0,fr):            # 앱의 방 한 곳
     c,k,w,h=G['room'][n];z=min(1700/w,815/h)*(1+.02*seg(t,t0,t0+3));cam=(w/2,h/2+(540-448)/z,z);im=lay(G['paper'],c.warp(cam),k.warp(cam),1)
     X=lambda x:(x-cam[0])*z/4.4+960;Y=lambda y:(y-cam[1])*z/4.4+540;V=(960,540,4.4)
