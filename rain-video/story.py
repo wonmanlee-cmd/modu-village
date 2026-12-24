@@ -111,7 +111,7 @@ def lecture(G,t):
     im[y:y+h,x:x+w]=sc
     c,k,m=[L.warp((1565,558,.86)) for L in G['body0']];m=m[:,:,None];k=k[:,:,None]*.8;im=((im*(1-m)+G['paper']*m)*c)*(1-k)+INK*k
     y=np.arange(H,dtype=np.float32)[:,None];m=ss_a((y-900+(G['fr']-.5)*110)/16)[:,:,None];im=im*(1-m)+G['paper']*m
-    c=text('사진: 한국민족문화대백과사전, 국립중앙박물관, 국립경주박물관 (공공누리 제1유형)',24,'notokr900.ttf').astype(np.float32)/255*.55*(1-ss(seg(t,LT+LD-.1,LT+LD+.2)));x0=1160-c.shape[1]//2;im[836:836+c.shape[0],x0:x0+c.shape[1]]=im[836:836+c.shape[0],x0:x0+c.shape[1]]*(1-c[:,:,None])+INK*c[:,:,None];return im
+    return im
 def place(G,n,t,t0,fr):            # 앱의 방 한 곳
     c,k,w,h=G['room'][n];z=min(1700/w,815/h)*(1+.02*seg(t,t0,t0+3));cam=(w/2,h/2+(540-448)/z,z);im=lay(G['paper'],c.warp(cam),k.warp(cam),1)
     X=lambda x:(x-cam[0])*z/4.4+960;Y=lambda y:(y-cam[1])*z/4.4+540;V=(960,540,4.4)
