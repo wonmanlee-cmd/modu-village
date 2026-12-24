@@ -1,0 +1,82 @@
+{
+  "skills": {
+    "agent-wrapped": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "df207cc7c937b38af4510692e62aa39ec1555389dcd0c5c74c8fb0a87c31e63a",
+      "skillPath": "skills/community/agent-wrapped/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "figma": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "cb01f2b7b1b5eeaf8fc2985ff3b417bf07c5a41d845b4f8a9e58ea31382bdb5e",
+      "skillPath": "skills/figma/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "f1781d835778723abead329ab00af6539c2110d47b760525a4e27b59a054e122",
+      "skillPath": "skills/hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-cli": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "138023b921f493fe9a545a1623f4cc7a18f914e40548b43349b0c989001f07b3",
+      "skillPath": "skills/hyperframes-cli/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-docs": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "02d8073c280dfca1d0f03ce05dfc13347c686df4488b6c77ffb61d8ad4d6ed1e",
+      "skillPath": "docs/skill.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-registry": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "e42dc988157fc59f9ec9f0b0cc4b8e6b597519970b0c845ffa035920cbeda06a",
+      "skillPath": "skills/hyperframes-registry/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "media-use": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "8525a6f61c90cc9d664698221348e2fbdf74dfc158f6c51bf4cc05a2326f2731",
+      "skillPath": "skills/media-use/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "remotion-to-hyperframes": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "8ac2107549313fa00e084231b21f108b3b45a25a2c21b520ab2ef9b713cebf3c",
+      "skillPath": "skills/remotion-to-hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "reverse-any-video": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "731a6f58d42bccd0dbc5c44e4f33d14447a012a1bf0d33f642b9d4805e5e3f9f",
+      "skillPath": "skills/reverse-any-video/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "slideshow": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "eff3c03fa826cf6005966b4cdd175ca88bd3e5ab5ecb5dc774ed39b29491ddbc",
+      "skillPath": "skills/slideshow/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "style-sampling": {
+      "commit": "78b699d7e796bc679f8b03d189af2df3194028ce",
+      "computedHash": "96cacb20672c82ab43a9fdd1c1163c5b04e672c16e479c4ede66956172634c96",
+      "skillPath": "skills/style-sampling/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
