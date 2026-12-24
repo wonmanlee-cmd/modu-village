@@ -8,6 +8,8 @@
 //   2. Colour arrival field: arrivalField(sources) computes "when colour arrives" for every pixel; the GL composite blooms colour by it, with a pooled dark edge at the front.
 //   3. Dynamic layer: figure()/hat() generate primitives (knock = paper-colour occluder / wash = colour / ink = ink line); drawPrims draws them to the screen every frame.
 
+// SK: 스케치 느낌의 세기 (1 = 원래 엔진, 0 = 매끈한 그림). 이 영상은 절반.
+export const SK = .5;
 export const INK = [43, 37, 32];            // dark sepia ink #2b2520
 export const PAPER = [245, 238, 222];       // cold-press watercolour paper #f5eede
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -79,13 +81,13 @@ function pathPoly(ctx, poly) { if (!poly || poly.length < 2) return; ctx.beginPa
 // ---------- Pen ----------
 // One stroke = wobble + overshoot at both ends + slight width variation + occasional breaks. o: w line width, wob wobble amplitude, over overshoot, gap break probability, seed
 export function penStroke(pts, o = {}) {
-  const w = o.w ?? 2.4, wob = o.wob ?? 1.1, seed = o.seed ?? 1, r = rng(seed);
+  const w = (o.w ?? 2.4) * (.6 + .4 * SK), wob = (o.wob ?? 1.1) * SK * .8, seed = o.seed ?? 1, r = rng(seed);
   let P = pts.length > 2 && o.smooth !== false ? spline(pts, 6) : pts;
   const step = o.step ?? Math.max(2, w * 1.4);
   P = resample(P, step);
   if (P.length < 2) P = [pts[0], pts[pts.length - 1]];
   // overshoot: extend both ends a little along the tangent (the sketch's "unclosed" corners)
-  const over = (o.over ?? 4) * (.4 + r());
+  const over = (o.over ?? 4) * (.4 + r()) * SK * .4;
   const ext = (a, b, d) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / l * d, a[1] + (a[1] - b[1]) / l * d]; };
   P.unshift(ext(P[0], P[1], over * .5)); P.push(ext(P[P.length - 1], P[P.length - 2], over));
   const n = P.length, out = [], W = [], S = [0];
@@ -101,7 +103,7 @@ export function penStroke(pts, o = {}) {
   }
   // breaks: the pen occasionally skips as it crosses the paper
   const gaps = [];
-  if (o.gap && S[n - 1] > 60 && r() < o.gap) { const g0 = .25 + r() * .5; gaps.push([g0, g0 + (3 + r() * 6) / S[n - 1]]); }
+  if (o.gap && SK > .7 && S[n - 1] > 60 && r() < o.gap) { const g0 = .25 + r() * .5; gaps.push([g0, g0 + (3 + r() * 6) / S[n - 1]]); }
   return { P: out, W, S, L: S[n - 1], gaps, alpha: o.alpha ?? 1 };
 }
 const inGap = (st, u) => st.gaps.some(g => u > g[0] && u < g[1]);
@@ -137,7 +139,7 @@ export function rasterPen(inkCtx, timeCtx, st, t0, dur, win) {
 // One wash: several translucent fills with noisy edges (multiplicative layering) + the dark edge where pigment pools as it dries. o: a strength, j edge jitter, layers, edge, seed, dx/dy offset
 export function wash(ctx, poly, col, o = {}) {
   if (!poly || poly.length < 3) return;
-  const a = o.a ?? .5, j = o.j ?? 6, L = o.layers ?? 3, seed = o.seed ?? 7, dx = o.dx ?? 0, dy = o.dy ?? 0;
+  const a = o.a ?? .5, j = (o.j ?? 6) * SK, L = o.layers ?? 3, seed = o.seed ?? 7, dx = (o.dx ?? 0) * SK * .6, dy = (o.dy ?? 0) * SK * .6;
   const P0 = (dx || dy) ? poly.map(p => [p[0] + dx, p[1] + dy]) : poly;
   ctx.save(); ctx.globalCompositeOperation = o.op ?? 'multiply';
   let last;
@@ -145,7 +147,7 @@ export function wash(ctx, poly, col, o = {}) {
     last = rough(P0, j * (1 + l * .35), seed + l * 31, o.step ?? Math.max(5, j * 1.4), o.freq ?? .02);
     ctx.fillStyle = rgba(col, a / L * (1.25 - l * .15)); pathPoly(ctx, last); ctx.fill();
   }
-  const e = o.edge ?? .3;
+  const e = (o.edge ?? .3) * SK;
   if (e > 0) { ctx.strokeStyle = rgba(mix3(col, [60, 50, 40], .15), a * e); ctx.lineWidth = o.edgeW ?? 1.8; ctx.lineJoin = 'round'; pathPoly(ctx, last); ctx.stroke(); }
   ctx.restore();
 }

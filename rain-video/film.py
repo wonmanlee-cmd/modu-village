@@ -19,7 +19,7 @@ def pyr(x,n):
 def rd(n,ch):
     x=cv2.imread(f'baked/{n}.png',-1);return x[:,:,3].copy() if ch=='a' else x[:,:,:3].copy()
 def gran(c,s):   # 안료가 종이 결에 앉음
-    h,w=c.shape[:2];g=.84+.32*fbm(h//4,w//4,s,4,int(w/160));g=cv2.resize(g,(w,h));o=np.empty_like(c)
+    h,w=c.shape[:2];g=.92+.16*fbm(h//4,w//4,s,4,int(w/160));g=cv2.resize(g,(w,h));o=np.empty_like(c)
     for i in range(0,h,512):o[i:i+512]=(255-np.clip((255-c[i:i+512].astype(np.float32))*g[i:i+512,:,None],0,255)).astype(np.uint8)
     return o
 class Layer:
@@ -47,6 +47,7 @@ def load():
     G['rc']=Layer(gran(rd('room_bg_col','c'),4),3,0,0,4,255);G['ri']=Layer(rd('room_bg_ink','a'),3,0,0,4);G['rt']=Layer(rd('room_bg_tim','c')[:,:,0],3,0,0,4,255)
     for n in [f'body{i}' for i in range(3)]+[f'arm{i}' for i in range(6)]:G[n]=(Layer(gran(rd(f'room_{n}_col','c'),6),3,420,330,4,255),Layer(rd(f'room_{n}_ink','a'),3,420,330,4),Layer(rd(f'room_{n}_msk','a'),3,420,330,4))
     h=500;yy,xx=np.mgrid[0:h,0:w].astype(np.float32);q=1920/w;d=np.hypot(xx*q-1282,(yy*q-653)*1.15)+(fbm(h,w,31,5,8)-.5)*620;d=(d-d.min())/(d.max()-d.min());G['ra']=Layer(d.astype(np.float32)*254,w/1920,0,0,1,255)
+    for i in range(1,5):G[f'p{i}']=[Layer(gran(rd(f'people_p{i}_col','c'),3),1.4,0,0,4,255),Layer(rd(f'people_p{i}_ink','a'),1.4,0,0,4),Layer(rd(f'people_p{i}_tim','c')[:,:,0],1.4,0,0,4,255)]
     # 창유리: 비가 보이는 곳
     g=Image.new('L',(960,540),0);D=ImageDraw.Draw(g)
     for q in [(153,99,386,298),(404,99,637,298),(153,316,386,637),(404,316,637,637)]:D.rectangle([v/2 for v in q],fill=255)
@@ -59,7 +60,7 @@ def load():
             fr.append((c,k,cv2.GaussianBlur(bod*255,(3,3),0)))
         G['npc'].append(fr)
     t=fbm(H,W,91,3,300)*.6+fbm(H,W,95,2,900)*.4;big=fbm(H,W,99,3,4)
-    G['paper']=(PAPER*(1+(t-.5)[:,:,None]*.075+(big-.5)[:,:,None]*.05)).astype(np.float32);G['fr']=fbm(H,W,55,5,12)
+    G['paper']=(PAPER*(1+(t-.5)[:,:,None]*.036+(big-.5)[:,:,None]*.03)).astype(np.float32);G['fr']=fbm(H,W,55,5,12)
     return G
 HAND='fonts/NanumPenScript-Regular.ttf';BOLD='notokr900.ttf'
 def text(s,size,font=HAND,track=0):
@@ -78,10 +79,13 @@ class Note:
 def arrive(col,field,p,soft=.035):   # 젖은 가장자리: 번지는 앞쪽이 조금 진하다
     if p<=0:return np.ones_like(col)
     if p>=1.15:return col
-    k=np.clip((p-field)/soft,0,1);k=k*k*(3-2*k);rim=np.exp(-((p-field-soft*1.1)/(soft*.8))**2)*.35
+    k=np.clip((p-field)/soft,0,1);k=k*k*(3-2*k);rim=np.exp(-((p-field-soft*1.1)/(soft*.8))**2)*.18
     return np.clip(1-(1-col)*(k*(1+rim*1.0))[:,:,None],0,1)
+def pale(c):                       # 색이 오기 전: 옅은 밑색
+    g=c.mean(2,keepdims=True);return 1-(1-(c*.6+g*.4))*.5
+def tint(c,f,p):return np.minimum(pale(c),arrive(c,f,p)) if 0<p<1.15 else c if p>0 else pale(c)
 def lay(paper,col,ink,ib=1.0):
-    i=np.clip(ink*ib,0,1)[:,:,None]*.93;return paper*col*(1-i)+INK*i
+    i=np.clip(ink*ib,0,1)[:,:,None]*.80;return paper*col*(1-i)+INK*i
 def mix(cams,t):
     for (t0,a),(t1,b) in zip(cams,cams[1:]):
         if t<=t1:

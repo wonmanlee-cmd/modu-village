@@ -11,10 +11,10 @@ hum=lambda:R.normal(0,.007)
 def g(p,t,d=2.2,v=.6,pan=-.15,k=1):put(mus,P.pluck('nylon_guitar',p,d,vel=v),max(0,t+hum()),.5*k,pan)
 def bass(p,t,v=.6):put(mus,P.pluck('upright_bass_pizz',p,1.5,vel=v),t,.5,0)
 def box(p,t,v=.4):put(mus,P.pluck('music_box',p,2.2,vel=v),t+hum(),.13,.35)
-# 0~5초: 비 오는 방. 낮은 기타 몇 음만
-for t,p in [(.6,'A2'),(1.15,'E3'),(1.7,'C4'),(2.27,'B3'),(3.35,'F2'),(3.9,'C3'),(4.45,'A3')]:g(p,t,3,.42,k=.8)
+# 0~6초: 저마다의 방. 낮은 기타 몇 음만
+for t,p in [(.6,'A2'),(1.15,'E3'),(1.7,'C4'),(2.27,'B3'),(2.8,'F2'),(3.35,'C3'),(3.9,'A3'),(4.45,'G2'),(5.0,'D3'),(5.42,'B3')]:g(p,t,3,.42,k=.8)
 # 5.05 손끝 → 정적 → 선으로 된 마을
-for i,p in enumerate(['G4','B4','D5','G5']):put(mus,P.pluck('harp',p,3,vel=.4),6.67+i*b,.3,.2)
+for i,p in enumerate(['G4','B4','D5','G5']):put(mus,P.pluck('harp',p,3,vel=.4),6.67+i*b*.75,.3,.2)
 put(mus,P.pluck('nylon_guitar','G2',3,vel=.5),6.67,.4,-.1);put(mus,P.pluck('nylon_guitar','D3',3,vel=.5),7.5,.35,-.1)
 # 8.33초부터 왈츠 (마디: 5..15)
 CH={'C':('C2',['G3','C4','E4']),'G':('G2',['G3','B3','D4']),'Am':('A2',['A3','C4','E4']),'F':('F2',['A3','C4','F4']),'Em':('E2',['G3','B3','E4']),'D':('D2',['A3','C4','F4']),'G7':('G2',['F3','B3','D4'])}
@@ -36,7 +36,7 @@ for i,p in enumerate(['E5','G5','C6']):box(P.midi(p)+0,27.8+i*b,.4)
 # 빗소리: 창밖 소리. 화면 속으로 들어가면 멀어지고, 돌아오면 조용히
 n=N+SR*4;t=np.arange(n)/SR;w=X.bp(X.noise(n/SR)[:n],900,7000)*.5+X.bp(X.noise(n/SR)[:n],250,900)*.35
 drop=np.zeros(n);k=R.random(n)<55/SR;drop[k]=R.random(k.sum())**3;drop=X.bp(np.convolve(drop,np.exp(-np.arange(400)/60),'same'),1500,8000)*2.2
-env=np.interp(t,[0,.05,4.9,5.6,6.9,7.6,22.9,24.2,26.2,27.6,29.5,40],[.75,1,1,.45,.18,0,0,.42,.42,.12,0,0])
+env=np.interp(t,[0,.05,1.3,2.7,5.8,6.5,8,22.9,24.2,26.3,27.6,40],[.75,1,1,.45,.4,.12,0,0,.22,.2,0,0])
 rn=(w/np.std(w)*.030+drop/np.std(drop)*.010)*env;amb[:,0]+=rn;amb[:,1]+=np.roll(rn,331)*.95
 # 마을: 새소리 조금
 for q in (9.1,10.6,16.1,17.5,19.9,21.2):
@@ -46,12 +46,12 @@ def pen(t,d,v=1,pan=0):      # 펜촉이 종이를 긁는 소리
     x=X.bp(X.noise(d),1800,7000);m=np.interp(np.arange(len(x)),np.linspace(0,len(x),max(3,int(d*14))),R.uniform(.15,1,max(3,int(d*14))));put(fx,x*m*np.clip(np.minimum(np.arange(len(x)),len(x)-np.arange(len(x)))/800,0,1),t,.020*v,pan)
 def brush(t,d,v=1,pan=0):    # 젖은 붓
     x=X.bp(X.noise(d),350,3200);e=np.sin(np.pi*np.linspace(0,1,len(x))**.6)**1.3;put(fx,x*e*(1+.25*np.sin(np.arange(len(x))/SR*2*np.pi*7)),t,.034*v,pan)
-pen(0,1.5,1.1,-.3)
-for t0,d in [(.55,.65),(1.6,1.45),(9.95,.85),(12.8,.95),(15.55,.8),(19.15,.75),(19.45,.6),(20.0,.35),(23.9,.95),(24.75,.95),(26.8,1.0)]:pen(t0,d,.9)
-put(fx,X.thump(.5,150)[:int(.2*SR)],5.05,.10);put(fx,P.pluck('music_box','G5',2,vel=.5),5.07,.16,.2)   # 손끝이 화면에 닿음
-pen(5.2,1.5,.7,.3)
-brush(8.3,2.4,1.4,0);brush(8.9,1.9,1,-.4);brush(12.1,.9,1.1);brush(14.95,.85,1.1);brush(22.95,2.4,1.2,-.2);brush(23.6,1.6,.8,.3)
-for t0,d in [(5.5,1.3),(18.4,.9),(21.7,1.1),(26.1,.8)]:put(fx,X.bp(X.noise(d),200,1100)*np.hanning(int(round(d*SR))),t0,.018)
+pen(0,.8,1,-.3)
+for t0,d in [(.35,.8),(1.8,.8),(2.4,1.1),(3.0,1.1),(3.6,1.1),(4.45,1.0),(9.6,.9),(12.8,.95),(15.55,.8),(19.15,.75),(19.45,.6),(20.0,.35),(23.95,.6),(24.6,.9),(27.0,1.0)]:pen(t0,d,.9)
+put(fx,X.thump(.5,150)[:int(.2*SR)],5.92,.10);put(fx,P.pluck('music_box','G5',2,vel=.5),5.94,.16,.2)   # 손끝이 화면에 닿음
+pen(6.0,1.2,.7,.3)
+brush(8.3,2.4,1.4,0);brush(12.1,.9,1.1);brush(14.95,.85,1.1);brush(22.95,2.4,1.2,-.2);brush(23.6,1.6,.8,.3)
+for t0,d in [(1.4,1.2),(6.4,1.6),(18.4,.9),(21.7,1.1),(26.35,.8)]:put(fx,X.bp(X.noise(d),200,1100)*np.hanning(int(round(d*SR))),t0,.018)
 for i in range(9):put(fx,X.step(.4),15.3+i*.36,.035,-.1+i*.03)
 # 울림
 ir=np.exp(-np.arange(int(1.6*SR))/(.32*SR))[:,None]*R.standard_normal((int(1.6*SR),2));ir=np.stack([X.lp(X.hp(ir[:,c],250),4200) for c in(0,1)],1);ir/=np.sqrt((ir**2).sum(0))

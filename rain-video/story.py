@@ -1,7 +1,7 @@
 B=5/3
 WHOLE=(352,556,.535);WHOLE2=(352,500,.535)
 # ---- 마을 카메라 ----
-VC=[(6.9,(352,556,.535)),(8.35,(420,215,1.15)),(8.75,(420,215,1.2)),(10.45,(352,556,.535)),(11.85,(352,556,.545)),(12.8,(66,30,2.3))]
+VC=[(8.2,(352,556,.535)),(8.9,(352,556,.535)),(11.85,(352,552,.555)),(12.8,(66,30,2.3))]
 VC2=[(14.7,(55,560,2.2)),(18.25,(300,640,2.2)),(19.35,(-215,185,2.35,.42)),(21.55,(-222,178,2.45)),(22.95,(352,556,.535)),(23.3,(352,556,.535))]
 WALK2=[(14.7,(-70,474)),(18.4,(330,674))]
 WALK3=[(18.4,(-60,330)),(20.3,(-186,267))]
@@ -15,13 +15,13 @@ def npc(G,img,cam,who,x,y,fr,walk,sz=1.0):
     X,Y=int(np.floor(ox)),int(np.floor(oy));M=np.array([[s,0,ox-X],[0,s,oy-Y]]);f=lambda z,bv:cv2.warpAffine(cv2.GaussianBlur(z,(0,0),max(.01,.35/s)) if s<.7 else z,M,(w+1,h+1),flags=cv2.INTER_LINEAR,borderValue=bv).astype(np.float32)/255
     c,k,m=f(c,(255,)*3),f(k,0),f(m,0);x0,y0=max(0,X),max(0,Y);x1,y1=min(W,X+w+1),min(H,Y+h+1)
     if x1<=x0 or y1<=y0:return
-    q=np.s_[y0-Y:y1-Y,x0-X:x1-X];d=np.s_[y0:y1,x0:x1];c,k,m=c[q],k[q][:,:,None]*.93,m[q][:,:,None]
+    q=np.s_[y0-Y:y1-Y,x0-X:x1-X];d=np.s_[y0:y1,x0:x1];c,k,m=c[q],k[q][:,:,None]*.80,m[q][:,:,None]
     img[d]=(img[d]*(1-m)+G['paper'][d]*m)*c*(1-k)+INK*k
 def village(G,cam,p,inkT=None):
     ib=1.0+.55*ss((.9-cam[2])/.4);ink=G['vi'].warp(cam)
     if inkT is not None:ink=ink*np.clip((inkT-G['vt'].warp(cam)*10.04)/.25,0,1)
-    if p<=0:return lay(G['paper'],np.ones((H,W,3),np.float32),ink,ib)
-    return lay(G['paper'],arrive(G['vc'].warp(cam),G['va'].warp(cam),p) if p<1.15 else G['vc'].warp(cam),ink,ib)
+    if p<=0:return lay(G['paper'],1-(1-pale(G['vc'].warp(cam)))*ss(((inkT if inkT is not None else 99)-4)/7),ink,ib)
+    return lay(G['paper'],tint(G['vc'].warp(cam),G['va'].warp(cam),p) if p<1.15 else G['vc'].warp(cam),ink,ib)
 def hall(G,t):
     u=max(0,t-12.75);ph=(1-np.cos(np.pi*min(1,u/1.25)))/2*8 if u<1.25 else 8-(1-np.cos(np.pi*min(1,(u-1.5)/1.1)))/2*8 if u>1.5 else 8
     i=int(round(np.floor(ph*2)/2));c,k=G['h'][min(8,max(0,i))];z=1.42+.03*ss(seg(t,12.3,15.6));cam=(500,300+118/z,z)
@@ -35,31 +35,62 @@ def rain(G,fr,cam,p):
         x,y=r.uniform(170,640),r.uniform(575,632);cv2.ellipse(a,(int(X(x)),int(Y(y))),(int(9*z),int(2.4*z)),0,180,360,170,max(1,int(z)),cv2.LINE_AA)
     return a.astype(np.float32)/255*G['glass'].warp(cam)
 def room(G,cam,t,fr,scr,p,tap):
-    c=G['rc'].warp(cam);i=G['ri'].warp(cam);it=.55+t*1.1
+    c=G['rc'].warp(cam);i=G['ri'].warp(cam);it=.8+t*2.0;dr=ss(seg(t,.0,1.1)) if t<1.1 else 1
     if it<2.6:i=i*np.clip((it-G['rt'].warp(cam)*10.04)/.2,0,1)
     f=G['ra'].warp(cam);b=fr//2%6//2 if fr%48<40 else 0;n=min(5,max(0,int(round(tap*5))));al=ss(seg(t,.15,.5)) if t<1 else 1
     rn=rain(G,fr,cam,p);bd=[]
     for nm in(f'arm{n}',f'body{b}'):
         L=G[nm];m=L[2].warp(cam)[:,:,None];bd.append((m,L[0].warp(cam),L[1].warp(cam)));rn=rn*(1-m[:,:,0])
-    img=lay(G['paper'],arrive(c,f,p),i);rc=np.array([.60,.47,.36],np.float32);rc=INK*(1-min(1,max(0,p)))+rc*min(1,max(0,p));k=rn[:,:,None]*.72;img=img*(1-k)+rc*k
+    img=lay(G['paper'],1-(1-tint(c,f,p))*dr,i*(1+.5*ss((.8-cam[2])/.4)));rc=np.array([.60,.47,.36],np.float32);rc=INK*(1-min(1,max(0,p)))+rc*min(1,max(0,p));k=rn[:,:,None]*.72;img=img*(1-k)+rc*k
     # 태블릿 화면
     z=cam[2];x0,y0=W/2+(1010-cam[0])*z,H/2+(500-cam[1])*z;w,h=544*z,306*z
-    if scr is not None:
+    if scr is not None and z<9:
         M=np.array([[w/W,0,x0],[0,h/H,y0]]);s=scr
         if w/W<.6:s=cv2.GaussianBlur(scr,(0,0),.5*W/w*.8)
         s=cv2.warpAffine(s,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT);a=cv2.warpAffine(np.ones((H,W),np.float32),M,(W,H))[:,:,None];ln=np.clip(i*(G['ri'].warp(cam)>.9)*0,0,1)[:,:,None];img=img*(1-a)+s*a
     for m,cc,ik in bd:
-        ik=ik[:,:,None]*.93;img=((img*(1-m)+G['paper']*m)*arrive(cc,f,p))*(1-ik)+INK*ik
+        ik=ik[:,:,None]*.80;img=((img*(1-m)+G['paper']*m)*tint(cc,f,p))*(1-ik)+INK*ik
     return img
-RC=[(0,(960,540,1.0)),(5.45,(985,545,1.035)),(6.95,(1282,653,1920/544))]
-RC2=[(22.35,(1282,653,1920/544)),(24.0,(960,540,1.0)),(26.05,(960,545,1.0)),(27.05,(960,1645,1.0))]
-N=[Note('비 오는 날,',760,70,128,.55,9),Note('오늘은 복지관에 못 갔습니다.',760,232,104,1.6,11),
-   Note('복지관에 오기 어려운 날에도,',760,82,96,23.9,17),Note('복지관은 열려 있습니다.',760,212,128,24.75,14,col=np.array([0x99,0x54,0x0D],np.float32)/255)]
+# ---- 다섯 사람, 하나의 마을 ----  칸 원점(방 그림이 0,0), 화면 자리, 이름표
+PX,PY=2040,1290;OV=(3000,1185,.312)
+CELL=[('p1',1,0,(330,440,520),1.75,'거동이 불편하셔도',930,84),('p2',2,0,(610,300,430),2.35,'댁에서 돌봄을 받으셔도',590,30),('p3',0,1,(1020,470,500),2.95,'가까운 복지관이 없어도',560,14),('p4',1,1,(710,300,500),3.55,'복지관에 나오신 날에도',470,34)]
+RC=[(0,(960,540,1.0)),(1.35,(960,540,1.0)),(2.75,OV),(6.35,(3000,1185,.316)),(8.2,(1282,653,1920/544))]
+RC2=[(22.35,(1282,653,1920/544)),(24.0,OV),(27.3,(3000,1185,.316))]
+TOUCH=5.9
+NB=[Note('비 오는 날에도',770,70,190,.35,9,q=1)]+[Note(l,c*PX+x,r*PY+y,190,t+.45,17,q=1) for _,c,r,_,t,l,x,y in CELL]
+N1=[Note('어르신의 하루는',2*PX+230,PY+300,250,4.45,15,q=1),Note('저마다 다릅니다.',2*PX+230,PY+590,250,4.95,15,q=1)]
+N2=[Note('어디에 계셔도,',2*PX+180,PY+180,240,23.95,14,q=1),Note('복지관은',2*PX+180,PY+470,300,24.6,12,q=1,col=np.array([0x99,0x54,0x0D],np.float32)/255),Note('열려 있습니다.',2*PX+180,PY+790,300,24.95,12,q=1,col=np.array([0x99,0x54,0x0D],np.float32)/255)]
+def put(im,scr,x,y,w,cam):         # 화면(16:9)에 마을을 넣는다
+    z=cam[2];x0,y0=W/2+(x-cam[0])*z,H/2+(y-cam[1])*z;ww=w*z;hh=ww*9/16
+    X,Y=int(np.floor(x0)),int(np.floor(y0));a0,b0,a1,b1=max(0,X),max(0,Y),min(W,X+int(ww)+2),min(H,Y+int(hh)+2)
+    if a1<=a0 or b1<=b0:return
+    k=ww/W;M=np.array([[k,0,x0-a0],[0,k,y0-b0]]);s=cv2.GaussianBlur(scr,(0,0),.4/k) if k<.6 else scr
+    s=cv2.warpAffine(s,M,(a1-a0,b1-b0),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);yy,xx=np.mgrid[b0:b1,a0:a1].astype(np.float32)
+    m=(np.clip(xx+.5-x0,0,1)*np.clip(x0+ww-xx-.5,0,1)*np.clip(yy+.5-y0,0,1)*np.clip(y0+hh-yy-.5,0,1))[:,:,None]
+    im[b0:b1,a0:a1]=im[b0:b1,a0:a1]*(1-m)+s*m
+def people(G,im,cam,t,scr,p):      # 나머지 네 칸
+    if cam[2]>.97:return im
+    for n,c,r,sc,t0,*_ in CELL:
+        x,y=c*PX,r*PY;q=(cam[0]-x,cam[1]-y,cam[2])
+        if (W/2-q[0]*q[2])>W or (H/2-q[1]*q[2])>H or (W/2+(1920-q[0])*q[2])<0 or (H/2+(1080-q[1])*q[2])<0:continue
+        col,ink,tm=[L.warp(q) for L in G[n]];i=ink*1.35;d=1
+        if t<t0+1.4:
+            f=np.clip((W/2+0-q[0]*q[2]-np.arange(W))/(-1920*q[2]),0,1)[None].astype(np.float32);u=seg(t,t0,t0+.9);i=i*np.clip((u*1.15-f)/.1,0,1);d=ss(seg(t,t0+.25,t0+1.3))
+        f=np.clip(np.hypot(np.arange(W)[None]-(W/2+(960-q[0])*q[2]),np.arange(H)[:,None]-(H/2+(540-q[1])*q[2]))/(1150*q[2])+(G['fr']-.5)*.5,0,1).astype(np.float32)
+        pp=(p*1.5-.12*(c+r)) if p>0 else 0;j=1-(1-tint(col,f,max(0,pp)))*d;j=np.clip(i,0,1)[:,:,None]*.8*1.0,j;im=im*j[1]*(1-j[0])+INK*j[0]
+        if scr is not None and t>TOUCH:put(im,scr,x+sc[0],y+sc[1],sc[2],cam)
+        elif t>t0+1.4:pass
+    return im
+def scene(G,cam,t,fr,scr,p,tap):
+    im=room(G,cam,t,fr,scr,p,tap);im=people(G,im,cam,t,scr,p)
+    for n in NB:
+        if t<20 or cam[2]<.9:n.on(im,t,cam)
+    return im
 CAPS=[(12.6,15.0,'앉아서 따라 하는 아침 체조'),(15.35,18.45,'집에서 듣는 대학 강의'),(18.95,21.75,'말로 남기는 내 이야기')]
 CN=[Note(s,960,905,132,a+.2,16,center=True,t1=b) for a,b,s in CAPS]
-OPEN=Note('그래서, 마을을 열었습니다.',60,925,100,9.95,17,t1=12.15)
+OPEN=Note('그래서, 마을을 열었습니다.',60,925,100,9.6,17,t1=12.15)
 BLUE=np.array([0x99,0x54,0x0D],np.float32)/255
-END=[Note('모두의 복지관',960,1080+706,116,0,99,col=BLUE,font=BOLD,center=True),Note('우리 복지관에도 마을을 열어 보세요',960,1080+872,96,26.75,19,center=True)]
+END=[Note('모두의 복지관',960,1080+706,116,0,99,col=BLUE,font=BOLD,center=True),Note('우리 복지관에도 마을을 열어 보세요',960,1080+872,96,27.0,19,center=True)]
 LOGO=None
 SIGN=Note('자서전 도서관',-585,-22,44,19.45,12,q=5,t1=22.3)
 def leader(im,t,cam):
@@ -83,8 +114,8 @@ def wet(G,A,Bb,t,a,b,c):   # 장면 전환: 새 그림이 물감처럼 번져 �
 def frame(G,fr):
     t=fr/FPS
     def V1():
-        cam=mix(VC,t);p=ss(seg(t,8.35,11.0))*1.2 if t>8.35 else 0;p=seg(t,8.35,10.9)*1.18
-        im=village(G,cam,p,None if t>8 else (t-5.15)*6.2)
+        cam=mix(VC,t);p=seg(t,8.33,10.4)*1.18
+        im=village(G,cam,p,None if t>8.1 else (t-TOUCH)*10)
         return im
     def V2():
         cam=mix(VC2,t);im=village(G,cam,2);ps=[]
@@ -95,30 +126,30 @@ def frame(G,fr):
             for w,x,y,mv in sorted(ps,key=lambda q:q[2]):npc(G,im,cam,w,x,y,fr,mv,1.0)
         if t>18.9:SIGN.on(im,t,cam);leader(im,t,cam)
         return im
-    if t<6.95:
-        tap=io(seg(t,4.55,5.05));scr=V1() if t>5.1 else G['paper'];im=room(G,mix(RC,t),t,fr,scr,0,tap)
-        c=mix(RC,t)
-        for n in N[:2]:n.on(im,t,c)
+    if t<8.2:
+        c=mix(RC,t);im=scene(G,c,t,fr,V1() if t>TOUCH else None,0,io(seg(t,TOUCH-.5,TOUCH)))
+        for n in N1:n.on(im,t,c)
         return im
     if t<12.15:im=V1();OPEN.on(im,t);im=im
     elif t<14.95:im=wet(G,V1,lambda:hall(G,t),t,12.15,12.85,(960,560))
     elif t<22.35:im=wet(G,lambda:hall(G,t),V2,t,14.95,15.7,(960,300))
     else:
-        c=mix(RC2,t);im=room(G,c,t,fr,V2(),seg(t,23.0,25.3)*1.18,1-io(seg(t,24.2,25.0)))
-        for n in N[2:]:n.on(im,t,c)
-        if t>26.05:im=endpage(G,im,c,t)
+        c=mix(RC2,t);up=H*io(seg(t,26.35,27.25));q=(c[0],c[1]+up/c[2],c[2])
+        im=scene(G,q,t,fr,V2(),seg(t,23.0,25.2)*1.18,1-io(seg(t,24.2,25.0)))
+        for n in N2:n.on(im,t,q)
+        if up>0:im=endpage(G,im,int(round(H-up)),t)
         return im
     if t>=12.15:im=strip(G,im,t)
     for n in CN:n.on(im,t)
     return im
-def endpage(G,im,c,t):
-    top=int(round(H/2+(1080-c[1])*c[2]))
+def endpage(G,im,top,t):
+    c=(960,H/2+H-top,1.0)
     if top>=H:return im
     # 종이 아래쪽: 작은 마을 한 장과 이름
     m=ss_a((np.arange(H,dtype=np.float32)[:,None]-top+40+(G['fr']-.5)*120)/18)[:,:,None]
     z=.37;v=(352,(H/2-(top+365))/z+556,z);e=village(G,v,2)
     for n in END:n.on(e,t,c)
-    a=ss(seg(t,27.3,27.9))
+    a=ss(seg(t,27.5,28.0))
     if a>0:
         global LOGO
         if LOGO is None:
