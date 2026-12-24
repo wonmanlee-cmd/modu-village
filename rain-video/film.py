@@ -1,7 +1,7 @@
 import cv2,numpy as np,sys,json,os
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1)
-W,H,FPS,DUR=1920,1080,24,30.0
+W,H,FPS,DUR=1920,1080,24,170/3
 PAPER=np.array([222,238,245],np.float32)/255;INK=np.array([32,37,43],np.float32)/255
 ss=lambda x:(lambda t:t*t*(3-2*t))(min(1,max(0,x)))
 io=lambda x:(lambda t:4*t**3 if t<.5 else 1-(-2*t+2)**3/2)(min(1,max(0,x)))
@@ -48,6 +48,13 @@ def load():
     for n in [f'body{i}' for i in range(3)]+[f'arm{i}' for i in range(6)]:G[n]=(Layer(gran(rd(f'room_{n}_col','c'),6),3,420,330,4,255),Layer(rd(f'room_{n}_ink','a'),3,420,330,4),Layer(rd(f'room_{n}_msk','a'),3,420,330,4))
     h=500;yy,xx=np.mgrid[0:h,0:w].astype(np.float32);q=1920/w;d=np.hypot(xx*q-1282,(yy*q-653)*1.15)+(fbm(h,w,31,5,8)-.5)*620;d=(d-d.min())/(d.max()-d.min());G['ra']=Layer(d.astype(np.float32)*254,w/1920,0,0,1,255)
     for i in range(1,5):G[f'p{i}']=[Layer(gran(rd(f'people_p{i}_col','c'),3),1.4,0,0,4,255),Layer(rd(f'people_p{i}_ink','a'),1.4,0,0,4),Layer(rd(f'people_p{i}_tim','c')[:,:,0],1.4,0,0,4,255)]
+    G['room']={}
+    for n,S_,w,h in(('radio',1.7,1000,580),('town',1.4,1000,790),('market',4.6,360,142),('garden',4.6,360,150)):
+        c=gran(rd(f'rooms_{n}_col','c'),5).astype(np.float32);a=rd(f'rooms_{n}_ink','a').astype(np.float32);H_,W_=a.shape;yy,xx=np.mgrid[0:H_,0:W_];u=W_/1900
+        e=np.minimum(np.minimum(xx,W_-1-xx),np.minimum(yy,H_-1-yy)).astype(np.float32)/u;m=np.clip((e-(0 if n=='town' else 8)-(12 if n=='town' else 34)*fbm(H_,W_,5,5,14))/3,0,1)[:,:,None]
+        G['room'][n]=(Layer((255-(255-c)*m).astype(np.uint8),S_,0,0,3,255),Layer((a*np.clip((e-(4 if n=='town' else 22))/8,0,1)).astype(np.uint8),S_,0,0,3),w,h)
+    G['flower']=(rd('rooms_flower_col','c').astype(np.float32)/255,rd('rooms_flower_ink','a').astype(np.float32)/255,rd('rooms_flower_msk','a').astype(np.float32)/255)
+    G['lec']=[cv2.imread(f'lec/{w}.jpg') for w,_,_ in LEC]
     # 창유리: 비가 보이는 곳
     g=Image.new('L',(960,540),0);D=ImageDraw.Draw(g)
     for q in [(153,99,386,298),(404,99,637,298),(153,316,386,637),(404,316,637,637)]:D.rectangle([v/2 for v in q],fill=255)
@@ -82,7 +89,7 @@ def arrive(col,field,p,soft=.035):   # 젖은 가장자리: 번지는 앞쪽이 
     k=np.clip((p-field)/soft,0,1);k=k*k*(3-2*k);rim=np.exp(-((p-field-soft*1.1)/(soft*.8))**2)*.18
     return np.clip(1-(1-col)*(k*(1+rim*1.0))[:,:,None],0,1)
 def pale(c):                       # 색이 오기 전: 옅은 밑색
-    g=c.mean(2,keepdims=True);return 1-(1-(c*.6+g*.4))*.5
+    g=c.mean(2,keepdims=True);return 1-(1-(c*.75+g*.25))*.66
 def tint(c,f,p):return np.minimum(pale(c),arrive(c,f,p)) if 0<p<1.15 else c if p>0 else pale(c)
 def lay(paper,col,ink,ib=1.0):
     i=np.clip(ink*ib,0,1)[:,:,None]*.80;return paper*col*(1-i)+INK*i

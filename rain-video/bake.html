@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><style>@font-face{font-family:'Noto Sans KR';font-weight:900;src:url(/noto900.woff2)}body{margin:0;font-family:'Noto Sans KR'}svg{position:absolute;left:0;top:0}</style><script src="raw.js"></script><script type="module">
-import { draw, layers, mk, reseed } from './sketch.mjs'; import { penStroke, rasterPen, wash, rng, fbm, dab, TAU, clamp, hex } from './engine.mjs';
+import { draw, layers, mk, reseed } from './sketch.mjs'; import { makeKit } from './kit.mjs'; import { penStroke, rasterPen, wash, rng, fbm, dab, TAU, clamp, hex } from './engine.mjs';
 const q = new URLSearchParams(location.search), what = q.get('w'), S = +(q.get('s') || 2.8);
 await document.fonts.load('900 17px "Noto Sans KR"', '모두 대학교'); 
 const add = (h, vb, w, hh) => { const d = document.createElement('div'); d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${hh}">${h}</svg>`; document.body.append(d); return d.firstChild; };
@@ -30,6 +30,14 @@ if (what === 'village') {
   const all = await (await fetch('hallposes.json')).json(), G = (c, a = 1) => [hex(c), a]; L = {};
   all.forEach((svg, n) => { reseed(1); const d = document.createElement('div'); d.innerHTML = svg; document.body.append(d); const s = d.querySelector('svg'); s.style.width = '1000px'; s.style.height = '600px'; const l = layers(1000 * S, 600 * S);
     draw(l, s, s.getScreenCTM(), { S, x0: 0, y0: 0, lw: 1.15 * S, k: S * .8, skip: e => e.id === 'hallTeacherName', t0: () => 0, grad: { hwall: G('#f3e6cd'), hfloor: G('#d2b28a'), hstage: G('#bd875a'), hcurt: G('#b2433a'), hspot: G('#fff6d8', .2) } }); d.remove(); L[n + '_col'] = l.col; L[n + '_ink'] = l.ink; });
+} else if (what === 'rooms') { // 앱의 방 그림: 라디오 사랑방, 고향 지도, 기억력 시장, 마을 꽃밭
+  const all = await (await fetch('roomsvg.json')).json(); L = {};
+  for (const [n, x0, y0, w, h, s] of [['radio', 0, 20, 1000, 580, 1.7], ['town', 0, 0, 1000, 790, 1.4], ['market', 0, 0, 360, 142, 4.6], ['garden', 0, 0, 360, 150, 4.6]]) { reseed(1); const d = document.createElement('div'); d.innerHTML = all[n]; document.body.append(d); const v = d.querySelector('svg'), vb = v.getAttribute('viewBox').split(' '); v.style.width = vb[2] + 'px'; v.style.height = vb[3] + 'px'; const l = layers(w * s, h * s);
+    draw(l, v, v.getScreenCTM(), { S: s, x0, y0, lw: 2.3, k: 1.5, t0: () => 0, autoGrad: true, skip: e => { if (w !== 360) return e.tagName === 'ellipse' && +e.getAttribute('rx') > 300; const q = e.getBoundingClientRect(), t = q.top - v.getBoundingClientRect().top; return t > 100.5 && q.height < 60 && q.width < 200; } }); d.remove(); L[n + '_col'] = l.col; L[n + '_ink'] = l.ink; }
+  { const k = makeKit(4), l = layers(4 * 60, 4 * 90); l.msk = mk(4 * 60, 4 * 90); const K = k(l, 3); // 내 꽃밭의 꽃 한 송이
+    K.blob([[28, 88], [28.5, 44], [31.5, 44], [32, 88]], '#5f9a4e', .5, .9); K.blob([[31, 74], [44, 60], [50, 62], [40, 76]], '#77b05f', .5, .9); K.blob([[29, 70], [16, 57], [10, 60], [20, 73]], '#77b05f', .5, .9);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, c = Math.cos(a), s = Math.sin(a), x = 30 + c * 12, y = 28 + s * 12; K.blob([0, 1, 2, 3, 4, 5, 6, 7].map(j => { const q = j / 8 * 6.283; return [x + Math.cos(q) * 10 * c - Math.sin(q) * 7.5 * s, y + Math.cos(q) * 10 * s + Math.sin(q) * 7.5 * c]; }), '#ee7f9c', .55, .9); } K.blob([0, 1, 2, 3, 4, 5, 6, 7].map(j => [30 + Math.cos(j / 8 * 6.283) * 6.5, 28 + Math.sin(j / 8 * 6.283) * 6.5]), '#f3c24d', .55, .95);
+    L.flower_col = l.col; L.flower_ink = l.ink; L.flower_msk = l.msk; }
 } else if (what === 'npc') {
   const all = await (await fetch('npc.json')).json(), CW = 40 * S, CH = 66 * S; L = layers(all.length * CW, 6 * CH);
   all.forEach((g, i) => { for (let r = 0; r < 6; r++) { reseed(1 + r * 977 + i * 31); const s = add(g[r % 2], '-20 -60 40 66', 40, 66), m = s.getScreenCTM(); draw(L, s, m, { S, x0: -20 - i * 40, y0: -60 - r * 66, lw: 1.1 * S * .8, k: S * .28, t0: () => 0 }); s.parentNode.remove(); } });

@@ -21,6 +21,8 @@ function strokesOf(P, closed) {          // 꺾이는 모서리에서 펜을 뗀
   for (let i = 1; i < Q.length; i++) { out[out.length - 1].push(Q[i]); if (i < Q.length - 1) { const a = Math.atan2(Q[i][1] - Q[i - 1][1], Q[i][0] - Q[i - 1][0]), b = Math.atan2(Q[i + 1][1] - Q[i][1], Q[i + 1][0] - Q[i][0]); let d = Math.abs(a - b); if (d > Math.PI) d = TAU - d; if (d > .6) out.push([Q[i]]); } }
   return out;
 }
+// 그라데이션은 멈춤 색들의 평균으로
+const gradOf = (root, id) => { const g = root.ownerDocument.getElementById(id); if (!g) return null; const v = [...g.querySelectorAll('stop')].map(x => { const c = parse(getComputedStyle(x).stopColor); return c && [c[0], c[1] * +getComputedStyle(x).stopOpacity]; }).filter(Boolean); if (!v.length) return null; return [[0, 1, 2].map(i => v.reduce((a, c) => a + c[0][i], 0) / v.length), v.reduce((a, c) => a + c[1], 0) / v.length]; };
 let SEED = 1; export const reseed = v => SEED = v;
 export function draw(L, root, base, o) {
   const { col, ink, tim } = L, S = o.S, lw = o.lw, inv = base.inverse(); let n = 0;
@@ -32,10 +34,10 @@ export function draw(L, root, base, o) {
     const M0 = inv.multiply(e.getScreenCTM()), M = { a: M0.a * S, b: M0.b * S, c: M0.c * S, d: M0.d * S, e: (M0.e - o.x0) * S, f: (M0.f - o.y0) * S };
     if (e.tagName === 'text') {
       if (o.noText) continue; const f = parse(cs.fill); if (!f) continue;
-      const x = +(e.getAttribute('x') || 0), y = +(e.getAttribute('y') || 0); { const c = ink, FN = `${cs.fontWeight} ${cs.fontSize} "Noto Sans KR"`; c.save(); c.setTransform(M.a, M.b, M.c, M.d, M.e, M.f); c.font = FN; c.textAlign = { middle: 'center', end: 'right' }[cs.textAnchor] || 'left'; c.fillStyle = '#000'; if ((f[0][0] + f[0][1] + f[0][2]) > 600) { c.restore(); col.save(); col.setTransform(M.a, M.b, M.c, M.d, M.e, M.f); col.font = FN; col.textAlign = { middle: 'center' }[cs.textAnchor] || 'left'; col.fillStyle = '#fff'; col.fillText(e.textContent.trim(), x, y); col.restore(); } else { c.fillText(e.textContent.trim(), x, y); c.restore(); } }
+      const x = +(e.getAttribute('x') || 0), y = +(e.getAttribute('y') || 0); if (/\p{Extended_Pictographic}/u.test(e.textContent)) { col.save(); col.setTransform(M.a, M.b, M.c, M.d, M.e, M.f); col.font = `${cs.fontSize} "Noto Color Emoji"`; col.textAlign = { middle: 'center', end: 'right' }[cs.textAnchor] || 'left'; col.globalAlpha = .9; col.fillStyle = '#000'; col.fillText(e.textContent.trim(), x, y); col.restore(); const w = parseFloat(cs.fontSize) * M.a * .62, cx = M.a * x + M.e, cy = M.d * y + M.f - w * .55; ink.save(); ink.globalCompositeOperation = 'destination-out'; ink.beginPath(); ink.arc(cx, cy, w, 0, TAU); ink.fill(); ink.restore(); continue; } { const c = ink, FN = `${cs.fontWeight} ${cs.fontSize} "Noto Sans KR"`; c.save(); c.setTransform(M.a, M.b, M.c, M.d, M.e, M.f); c.font = FN; c.textAlign = { middle: 'center', end: 'right' }[cs.textAnchor] || 'left'; c.fillStyle = '#000'; if ((f[0][0] + f[0][1] + f[0][2]) > 600) { c.restore(); col.save(); col.setTransform(M.a, M.b, M.c, M.d, M.e, M.f); col.font = FN; col.textAlign = { middle: 'center' }[cs.textAnchor] || 'left'; col.fillStyle = '#fff'; col.fillText(e.textContent.trim(), x, y); col.restore(); } else { c.fillText(e.textContent.trim(), x, y); c.restore(); } }
       tim.fillStyle = '#808080'; continue;
     }
-    const f = cs.fill.startsWith('url') ? (o.grad?.[/#(\w+)/.exec(cs.fill)[1]] ?? [[250, 236, 190], .35]) : parse(cs.fill), s = parse(cs.stroke), sw = parseFloat(cs.strokeWidth) * Math.hypot(M.a, M.b);
+    const f = cs.fill.startsWith('url') ? (o.grad?.[/#([\w-]+)/.exec(cs.fill)[1]] ?? (o.autoGrad && gradOf(root, /#([\w-]+)/.exec(cs.fill)[1])) ?? [[250, 236, 190], .35]) : parse(cs.fill), s = parse(cs.stroke), sw = parseFloat(cs.strokeWidth) * Math.hypot(M.a, M.b);
     const fo = f ? f[1] * +cs.fillOpacity * op : 0;
     for (const [P, closed] of shapePts(e, M)) {
       const seed = SEED = SEED * 7 % 99991 + 3, D = diag(P); if (D.r < 1.2) continue; n++;
