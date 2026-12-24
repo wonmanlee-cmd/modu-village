@@ -54,7 +54,7 @@ def load():
         e=np.minimum(np.minimum(xx,W_-1-xx),np.minimum(yy,H_-1-yy)).astype(np.float32)/u;m=np.clip((e-(0 if n=='town' else 8)-(12 if n=='town' else 34)*fbm(H_,W_,5,5,14))/3,0,1)[:,:,None]
         G['room'][n]=(Layer((255-(255-c)*m).astype(np.uint8),S_,0,0,3,255),Layer((a*np.clip((e-(4 if n=='town' else 22))/8,0,1)).astype(np.uint8),S_,0,0,3),w,h)
     G['flower']=(rd('rooms_flower_col','c').astype(np.float32)/255,rd('rooms_flower_ink','a').astype(np.float32)/255,rd('rooms_flower_msk','a').astype(np.float32)/255)
-    G['lec']=[cv2.imread(f'lec/{w}.jpg') for w,_,_ in LEC]
+    G['lec']=[cv2.imread(f'lec/{w}-0.jpg') for w,_,_ in LEC]
     # 창유리: 비가 보이는 곳
     g=Image.new('L',(960,540),0);D=ImageDraw.Draw(g)
     for q in [(153,99,386,298),(404,99,637,298),(153,316,386,637),(404,316,637,637)]:D.rectangle([v/2 for v in q],fill=255)

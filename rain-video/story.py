@@ -93,25 +93,22 @@ def scene(G,cam,t,fr,scr,p,tap):
     return im
 CAPS=[(22.6,25.0,'앉아서 따라 하는 아침 체조'),(25.3,33.3,'집에서 듣는 대학 강의'),(33.75,36.75,'말로 남기는 내 이야기'),(37.05,39.65,'함께 듣는 추억의 라디오'),(39.97,42.57,'지도에서 만나는 고향 이야기'),(42.88,45.48,'놀면서 하는 기억력 놀이'),(45.8,48.5,'날마다 돌보는 내 꽃밭')]
 CN=[Note(s,960,905,132,a+.15,17,center=True,t1=b) for a,b,s in CAPS]
-LEC=[('401','한국사','역사는 어떻게 아는가'),('301','별과 하늘','밤하늘을 올려다보면'),('701','클래식 음악','바흐의 아리아'),('601','미술사','미술의 시작'),('201','경제학','경제학이란 무엇인가')]
+LEC=[(w,0,0) for w in('401','301','701','201','501')]   # 앱의 실제 강의 1주차 첫 슬라이드: 한국사, 별과 하늘, 클래식 음악, 경제학, 문화인류학·민속학
 LT,LD=27.0,1.3
-def bold(size,s):return text(s,size,'notokr900.ttf').astype(np.float32)/255
-def slide(G,i):                    # 강의 화면 한 장 (1120x630)
+def slide(G,i):                    # 강의 화면 한 장: 앱의 슬라이드 그대로
     k=('sl',i)
-    if k in G:return G[k]
-    e=np.full((630,1120,3),1,np.float32)*np.array([.93,.97,.985],np.float32);im=G['lec'][i].astype(np.float32)/255;q=min(600/im.shape[1],540/im.shape[0]);j=cv2.resize(im,None,fx=q,fy=q,interpolation=cv2.INTER_AREA);h,w=j.shape[:2];x=40+(600-w)//2;y=(630-h)//2;e[y:y+h,x:x+w]=j*.96+.02
-    def put(a,x,y,c):a=a[:min(a.shape[0],630-y),:1120-x,None];e[y:y+a.shape[0],x:x+a.shape[1]]=e[y:y+a.shape[0],x:x+a.shape[1]]*(1-a)+np.array(c,np.float32)*a
-    put(bold(76,LEC[i][1]),660,170,BLUE);put(bold(60,'첫걸음'),662,268,BLUE);put(bold(36,LEC[i][2]),666,390,INK);G[k]=e;return e
+    if k not in G:G[k]=cv2.resize(G['lec'][i],(1200,675),interpolation=cv2.INTER_AREA).astype(np.float32)/255
+    return G[k]
 def lecture(G,t):
     im=G['paper'].copy();x,y,w,h=560,60,1200,675
     u=min(len(LEC)-1e-4,max(0,(t-LT)/LD));i=int(u);v=io(((u-i)*LD-.0)/.38) if i>0 else 1
-    a=slide(G,i);sc=a if v>=1 else np.hstack([slide(G,i-1),a])[:,int(1120*v):int(1120*v)+1120]
+    a=slide(G,i);sc=a if v>=1 else np.hstack([slide(G,i-1),a])[:,int(1200*v):int(1200*v)+1200]
     d=np.zeros((H,W),np.uint8);rr=lambda m,p,q,r_,c:(cv2.rectangle(m,(p[0]+r_,p[1]),(q[0]-r_,q[1]),c,-1),cv2.rectangle(m,(p[0],p[1]+r_),(q[0],q[1]-r_),c,-1),[cv2.circle(m,z,r_,c,-1,cv2.LINE_AA) for z in((p[0]+r_,p[1]+r_),(q[0]-r_,p[1]+r_),(p[0]+r_,q[1]-r_),(q[0]-r_,q[1]-r_))])
     cv2.ellipse(d,(1160,812),(520,18),0,0,360,70,-1,cv2.LINE_AA);s_=cv2.GaussianBlur(d,(0,0),8).astype(np.float32)[:,:,None]/255;im=im*(1-s_)+INK*s_
     for g,c in((30,INK),(26,np.array([.50,.43,.37],np.float32))):
         for p,q,r_ in(((x-g,y-g),(x+w+g,y+h+g),34),((x+420-(g-26),y+h+26),(x+w-420+(g-26),y+h+70+(g-26)),6)):
             d[:]=0;rr(d,p,q,r_,255);m=d.astype(np.float32)[:,:,None]/255;im=im*(1-m)+G['paper']*c*m
-    im[y:y+h,x:x+w]=cv2.resize(sc,(w,h),interpolation=cv2.INTER_LINEAR)*(G['paper'][y:y+h,x:x+w]/PAPER*.5+.5)
+    im[y:y+h,x:x+w]=sc
     c,k,m=[L.warp((1565,558,.86)) for L in G['body0']];m=m[:,:,None];k=k[:,:,None]*.8;im=((im*(1-m)+G['paper']*m)*c)*(1-k)+INK*k
     y=np.arange(H,dtype=np.float32)[:,None];m=ss_a((y-900+(G['fr']-.5)*110)/16)[:,:,None];return im*(1-m)+G['paper']*m
 def place(G,n,t,t0,fr):            # 앱의 방 한 곳
