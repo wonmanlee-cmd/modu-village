@@ -3119,6 +3119,26 @@ document.addEventListener('DOMContentLoaded', () => {
 #vDQ:has(.mbt[data-st=again]) .vdq-q,#vDQ:has(.mbt[data-st=again]) #vDQSay{display:none}
 #vDQ:has(.mbt:not([data-st=idle])) #vDQWriteBtn{display:none}
 </style>
+<style>
+/* 칠판 특강 */
+@font-face{font-family:BoardPen;src:url(b/heart/pen.woff2) format('woff2');font-display:swap}
+.r2 .bdc{display:block;width:100%;padding:0;text-align:left;font:inherit;border:9px solid #8C5830;border-radius:16px;background:#2F5D4A;color:#fff;overflow:hidden;cursor:pointer;box-shadow:0 3px 12px rgba(60,45,20,.16)}
+.bdc:focus-visible{outline:4px solid #E0A33A;outline-offset:2px}
+.bdc img{display:block;width:100%;aspect-ratio:1200/606;object-fit:cover;background:#fff}
+.bdc .bdt{display:block;padding:16px 18px 18px}
+.bdc b{display:block;font:400 calc(38px*var(--s))/1.15 BoardPen,'Noto Sans KR',sans-serif;word-break:keep-all}
+.bdc .bds{display:block;margin-top:6px;font-size:calc(17px*var(--s));line-height:1.5;color:#E4EFE9;word-break:keep-all}
+.bdc .bdr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
+.bdc i{display:inline-block;padding:11px 22px;border-radius:14px;background:#F5D76E;color:#2A2410;font-style:normal;font-weight:800;font-size:calc(18px*var(--s))}
+.bdc em{display:none;font-style:normal;font-weight:800;font-size:calc(17px*var(--s));color:#F5D76E}.bdc.seen em{display:inline}
+.bdc.sm small{display:block;margin-bottom:4px;font-size:calc(16px*var(--s));font-weight:700;color:#F5D76E}
+.bdc.sm b{font-size:calc(32px*var(--s))}
+.bdc b,.bdc .bds{text-wrap:balance}
+@media (max-width:699px){.r2 .bdc{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:stretch;border-width:7px;border-radius:14px}.bdc picture{display:flex;background:#fff}.bdc img{height:100%;min-height:0;aspect-ratio:auto;object-fit:contain;position:absolute;inset:0;padding:5px}.bdc picture{position:relative}.bdc .bdt{padding:10px 12px 12px}.bdc b,.bdc.sm b{font-size:calc(26px*var(--s))}.bdc .bds{margin-top:3px;font-size:calc(15px*var(--s));line-height:1.4}.bdc .bdr{margin-top:8px;gap:6px 10px}.bdc i{padding:8px 16px;font-size:calc(16px*var(--s));border-radius:12px}.bdc em{font-size:calc(15px*var(--s))}.bdc.sm small{margin-bottom:1px;font-size:calc(14px*var(--s))}}
+@media (min-width:700px){.bdc picture{display:block;height:100%}.r2 .bdc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center}.bdc img{height:100%;aspect-ratio:auto;min-height:180px;object-fit:contain}.bdc.sm{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.bdc.sm img{min-height:150px}}
+#boardF{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#FAF7F2}
+html.boardon,html.boardon body{overflow:hidden}
+</style>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -3607,7 +3627,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   /* ── 방송실 ── */
   // 음성: 파일 안에 담아 둔 mp3 (id: radio-all, radio-1, radio-2)
-  const audio = new Audio(); audio.volume = .8;
+  const audio = new Audio(); audio.volume = .8; document.addEventListener('mb:board', () => audio.pause());
   let nowKey = null;
   const srcOf = k => { const el = document.getElementById('radio-' + k); return el && el.textContent.trim() ? el.textContent.trim() : null; };
   const PLAY = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg>';
@@ -6713,7 +6733,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261226014652' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261226022320' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6822,7 +6842,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261226014652';
+  const VER = '20261226022320';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -8255,12 +8275,28 @@ document.addEventListener('DOMContentLoaded', () => {
     V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-libclose="1">← 노트 목록</button><b>${esc(c[2])} · ${w}주차</b></div><div class="libv-sc"><div class="libv-pg">${noteHTML(c, c[3], w, D)}</div></div>`;
     V.classList.add('on'); document.documentElement.classList.add('libopen'); V.querySelector('.libv-sc').scrollTop = 0;
   };
+  // ── 칠판 특강: [폴더, 제목, 설명, 함께 보면 좋은 강의 번호, 방] — 새 편은 여기에 한 줄 더하고 b/폴더/에 파일을 둬요
+  const BOARD = [['heart', '피는 왜 두 갈래로 돌까', '2분 40초 · 생물학 첫걸음 6주차와 함께 보면 좋아요', 6, 'uvsci']];
+  const boardCard = ([id, t, d], sm) => { const v = !!uvLS('board-' + id); return `<button type="button" class="bdc${sm ? ' sm' : ''}${v ? ' seen' : ''}" data-uv="board-${id}"><picture><source media="(max-width:699px)" srcset="b/${id}/cover-s.jpg"><img src="b/${id}/cover.jpg" alt="" loading="lazy"></picture><span class="bdt">${sm ? '<small>칠판 특강</small>' : ''}<b>${t}</b><span class="bds">${d}</span><span class="bdr"><i>${v ? '다시 보기' : '보러 가기'}</i><em>봤어요</em></span></span></button>`; };
+  let boardBack = null, boardT = 0;
+  const boardShut = () => { clearTimeout(boardT); const f = document.getElementById('boardF'); if (f) f.remove(); document.documentElement.classList.remove('boardon'); if (boardBack) { try { boardBack.focus({ preventScroll: true }); } catch (_) {} boardBack = null; } };
+  const boardOpen = (id, from) => { if (document.getElementById('boardF')) return; boardBack = from || null;
+    try { speechSynthesis.cancel(); } catch (_) {} try { if (voA) voA.pause(); } catch (_) {} document.dispatchEvent(new Event('mb:board')); // 다른 소리는 모두 멈춰요
+    const f = document.createElement('iframe'); f.id = 'boardF'; f.title = '칠판 특강'; f.allow = 'autoplay *; fullscreen *'; f.src = `b/${id}/index.html#embed`; document.body.append(f); document.documentElement.classList.add('boardon');
+    f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (_) {} });
+    boardT = setTimeout(() => { boardShut(); toast('칠판 특강을 열지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'); }, 15000); };
+  addEventListener('message', e => { const f = document.getElementById('boardF'); if (!f || e.source !== f.contentWindow || !e.data || !e.data.board) return; const { board, id, value } = e.data;
+    if (board === 'ready') return clearTimeout(boardT);
+    if (board === 'seen') { try { LS.setItem('board-' + id, '1'); } catch (_) {} document.querySelectorAll(`[data-uv="board-${id}"]`).forEach(b => { b.classList.add('seen'); b.querySelector('i').textContent = '다시 보기'; }); return; }
+    if (board === 'close') return boardShut();
+    if (board === 'lecture') { boardBack = null; boardShut(); if (HK.lecOpen) HK.lecOpen(+value); } });
   const drawUV = id => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
     if (id === 'uvmain') {
       B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${!done() && (phDone(1) || ecDone(1) || stDone(1) || sbDone(1) || hsDone(1) || hbDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${sbDone(1) ? `<span>수료 🌞 별과 하늘 심화: 태양계 구석구석 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${hbDone(1) ? `<span>수료 👑 한국사 심화: 삼국 통일 이야기 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div></div>`
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
+        + `<h2 class="r2h">칠판 특강</h2><p class="r2p">궁금한 것 하나를 그림으로 그려 가며 풀어 드려요.</p>${BOARD.map(x => boardCard(x)).join('')}`
         + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '강의 노트를 볼 수 있어요' : k === 'uvunion' ? '낱말 퍼즐을 풀 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
           return `<h2 class="r2h">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
@@ -8283,6 +8319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <button type="button" class="r2cls" data-uv="bio7"><span class="e">🫁</span><div><small>생물학 첫걸음 · 7주차</small><b>숨은 어떻게 쉴까</b><span>약 14분 · 숨이 지나는 길, 숨을 들이쉬게 하는 가로막, 라부아지에가 밝힌 숨의 비밀을 함께 봐요.</span></div><em>${done7() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
         <button type="button" class="r2cls" data-uv="bio8"><span class="e">🍚</span><div><small>생물학 첫걸음 · 8주차 · 마지막</small><b>밥은 어떻게 힘이 될까</b><span>약 14분 · 밥이 지나는 길, 양분을 빨아들이는 융털, 위 속을 들여다본 보몬트 이야기를 함께 봐요.</span></div><em>${done8() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
         <div class="r2card uvnext"><b>${done8() ? '🎉 생물학 첫걸음 여덟 주를 모두 마치셨어요' : '생물학 첫걸음은 8주차가 마지막이에요'}</b><span>${done8() ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
+        + BOARD.filter(x => x[4] === 'uvsci').map(x => boardCard(x, true)).join('')
         + `<h2 class="r2h" id="sciAstro">✨ 별과 하늘 첫걸음</h2>` + bdgBox('astro') + ASTRO.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="astro${w}"><span class="e">${e}</span><div><small>별과 하늘 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${stDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
         + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(stDone) ? '🎉 별과 하늘 첫걸음 여덟 주를 모두 마치셨어요' : '별과 하늘 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(stDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
         + `<h2 class="r2h" id="sciAstb">🌞 별과 하늘 심화: 태양계 구석구석</h2>` + bdgBox('astb') + ASTB.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="astb${w}"><span class="e">${e}</span><div><small>별과 하늘 심화: 태양계 구석구석 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${sbDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
@@ -8340,6 +8377,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = e.target.closest('[data-uv]'); if (!b) return;
     { const m = /^jump-(\w+)$/.exec(b.dataset.uv || ''); if (m) { const t = document.getElementById(m[1]); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
     if (b.dataset.uv === 'xw-today' || b.dataset.uv === 'xw-other') { if (window.__xwOpen) window.__xwOpen(b.dataset.uv === 'xw-other' ? 'other' : 'today'); return; }
+    { const m = /^board-(\w+)$/.exec(b.dataset.uv || ''); if (m) return boardOpen(m[1], b); }
     if (b.dataset.uv === 'getid') { const d = new Date(); uvId = { no: '2026-' + String(1000 + Math.floor(Math.random() * 9000)), d: `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}` }; try { LS.setItem('uv-id', JSON.stringify(uvId)); } catch (_) {} drawUV('uvmain'); sayVO('uvid', '모두 대학교 입학을 축하드려요. 학생증을 만들어 드렸어요.'); }
     if (b.dataset.uv === 'bio' && HK.lecOpen) HK.lecOpen(1);
     if (b.dataset.uv === 'bio2' && HK.lecOpen) HK.lecOpen(2);
