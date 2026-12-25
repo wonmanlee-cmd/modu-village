@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")"; PY=${PY:-python3}; mkdir -p baked st
 [ -f notokr900.ttf ] || $PY -c "from fontTools.ttLib import TTFont as T;f=T('noto900.woff2');f.flavor=None;f.save('notokr900.ttf')"
 bake(){ python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 & local s=$!; trap "kill $s" EXIT; sleep 1
-  for a in "village 2.8" "hall 1.9" "room 3" "people 1.4" "rooms 1" "npc 5"; do node bake.js $a; done; kill $s; trap - EXIT; }
+  for a in "village 2.8" "hall 1.9" "room 3" "people 1.4" "meet 1.4" "rooms 1" "npc 5"; do node bake.js $a; done; kill $s; trap - EXIT; }
 film(){ rm -f $(printf 'part%d.mp4 ' $(seq 0 31))      # 지난 조각은 장 수가 같아도 섞이면 안 된다
   $PY mix.py
   local N; N=$($PY -c "import re;s=open('film.py').read();print(round(24*eval(re.search(r'FPS,DUR=1920,1080,24,(\S+)',s)[1])))")

@@ -59,7 +59,7 @@ export const makeFig = (k, W) => {
     if (!o.noLegs) { for (const d of [-1, 1]) F.shape(el(T, s, d * 15.6, 46.5, 11.8, 6.2), o.shoe || SHOE, W * .9); F.lap(T, s, o); } F.sitTorso(T, s, o);
     const L = o.L || [-13, -2], R_ = o.R; F.arm(T, s, [-25, -51], o.Le || [-41, -22], L, o.arm || o.coat); if (R_ !== null) F.arm(T, s, [25, -51], o.Re || [41, -22], R_ || [13, -2], o.arm || o.coat); F.head(T, s, o); return T; };
   // 선 앞모습
-  F.stand = (cx, cy, s, o) => { const T = at(cx, cy, s); for (const d of [-1, 1]) F.limb(T, s, [d * 12, 2], [d * 12, 24], [d * 12, 46], 9, TR(o)); for (const d of [-1, 1]) F.shape(el(T, s, d * 14, 55, 12, 6.5), o.shoe || SHOE, W * .9);
+  F.stand = (cx, cy, s, o) => { const T = at(cx, cy, s); const up = d => o.step === d ? 8 : 0; for (const d of [-1, 1]) F.limb(T, s, [d * 12, 2], [d * 12, 24], [d * 12, 46 - up(d)], 9, TR(o)); for (const d of [-1, 1]) F.shape(el(T, s, d * 14, 55 - up(d), 12, 6.5), o.shoe || SHOE, W * .9);
     F.torso((x, y) => T(x, y > 0 ? y + 7 : y), s, o); F.arm(T, s, [-25, -51], o.Le || [-38, -24], o.L || [-33, 0], o.arm || o.coat); F.arm(T, s, [25, -51], o.Re || [38, -24], o.R || [33, 0], o.arm || o.coat); F.head(T, s, o); return T; };
   // 선 뒷모습. skirt: 치마, baby: 포대기에 업은 아기, apron: 앞치마 끈
   F.standBack = (cx, cy, s, o) => { const T = at(cx, cy, s); for (const d of [-1, 1]) F.limb(T, s, [d * 11, 2], [d * 11, 24], [d * 11, 46], o.skirt ? 6.5 : 9, o.skirt ? SKIN : TR(o)); for (const d of [-1, 1]) F.shape(el(T, s, d * 12, 55, 11, 6.5), o.shoe || SHOE, W * .9);

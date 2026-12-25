@@ -108,6 +108,36 @@ def place(G,n,t,t0,fr):            # 앱의 방 한 곳
             C,K_,m_=w_(c,(1,1,1)),w_(k,0)[:,:,None]*.8,w_(m,0)[:,:,None];im=((im*(1-m_)+G['paper']*m_)*C)*(1-K_)+INK*K_
         npc(G,im,V,0,X(229),Y(132),fr,False,1.05);npc(G,im,V,5,X(121),Y(136),fr,False,1.0);npc(G,im,V,1,X(340),Y(135),fr,False,1.0)
     return im
+# ---- 광장에서 만난 이웃 ----  앱에서 실제로 되는 것만: 들어와 계신 분은 초록 이름표, 나는 빨간 이름표, 정해진 인사말을 말풍선으로 나눈다
+MEET=48.33;ML=3*B                  # 옛 시계 48.33 에 세 마디를 끼운다
+MN=Note('다른 어르신들과 나누는 인사',960,872,CAP,.35,17,center=True,t1=5.1)
+#      이름표, 자리(시각,x), 인사말, 말하는 시각
+MP=[('a','나 · 들꽃',[(.1,360),(1.25,600),(3.75,600),(5.7,820)],'안녕하세요',1.35),('b','은행나무',[(3.8,960),(5.7,1160)],'반가워요',2.05),('c','해바라기',[(.7,1580),(1.9,1320),(3.7,1320),(5.7,1520)],'같이 가요',2.85)]
+def chip(im,x,y,s,size,bg,fg,dot=None,tail=0,z=1.0,line=None):   # 이름표와 말풍선 (앱과 같은 모양)
+    q=2;f=ImageFont.truetype(BOLD,size*q);tw=f.getlength(s)/q;px=size*.8;w=tw+px*2+(size*.75 if dot else 0);h=size*1.75;P=8
+    im_=Image.new('RGBA',(int((w+P*2)*q),int((h+tail+P*2)*q)),bg+(0,));d=ImageDraw.Draw(im_);b=[P*q,P*q,(P+w)*q,(P+h)*q];r=h*q*(.5 if not tail else .36);c=(P+w/2)*q
+    if line:d.rounded_rectangle([b[0]-4,b[1]-4,b[2]+4,b[3]+4],r+4,fill=line+(255,));d.polygon([(c-tail*q-6,b[3]),(c+tail*q+6,b[3]),(c,b[3]+tail*q+6)],fill=line+(255,))
+    d.rounded_rectangle(b,r,fill=bg+(255,))
+    if tail:d.polygon([(c-tail*q,b[3]-2),(c+tail*q,b[3]-2),(c,b[3]+tail*q-2)],fill=bg+(255,))
+    x0=(P+px)*q
+    if dot:e=size*.24*q;cy=(P+h/2)*q;d.ellipse([x0-e*.6,cy-e,x0+e*1.4,cy+e],fill=dot+(255,));x0+=size*.75*q
+    d.text((x0,(P+h/2)*q),s,font=f,fill=fg+(255,),anchor='lm')
+    a=np.array(im_).astype(np.float32)/255;k=z/q;W_,H_=a.shape[1]*k,a.shape[0]*k;M=np.array([[k,0,x-W_/2],[0,k,y+(h+tail)/2-H_+P*z]],np.float64)
+    a[:,:,:3]*=a[:,:,3:];a=cv2.warpAffine(cv2.GaussianBlur(a,(0,0),.6),M,(W,H),flags=cv2.INTER_LINEAR);im*=1-a[:,:,3:];im+=a[:,:,2::-1]*np.minimum(1,PAPER*1.06)
+def meet(G,m,fr):
+    c,k=G['meet'];cam=(960,540,1+.015*seg(m,0,5));im=lay(G['paper'],c.warp(cam),k.warp(cam),1.0);up=[]
+    for n,tag,K,hi,th in MP:
+        x=K[-1][1];mv=False
+        if m<=K[0][0]:x=K[0][1]
+        for (a,p),(b,q) in zip(K,K[1:]):
+            if a<m<=b:x=p+(q-p)*seg(m,a,b);mv=p!=q
+        st=int(m*5.4);pose=2+st%2 if mv else 1 if th-.05<m<th+1.5 else 0;hop=5*abs(np.sin(m*5.4*np.pi)) if mv else 0;y=628
+        sh=np.zeros((H,W),np.uint8);cv2.ellipse(sh,(int(x),794),(92,13),0,0,360,95,-1,cv2.LINE_AA);sh=cv2.GaussianBlur(sh,(0,0),4).astype(np.float32)[:,:,None]/255;im=im*(1-sh)+INK*1.6*sh
+        L=G['m'+n+str(pose)];q=(960-x,540-(y-hop),1.0);C,K_,M=[z.warp(q) for z in L];K_,M=K_[:,:,None]*.8,M[:,:,None];im=((im*(1-M)+G['paper']*M)*C)*(1-K_)+INK*K_;up.append((x,y-hop,n,tag,hi,th))
+    for x,y,n,tag,hi,th in up:
+        t_=y-{'a':395,'b':382,'c':412}[n];chip(im,x,t_,tag,32,(196,80,42) if n=='a' else (30,123,79),(255,255,255),None if n=='a' else (184,240,201))
+        if m>th:u=min(1,seg(m,th,th+.22));z=u*(1+.18*np.sin(u*np.pi));chip(im,x,t_-80+(1-u)*24,hi,44,(255,255,255),(58,46,36),tail=14,z=max(.05,z),line=(217,198,165))
+    return im
 OPEN=Note('그래서, 마을을 열었습니다.',960,872,CAP,9.6,17,t1=12.15,center=True)
 BLUE=np.array([0x99,0x54,0x0D],np.float32)/255
 END=[Note('모두의 복지관',960,1080+706,116,0,99,col=BLUE,font=BOLD,center=True),Note('오늘, 마을에 놀러 오세요',960,1080+872,96,27.15,19,center=True)]
@@ -134,7 +164,7 @@ def wet(G,A,Bb,t,a,b,c):   # 장면 전환: 새 그림이 물감처럼 번져 �
 CUT=[0,3.33,5.83,8.33,10.83]
 E0=80/3                            # 끝 장면: 30초판의 시계(t-E0)
 def frame(G,fr):
-    rt=fr/FPS;tl=rt-B;t=rt if rt<40/3 else 40/3 if rt<15 else tl if tl<32.5 else max(32.5,tl-2*B);o=t-10                # o: 30초판의 시계. 다섯 사람 장면만큼 한 마디 늘어난다
+    rt=fr/FPS;tl=rt-B;tt=rt if rt<40/3 else 40/3 if rt<15 else tl if tl<32.5 else max(32.5,tl-2*B);t=tt if tt<MEET else max(MEET,tt-ML);o=t-10                # o: 30초판의 시계. 다섯 사람 장면만큼 한 마디 늘어난다
     A=lambda:solo(G,'p5',rt,40/3,None)
     def home():
         c=mix(RC,o);return room(G,c,max(o,2),fr,V1() if o>TOUCH else None,0,io(seg(o,TOUCH-.5,TOUCH)))
@@ -157,13 +187,17 @@ def frame(G,fr):
         def A1():
             im=A();[n.on(im,rt) for n in N1];return im
         return wet(G,A1,home,rt,16.6,17.2,(1282,653))
+    if MEET<=tt<MEET+ML:
+        m=tt-MEET;im=wet(G,lambda:place(G,'garden',tt,45.42,fr),lambda:meet(G,m,fr),m,0,.65,(960,480))
+        CN[-1].on(im,tt);MN.on(im,m);return im
     lib=lambda:V2(t-14)
     S_=[(0,V1),(22.15,lambda:hall(G,o)),(24.95,lambda:V2(o)),(26.75,lambda:lecture(G,tl)),(33.33,lib),(36.67,lambda:place(G,'radio',t,36.67,fr)),(39.58,lambda:place(G,'town',t,39.58,fr)),(42.5,lambda:place(G,'market',t,42.5,fr)),(45.42,lambda:place(G,'garden',t,45.42,fr)),(48.33,WV)]
     if t<E0+22.35:
-        i=max(k for k in range(len(S_)) if t>=S_[k][0]);im=S_[i][1]() if i==0 else wet(G,S_[i-1][1],S_[i][1],t,S_[i][0],S_[i][0]+.65,(960,480))
+        i=max(k for k in range(len(S_)) if t>=S_[k][0]);im=S_[i][1]() if i==0 else wet(G,S_[i-1][1] if t<MEET else lambda:meet(G,ML+t-MEET,fr),S_[i][1],t,S_[i][0],S_[i][0]+.65,(960,480))
         if i==0:OPEN.on(im,o)
         im=strip(G,im,t)
-        for n in CN:n.on(im,t)
+        for n in CN:
+            if t<MEET:n.on(im,t)
         return im
     e=t-E0;up=H*io(seg(e,26.6,27.45));C=lambda:solo(G,'p6',t,49.6,seg(t,49.75,51.6)*1.18)
     im=wet(G,WV,C,t,49.6,50.25,(960,640))
