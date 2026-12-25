@@ -24,7 +24,8 @@ if (what === 'village') {
   rim([224, -272], [1984, 608], 1); rim([224, -272], [-1280, 480], 2);
   // 길과 광장
   run(RAW.ground, { skip: e => /BFDCA2|B6D697|9C7A55|B48A62/i.test(e.getAttribute('fill')), noInk: () => true });
-  run(RAW.marks, { skip: e => { const c = e.getBBox(); return off(c); } }); let n = 0; for (const x of RAW.obj) if (!/class="vp"/.test(x)) n += run(x, { obj: 1 });
+  // 대학교 안 타원 잔디 두 곳(BFE0A2, CDE8B2)은 영상에서 뺀다
+  run(RAW.marks, { skip: e => { if (e.tagName === 'ellipse' && /BFE0A2|CDE8B2/i.test(e.getAttribute('fill'))) return true; const c = e.getBBox(); return off(c); } }); let n = 0; for (const x of RAW.obj) if (!/class="vp"/.test(x)) n += run(x, { obj: 1 });
   document.title = 'n' + n;
 } else if (what === 'hall') {
   const all = await (await fetch('hallposes.json')).json(), G = (c, a = 1) => [hex(c), a]; L = {};
