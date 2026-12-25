@@ -109,14 +109,15 @@ def place(G,n,t,t0,fr):            # 앱의 방 한 곳
         npc(G,im,V,0,X(229),Y(132),fr,False,1.05);npc(G,im,V,5,X(121),Y(136),fr,False,1.0);npc(G,im,V,1,X(340),Y(135),fr,False,1.0)
     return im
 # ---- 광장에서 만난 이웃 ----  앱에서 실제로 되는 것만: 들어와 계신 분은 초록 이름표, 나는 빨간 이름표, 정해진 인사말을 말풍선으로 나눈다
-MEET=48.33;ML=3*B                  # 옛 시계 48.33 에 세 마디를 끼운다
+MEET=48.33;ML=6*B                  # 옛 시계 48.33 에 여섯 마디를 끼운다: 광장 인사(meet) 세 마디, 온라인 마을(online) 세 마디
 MN=Note('다른 어르신들과 나누는 인사',960,872,CAP,.35,17,center=True,t1=5.1)
 #      이름표, 자리(시각,x), 인사말, 말하는 시각
 MP=[('a','나 · 들꽃',[(.1,360),(1.25,600),(3.75,600),(5.7,820)],'안녕하세요',1.35),('b','은행나무',[(3.8,960),(5.7,1160)],'반가워요',2.05),('c','해바라기',[(.7,1580),(1.9,1320),(3.7,1320),(5.7,1520)],'같이 가요',2.85)]
 def chip(im,x,y,s,size,bg,fg,dot=None,tail=0,z=1.0,line=None):   # 이름표와 말풍선 (앱과 같은 모양)
     q=2;f=ImageFont.truetype(BOLD,size*q);tw=f.getlength(s)/q;px=size*.8;w=tw+px*2+(size*.75 if dot else 0);h=size*1.75;P=8
     im_=Image.new('RGBA',(int((w+P*2)*q),int((h+tail+P*2)*q)),bg+(0,));d=ImageDraw.Draw(im_);b=[P*q,P*q,(P+w)*q,(P+h)*q];r=h*q*(.5 if not tail else .36);c=(P+w/2)*q
-    if line:d.rounded_rectangle([b[0]-4,b[1]-4,b[2]+4,b[3]+4],r+4,fill=line+(255,));d.polygon([(c-tail*q-6,b[3]),(c+tail*q+6,b[3]),(c,b[3]+tail*q+6)],fill=line+(255,))
+    if line:d.rounded_rectangle([b[0]-4,b[1]-4,b[2]+4,b[3]+4],r+4,fill=line+(255,))
+    if line and tail:d.polygon([(c-tail*q-6,b[3]),(c+tail*q+6,b[3]),(c,b[3]+tail*q+6)],fill=line+(255,))
     d.rounded_rectangle(b,r,fill=bg+(255,))
     if tail:d.polygon([(c-tail*q,b[3]-2),(c+tail*q,b[3]-2),(c,b[3]+tail*q-2)],fill=bg+(255,))
     x0=(P+px)*q
@@ -138,6 +139,34 @@ def meet(G,m,fr):
         t_=y-{'a':395,'b':382,'c':412}[n];chip(im,x,t_,tag,32,(196,80,42) if n=='a' else (30,123,79),(255,255,255),None if n=='a' else (184,240,201))
         if m>th:u=min(1,seg(m,th,th+.22));z=u*(1+.18*np.sin(u*np.pi));chip(im,x,t_-80+(1-u)*24,hi,44,(255,255,255),(58,46,36),tail=14,z=max(.05,z),line=(217,198,165))
     return im
+# ---- 온라인 마을 ----  앱의 마을 지도: 들어와 계신 분들이 함께 걸어 다니고, 건물에는 몇 분이 안에 계신지 뜬다
+ON=Note('메타버스에서 함께하는 복지관 생활',960,872,CAP,.4,17,center=True,t1=4.95)
+OCAM=[(1.2,(-10,492,2.0)),(3.3,(235,476,.95)),(4.85,(238,477,.95)),(6.2,WHOLE)]
+#   캐릭터, 이름표, 자리(시각,x,y), 인사말, 말하는 시각
+OP=[(0,'나 · 들꽃',[(0,80,372),(5.6,290,290)],None,0),(1,'은행나무',[(0,-50,338),(5.6,-205,268)],None,0),(5,'해바라기',[(0,-175,512),(5.6,-300,488)],None,0),(3,'소나무',[(0,-190,418),(9,-190,418)],'좋은 하루 보내세요',.75),(4,'달맞이',[(0,-15,512),(9,-15,512)],'안녕하세요',1.7),
+    (2,'개나리',[(0,500,315),(5.6,630,372)],None,0),(5,'단풍',[(0,930,505),(9,930,505)],'반가워요',3.4),(4,'바람개비',[(0,560,690),(5.6,430,625)],None,0)]
+OB=[('자서전 도서관',-215,62,2,2.7),('모두의 복지관',330,68,5,2.95),('라디오 사랑방',690,212,3,3.2),('음악관',405,392,4,3.45)]
+def online(G,m,fr):
+    cam=mix(OCAM,m);im=village(G,cam,2);ps=[];X=lambda x:W/2+(x-cam[0])*cam[2];Y=lambda y:H/2+(y-cam[1])*cam[2]
+    for who,tag,K,hi,th in OP:
+        for (a,x,y),(b,u,v) in zip(K,K[1:]):
+            if m<=b or b==K[-1][0]:k=min(1,seg(m,a,b));ps.append((x+(u-x)*k,y+(v-y)*k,(x,y)!=(u,v),who,tag,hi,th));break
+    ps.sort(key=lambda q:q[1])
+    for x,y,mv,who,*_ in ps:npc(G,im,cam,who,x,y,fr,mv,1.0)
+    y=np.arange(H,dtype=np.float32)[:,None];k=ss_a((y-805-285*ss(seg(m,4.85,5.35))+(G['fr']-.5)*230)/16)[:,:,None];im=im*(1-k)+G['paper']*k;off=1-ss(seg(m,4.85,5.1))
+    if off<.05:return im
+    for n,x,y,c,t0 in OB:
+        u=min(1,seg(m,t0,t0+.25))
+        if u>0:z=off*u*(1+.15*np.sin(u*np.pi));chip(im,X(x),Y(y),n,26,(255,255,255),(13,84,153),z=max(.05,z),line=(13,84,153));chip(im,X(x),Y(y)-46*z,f'{c}분 안에',22,(30,123,79),(255,255,255),z=max(.05,z))
+    for x,y,mv,who,tag,hi,th in ps:
+        t_=Y(y)-66*cam[2]-16;chip(im,X(x),t_,tag,24,(196,80,42) if tag[0]=='나' and '·' in tag else (30,123,79),(255,255,255),None if '·' in tag else (184,240,201),z=off)
+        if hi and th<m<th+1.9:u=min(1,seg(m,th,th+.22));chip(im,X(x),t_-62,hi,32,(255,255,255),(58,46,36),tail=11,z=max(.05,u*(1+.18*np.sin(u*np.pi))),line=(217,198,165))
+    return im
+def together(G,m,fr):
+    q=3*B
+    if m<q:im=meet(G,m,fr)
+    else:im=wet(G,lambda:meet(G,m,fr),lambda:online(G,m-q,fr),m,q,q+.65,(960,480))
+    MN.on(im,m);ON.on(im,m-q);return im
 OPEN=Note('그래서, 마을을 열었습니다.',960,872,CAP,9.6,17,t1=12.15,center=True)
 BLUE=np.array([0x99,0x54,0x0D],np.float32)/255
 END=[Note('모두의 복지관',960,1080+706,116,0,99,col=BLUE,font=BOLD,center=True),Note('오늘, 마을에 놀러 오세요',960,1080+872,96,27.15,19,center=True)]
@@ -176,7 +205,7 @@ def frame(G,fr):
         for w,x,y,mv in sorted(ps,key=lambda q:q[2]):npc(G,im,cam,w,x,y,fr,mv,1.0)
         if o>18.9:SIGN.on(im,o,cam);leader(im,o,cam)
         return im
-    WV=lambda:village(G,WHOLE,2)
+    WV=lambda:online(G,3*B+t-MEET,fr)      # 온라인 마을의 카메라가 그대로 물러나 마을 전체가 된다
     if rt<40/3:
         i=max(k for k in range(5) if t>=CUT[k]);im=cell(G,i,t,fr) if i==0 else wet(G,lambda:cell(G,i-1,t,fr),lambda:cell(G,i,t,fr),t,CUT[i]-.0,CUT[i]+.6,(960,560));return im
     if rt<16.6:
@@ -188,12 +217,12 @@ def frame(G,fr):
             im=A();[n.on(im,rt) for n in N1];return im
         return wet(G,A1,home,rt,16.6,17.2,(1282,653))
     if MEET<=tt<MEET+ML:
-        m=tt-MEET;im=wet(G,lambda:place(G,'garden',tt,45.42,fr),lambda:meet(G,m,fr),m,0,.65,(960,480))
-        CN[-1].on(im,tt);MN.on(im,m);return im
+        m=tt-MEET;im=wet(G,lambda:place(G,'garden',tt,45.42,fr),lambda:together(G,m,fr),m,0,.65,(960,480))
+        CN[-1].on(im,tt);return im
     lib=lambda:V2(t-14)
     S_=[(0,V1),(22.15,lambda:hall(G,o)),(24.95,lambda:V2(o)),(26.75,lambda:lecture(G,tl)),(33.33,lib),(36.67,lambda:place(G,'radio',t,36.67,fr)),(39.58,lambda:place(G,'town',t,39.58,fr)),(42.5,lambda:place(G,'market',t,42.5,fr)),(45.42,lambda:place(G,'garden',t,45.42,fr)),(48.33,WV)]
     if t<E0+22.35:
-        i=max(k for k in range(len(S_)) if t>=S_[k][0]);im=S_[i][1]() if i==0 else wet(G,S_[i-1][1] if t<MEET else lambda:meet(G,ML+t-MEET,fr),S_[i][1],t,S_[i][0],S_[i][0]+.65,(960,480))
+        i=max(k for k in range(len(S_)) if t>=S_[k][0]);im=S_[i][1]() if i==0 or t>=MEET else wet(G,S_[i-1][1],S_[i][1],t,S_[i][0],S_[i][0]+.65,(960,480))
         if i==0:OPEN.on(im,o)
         im=strip(G,im,t)
         for n in CN:

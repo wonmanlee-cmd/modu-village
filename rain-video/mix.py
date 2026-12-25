@@ -2,10 +2,10 @@ import sys,numpy as np,soundfile as sf
 sys.path.insert(0,'engine')
 import pluck as P,sfx as X
 from scipy.signal import fftconvolve
-SR=X.SR;N=round(200/3*SR);B=5/3;b=B/3;R=np.random.default_rng(3)
+SR=X.SR;N=round(215/3*SR);B=5/3;b=B/3;R=np.random.default_rng(3)
 def bus():return np.zeros((N+SR*4,2),np.float32)
 mus,fx,amb=bus(),bus(),bus()
-RAW=0;TS=lambda t:np.asarray(t)+5/3*(np.asarray(t)>=14.95)+10/3*(np.asarray(t)>=33.2)+5*(np.asarray(t)>=48.33)   # 다섯 사람 장면 한 마디, 강의 장면 두 마디, 광장 인사 세 마디 늘림
+RAW=0;TS=lambda t:np.asarray(t)+5/3*(np.asarray(t)>=14.95)+10/3*(np.asarray(t)>=33.2)+10*(np.asarray(t)>=48.33)   # 다섯 사람 장면 한 마디, 강의 장면 두 마디, 광장 인사와 온라인 마을 여섯 마디 늘림
 def put(bf,x,t,g=1,pan=0,raw=0):
     i=int((t if raw or RAW else float(TS(t)))*SR);x=np.asarray(x,np.float32)[:len(bf)-i];a=(pan+1)*np.pi/4;bf[i:i+len(x),0]+=x*g*np.cos(a)*1.2;bf[i:i+len(x),1]+=x*g*np.sin(a)*1.2
 hum=lambda:R.normal(0,.007)
@@ -27,10 +27,10 @@ CH={'C':('C2',['G3','C4','E4']),'G':('G2',['G3','B3','D4']),'Am':('A2',['A3','C4
 PR=['C','G','Am','Em','F','C','D','G7','C','F','G7','C','F','G7','C','C']
 ME=[[('E5',0,2),('G5',2,1)],[('D5',0,2),('B4',2,1)],[('C5',0,1),('D5',1,1),('E5',2,1)],[('B4',0,3)],[('A4',0,2),('C5',2,1)],[('G4',0,1),('C5',1,1),('E5',2,1)],[('F5',0,2),('E5',2,1)],[('D5',0,3)],
     [('E5',0,2),('G5',2,1)],[('A5',0,1),('G5',1,1),('F5',2,1)],[('E5',0,1),('D5',1,1),('B4',2,1)],[('C5',0,2),('E5',2,1)],[('F5',0,2),('A5',2,1)],[('G5',0,1),('F5',1,1),('D5',2,1)]]
-SEQ=[0,1,2,3,4,5,6,7,8,9,10,11,6,7,0,1,2,3,4,5,6,7,8,11,9,13]   # 26마디
+SEQ=[0,1,2,3,4,5,6,7,8,9,10,11,6,7,0,1,2,3,4,5,6,7,2,3,8,11,9,12,13]   # 29마디
 RAW=1
 for k,n in enumerate(SEQ):
-    t0=(k+12)*B;root,ch=CH[PR[n]];soft=.82 if k>=23 else 1.0
+    t0=(k+12)*B;root,ch=CH[PR[n]];soft=.82 if k>=26 else 1.0
     bass(root,t0,.62*soft);[g(p,t0+b+i*.012,1.0,.34*soft,k=.75) for i,p in enumerate(ch)];[g(p,t0+2*b+i*.012,1.0,.28*soft,k=.7) for i,p in enumerate(ch)]
     for p,o,d in ME[n]:
         g(p,t0+o*b,d*b+1.3,.72*soft,.1,1.15)
@@ -57,7 +57,7 @@ pen(0,.8,1,-.3)
 for t0,d in [(.35,.8),(3.78,.6),(6.28,.8),(8.78,.8),(11.28,.8),(13.95,1.1),(19.6,.9),(22.75,.9),(25.45,.8),(33.75,1.0),(34.3,.35),(37.2,.8),(40.1,.9),(43.0,.8),(45.95,.8),(50.0,.6),(50.75,.9),(E+27.0,1.0)]:pen(t0,d,.9)
 put(fx,X.thump(.5,150)[:int(.2*SR)],15.92,.10);put(fx,P.pluck('music_box','G5',2,vel=.5),15.94,.16,.2);pen(16.0,1.2,.7,.3)
 brush(18.3,2.4,1.4)
-for t0 in (3.33,5.83,8.33,10.83,13.33,14.96,22.15,24.95,26.75,33.33,36.67,39.58,42.5,45.42,48.33):brush(t0,.8,.9)
+for t0 in (3.33,5.83,8.33,10.83,13.33,14.96,22.15,24.95,26.75,33.33,36.67,39.58,42.5,45.42):brush(t0,.8,.9)
 brush(49.6,2.2,1.2)
 for t0,d in [(16.4,1.6),(E+26.6,.8)]:put(fx,X.bp(X.noise(d),200,1100)*np.hanning(int(round(d*SR))),t0,.018)
 for i in range(1,10):put(fx,X.bp(X.noise(.3),500,2600)*np.hanning(int(round(.3*SR))),26.95+5/3+i*.971,.024,0,1)   # 강의 화면 넘김
@@ -69,6 +69,10 @@ for a,z,pn in((.1,1.25,-.4),(.7,1.9,.4),(3.75,5.0,0)):
     for i in range(int((z-a)*5.4)):put(fx,X.step(.4),MT+a+i/5.4,.03,pn)
 for q,ns,pn in((1.35,('E5','G5'),-.3),(2.05,('G5','C6'),0),(2.85,('A5','C6'),.3)):
     for j,p in enumerate(ns):put(mus,P.pluck('music_box',p,2,vel=.4),MT+q+j*.13,.16,pn)
+brush(MT+5,.8,.9);pen(MT+5.4,1.1,.9)
+for i in range(20):put(fx,X.step(.4),MT+5.2+i/5,.022,-.3+i*.03)
+for q in(5.75,6.7,8.6):put(mus,P.pluck('music_box','C6',2,vel=.35),MT+q,.13,0)
+for j,p in enumerate(('E5','G5','A5','C6')):put(mus,P.pluck('music_box',p,2,vel=.35),MT+7.7+j*.25,.13,.2)   # 건물마다 몇 분이 계신지 뜬다
 TS=_ts
 # 울림
 ir=np.exp(-np.arange(int(1.6*SR))/(.32*SR))[:,None]*R.standard_normal((int(1.6*SR),2));ir=np.stack([X.lp(X.hp(ir[:,c],250),4200) for c in(0,1)],1);ir/=np.sqrt((ir**2).sum(0))
