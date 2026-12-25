@@ -2,10 +2,10 @@ import sys,numpy as np,soundfile as sf
 sys.path.insert(0,'engine')
 import pluck as P,sfx as X
 from scipy.signal import fftconvolve
-SR=X.SR;N=round(215/3*SR);B=5/3;b=B/3;R=np.random.default_rng(3)
+SR=X.SR;N=round(250/3*SR);B=5/3;b=B/3;R=np.random.default_rng(3)
 def bus():return np.zeros((N+SR*4,2),np.float32)
 mus,fx,amb=bus(),bus(),bus()
-RAW=0;TS=lambda t:np.asarray(t)+5/3*(np.asarray(t)>=14.95)+10/3*(np.asarray(t)>=33.2)+10*(np.asarray(t)>=48.33)   # 다섯 사람 장면 한 마디, 강의 장면 두 마디, 광장 인사와 온라인 마을 여섯 마디 늘림
+RAW=0;TS=lambda t:np.asarray(t)+5/3*(np.asarray(t)>=14.95)+10/3*(np.asarray(t)>=33.2)+65/3*(np.asarray(t)>=48.33)   # 다섯 사람 장면 한 마디, 강의 장면 두 마디, 꽃밭 다음 네 곳 일곱 마디, 광장 인사와 온라인 마을 여섯 마디 늘림
 def put(bf,x,t,g=1,pan=0,raw=0):
     i=int((t if raw or RAW else float(TS(t)))*SR);x=np.asarray(x,np.float32)[:len(bf)-i];a=(pan+1)*np.pi/4;bf[i:i+len(x),0]+=x*g*np.cos(a)*1.2;bf[i:i+len(x),1]+=x*g*np.sin(a)*1.2
 hum=lambda:R.normal(0,.007)
@@ -27,10 +27,10 @@ CH={'C':('C2',['G3','C4','E4']),'G':('G2',['G3','B3','D4']),'Am':('A2',['A3','C4
 PR=['C','G','Am','Em','F','C','D','G7','C','F','G7','C','F','G7','C','C']
 ME=[[('E5',0,2),('G5',2,1)],[('D5',0,2),('B4',2,1)],[('C5',0,1),('D5',1,1),('E5',2,1)],[('B4',0,3)],[('A4',0,2),('C5',2,1)],[('G4',0,1),('C5',1,1),('E5',2,1)],[('F5',0,2),('E5',2,1)],[('D5',0,3)],
     [('E5',0,2),('G5',2,1)],[('A5',0,1),('G5',1,1),('F5',2,1)],[('E5',0,1),('D5',1,1),('B4',2,1)],[('C5',0,2),('E5',2,1)],[('F5',0,2),('A5',2,1)],[('G5',0,1),('F5',1,1),('D5',2,1)]]
-SEQ=[0,1,2,3,4,5,6,7,8,9,10,11,6,7,0,1,2,3,4,5,6,7,2,3,8,11,9,12,13]   # 29마디
+SEQ=[0,1,2,3,4,5,6,7,8,9,10,11,6,7,0,1,2,3,4,5,6,7,8,9,10,11,4,6,7,2,3,8,11,9,12,13]   # 36마디
 RAW=1
 for k,n in enumerate(SEQ):
-    t0=(k+12)*B;root,ch=CH[PR[n]];soft=.82 if k>=26 else 1.0
+    t0=(k+12)*B;root,ch=CH[PR[n]];soft=.82 if k>=33 else 1.0
     bass(root,t0,.62*soft);[g(p,t0+b+i*.012,1.0,.34*soft,k=.75) for i,p in enumerate(ch)];[g(p,t0+2*b+i*.012,1.0,.28*soft,k=.7) for i,p in enumerate(ch)]
     for p,o,d in ME[n]:
         g(p,t0+o*b,d*b+1.3,.72*soft,.1,1.15)
@@ -63,8 +63,11 @@ for t0,d in [(16.4,1.6),(E+26.6,.8)]:put(fx,X.bp(X.noise(d),200,1100)*np.hanning
 for i in range(1,10):put(fx,X.bp(X.noise(.3),500,2600)*np.hanning(int(round(.3*SR))),26.95+5/3+i*.971,.024,0,1)   # 강의 화면 넘김
 for i in range(6):put(fx,X.step(.4),25.2+i*.36,.035,-.1+i*.03)
 for j in range(4):box(['E5','G5','A5','C6'][j],46.4+j*.22,.35)                                          # 꽃이 핀다
-# 광장 인사: 48.33+5 = 영상 53.33초부터 (raw)
-MT=48.33+5;_ts,TS=TS,lambda t:np.asarray(t);brush(MT,.8,.9);pen(MT+.4,.9,.9)
+# 꽃밭 다음 네 곳은 53.33초부터, 광장 인사는 영상 65초부터 (raw)
+MT=65;_ts,TS=TS,lambda t:np.asarray(t)
+for i in range(4):brush(160/3+i*35/12,.8,.9);pen(160/3+i*35/12+.45,.85,.9)
+pen(160/3+3*35/12+1.15,.5,1.1,.1)   # 마음 날씨에 동그라미
+brush(MT,.8,.9);pen(MT+.4,.9,.9)
 for a,z,pn in((.1,1.25,-.4),(.7,1.9,.4),(3.75,5.0,0)):
     for i in range(int((z-a)*5.4)):put(fx,X.step(.4),MT+a+i/5.4,.03,pn)
 for q,ns,pn in((1.35,('E5','G5'),-.3),(2.05,('G5','C6'),0),(2.85,('A5','C6'),.3)):

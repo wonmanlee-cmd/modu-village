@@ -1,7 +1,7 @@
 import cv2,numpy as np,sys,json,os
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1)
-W,H,FPS,DUR=1920,1080,24,215/3
+W,H,FPS,DUR=1920,1080,24,250/3
 PAPER=np.array([222,238,245],np.float32)/255;INK=np.array([32,37,43],np.float32)/255
 ss=lambda x:(lambda t:t*t*(3-2*t))(min(1,max(0,x)))
 io=lambda x:(lambda t:4*t**3 if t<.5 else 1-(-2*t+2)**3/2)(min(1,max(0,x)))
@@ -50,10 +50,11 @@ def load():
     for i in range(1,7):G[f'p{i}']=[Layer(gran(rd(f'people_p{i}_col','c'),3),1.4,0,0,4,255),Layer(rd(f'people_p{i}_ink','a'),1.4,0,0,4),Layer(rd(f'people_p{i}_tim','c')[:,:,0],1.4,0,0,4,255)]
     h=540;w=960;yy,xx=np.mgrid[0:h,0:w].astype(np.float32);d=np.hypot(xx*2-960,(yy*2-680)*1.2)+(fbm(h,w,41,5,8)-.5)*520;G['door']=Layer(((d-d.min())/(d.max()-d.min())).astype(np.float32)*254,.5,0,0,1,255)
     G['meet']=(Layer(gran(rd('meet_bg_col','c'),3),1.4,0,0,3,255),Layer(rd('meet_bg_ink','a'),1.4,0,0,3))
+    for n in('news','mind'):G[n]=(Layer(gran(rd(f'more_{n}_col','c'),3),1.4,0,0,3,255),Layer(rd(f'more_{n}_ink','a'),1.4,0,0,3))
     for n in 'abc':
         for p in range(4):G['m'+n+str(p)]=(Layer(gran(rd(f'meet_{n}{p}_col','c'),6),1.4,-230,-372,2,255),Layer(rd(f'meet_{n}{p}_ink','a'),1.4,-230,-372,2),Layer(rd(f'meet_{n}{p}_msk','a'),1.4,-230,-372,2))
     G['room']={}
-    for n,S_,w,h in(('radio',1.7,1000,580),('town',1.4,1000,790),('market',4.6,360,142),('garden',4.6,360,150)):
+    for n,S_,w,h in(('radio',1.7,1000,580),('town',1.4,1000,790),('market',4.6,360,142),('garden',4.6,360,150),('study',1.7,1000,560),('club',1.7,1000,620)):
         c=gran(rd(f'rooms_{n}_col','c'),5).astype(np.float32);a=rd(f'rooms_{n}_ink','a').astype(np.float32);H_,W_=a.shape;yy,xx=np.mgrid[0:H_,0:W_];u=W_/1900
         e=np.minimum(np.minimum(xx,W_-1-xx),np.minimum(yy,H_-1-yy)).astype(np.float32)/u;m=np.clip((e-(0 if n=='town' else 8)-(12 if n=='town' else 34)*fbm(H_,W_,5,5,14))/3,0,1)[:,:,None]
         G['room'][n]=(Layer((255-(255-c)*m).astype(np.uint8),S_,0,0,3,255),Layer((a*np.clip((e-(4 if n=='town' else 22))/8,0,1)).astype(np.uint8),S_,0,0,3),w,h)

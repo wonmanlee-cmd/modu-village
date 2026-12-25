@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+// 앱에 방 그림이 따로 없는 두 곳: 뉴스방(news), 마음 쉼터(mind). 글자는 story.py 의 extra 에서 얹는다
+import { ellipse, spline } from './engine.mjs'; import { layers } from './sketch.mjs'; import { makeKit } from './kit.mjs'; import { makeFig } from './figure.mjs';
+const S = 1.4, kit = makeKit(S), W = 5.4, out = {}, t = performance.now(), el = (x, y, a, b) => ellipse(x, y, a, b, 48), box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const page = (seed, wall, floor) => { const L = layers(1920 * S, 1080 * S), k = kit(L, seed); k.L = L; k.F = makeFig(k, W * .9); k.wash(box(150, 62, 1620, 560), wall, .85, { j: 14, edge: .05 }); k.knock(box(150, 600, 1620, 200)); k.wash(box(150, 600, 1620, 200), floor, .85, { j: 10, edge: .05 }); k.line([150, 600], [1770, 600], W * .8, { a: .8 }); for (const y of [668, 738]) k.line([160, y], [1760, y], W * .35, { a: .3, over: 0 }); return k; };
+const fin = (n, k) => { out[n + '_col'] = k.L.col; out[n + '_ink'] = k.L.ink; };
+const sun = (k, x, y, r) => { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; k.pen([[x + Math.cos(a) * r * 1.35, y + Math.sin(a) * r * 1.35], [x + Math.cos(a) * r * 1.75, y + Math.sin(a) * r * 1.75]], W * .8, { over: 0 }); } k.blob(el(x, y, r, r).filter((_, i) => i % 6 === 0), '#f3c24d', W * .8, .95); };
+const cloud = (k, x, y, r, c) => k.blob([[x - r * 1.3, y + r * .5], [x - r * 1.25, y - r * .15], [x - r * .6, y - r * .35], [x - r * .1, y - r * .85], [x + r * .6, y - r * .5], [x + r * 1.15, y - r * .15], [x + r * 1.25, y + r * .5], [x, y + r * .58]], c, W * .8, .9);
+const drops = (k, x, y, r) => { for (const d of [-.7, 0, .7]) k.pen([[x + d * r, y + r * .8], [x + d * r - r * .16, y + r * 1.4]], W * .9, { over: 0 }); };
+{ // 뉴스방: 신문을 펼친 세 분, 벽에는 오늘의 쉬운 뉴스와 다섯 갈래
+  const k = page(53, '#e9edf3', '#d9bd95'), F = k.F;
+  k.poly(box(500, 92, 920, 262), '#fffaf0', W, .95); k.line([530, 196], [1390, 196], W * .7, { over: 0 }); k.line([530, 204], [1390, 204], W * .4, { over: 0 });
+  for (let i = 0; i < 5; i++) { const x = 602 + i * 179, y = 254; k.poly(box(x - 74, 218, 148, 120), ['#d6e6f3', '#e2edd0', '#f8dcd4', '#e6ddf0', '#fbe8bf'][i], W * .6, .9);
+    if (i === 0) { sun(k, x - 12, y - 2, 13); cloud(k, x + 14, y + 12, 17, '#f4f6f8'); } if (i === 1) { k.blob([[x, y - 28], [x + 22, y - 4], [x + 6, y + 24], [x - 6, y + 24], [x - 22, y - 4]], '#8fb87c', W * .6, .9); k.line([x, y - 16], [x, y + 24], W * .5, { over: 0 }); }
+    if (i === 2) k.blob([[x, y + 24], [x - 27, y - 2], [x - 22, y - 22], [x - 8, y - 24], [x, y - 12], [x + 8, y - 24], [x + 22, y - 22], [x + 27, y - 2]], '#d9705f', W * .6, .9);
+    if (i === 3) { k.poly(box(x - 22, y - 4, 44, 28), '#fbf4e8', W * .6, .95); k.poly([[x - 30, y - 4], [x, y - 28], [x + 30, y - 4]], '#9a88c4', W * .6, .9); k.poly(box(x - 6, y + 6, 12, 18), '#7a6aa8', W * .5, .9); }
+    if (i === 4) { k.poly(box(x - 24, y - 8, 48, 32), '#e08a5a', W * .6, .9); k.line([x, y - 8], [x, y + 24], W * .6, { over: 0 }); k.blob([[x, y - 8], [x - 18, y - 26], [x - 20, y - 10]], '#e08a9b', W * .5, .9); k.blob([[x, y - 8], [x + 18, y - 26], [x + 20, y - 10]], '#e08a9b', W * .5, .9); } }
+  k.poly(box(214, 150, 190, 250), '#cfe3ea', W, .9); k.line([309, 150], [309, 400], W * .8, { over: 0 }); k.line([214, 275], [404, 275], W * .8, { over: 0 });
+  k.poly(box(1530, 330, 190, 270), '#c99b68', W, .85); for (let i = 0; i < 2; i++) { k.poly(box(1546, 346 + i * 128, 158, 108), '#f1e4cd', W * .6, .85); for (let j = 0; j < 5; j++) k.poly(box(1554 + j * 29, 370 + i * 128 + (j % 2) * 10, 23, 82 - (j % 2) * 10), ['#4f7fa8', '#c86a55', '#d9ac52', '#6b9a78', '#9a7bb0'][(i + j) % 5], W * .5, .88); }
+  for (const [x, o] of [[480, { coat: '#e88aa4', type: 'curl', look: .3 }], [960, { coat: '#a58a70', type: 'short', cap: '#5f86a8', glasses: 1 }], [1400, { coat: '#6f8fae', type: 'bun', hair: '#8b857e', look: -.3 }]]) {
+    const s = 2.35, y = 628; k.wash(el(x, 790, 130, 14), '#8a7458', .35, { j: 6, edge: 0 }); F.sit(x, y, s, { ...o, L: [-31, -33], Le: [-37, -28], R: [31, -33], Re: [37, -28] });
+    const q = (d, c) => { const P = [[x, y - 74], [x + d * 78, y - 88], [x + d * 80, y + 14], [x, y + 28]]; k.poly(P, c, W * .8, .96); for (let i = 0; i < 4; i++) k.line([x + d * 12, y - 48 + i * 17], [x + d * 66, y - 57 + i * 17], W * .45, { over: 0, a: .7 }); }; q(-1, '#fbf8f0'); q(1, '#fbf8f0');
+    for (const d of [-1, 1]) F.shape(el(x + d * 80, y - 32, 17, 17), '#f4d6bc', W * .75); }
+  fin('news', k); }
+{ // 마음 쉼터: 오늘 마음은 어떤 날씨인지 고른다
+  const k = page(61, '#dcebdd', '#d8c29c'), F = k.F;
+  k.poly(box(690, 92, 850, 440), '#fffaf0', W, .95);
+  [['sun'], ['part'], ['cloud'], ['rain']].forEach(([n], i) => { const x = 800 + i * 210, y = 310; k.poly(box(x - 94, 214, 188, 286), ['#fbeec4', '#e8f0ea', '#e3e7ea', '#d5e2ee'][i], W * .8, .92); if (n === 'sun') sun(k, x, y - 4, 38); if (n === 'part') { sun(k, x + 22, y - 24, 26); cloud(k, x - 8, y + 16, 46, '#fdfcf8'); } if (n === 'cloud') cloud(k, x, y + 4, 54, '#b7bfc6'); if (n === 'rain') { cloud(k, x, y - 14, 52, '#93a4b3'); drops(k, x, y - 6, 46); } });
+  k.poly([[196, 640], [262, 640], [250, 750], [208, 750]], '#c4603c', W, .88); for (const [x, y] of [[190, 540], [230, 490], [272, 548]]) k.blob([[229, 640], [x - 24, y + 24], [x, y - 40], [x + 24, y + 24]], '#7fae7a', W * .8, .88);
+  k.wash(el(450, 792, 190, 16), '#8a7458', .35, { j: 6, edge: 0 }); F.sit(450, 580, 3.25, { coat: '#e88aa4', type: 'curl', look: .8, R: [66, -58], Re: [46, -34] });
+  k.wash(el(1180, 792, 150, 12), '#8a7458', .3, { j: 6, edge: 0 }); k.poly(box(1050, 636, 260, 18), '#c99b68', W, .92); for (const x of [1072, 1270]) k.poly(box(x, 654, 18, 136), '#a97a4c', W * .8, .9); k.poly([[1110, 588], [1172, 588], [1164, 636], [1118, 636]], '#fbf4e8', W * .8, .95); k.pen([[1172, 598], [1194, 602], [1190, 622], [1168, 624]], W * .8, { over: 0 }); for (const d of [0, 20]) k.pen([[1130 + d, 574], [1124 + d, 558], [1134 + d, 540]], W * .5, { over: 0, a: .55 }); k.poly(box(1218, 606, 66, 30), '#8fb3c4', W * .7, .9);
+  k.wash(el(1662, 792, 96, 14), '#8a7458', .35, { j: 6, edge: 0 }); F.sit(1655, 640, 2.35, { coat: '#7fae8c', type: 'short', cap: '#5f86a8', glasses: 1, look: -.6 });
+  fin('mind', k); }
+window.L = out; window.MS = performance.now() - t; window.READY = true;
+</script>

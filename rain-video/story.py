@@ -167,6 +167,31 @@ def together(G,m,fr):
     if m<q:im=meet(G,m,fr)
     else:im=wet(G,lambda:meet(G,m,fr),lambda:online(G,m-q,fr),m,q,q+.65,(960,480))
     MN.on(im,m);ON.on(im,m-q);return im
+# ---- 꽃밭 다음 네 곳 ----  공부방, 뉴스방, 전시관, 마음 쉼터: 일곱 마디
+XD=7*B/4;XL=7*B
+XC=[Note(s,960,872,CAP,i*XD+.4,17,center=True,t1=i*XD+3.0) for i,s in enumerate(('천천히 풀어 보는 오늘의 공부','쉬운 말로 읽는 뉴스','함께 둘러보는 동아리 전시','잠시 쉬어 가는 마음 쉼터'))]
+_l=lambda s,x,y,z,c=INK:Note(s,x,y,z,0,99,col=c,font=BOLD,center=True)
+XT={'news':[_l('오늘의 쉬운 뉴스',960,102,62)]+[_l(s,602+i*179,284,32) for i,s in enumerate(('날씨','생활','건강','복지','나눔'))],'mind':[_l('오늘 마음은 어떠세요?',1115,114,58,np.array([.29,.42,.18],np.float32))]+[_l(s,800+i*210,420,40) for i,s in enumerate(('맑음','구름 조금','흐림','비'))]}
+def extra(G,i,m,fr):               # m: 네 곳이 시작한 뒤의 시각
+    n=('study','news','club','mind')[i];t0=i*XD;u=m-t0
+    if n in('study','club'):
+        im=place(G,n,m,t0,fr)
+        if n=='club':              # 앱 그림반에 걸린 그림 석 점
+            w,h=1000,620;z=min(1700/w,815/h)*(1+.02*seg(m,t0,t0+3));cx,cy=w/2,h/2+(540-448)/z
+            for j,x in enumerate(CX):
+                k=('art',j)
+                if k not in G:G[k]=cv2.imread(f'art/p{j+1}.jpg').astype(np.float32)/255
+                M=np.array([[z/2,0,W/2+(x-cx)*z],[0,z/2,H/2+(40-cy)*z]]);a=cv2.warpAffine(np.ones((576,480),np.float32),M,(W,H))[:,:,None];im=im*(1-a)+cv2.warpAffine(G[k],M,(W,H),flags=cv2.INTER_AREA)*a*(PAPER*1.05).clip(0,1)
+        return im
+    cam=(960,540+0*u,1+.018*seg(u,0,3));im=lay(G['paper'],G[n][0].warp(cam),G[n][1].warp(cam),1.0)
+    for q in XT[n]:q.on(im,99,cam)
+    if n=='mind' and u>1.15:       # 오늘의 날씨를 고른다
+        p=ss(seg(u,1.15,1.6));a=np.zeros((H,W),np.uint8);th=np.linspace(-1.9,-1.9+6.6*p,80);x=800+np.cos(th)*(112+th*1.2);y=357+np.sin(th)*(158+th*1.2);pt=np.stack([(W/2+(x-960)*cam[2])*8,(H/2+(y-540)*cam[2])*8],1).astype(np.int32);cv2.polylines(a,[pt],False,255,9,cv2.LINE_AA,3);a=a[:,:,None].astype(np.float32)/255*.9;im=im*(1-a)+np.array([.16,.31,.77],np.float32)*a
+    return im
+CX=[85,380,675]
+def extras(G,m,fr):
+    i=min(3,int(m/XD));f=lambda j:lambda:extra(G,j,m,fr) if j>=0 else place(G,'garden',MEET+m,45.42,fr)
+    im=wet(G,f(i-1),f(i),m,i*XD,i*XD+.65,(960,480));[n.on(im,m) for n in XC];return im
 OPEN=Note('그래서, 마을을 열었습니다.',960,872,CAP,9.6,17,t1=12.15,center=True)
 BLUE=np.array([0x99,0x54,0x0D],np.float32)/255
 END=[Note('모두의 복지관',960,1080+706,116,0,99,col=BLUE,font=BOLD,center=True),Note('오늘, 마을에 놀러 오세요',960,1080+872,96,27.15,19,center=True)]
@@ -193,7 +218,7 @@ def wet(G,A,Bb,t,a,b,c):   # 장면 전환: 새 그림이 물감처럼 번져 �
 CUT=[0,3.33,5.83,8.33,10.83]
 E0=80/3                            # 끝 장면: 30초판의 시계(t-E0)
 def frame(G,fr):
-    rt=fr/FPS;tl=rt-B;tt=rt if rt<40/3 else 40/3 if rt<15 else tl if tl<32.5 else max(32.5,tl-2*B);t=tt if tt<MEET else max(MEET,tt-ML);o=t-10                # o: 30초판의 시계. 다섯 사람 장면만큼 한 마디 늘어난다
+    rt=fr/FPS;tl=rt-B;tt=rt if rt<40/3 else 40/3 if rt<15 else tl if tl<32.5 else max(32.5,tl-2*B);xm=tt-MEET;tt=tt if xm<XL else tt-XL;t=tt if tt<MEET else max(MEET,tt-ML);o=t-10                # o: 30초판의 시계. 다섯 사람 장면만큼 한 마디 늘어난다
     A=lambda:solo(G,'p5',rt,40/3,None)
     def home():
         c=mix(RC,o);return room(G,c,max(o,2),fr,V1() if o>TOUCH else None,0,io(seg(o,TOUCH-.5,TOUCH)))
@@ -216,9 +241,11 @@ def frame(G,fr):
         def A1():
             im=A();[n.on(im,rt) for n in N1];return im
         return wet(G,A1,home,rt,16.6,17.2,(1282,653))
+    if 0<=xm<XL:
+        im=extras(G,xm,fr);CN[-1].on(im,tt);return im
     if MEET<=tt<MEET+ML:
-        m=tt-MEET;im=wet(G,lambda:place(G,'garden',tt,45.42,fr),lambda:together(G,m,fr),m,0,.65,(960,480))
-        CN[-1].on(im,tt);return im
+        m=tt-MEET;im=wet(G,lambda:extra(G,3,xm,fr),lambda:together(G,m,fr),m,0,.65,(960,480))
+        XC[-1].on(im,xm);return im
     lib=lambda:V2(t-14)
     S_=[(0,V1),(22.15,lambda:hall(G,o)),(24.95,lambda:V2(o)),(26.75,lambda:lecture(G,tl)),(33.33,lib),(36.67,lambda:place(G,'radio',t,36.67,fr)),(39.58,lambda:place(G,'town',t,39.58,fr)),(42.5,lambda:place(G,'market',t,42.5,fr)),(45.42,lambda:place(G,'garden',t,45.42,fr)),(48.33,WV)]
     if t<E0+22.35:
