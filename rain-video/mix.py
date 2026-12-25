@@ -60,7 +60,7 @@ brush(18.3,2.4,1.4)
 for t0 in (3.33,5.83,8.33,10.83,13.33,14.96,22.15,24.95,26.75,33.33,36.67,39.58,42.5,45.42,48.33):brush(t0,.8,.9)
 brush(49.6,2.2,1.2)
 for t0,d in [(16.4,1.6),(E+26.6,.8)]:put(fx,X.bp(X.noise(d),200,1100)*np.hanning(int(round(d*SR))),t0,.018)
-for i in range(1,12):put(fx,X.bp(X.noise(.3),500,2600)*np.hanning(int(round(.3*SR))),26.95+5/3+i//4*9.71/3+(0,.86,1.66,2.46)[i%4],.024,0,1)   # 강의 화면 넘김
+for i in range(1,10):put(fx,X.bp(X.noise(.3),500,2600)*np.hanning(int(round(.3*SR))),26.95+5/3+i*.971,.024,0,1)   # 강의 화면 넘김
 for i in range(6):put(fx,X.step(.4),25.2+i*.36,.035,-.1+i*.03)
 for j in range(4):box(['E5','G5','A5','C6'][j],46.4+j*.22,.35)                                          # 꽃이 핀다
 # 울림

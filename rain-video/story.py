@@ -75,15 +75,15 @@ def cell(G,i,t,fr):                # 한 분씩 크게
     col,ink=G[n][0].warp(q),G[n][1].warp(q);im=lay(G['paper'],pale(col),ink,1.0);NB[i].on(im,t);return im
 CAPS=[(22.6,25.0,'앉아서 따라 하는 아침 체조'),(25.3,33.3,'집에서 듣는 대학 강의'),(33.75,36.75,'말로 남기는 내 이야기'),(37.05,39.65,'함께 듣는 추억의 라디오'),(39.97,42.57,'지도에서 만나는 고향 이야기'),(42.88,45.48,'놀면서 하는 기억력 놀이'),(45.8,48.5,'날마다 돌보는 내 꽃밭')]
 CN=[Note(s,960,872,CAP,a+.15,17,center=True,t1=b) for a,b,s in CAPS]
-LEC=['901','802','701']            # 삼국 통일 이야기, 태양계 구석구석, 클래식 음악. 앱을 실제로 띄워 찍은 강의 화면(lecture/과목-a~d.jpg): 첫 화면, 듣기, 읽기, 말하기
-LT,LD=26.95,9.71/3;STEP=[0,.86,1.66,2.46]
-def slide(G,i):                    # i: 0~11
+LEC=['901-a','901-b','901-c','901-d','802-a','802-b','802-c','802-d','701-a','701-b']   # 삼국 통일 이야기, 태양계 구석구석, 클래식 음악(골드베르크 전축 화면에서 끝). 앱을 실제로 띄워 찍은 강의 화면 lecture/*.jpg
+LT,LD=26.95,.971                   # 한 장의 길이. mix.py 의 넘김 소리와 같아야 한다
+def slide(G,i):                    # i: 0~9
     k=('sl',i)
-    if k not in G:G[k]=cv2.resize(cv2.imread(f'lecture/{LEC[i//4]}-{"abcd"[i%4]}.jpg'),(1120,630),interpolation=cv2.INTER_AREA).astype(np.float32)/255
+    if k not in G:G[k]=cv2.resize(cv2.imread(f'lecture/{LEC[i]}.jpg'),(1120,630),interpolation=cv2.INTER_AREA).astype(np.float32)/255
     return G[k]
 def lecture(G,t):                  # t: 강의 장면이 늘어난 만큼 계속 흐르는 시계
     im=G['paper'].copy();x,y,w,h=400,60,1120,630
-    u=max(0,t-LT);L=min(2,int(u/LD));q=u-L*LD;j=max(i for i in range(4) if q>=STEP[i]);i=L*4+j;v=io((q-STEP[j])/.3) if i>0 else 1
+    u=max(0,t-LT);i=min(len(LEC)-1,int(u/LD));v=io((u-i*LD)/.3) if i>0 else 1
     a=slide(G,i);sc=a if v>=1 else np.hstack([slide(G,i-1),a])[:,int(w*v):int(w*v)+w]
     d=np.zeros((H,W),np.uint8);rr=lambda m,p,q,r_,c:(cv2.rectangle(m,(p[0]+r_,p[1]),(q[0]-r_,q[1]),c,-1),cv2.rectangle(m,(p[0],p[1]+r_),(q[0],q[1]-r_),c,-1),[cv2.circle(m,z,r_,c,-1,cv2.LINE_AA) for z in((p[0]+r_,p[1]+r_),(q[0]-r_,p[1]+r_),(p[0]+r_,q[1]-r_),(q[0]-r_,q[1]-r_))])
     cv2.ellipse(d,(960,767),(490,18),0,0,360,70,-1,cv2.LINE_AA);cv2.ellipse(d,(190,1004),(165,14),0,0,360,70,-1,cv2.LINE_AA);s_=cv2.GaussianBlur(d,(0,0),8).astype(np.float32)[:,:,None]/255;im=im*(1-s_)+INK*s_
