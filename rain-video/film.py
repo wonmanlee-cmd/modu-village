@@ -75,7 +75,7 @@ def text(s,size,font=HAND,track=0):
 class Note:
     """손글씨. 왼쪽부터 써 나간다. 화면 좌표(또는 카메라에 붙은 좌표)"""
     def __init__(s,txt,x,y,size,t0,rate=13,col=INK,font=HAND,center=False,t1=None,q=2):
-        s.a=text(txt,int(size*q),font);s.w=s.a.shape[1]/q;s.x=x-s.w/2 if center else x;s.y=y;s.t0=t0;s.d=len(txt)/rate;s.col=col;s.L=Layer(s.a,q,s.x,s.y,4);s.s=txt;s.t1=t1;s.size=size
+        s.a=text(txt,int(size*q),font);s.w=s.a.shape[1]/q;xs=np.where(s.a.max(0)>60)[0];s.x=x-(xs[0]+xs[-1])/2/q if center else x;s.y=y;s.t0=t0;s.d=len(txt)/rate;s.col=col;s.L=Layer(s.a,q,s.x,s.y,4);s.s=txt;s.t1=t1;s.size=size
     def on(s,img,t,cam=(W/2,H/2,1)):
         if t<=s.t0 or (s.t1 and t>s.t1):return
         a=s.L.warp(cam);p=seg(t,s.t0,s.t0+s.d)

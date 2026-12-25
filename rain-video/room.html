@@ -41,7 +41,7 @@ K.blob([[1640, 782], [1724, 782], [1716, 830], [1694, 850], [1668, 850], [1648, 
 const PINK = '#dd7f9b', SKIN = '#edc9aa', HAIR = '#dcd8d0', fig = (seed, what, p = 0) => { const L = layers(1000 * S, 760 * S); L.msk = mk(1000 * S, 760 * S); for (const c of [L.col, L.ink, L.tim, L.msk]) c.translate(-420 * S, -330 * S); const k = kit(L, seed), cx = 760;
   // 앱의 캐릭터. 팔: p 0 = 무릎에 놓인 손, 1 = 화면에 닿은 손
   const F = makeFig(k, 4.4), px = 706, py = 806, s = 3.6, l = (a, b) => a + (b - a) * p, o = { coat: '#e88aa4', type: 'curl', look: .55, R: null };
-  if (what === 'body') F.sit(px, py, s, o); else F.arm(F.at(px, py, s), s, [25, -51], [l(41, 47), l(-22, -30)], [l(13, 88), l(-2, -38)], o.coat);
+  if (what === 'body') F.sit(px, py, s, o); else F.arm(F.at(px, py + F.dy * s, s), s, [25, -51], [l(41, 47), l(-22, -36)], [l(13, 88), l(-2, -47)], o.coat);
 return L; };
 window.L = { 'bg_col': L0.col, 'bg_ink': L0.ink, 'bg_tim': L0.tim };
 for (let i = 0; i < 3; i++) { const f = fig(21 + i * 40, 'body'); L[`body${i}_col`] = f.col; L[`body${i}_ink`] = f.ink; L[`body${i}_msk`] = f.msk; }
