@@ -2916,6 +2916,7 @@ document.addEventListener('DOMContentLoaded', () => {
 @media (orientation:landscape) and (max-height:560px){.btov{display:grid;grid-template:auto 1fr/1fr 1fr}.bttop{grid-column:1/-1}.btpan{max-height:none;border-radius:20px;margin:0 12px 12px;align-self:end}}
 .btov.kb .btnote,.btov.kb .bth{display:none}
 </style>
+<script type="text/plain" id="snd-brook">a/snd-brook.mp3</script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -4874,23 +4875,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const CALL = '이야기할 곳이 필요하시면 <a href="tel:1577-0199">1577-0199</a>로 전화하세요. 24시간 받아요.';
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     let keep = null, stage = '', t = 0, last = 0, raf = 0, text = '', W = 0, H = 0, bg = null, from = null;
-    const set = s => { stage = s; ov.dataset.stage = s; t = 0; };
+    const wetStage = () => ['fold', 'sail', 'end'].includes(stage), set = s => { stage = s; ov.dataset.stage = s; t = 0; wbtn.style.visibility = wetStage() ? '' : 'hidden'; };
     const E = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k), L = (a, b, k) => a + (b - a) * k;
 
-    // ── 물소리: 파일 없이 그 자리에서 만들어요 ──
-    let ac = null, gain = null, drip = 0, wet = true;
-    const soundOn = () => { if (!wet || ac) return; try {
-      ac = new (window.AudioContext || window.webkitAudioContext)(); gain = ac.createGain(); gain.gain.value = 0; gain.connect(ac.destination); gain.gain.linearRampToValueAtTime(.5, ac.currentTime + 2.5);
-      const n = ac.sampleRate * 6, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let b = 0; for (let i = 0; i < n; i++) { b = b * .97 + (Math.random() * 2 - 1) * .03; d[i] = b * 3; }
-      const m = ac.sampleRate / 4 | 0; for (let i = 0; i < m; i++) d[i] = d[i] * (i / m) + d[n - m + i] * (1 - i / m);
-      [[520, .8, .20, .13], [1300, 1.1, .11, .21]].forEach(([f, q, g, r]) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.loopEnd = (n - m) / ac.sampleRate; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const v = ac.createGain(); v.gain.value = g; const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = r; og.gain.value = g * .35; o.connect(og).connect(v.gain); o.start(); s.connect(bp).connect(v).connect(gain); s.start(0, Math.random() * 3); });
-      const drop = () => { if (!ac) return; const o = ac.createOscillator(), v = ac.createGain(), a = ac.currentTime, f = 420 + Math.random() * 620; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(f * 1.7, a + .09); v.gain.setValueAtTime(0, a); v.gain.linearRampToValueAtTime(.012 + Math.random() * .016, a + .012); v.gain.exponentialRampToValueAtTime(.0004, a + .13); o.connect(v).connect(gain); o.start(a); o.stop(a + .15); drip = setTimeout(drop, 90 + Math.random() * 420); }; drop();
+    // ── 물소리: 숲속 작은 시냇물을 녹음한 소리(24초)를 이음새 없이 되풀이해요 ──
+    // 출처: freesound.org 333987 「stream2」 gluckose, CC0. 말씀하시거나 적으시는 동안은 조용하고, 종이를 접기 시작할 때부터 서서히 들려요
+    const FULL = .6; let ac = null, gain = null, wet = true, brook = null;
+    const vol = (v, sec) => { if (gain && ac) { const a = ac.currentTime; gain.gain.cancelScheduledValues(a); gain.gain.setTargetAtTime(v, a, sec); } };
+    const soundOn = () => { if (!wet || ac || !wetStage()) return; const url = $('#snd-brook').textContent.trim(); try {
+      const a = ac = new (window.AudioContext || window.webkitAudioContext)(); if (a.state === 'suspended') a.resume().catch(() => {}); gain = a.createGain(); gain.gain.value = 0; gain.connect(a.destination); vol(FULL, 1.1);
+      brook = brook || fetch(url.startsWith('a/') ? url : 'data:audio/mpeg;base64,' + url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); brook.catch(() => { brook = null; });
+      brook.then(b => new Promise((y, n) => a.decodeAudioData(b.slice(0), y, n))).then(buf => { if (ac !== a) return; const s = a.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = .15; s.loopEnd = 24.15; s.connect(gain); s.start(0, .15); }).catch(() => {});
     } catch (_) { ac = null; } };
-    const soundOff = () => { clearTimeout(drip); const a = ac; ac = null; if (a) try { gain.gain.cancelScheduledValues(a.currentTime); gain.gain.setTargetAtTime(0, a.currentTime, .15); setTimeout(() => a.close().catch(() => {}), 700); } catch (_) {} };
+    const soundOff = () => { const a = ac; if (a) try { vol(0, .15); setTimeout(() => a.close().catch(() => {}), 700); } catch (_) {} ac = null; };
 
     // ── 목소리 크기만 보기: 소리를 모으거나 남기지 않아요 ──
     let mic = null, mctx = null, an = null, mbuf = null, floor = .01, lev = 0, hush = 0, ask = 0;
-    const micOff = () => { ask++; if (mic) mic.getTracks().forEach(k => k.stop()); mic = an = null; if (mctx) { mctx.close().catch(() => {}); mctx = null; } if (gain && ac) gain.gain.setTargetAtTime(.5, ac.currentTime, .6); };
+    const micOff = () => { ask++; if (mic) mic.getTracks().forEach(k => k.stop()); mic = an = null; if (mctx) { mctx.close().catch(() => {}); mctx = null; } };
     const micOn = async () => { const me = ++ask; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
       try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         if (me !== ask || ov.hidden) { s.getTracks().forEach(k => k.stop()); return null; }
@@ -4941,7 +4942,7 @@ document.addEventListener("DOMContentLoaded", () => {
       X.restore(); };
     const hull = [[-125, 26], [125, 26], [74, 92], [-74, 92]], sail = [[0, -30], [52, 40], [-52, 40]];
     const boat = () => { poly([[0, -30], [52, 40], [0, 40]], SH); poly([[0, -30], [0, 40], [-52, 40]], F); poly([[-125, 26], [0, 40], [125, 26], [74, 92], [-74, 92]], F); X.fillStyle = 'rgba(190,170,130,.28)'; X.beginPath(); X.moveTo(0, 40); X.lineTo(125, 26); X.lineTo(74, 92); X.lineTo(10, 92); X.fill(); };
-    const T1 = [1.7, 2.0, 1.3, 1.5, 1.2, 1.9], GAP = .3, FOLD = T1.reduce((a, b) => a + b + GAP, 0);
+    const T1 = [1.1, 1.3, .9, 1.0, .8, 1.3], GAP = .18, FOLD = T1.reduce((a, b) => a + b + GAP, 0);
     const fold = q => { let i = 0; while (i < 5 && q > T1[i] + GAP) { q -= T1[i] + GAP; i++; } const k = E(q / T1[i]); const c = [[0, 75], [75, 75], [75, 55], [55, 78], [78, 39], [39, 32]][i]; X.translate(0, -L(c[0], c[1], k));
       if (i === 0) { const a = Math.cos(Math.PI * k), w = 110 * (1 + .1 * Math.sin(Math.PI * k)); poly([[-110, 0], [110, 0], [110, 150], [-110, 150]], F); ink(1); if (a > 0) { poly([[-110, 0], [110, 0], [w, -150 * a], [-w, -150 * a]], F); X.save(); X.scale(1, a); ink(-1); X.restore(); } else poly([[-110, 0], [110, 0], [w, -150 * a], [-w, -150 * a]], B); }
       else if (i === 1) { poly([[0, 0], [110, 110], [110, 150], [-110, 150], [-110, 110]], B); [-1, 1].forEach(s => poly([[0, 0], [s * 110, 110], [L(s * 110, 0, k), L(0, 110, k)]], k < .5 ? B : SH)); }
@@ -4976,17 +4977,17 @@ document.addEventListener("DOMContentLoaded", () => {
       SAY.stop(); pan.innerHTML = h; pan.scrollTop = 0; if (stage !== 'type') { mid.innerHTML = ''; const f = pan.querySelector('[tabindex="-1"]'); if (f) f.focus({ preventScroll: true }); } };
     const intro = () => { text = ''; bc = pat = null; keep = null; set('intro'); panel(); };
     const end = () => { text = ''; bc = pat = null; set('end'); panel(); };
-    const speak = () => { paperNew(); text = ''; set('talk'); if (an && gain && ac) gain.gain.setTargetAtTime(.03, ac.currentTime, .25); panel(); };
+    const speak = () => { paperNew(); text = ''; set('talk'); panel(); };
     const talk = async () => { text = ''; set('ask'); let ok = false; try { const q = navigator.permissions && await navigator.permissions.query({ name: 'microphone' }); ok = q && q.state !== 'prompt'; } catch (_) {} if (ov.hidden || stage !== 'ask') return; if (!ok) panel(); const m = await micOn(); if (m === null || stage !== 'ask') return; speak(); };
     const type = () => { set('type'); panel(); mid.innerHTML = '<textarea id="btTx" maxlength="120" autocomplete="off" spellcheck="false" aria-label="마음에 걸리는 일 적기" placeholder="여기를 눌러 적어 주세요"></textarea>'; const x = $('#btTx'); x.addEventListener('input', () => { pan.querySelector('[data-bt="done"]').disabled = !x.value.trim(); }); x.focus({ preventScroll: true }); };
-    const open = () => { from = document.activeElement; ov.hidden = false; paint(); wet = true; wbtn.textContent = '물소리 끄기'; wbtn.setAttribute('aria-pressed', 'true'); intro(); soundOn(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+    const open = () => { from = document.activeElement; ov.hidden = false; paint(); wet = true; wbtn.textContent = '물소리 끄기'; wbtn.setAttribute('aria-pressed', 'true'); intro(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
     const close = quiet => { if (ov.hidden) return; SAY.stop(); micOff(); soundOff(); cancelAnimationFrame(raf); text = ''; bc = pat = null; mid.innerHTML = ''; pan.innerHTML = ''; stage = ''; ov.hidden = true; bg = null; cv.width = cv.height = 1; if (!quiet && from && from.isConnected) from.focus({ preventScroll: true }); };
     $('#btOpen').addEventListener('click', open);
     ov.addEventListener('click', e => { const b = e.target.closest('[data-bt]'); if (!b) return; const k = b.dataset.bt;
       if (k === 'close') close(); else if (k === 'water') { wet = !wet; b.textContent = wet ? '물소리 끄기' : '물소리 켜기'; b.setAttribute('aria-pressed', wet); wet ? soundOn() : soundOff(); }
       else if (k === 'talk') talk(); else if (k === 'nomic') { micOff(); speak(); } else if (k === 'type') type();
-      else if (k === 'done') { if (stage === 'type') { const x = $('#btTx'); text = x.value.trim(); if (!text) return; x.value = ''; x.blur(); } micOff(); dry(); set('fold'); panel(); }
-      else if (k === 'skip') end(); else if (k === 'again') intro();
+      else if (k === 'done') { if (stage === 'type') { const x = $('#btTx'); text = x.value.trim(); if (!text) return; x.value = ''; x.blur(); } micOff(); dry(); set('fold'); soundOn(); panel(); }
+      else if (k === 'skip') end(); else if (k === 'again') { soundOff(); intro(); }
       else if (k === 'calm') { close(true); go('hall'); const c = document.querySelector('[data-prog="calm"]'); if (c) c.click(); }
       else if (k === 'say') SAY.say(b, stage === 'intro' ? ['마음에 걸리는 일이 있으세요?', '종이배에 실어 잠시 내려놓아 보세요.', '말로 하셔도 되고, 글로 적으셔도 돼요.'] : ['잠시 내려놓으셨어요.', '걱정이 다시 떠오르면 언제든 또 띄워 보내세요.', '이야기할 곳이 필요하시면 일오칠칠, 공일구구로 전화하세요. 24시간 받아요.']); });
     document.addEventListener('keydown', e => { if (ov.hidden) return; if (e.key === 'Escape') return close(); if (e.key !== 'Tab') return; const Q = [...ov.querySelectorAll('button:not(:disabled),a,textarea')], a = document.activeElement, f = Q[0], z = Q[Q.length - 1]; if (!ov.contains(a) || (e.shiftKey && a === f)) { e.preventDefault(); (e.shiftKey ? z : f).focus(); } else if (!e.shiftKey && a === z) { e.preventDefault(); f.focus(); } });
@@ -6492,7 +6493,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261225195338' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261225212443' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6601,7 +6602,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261225195338';
+  const VER = '20261225212443';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
