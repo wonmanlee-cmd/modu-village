@@ -1782,11 +1782,121 @@ window.MBVOICE = (() => {
         const parts = []; r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
         const done = new Promise(ok => { r.onstop = () => { stream.getTracks().forEach(t => t.stop()); ok(new Blob(parts, { type: r.mimeType || 'audio/webm' })); }; });
         r.start();
-        return { done, stop: () => { if (r.state !== 'inactive') r.stop(); return done; } };
+        return { done, stream, pause: () => { try { r.pause(); } catch (_) {} }, resume: () => { try { r.resume(); } catch (_) {} }, stop: () => { if (r.state !== 'inactive') r.stop(); return done; } };
       } catch (_) { return null; }
     },
   };
 })();
+
+// 말씀하실수록 빛깔이 차는 공. 녹음 화면 어디에나 쓸 수 있어요: MBBALL(canvas) → start(stream, 초) · hold() · go() · end()
+// 물결: 얕은 물 방정식(중력·깊이·벽에 부딪혀 되돌아옴·부피 그대로). 색: 물속 흐름을 계산해 물감을 실어 날라 섞어요
+window.MBBALL = cv => {
+  const X = cv.getContext('2d'), slow = matchMedia('(prefers-reduced-motion: reduce)'), F = Float32Array, { sin, cos, sqrt, abs, min, max, PI, exp, random } = Math;
+  const COL = [[96, 206, 206], [104, 176, 236], [150, 150, 232], [204, 146, 220], [238, 130, 160], [243, 146, 128], [250, 206, 120], [246, 176, 108]]; // 먼저 솟은 하늘빛은 위로 밀려 올라가고, 나중에 솟은 살구빛이 바닥에 남아요
+  const N = 72, G = 56, GG = G * G, D = 160, DD = D * D, GR = 11;
+  const yb = [new F(G), new F(G)], W = new Uint8Array(GG); let yk = 0; // 그릴 때마다 새로 만들지 않고 다시 써요(오래 켜 두어도 버벅이지 않게)
+  let half = false, ys, vs, turn = 0, tier = 0, slowFor = 0, beat = 0, gap = .017, lock = null, owe = 0, bad = 0, fixes = 0; let ctx = null, an = null, buf = null, raf = 0, on = false, last = 0, T = 0, said = 0, goal = 50, vol = 0, lev = 0, floor = .01, hush = 9;
+  let h = -1, w = .3, eta, u, vx, vy, vx0, vy0, pr, dv, kind, dye, dy0, dy1, bub, spring, ink, ink2, want, change, nextBub, sway, soft, heavy = 0;
+  const oc = document.createElement('canvas'); oc.width = oc.height = D; const OX = oc.getContext('2d'), img = OX.createImageData(D, D), P = img.data, gl = document.createElement('canvas'); gl.width = gl.height = 20; const GX = gl.getContext('2d');
+  const inR = new Uint8Array(GG); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = (i + .5) / G * 2 - 1, y = (j + .5) / G * 2 - 1; inR[j * G + i] = x * x + y * y < 1.0 ? 1 : 0; }
+  const edge = []; for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) { const x = (i + .5) / D * 2 - 1, y = (j + .5) / D * 2 - 1, l = sqrt(x * x + y * y); if (l > .955) edge.push((j * D + i) * 3, (min(D - 1, ((y / l * .94 + 1) / 2 * D) | 0) * D + min(D - 1, ((x / l * .94 + 1) / 2 * D) | 0)) * 3); } // 유리 가장자리는 바로 안쪽 색을 따라가요
+  const area = q => (Math.asin(q) + q * sqrt(1 - q * q)) / PI + .5, levelOf = f => { let a = -1, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; area(m) < f ? a = m : b = m; } return (a + b) / 2; };
+  const reset = () => { eta = new F(N); u = new F(N + 1); vx = new F(GG); vy = new F(GG); vx0 = new F(GG); vy0 = new F(GG); pr = new F(GG); dv = new F(GG); kind = new Uint8Array(GG); dye = new F(DD * 3); dy0 = new F(DD * 3); dy1 = new F(DD * 3); for (let i = 0; i < DD; i++) for (let c = 0; c < 3; c++) dye[i * 3 + c] = COL[0][c] * .55 + 255 * .45; ys = null; vs = new F(G); bub = []; spring = 0; ink = [...COL[0]]; ink2 = [...COL[1]]; want = COL[0]; change = 0; nextBub = .6; sway = 0; soft = 0; h = -1; w = .3; };
+  const top = x => { const s = (x / w + 1) / 2 * N - .5, i = max(0, min(N - 2, Math.floor(s))), k = max(0, min(1, s - i)), a = eta[max(0, i - 1)], b = eta[i], c = eta[i + 1], d = eta[min(N - 1, i + 2)]; return h + b + .5 * k * (c - a + k * (2 * a - 5 * b + 4 * c - d + k * (3 * (b - c) + d - a))); }; // 매끄러운 곡선으로 이어요
+
+  // 1) 물 겉면: 물기둥마다 높이와 흐름을 계산해요. 벽에서는 흐름이 0이라 물결이 되돌아오고, 물의 양은 변하지 않아요
+  const surface = (dt, push) => { const n = Math.ceil(dt / .004), d = dt / n, dx = 2 * w / N, cap = (.62 * dx / d) ** 2 / GR; for (let q = 0; q < n; q++) {
+      for (let i = 1; i < N; i++) u[i] += d * (-GR * (eta[i] - eta[i - 1]) / dx + push); const ks = min(.24, d * .03 / (dx * dx)), kf = exp(-d * .75); let p = u[0]; for (let i = 1; i < N; i++) { const c = u[i]; u[i] = (c + ks * (p - 2 * c + u[i + 1])) * kf; p = c; } u[0] = u[N] = 0;
+      let fl = 0; for (let i = 0; i < N; i++) { const x = -w + dx * (i + 1), H = i === N - 1 ? 0 : min(cap, max(.12, h + (eta[i] + eta[i + 1]) / 2 + sqrt(max(0, 1 - x * x)))), g = H * u[i + 1]; eta[i] -= d * (g - fl) / dx; fl = g; } }
+    let m = 0; for (let i = 0; i < N; i++) { eta[i] = max(-.3, min(.3, eta[i])); m += eta[i]; } m /= N; for (let i = 0; i < N; i++) eta[i] -= m; };
+  const poke = (x, a, r) => { let m = 0; for (let i = 0; i < N; i++) { const q = (-w + 2 * w * (i + .5) / N - x) / r, e = -a * (1 - q * q * .5) * exp(-q * q * .5); eta[i] += e; m += e; } m /= N; for (let i = 0; i < N; i++) eta[i] -= m; };
+
+  // 2) 물속 흐름: 흐름을 옮기고, 물이 눌리거나 벌어지지 않게 압력으로 고쳐요
+  const samp = (a, x, y, S) => { x = max(0, min(S - 1.001, x)); y = max(0, min(S - 1.001, y)); const i = x | 0, j = y | 0, s = x - i, t = y - j, o = j * S + i; return (a[o] * (1 - s) + a[o + 1] * s) * (1 - t) + (a[o + S] * (1 - s) + a[o + S + 1] * s) * t; };
+  const flow = dt => { const c = 2 / G, k = dt / c; vx0.set(vx); vy0.set(vy); const damp = exp(-dt * .5);
+    const yn = yb[yk ^= 1]; for (let i = 0; i < G; i++) yn[i] = top((i + .5) * c - 1); if (ys) for (let i = 0; i < G; i++) vs[i] = max(-3, min(3, (yn[i] - ys[i]) / dt)); ys = yn;
+    for (let i = 0; i < G; i++) { const y = yn[i]; for (let j = 0; j < G; j++) { const o = j * G + i; kind[o] = !inR[o] ? 0 : (j + .5) * c - 1 < y ? 1 : 2; } } // 0 유리, 1 물, 2 공기
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const o = j * G + i; if (kind[o] !== 1) { vx[o] = 0; vy[o] = kind[o] === 2 ? vs[i] : 0; continue; } const x = i - vx0[o] * k, y = j - vy0[o] * k; vx[o] = samp(vx0, x, y, G) * damp; vy[o] = samp(vy0, x, y, G) * damp; }
+    // 겉면이 오르내리는 만큼 물속도 함께 움직여요(공기 칸의 vy가 겉면의 빠르기) + 작은 소용돌이 살리기
+    const cu = dv; for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++) { const o = j * G + i; cu[o] = kind[o] === 1 ? (vy[o + 1] - vy[o - 1] - vx[o + G] + vx[o - G]) * .5 : 0; }
+    for (let j = 2; j < G - 2; j++) for (let i = 2; i < G - 2; i++) { const o = j * G + i; if (kind[o] !== 1) continue; const gx = abs(cu[o + 1]) - abs(cu[o - 1]), gy = abs(cu[o + G]) - abs(cu[o - G]), l = sqrt(gx * gx + gy * gy) + 1e-4, e = min(.4, dt * 3.2) * cu[o]; vx0[o] = gy / l * e; vy0[o] = -gx / l * e; }
+    for (let j = 2; j < G - 2; j++) for (let i = 2; i < G - 2; i++) { const o = j * G + i; if (kind[o] === 1) { vx[o] += vx0[o]; vy[o] += vy0[o]; } }
+    if (!slow.matches) for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++) { const o = j * G + i; if (kind[o] !== 1) continue; const x = (i + .5) * c, y = (j + .5) * c; vx[o] += dt * .26 * (sin(y * 3.1 + T * .31) + .45 * sin(y * 5.7 - x * 1.7 + T * .43)); vy[o] += dt * .26 * (sin(x * 2.9 - T * .27) + .45 * sin(x * 6.1 + y * 1.4 - T * .37)); } // 잠잠할 때도 아주 천천히 감돌아요
+    let m = 0, n = 0; for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++) { const o = j * G + i; if (kind[o] !== 1) { pr[o] = dv[o] = 0; continue; } m += dv[o] = (vx[o + 1] - vx[o - 1] + vy[o + G] - vy[o - G]) * .5; n++; } m /= n || 1;
+    let g = 0; const near = []; for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++) { const o = j * G + i; if (kind[o] !== 1) continue; const q = (((i + .5) * c - 1 - spring) ** 2 + ((j + .5) * c + .08) ** 2) / .012, k = exp(-q); if (k > .02) { near.push(o, k); g += k; } }
+    if (g > .5) { const all = m * n; m = 0; for (let q = 0; q < near.length; q += 2) dv[near[q]] -= all * near[q + 1] / g; } // 늘어난 물은 바닥의 샘에서 들어와 퍼져요
+    for (let o = 0; o < GG; o++) W[o] = kind[o] === 1 ? 1 : 0; for (let q = 0; q < 26; q++) for (let j = 1; j < G - 1; j++) for (let i = 1 + ((j + q) & 1); i < G - 1; i += 2) { const o = j * G + i; if (!W[o]) continue; const a = W[o - 1], b = W[o + 1], e = W[o - G], f = W[o + G], k = a + b + e + f; if (k) pr[o] += 1.6 * ((a * pr[o - 1] + b * pr[o + 1] + e * pr[o - G] + f * pr[o + G] - dv[o] + m) / k - pr[o]); }
+    for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++) { const o = j * G + i; if (!W[o]) continue; const p = pr[o]; vx[o] -= ((W[o + 1] ? pr[o + 1] : p) - (W[o - 1] ? pr[o - 1] : p)) * .5; vy[o] -= ((W[o + G] ? pr[o + G] : p) - (W[o - G] ? pr[o - G] : p)) * .5; } };
+  // 3) 물감: 흐름을 따라 실려 가며 섞여요. 실처럼 가는 결이 뭉개지지 않게, 갔다가 되돌아와 어긋난 만큼 고쳐요
+  const bx = new F(DD), by = new F(DD), jt = new Int16Array(D);
+  const pull = (to, from, sg, k) => { const S = D - 1.001; for (let i = 0; i < D; i++) for (let j = 0; j <= jt[i]; j++) { const n = j * D + i, o = n * 3; let x = i - sg * bx[n] * k, y = j - sg * by[n] * k; x = x < 0 ? 0 : x > S ? S : x; y = y < 0 ? 0 : y > S ? S : y; const a = x | 0, b = y | 0, s = x - a, q = y - b, e = (b * D + a) * 3, f = e + D * 3, A = (1 - s) * (1 - q), B = s * (1 - q), C = (1 - s) * q, E = s * q;
+      to[o] = from[e] * A + from[e + 3] * B + from[f] * C + from[f + 3] * E; to[o + 1] = from[e + 1] * A + from[e + 4] * B + from[f + 1] * C + from[f + 4] * E; to[o + 2] = from[e + 2] * A + from[e + 5] * B + from[f + 2] * C + from[f + 5] * E; } };
+  const above = a => { for (let i = 0; i < D; i++) { const s = (max(0, jt[i] - 4) * D + i) * 3; for (let j = max(0, jt[i] - 3); j < min(D, jt[i] + 14); j++) { const o = (j * D + i) * 3; a[o] = a[s]; a[o + 1] = a[s + 1]; a[o + 2] = a[s + 2]; } } for (let q = 0; q < edge.length; q += 2) { const o = edge[q], e = edge[q + 1]; a[o] = a[e]; a[o + 1] = a[e + 1]; a[o + 2] = a[e + 2]; } };
+  const carry = dt => { const r = G / D, k = dt * D / 2; for (let i = 0; i < D; i++) { jt[i] = min(D - 1, max(1, ((top((i + .5) / D * 2 - 1) + 1) / 2 * D) | 0)); const X0 = (i + .5) * r - .5; for (let j = 0; j <= jt[i]; j++) { const n = j * D + i, Y0 = (j + .5) * r - .5; bx[n] = samp(vx, X0, Y0, G); by[n] = samp(vy, X0, Y0, G); } }
+    pull(dy0, dye, 1, k); above(dy0); pull(dy1, dy0, -1, k);
+    for (let i = 0; i < D; i++) for (let j = 0; j <= jt[i]; j++) { const o = (j * D + i) * 3; for (let c = 0; c < 3; c++) { let v = dy0[o + c] + .42 * (dye[o + c] - dy1[o + c]); const i0 = max(0, min(D - 2, i - bx[j * D + i] * k | 0)), j0 = max(0, min(D - 2, j - by[j * D + i] * k | 0)), p = (j0 * D + i0) * 3 + c, a = dye[p], b = dye[p + 3], e = dye[p + D * 3], f = dye[p + D * 3 + 3], lo = min(a, b, e, f), hi = max(a, b, e, f); dy0[o + c] = v < lo ? lo : v > hi ? hi : v; } }
+    // 물감은 물속에서 가만히 두어도 조금씩 번져요
+    const w1 = min(.12, dt * 1.1), t0 = dy1; t0.set(dy0); for (let i = 1; i < D - 1; i++) for (let j = 1; j < jt[i] - 1; j++) { const o = (j * D + i) * 3; for (let c = o; c < o + 3; c++) dy0[c] += w1 * (t0[c - 3] + t0[c + 3] + t0[c - D * 3] + t0[c + D * 3] - 4 * t0[c]); }
+    above(dy0); const t = dye; dye = dy0; dy0 = t; };
+  const paintIn = (x, y, r, col, a) => { const cx = (x + 1) / 2 * D, cy = (y + 1) / 2 * D, R = r * D / 2, R3 = R * 2.4; for (let j = max(0, cy - R3 | 0); j < min(D, cy + R3); j++) for (let i = max(0, cx - R3 | 0); i < min(D, cx + R3); i++) { const q = ((i - cx) ** 2 + (j - cy) ** 2) / (R * R), k = a * exp(-q * q * .5); if (k < .01) continue; const o = (j * D + i) * 3; for (let c = 0; c < 3; c++) dye[o + c] += (col[c] - dye[o + c]) * k; } };
+  const shove = (x, y, r, ax, ay) => { const c = 2 / G; for (let j = 1; j < G - 1; j++) for (let i = 1; i < G - 1; i++) { const q = (((i + .5) * c - 1 - x) ** 2 + ((j + .5) * c - 1 - y) ** 2) / (r * r); if (q > 6) continue; const k = exp(-q); vx[j * G + i] += ax * k; vy[j * G + i] += ay * k; } };
+
+  const hear = dt => { let v = 0; if (an) { an.getByteTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) { const q = (buf[i] - 128) / 128; s += q * q; } const q = sqrt(s / buf.length);
+      floor += (min(q, .05) - floor) * min(1, dt * (q < floor ? 6 : .12)); v = q > max(.008, floor * 1.8) ? min(1, sqrt(q / .16)) : 0; }
+    if (window.speechSynthesis && speechSynthesis.speaking) v = 0; // 기기가 읽어 주는 소리는 세지 않아요
+    hush = v ? 0 : hush + dt; lev += (v - lev) * min(1, dt * 8); if (hush < .7) said += dt; };
+  const step = dt => { const f = said / goal, calm = slow.matches, talk = on && hush < .7;
+    vol += ((f <= 0 ? 0 : .02 + .91 * min(1, f)) - vol) * min(1, dt * 1.8); if (vol < .004) return; h = levelOf(vol); w = max(.3, sqrt(1 - h * h));
+    soft += ((talk && !calm ? 1 : 0) - soft) * min(1, dt * 1.6); sway += dt * PI * sqrt(GR * max(.12, min(1.1, (h + 1) * .8))) / (2 * w) * .93; // 물 깊이에 맞는 출렁임 박자
+    surface(dt, soft * (.5 + .5 * lev) * (.62 * sin(sway) + .3 * sin(T * 1.27)));
+    if (talk) { const z = h + 1, wob = calm ? 0 : .30 * sin(T * .62) + .12 * sin(T * 1.7 + 1); spring = wob * min(1, z * 1.2);
+      if ((change -= dt) < 0) { change = 1.6 + random() * 1.2; const at = min(1, f) * (COL.length - 1); want = COL[f < 1 ? max(0, min(COL.length - 1, Math.round(at + (random() - .5) * 2.2))) : [4, 3, 2, 1, 0, 1, 2, 3][turn++ % 8]]; }
+      for (let q = 0; q < 3; q++) { ink2[q] += (ink[q] - ink2[q]) * min(1, dt * .9); ink[q] += (want[q] - ink[q]) * min(1, dt * 3.5); }
+      const lift = min(1, z * .9) * (.7 + .3 * sin(T * 2.3)); for (const g of [-1, 1]) { const X1 = spring + g * .13 * min(1, z), puff = .5 + .5 * sin(T * 1.7 + g * 1.2), pale = .62 * (1 - puff), q = g < 0 ? ink : ink2, m = [0, 1, 2].map(i => q[i] + ([236, 244, 250][i] - q[i]) * pale);
+        shove(X1, -.90 + .05 * z, .10, dt * (g * 1.6 * sin(T * .9) + cos(T * .7) * 1.6) * lift, dt * (calm ? 3 : 8) * lift * (.35 + puff)); paintIn(X1, -.92 + .04 * z, .075 + .045 * min(1, z), m, min(1, dt * 16)); }
+      if (!calm) poke(spring, -dt * .16 * exp(-z * 1.7), .2); // 물이 얕을 때는 솟는 자리가 봉긋해져요
+      if (!calm && z > .35 && (nextBub -= dt) < 0) { nextBub = .5 + random() * .9; bub.push({ x: spring + (random() - .5) * .12, y: -.84, r: .007 + random() * .011, s: random() * 6 }); } }
+    for (const b of bub) { b.s += dt * 7; b.y += dt * (.28 + b.r * 12); b.x += sin(b.s) * dt * .06; if (b.y > top(b.x) - .01) b.dead = 1; }
+    bub = bub.filter(d => !d.dead).slice(-14);
+    if (tier) { half = !half; if (half) return; dt *= 2; } dt = min(dt, .045); flow(dt); carry(dt); };
+  const paint = () => { const S = cv.clientWidth || 200, Q = min(tier ? 1.5 : 2, devicePixelRatio || 1); if (cv.width !== Math.round(S * Q)) cv.width = cv.height = Math.round(S * Q);
+    X.setTransform(Q, 0, 0, Q, 0, 0); X.clearRect(0, 0, S, S); X.imageSmoothingEnabled = true; X.imageSmoothingQuality = 'high'; const c = S / 2, R = S * .43, px = x => c + x * R, py = y => c - y * R, f = said / goal, lite = .20 - .14 * min(1, max(0, f - 1) * 1.6), deep = .02 + .24 * min(1, max(0, f - 1) * 1.6);
+    X.strokeStyle = `rgba(120,170,190,${.10 + lev * .30})`; X.lineWidth = S * .025; X.beginPath(); X.arc(c, c, R + S * (.028 + lev * .022), 0, 7); X.stroke(); // 듣고 있다는 테두리
+    X.save(); X.beginPath(); X.arc(c, c, R, 0, 7); X.clip(); X.fillStyle = '#FFFCF4'; X.fillRect(0, 0, S, S);
+    if (vol > .004) { const line = (g, up) => { X.beginPath(); for (let i = 0; i <= 140; i++) { const x = -1.05 + 2.1 * i / 140; X.lineTo(px(x), py(g(x)) - up); } };
+      // 뒤쪽 유리에 닿은 물결(공의 깊이)
+      const back = x => h + (top(-x) - h) * .55 + .055 * sqrt(max(0, 1 - (x / w) ** 2)); line(back, 0); X.lineTo(S, S); X.lineTo(0, S); X.closePath(); const ti = max(0, min(D - 1, ((h + 1) / 2 * D | 0) - 3)) * D * 3 + (D >> 1) * 3, tp = [dye[ti], dye[ti + 1], dye[ti + 2]]; X.fillStyle = `rgba(${tp.map(v => Math.round(v * .55 + 255 * .45))},.75)`; X.fill();
+      for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) { const n = (D - 1 - j) * D + i, o = n * 3, q = (j * D + i) * 4, a = dye[o], b = dye[o + 1], e = dye[o + 2], m = (a + b + e) / 3, z = 1 + deep; let l = m + (255 - m) * lite;
+        if (i > 1 && j > 1 && i < D - 2 && j < D - 2) { const A = o - 6 + D * 6; l += max(-13, min(16, (m - (dye[A] + dye[A + 1] + dye[A + 2]) / 3) * .4)); } // 물감 결마다 은은한 빛
+        P[q] = l + (a - m) * z; P[q + 1] = l + (b - m) * z; P[q + 2] = l + (e - m) * z; P[q + 3] = 255; }
+      OX.putImageData(img, 0, 0); X.save(); line(top, 0); X.lineTo(S, S); X.lineTo(0, S); X.closePath(); X.clip(); X.drawImage(oc, c - R, c - R, R * 2, R * 2); GX.imageSmoothingEnabled = true; GX.drawImage(oc, 0, 0, 20, 20); X.globalAlpha = .38; X.globalCompositeOperation = 'soft-light'; X.drawImage(gl, c - R, c - R, R * 2, R * 2); X.globalAlpha = .16; X.globalCompositeOperation = 'screen'; X.drawImage(gl, c - R, c - R, R * 2, R * 2); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+      const g = X.createLinearGradient(0, py(h), 0, py(h) + R * .5); g.addColorStop(0, 'rgba(255,255,255,.30)'); g.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g; X.fillRect(0, 0, S, S);
+      bub.forEach(b => { X.strokeStyle = 'rgba(255,255,255,.75)'; X.lineWidth = 1; X.beginPath(); X.arc(px(b.x), py(b.y), b.r * R, 0, 7); X.stroke(); }); X.restore();
+      line(top, 0); X.strokeStyle = 'rgba(255,255,255,.85)'; X.lineWidth = max(1.4, S * .009); X.stroke(); }
+    const sh = X.createRadialGradient(c - R * .35, c - R * .4, R * .1, c, c, R); sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); sh.addColorStop(.86, 'rgba(70,90,110,.05)'); sh.addColorStop(1, 'rgba(60,80,105,.22)'); X.fillStyle = sh; X.fillRect(0, 0, S, S);
+    X.fillStyle = 'rgba(255,255,255,.62)'; X.beginPath(); X.ellipse(c - R * .46, c - R * .60, R * .19, R * .085, -.7, 0, 7); X.fill(); X.strokeStyle = 'rgba(255,255,255,.45)'; X.lineWidth = S * .012; X.lineCap = 'round'; X.beginPath(); X.arc(c, c, R * .90, .25, 1.0); X.stroke(); X.restore();
+    X.strokeStyle = 'rgba(110,135,150,.42)'; X.lineWidth = 1.6; X.beginPath(); X.arc(c, c, R, 0, 7); X.stroke(); };
+  // 말씀하시는 동안 화면이 저절로 꺼지지 않게 해요. 다른 앱에 다녀오시면 다시 걸고, 멈춘 소리 듣기도 깨워요
+  const awake = () => { try { if (navigator.wakeLock && !lock) { lock = 1; navigator.wakeLock.request('screen').then(k => { if (!ctx) { k.release().catch(() => {}); lock = null; return; } lock = k; k.addEventListener('release', () => { if (lock === k) lock = null; }); }).catch(() => { lock = null; }); } } catch (_) { lock = null; } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !ctx) return; if (ctx.state !== 'running') ctx.resume().catch(() => {}); awake(); });
+  // 셈이 튀어 그림이 깨지면 그 자리에서 물만 새로 채워요. 차오른 높이는 그대로예요
+  const sound = () => { let z = vol + h + w; for (let i = 0; i < N; i++) z += eta[i] + u[i]; for (let o = 0; o < GG; o += 5) z += vx[o] + vy[o]; for (let o = 0; o < DD * 3; o += 61) z += dye[o]; return Number.isFinite(z); };
+  const mend = () => { const v = Number.isFinite(vol) ? vol : 0, c = ink && ink.every(Number.isFinite) ? [...ink] : [...COL[0]]; reset(); vol = v; ink = c; for (let i = 0; i < DD; i++) for (let q = 0; q < 3; q++) dye[i * 3 + q] = c[q]; fixes++; };
+  const plain = () => { try { const S = cv.width = cv.height = 300, f = min(1, said / goal); X.setTransform(1, 0, 0, 1, 0, 0); X.fillStyle = '#FFFCF4'; X.beginPath(); X.arc(150, 150, 129, 0, 7); X.fill(); X.save(); X.clip(); X.fillStyle = '#B9B4EC'; X.fillRect(0, 279 - 240 * f, S, S); X.restore(); X.strokeStyle = '#9FB4C0'; X.lineWidth = 3; X.stroke(); } catch (_) {} };
+  const me = { onword: null, get care() { return { tier, fixes, bad, gap }; }, get said() { return said; }, get cost() { return heavy; }, get shape() { return { h, eta: [...eta], vol }; },
+    start: (stream, sec) => { me.end(); goal = sec; said = vol = lev = T = 0; floor = .01; hush = 9; on = true; heavy = 0; tier = slowFor = bad = 0; gap = .017; reset(); try { ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); an = ctx.createAnalyser(); an.fftSize = 1024; buf = new Uint8Array(1024); ctx.createMediaStreamSource(stream).connect(an); } catch (_) { an = null; } last = performance.now(); awake(); raf = requestAnimationFrame(tick); },
+    hold: () => { on = false; }, go: () => { on = true; hush = 9; },
+    rest: () => { on = false; an = null; if (ctx) { ctx.close().catch(() => {}); ctx = null; } if (lock && lock.release) lock.release().catch(() => {}); lock = null; }, // 마이크는 놓고 그림만 남겨요
+    end: () => { cancelAnimationFrame(raf); raf = 0; me.rest(); } };
+  // 다음 그림을 먼저 예약해 두고 그려요. 한 번 잘못 그려도 멈추지 않아요. 말씀하신 시간은 그림과 따로 세요
+  // 기기가 버거워하면 한 단계씩 가볍게: 0 그대로 / 1 물감 섞는 셈은 두 번에 한 번 / 2 그림도 두 번에 한 번. 다시 무겁게 돌아가지 않아 들쭉날쭉하지 않아요
+  const tick = now => { raf = requestAnimationFrame(tick); const dt = max(0, min(.25, (now - last) / 1000 || 0)); last = now; T += dt; gap += (min(dt, .1) - gap) * .05; if (on) hear(dt); else lev *= .9; if (on && me.onword) me.onword(said / goal);
+    if (bad > 5) { if (!(beat++ % 6)) plain(); return; }
+    owe += dt; if (tier > 1 && beat++ % 2) return; const t = performance.now(), go = min(owe, .05); owe = 0;
+    try { step(go); if (!sound()) { mend(); bad += .5; } paint(); bad = max(0, bad - .002); } catch (_) { bad++; try { mend(); } catch (e) {} }
+    heavy += (performance.now() - t - heavy) * .06; slowFor = (tier ? gap > .055 : heavy > 11 || gap > .03) ? slowFor + go : 0; if (slowFor > (tier ? 2 : .8) && tier < 2) { tier++; slowFor = 0; } };
+  return me;
+};
 
 </script>
 <style>
@@ -2157,7 +2267,9 @@ window.MBVOICE = (() => {
             <p class="qtip" id="qTip" hidden></p>
             <button class="listen" style="margin:0" id="qListen" data-say="">🔈 질문 듣기</button>
             <button class="mic" id="mic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="micText">눌러서 말씀하기</span></button>
+            <canvas class="tball" id="tBall" hidden role="img" aria-label="말씀하시는 동안 차오르는 이야기 물결"></canvas>
             <div class="timer" id="timer"></div>
+            <div class="tfu" id="tFu" hidden></div>
             <div class="after-rec" id="afterRec">
               <button class="secondary" id="replay">다시 듣기</button>
               <button class="primary" id="keep">이대로 남기기</button>
@@ -2917,6 +3029,25 @@ document.addEventListener('DOMContentLoaded', () => {
 .btov.kb .btnote,.btov.kb .bth{display:none}
 </style>
 <script type="text/plain" id="snd-brook">a/snd-brook.mp3</script>
+<style>
+#pane-mine .qcard .tball{order:4;width:min(60vw,230px);height:min(60vw,230px);display:block;margin:0}
+#pane-mine .qcard .tball[hidden],#pane-mine .qcard .tfu[hidden]{display:none}
+#pane-mine .qcard.talk .timer{order:5;margin:12px 0 0;color:#2B5A52;font-weight:800;line-height:1.4;word-break:keep-all;white-space:pre-line}
+#pane-mine .qcard.talk:not(.fin):not(.fu) .timer{min-height:2.8em;display:flex;align-items:center;text-align:center}
+#pane-mine .qcard.talk .mic{order:6;width:auto;height:auto;min-width:210px;min-height:66px;margin-top:10px;padding:10px 30px;border-radius:33px;flex-direction:row;gap:0;background:var(--blue);box-shadow:none;animation:none;font-size:calc(21px*var(--s));font-weight:800}
+#pane-mine .qcard.talk .mic svg,#pane-mine .qcard.talk .wtog,#pane-mine .qcard.fu .mic,#pane-mine .qcard.fin .mic,#pane-mine .qcard.fu .timer{display:none}
+#pane-mine .qcard.fu.re #todayQ,#pane-mine .qcard.fu.re #qListen,#pane-mine .qcard.fu.re #qTip{display:none!important}
+#pane-mine .qcard.fu .tball{width:min(38vw,150px);height:min(38vw,150px)}
+#pane-mine .qcard .tfu{order:5;align-self:stretch;margin-top:16px;padding:20px 18px;border-radius:22px;background:#F6F1E8;display:flex;flex-direction:column;align-items:center;gap:12px}
+#pane-mine .tfu small{font-size:calc(18px*var(--s));font-weight:700;color:var(--ink2)}
+#pane-mine .tfu p{margin:0;font-size:calc(24px*var(--s));font-weight:800;line-height:1.5;word-break:keep-all}
+#pane-mine .tfu button{font-family:inherit;cursor:pointer;word-break:keep-all}
+#pane-mine .qcard .tfu .listen{order:0;margin:0 0 4px!important}
+#pane-mine .qcard.fin .after-rec{margin-top:18px}
+#pane-mine .tfu .go{width:100%;min-height:64px;border:0;border-radius:18px;background:var(--blue);color:#fff;font-size:calc(21px*var(--s));font-weight:800}
+#pane-mine .tfu .ok{width:100%;min-height:58px;border:2px solid #CFE0F0;border-radius:18px;background:#fff;color:var(--blue);font-size:calc(19px*var(--s));font-weight:800}
+#pane-mine .tfu .no{min-height:48px;border:0;background:none;color:var(--ink2);font-size:calc(18px*var(--s));font-weight:700;text-decoration:underline;text-underline-offset:4px}
+</style>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -3112,7 +3243,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#qSteps').innerHTML = ORD.map((o, i) => `<button type="button" data-q="${i}" class="${isDone(ci, i) ? 'done' : ''}" aria-current="${i === qi}" aria-label="${o} 질문${isDone(ci, i) ? ', 남기셨어요' : ''}">${isDone(ci, i) ? '✓ ' : ''}${o}</button>`).join('');
     $$('#qSteps button').forEach(b => b.addEventListener('click', () => {
       if (recording) return;
-      qi = +b.dataset.q; after.classList.remove('on'); timer.textContent = ''; renderQ();
+      ballOff(); qi = +b.dataset.q; after.classList.remove('on'); timer.textContent = ''; renderQ();
     }));
     renderChList();
   };
@@ -3127,6 +3258,10 @@ document.addEventListener("DOMContentLoaded", () => {
   renderQ();
 
   // 목소리 남기기 (마이크를 쓸 수 없으면 흉내만 냄)
+  // 공이 차는 데 걸리는 시간과, 이보다 짧으면 한 번 더 여쭙는 시간(초): ① 여는 ② 이야기 ③ 마음
+  const GOAL = [30, 30, 30], ASK = [10, 10, 10], FU = {"0-0": ["그 동네는 어떤 곳이었어요? 시골이었어요, 도시였어요?", "지금은 많이 달라졌겠네요. 가 보신 적 있으세요?"], "0-1": ["그분하고 같이 했던 일 중에 기억나는 게 있으세요?", "그분은 어떤 분이셨어요? 성격이 어떠셨습니까?"], "0-2": ["그게 왜 제일 먼저 떠오르실까요?"], "1-0": ["그다음엔 하루를 어떻게 보내셨어요?", "그 시절 밥상에는 주로 뭐가 올라왔어요?"], "1-1": ["그 사람하고는 주로 뭘 하고 지내셨어요?", "그 사람은 어떤 사람이었습니까?"], "1-2": ["그건 왜 하고 싶으셨어요?"], "2-0": ["그때 {성함} 님은 무슨 일을 하고 계셨어요?", "그 시절에 {성함} 님 곁에는 누가 있었습니까?"], "2-1": ["그중에 제일 중요한 게 뭐였습니까?", "힘에 부치실 때는 어떻게 넘기셨어요?"], "3-0": ["그날 무슨 일이 있었습니까?", "그때 곁에 누가 있었어요?"], "3-1": ["그 자리에 누가 같이 있었어요?", "그러고 나서 뭐 하셨어요?"], "4-0": ["그때가 어느 무렵이었습니까?", "뭐가 제일 힘드셨어요?"], "4-1": ["옆에서 도와준 사람이 있었습니까?", "그때 무슨 생각으로 지내셨어요?"], "5-0": ["그 시절에는 하루를 어떻게 보내셨어요?"], "5-1": ["그런 마음을 어떻게 전하셨습니까?", "지금 보시기에 그렇게 살고 있습니까?"], "6-0": ["그때 제일 먼저 하신 게 뭐였어요?", "아침에 눈 뜨면 뭐부터 하셨습니까?"], "6-1": ["그거 어떻게 시작하시게 됐어요?", "거기서 새로 알게 되신 분이 있으십니까?"], "6-2": ["왜 그러셨어요?"], "7-0": ["요즘 제일 자주 만나는 사람은 누구예요?", "하루 중에 제일 좋은 때가 언제예요?"], "7-1": ["왜 그게 제일 먼저 떠오르실까요?"], "7-2": ["그 말은 책에 그대로 넣어 드리겠습니다. 한 번만 더 들려주시겠어요?"]};
+  const card = $('.qcard'), tball = $('#tBall'), tfu = $('#tFu'), ball = MBBALL(tball); let asked = false, fuN = 0, t0 = 0, held = 0, restAt = 0;
+  const ballOff = () => { ball.end(); tball.hidden = tfu.hidden = true; card.classList.remove('talk', 'fu', 'fin', 're'); };
   const mic = $('#mic'), micText = $('#micText'), timer = $('#timer'), after = $('#afterRec');
   let recorder = null, chunks = [], lastUrl = null, recording = false, sec = 0, tick = null, stream = null;
   // 가상 어르신 김순례 님이 1·2장에 남긴 이야기 (예시로 지어낸 내용)
@@ -3153,22 +3288,31 @@ document.addEventListener("DOMContentLoaded", () => {
       afterMode(false); after.classList.add('on'); return;
     }
     recording = true; sec = 0;
-    mic.classList.add('rec'); micText.textContent = '다 말씀하시면 누르기'; timer.textContent = '0분 00초';
-    const t0 = Date.now(); tick = setInterval(() => { sec = Math.round((Date.now() - t0) / 1000); timer.textContent = fmt(sec); }, 1000);
+    mic.classList.add('rec'); micText.textContent = '다 말했어요'; timer.textContent = '듣고 있어요';
+    asked = false; fuN = 0; held = 0; t0 = Date.now(); tick = setInterval(() => { if (!restAt) sec = Math.round((Date.now() - t0 - held) / 1000); }, 500);
+    tball.hidden = false; card.classList.add('talk'); ball.start(recorder.stream, GOAL[qi]); const rc = recorder; rc.stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => { if (recording && recorder === rc) stopRec(); })); // 전화가 오는 등 마이크가 끊기면 그때까지 하신 말씀을 담아 둬요
+    ball.onword = f => { const w = f >= 1 ? '넉넉히 담겼어요.\n더 하셔도 좋아요' : f >= .3 ? '이야기가 차오르고 있어요' : '듣고 있어요'; if (timer.textContent !== w) timer.textContent = w; };
     if (!$('#library').classList.contains('on')) stopRec();
   };
   const stopRec = () => {
-    recording = false; clearInterval(tick);
+    recording = false; clearInterval(tick); restAt = 0; tfu.hidden = true; ball.rest(); card.classList.remove('fu', 're'); card.classList.add('fin');
     mic.classList.remove('rec'); micText.textContent = '눌러서 말씀하기';
     blobP = recorder.stop(); blobP.then(b => { lastUrl = URL.createObjectURL(b); });
-    timer.textContent = `${fmt(sec)} 동안 말씀하셨어요`;
+    timer.textContent = '들려주신 이야기를 잘 담았어요';
     afterMode(true); after.classList.add('on');
   };
-  mic.addEventListener('click', () => recording ? stopRec() : startRec());
+  // 짧게 끝내셨으면 한 번만 더 여쭤요. 짧다는 말은 하지 않고, 그만두셔도 마무리는 똑같아요
+  const askMore = () => { const list = FU[ci + '-' + qi] || [], quiet = ball.said < 1, q = quiet ? '소리가 잘 안 들렸어요. 조금 더 가까이서 말씀해 주시겠어요?' : fuN ? list[fuN - 1].replaceAll('{성함} 님', NAME()) : CH[ci].q[qi].replace(/^[^.?]*니다\. /, ''), hd = quiet ? '다시 한번 들려주세요' : fuN ? '그럼 이렇게 여쭤볼게요' : '다시 한번만 여쭤볼게요'; asked = true; if (!restAt) { recorder.pause(); restAt = Date.now(); } ball.hold(); card.classList.add('fu'); card.classList.toggle('re', !quiet);
+    tfu.innerHTML = `<small>${hd}</small><p>${q}</p><button type="button" class="listen" style="margin:0">🔈 ${quiet ? '소리로 듣기' : '질문 듣기'}</button><button type="button" class="go">이어서 말하기</button><button type="button" class="ok">이만하면 됐어요</button>${!quiet && list[fuN] ? '<button type="button" class="no">다른 질문으로 들을게요</button>' : ''}`; tfu.hidden = false;
+    const L = tfu.querySelector('.listen'), read = () => SAY.say(L, quiet ? [q] : [hd + '.', q]); L.onclick = read; read(); tfu.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    tfu.querySelector('.go').onclick = () => { SAY.stop(); tfu.hidden = true; card.classList.remove('fu', 're'); held += Date.now() - restAt; restAt = 0; recorder.resume(); ball.go(); tball.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    tfu.querySelector('.ok').onclick = () => { SAY.stop(); stopRec(); };
+    const no = tfu.querySelector('.no'); if (no) no.onclick = () => { fuN++; askMore(); }; };
+  mic.addEventListener('click', () => !recording ? startRec() : !asked && ball.said < ASK[qi] ? askMore() : stopRec());
   $('#replay').addEventListener('click', () => {
     if (lastUrl) playUrl(lastUrl, $('#replay'), '다시 듣기'); else toast('녹음을 정리하고 있어요. 잠시 뒤에 눌러 주세요');
   });
-  $('#redo').addEventListener('click', () => { stopPlay(); after.classList.remove('on'); timer.textContent = ''; if (!blobP) startRec(); });
+  $('#redo').addEventListener('click', () => { stopPlay(); ballOff(); after.classList.remove('on'); timer.textContent = ''; if (!blobP) startRec(); });
   // 녹음 듣기: 한 번에 하나만, 다시 누르면 멈춤
   const player = new Audio(); let playBtn = null, playLab = '';
   function stopPlay() { player.pause(); if (playBtn) { playBtn.textContent = playLab; playBtn = null; } }
@@ -3179,7 +3323,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ci >= CH.length) return;
     stopPlay(); resumed = false;
     const k = ci + '-' + qi, tx = typed, bp = tx ? null : blobP; blobP = null; typed = '';
-    after.classList.remove('on'); timer.textContent = '';
+    after.classList.remove('on'); timer.textContent = ''; ballOff();
     answered.add(k);
     if (tx) {
       const d = new Date(); putDraft(k, ''); toast(`${ci + 1}장에 담깁니다`);
@@ -3196,7 +3340,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else { qi = 0; ci++; setTimeout(() => toast(ci < CH.length ? `${ci}장을 다 채우셨어요` : '여덟 장을 모두 채우셨어요'), 2300); }
     renderQ();
   });
-  $('#wTog').addEventListener('click', () => { if (recording || asking) return; writing = !writing; stopPlay(); if (writing) { after.classList.remove('on'); timer.textContent = ''; } drawWrite(); if (writing) $('#wText').focus(); });
+  $('#wTog').addEventListener('click', () => { if (recording || asking) return; writing = !writing; stopPlay(); if (writing) { ballOff(); after.classList.remove('on'); timer.textContent = ''; } drawWrite(); if (writing) $('#wText').focus(); });
   $('#wText').addEventListener('input', () => { if (ci < CH.length) putDraft(ci + '-' + qi, $('#wText').value); });
   $('#wSend').addEventListener('click', () => { const v = $('#wText').value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); $('#wText').focus(); return; } typed = v; $('#keep').click(); $('#pane-mine .progress').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   const editPage = (p, row) => {
@@ -6493,7 +6637,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261225212443' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261226012838' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6602,7 +6746,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261225212443';
+  const VER = '20261226012838';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
