@@ -2736,15 +2736,21 @@ window.MBVOICE = (() => {
       <div class="msleep"><p class="msub"><b>지난밤 잠은 어떠셨어요?</b></p><div class="msleep-row" id="mSleep"></div></div>
     </section>
 
+    <section class="mcard" id="swCard">
+      <div class="mtitle"><span class="mnum">2</span><h3>마음 살피기</h3></div>
+      <p class="msub">계절마다 한 번, 다섯 가지 문장을 읽고 지금 마음에 가까운 답을 골라 보세요. 맞고 틀린 답은 없어요.</p>
+      <div id="swRow"></div>
+    </section>
+
     <section class="mcard">
-      <div class="mtitle"><span class="mnum">2</span><h3>마음 이야기 나누기</h3></div>
+      <div class="mtitle"><span class="mnum">3</span><h3>마음 이야기 나누기</h3></div>
       <p class="mq" id="mQ"></p>
       <div id="mTalk"></div>
       <button class="mlink" id="mNextQ">다른 이야기로 바꾸기 →</button>
     </section>
 
     <section class="mcard">
-      <div class="mtitle"><span class="mnum">3</span><h3>잠깐 쉬어 가기</h3></div>
+      <div class="mtitle"><span class="mnum">4</span><h3>잠깐 쉬어 가기</h3></div>
       <div class="mrest">
         <button class="mrest-btn" data-mgo="calm"><span>🌿</span><b>숨 고르기</b><small>강당 명상 따라 하기</small></button>
         <button class="mrest-btn" data-mgo="thanks"><span>🌼</span><b>고마운 일 하나</b><small>오늘 하루 떠올려 보기</small></button>
@@ -2758,7 +2764,7 @@ window.MBVOICE = (() => {
     </section>
 
     <section class="mcard mhelp">
-      <div class="mtitle"><span class="mnum">4</span><h3>이야기할 곳이 필요할 때</h3></div>
+      <div class="mtitle"><span class="mnum">5</span><h3>이야기할 곳이 필요할 때</h3></div>
       <p class="msub">마음이 많이 무거우면 혼자 견디지 마시고 이야기해 주세요.</p>
       <div class="mtel">
         <button class="mteach" style="display:none" data-mteacher>👩‍🏫 담당 선생님께 안부 전하기<small>사회복지사 선생님이 연락드려요</small></button>
@@ -2821,6 +2827,52 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => { if (!ov.hidden && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
 });
 </script>
+<div class="swov" id="swOv" role="dialog" aria-modal="true" aria-label="마음 살피기" hidden><div class="swbox" id="swBox"></div></div>
+<style>
+.swrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.swrow .mlink{align-self:auto}
+.swnext{margin:0 0 10px;font-size:calc(19px*var(--s));font-weight:800;color:#1F5C43;word-break:keep-all}
+.swov{position:fixed;inset:0;z-index:8000;background:#F3FAF6;overflow:hidden}
+.swov[hidden]{display:none}
+#toast{z-index:9100}
+.swbox{height:100dvh;max-width:calc(760px*var(--vs));margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.swtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none}
+.swtop b{margin-right:auto;font-size:calc(21px*var(--s));font-weight:900;color:#1F5C43;white-space:nowrap}
+.swtop button{min-height:46px;padding:0 14px;border-radius:14px;border:2px solid #A9D6BC;background:#fff;color:#1F5C43;font-family:inherit;font-size:calc(17px*var(--s));font-weight:800;white-space:nowrap;cursor:pointer}
+.swmain{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain}
+.swq{flex:none;margin:0;padding:16px 18px;border-radius:18px;background:#fff;border:2px solid #CFE6D9;font-size:calc(26px*var(--s));font-weight:900;line-height:1.4;color:#1F2329;word-break:keep-all;outline:0}
+.swopts{flex:1 1 auto;min-height:190px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-auto-rows:minmax(calc(50px*var(--s)),76px);gap:8px;align-content:start}
+.swopt{display:flex;align-items:center;gap:14px;padding:4px 14px;border-radius:16px;border:3px solid #DCE8E1;background:#fff;color:#1F2329;font-family:inherit;font-size:calc(21px*var(--s));font-weight:800;line-height:1.25;text-align:left;cursor:pointer}
+.swopt i{flex:none;width:calc(36px*var(--s));height:calc(36px*var(--s));border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:#EAF3EE;color:#1F5C43}
+.swopt[aria-checked="true"]{border-color:#2F7A5B;background:#E6F4EC}
+.swopt[aria-checked="true"] i{background:#2F7A5B;color:#fff}
+.swmore{flex:none;margin:-4px 0 0;text-align:center;font-size:calc(17px*var(--s));font-weight:800;color:#1F5C43}
+.swmore[hidden]{display:none}
+.swnav{flex:none;display:flex;gap:10px}
+.swnav .mbtn{flex:1;min-height:60px;font-size:calc(21px*var(--s))}
+.swnav .mbtn:disabled{opacity:.45;cursor:default}
+.swp{margin:0;font-size:calc(21px*var(--s));line-height:1.6;color:#1F2329;word-break:keep-all}
+.swnote{padding:14px 16px;border-radius:16px;background:#fff;border:2px solid #CFE6D9;display:flex;flex-direction:column;gap:8px}
+.swh{margin:0;font-size:calc(26px*var(--s));font-weight:900;color:#1F5C43;word-break:keep-all;outline:0}
+.swlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.swlist li{padding:14px 16px;border-radius:16px;background:#fff;border:2px solid #CFE6D9;font-size:calc(19px*var(--s));line-height:1.45;word-break:keep-all}
+.swans{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
+.swans div{padding:9px 12px;border-radius:12px;background:#EEF4F1;color:#1F2329;font-weight:900}
+.swans small{display:block;font-size:calc(16px*var(--s));font-weight:700;color:var(--ink2)}
+.swend{padding:18px;border-radius:18px;background:#fff;border:2px solid #CFE6D9;display:flex;flex-direction:column;gap:12px}
+.swend a{color:#1F5C43;font-weight:900;white-space:nowrap}
+.swans small span{white-space:nowrap}.swans small i{font-style:normal}
+.swgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(190px*var(--s)),1fr));gap:10px}
+.swfine{margin:0;font-size:calc(15px*var(--s));line-height:1.5;color:var(--ink2);word-break:keep-all}
+.swov :focus-visible{outline:4px solid #F2B53A;outline-offset:-2px}
+@media (max-width:480px){.swtop{gap:6px}.swtop button{padding:0 9px;font-size:min(calc(17px*var(--s)),4.9vw)}.swtop b{font-size:min(calc(21px*var(--s)),5.4vw)}.swans small span{display:block}.swans small i{display:none}.swq{font-size:calc(24px*var(--s))}.swopt{font-size:calc(20px*var(--s))}}
+@media (max-height:680px){.swbox{gap:8px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.swmain{gap:8px}.swq{padding:10px 14px;font-size:calc(21px*var(--s));line-height:1.35}.swopts{gap:5px;grid-auto-rows:minmax(calc(45px*var(--s)),60px)}.swopt{padding:0 12px;font-size:calc(19px*var(--s));border-radius:13px}.swopt i{width:calc(31px*var(--s));height:calc(31px*var(--s))}.swnav .mbtn{min-height:52px}.swtop button{min-height:44px}}
+@media (orientation:landscape) and (max-height:560px){.swbox{max-width:none}.swmain.swask{flex-direction:row}.swask .swq{flex:0 0 38%;align-self:flex-start}.swask .swcol{flex:1}}
+@media (min-width:700px) and (min-height:1000px){.swbox{gap:18px;padding:24px 24px 28px}.swq{padding:24px 26px;font-size:calc(33px*var(--s))}.swmain{gap:18px}.swopts{gap:12px;grid-auto-rows:minmax(calc(50px*var(--s)),9.2dvh)}.swopt{gap:20px;padding:4px 22px;font-size:calc(27px*var(--s));border-radius:20px}.swopt i{width:calc(46px*var(--s));height:calc(46px*var(--s))}.swnav .mbtn{min-height:76px;font-size:calc(25px*var(--s))}.swintro .swp{font-size:calc(27px*var(--s))}.swlist li{font-size:calc(21px*var(--s))}}
+.swintro{justify-content:safe center}
+.swcol{flex:1 1 auto;min-height:190px;display:flex;flex-direction:column;gap:6px}
+.swcol .swopts{min-height:0}
+</style>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -4772,6 +4824,83 @@ document.addEventListener("DOMContentLoaded", () => {
     return { all };
   })();
 
+  // ───────── 마음 살피기 (삶의 만족 척도 5문항) · 답만 적어 두고 합치거나 견주어 풀이하지 않아요 ─────────
+  (() => {
+    const GUIDE = "아래에는 귀하가 동의 혹은 부정 할 수 있는 5개의 문장이 있습니다. 아래의 1부터 7까지의 척도를 사용하여 각 문장에 대한 귀하의 동의여부를 나타내십시오.", ITEMS = ["전반적으로 볼 때, 나의 삶은 나의 이상에 가깝다.", "내 삶의 상황들은 아주 좋다.", "나는 내 삶에 만족한다.", "지금까지 내 삶에서 내가 원하는 중요한 것들을 이루어 냈다.", "만약 내 삶을 다시 살 수 있더라도, 나는 거의 아무것도 바꾸지 않을 것이다."], OPTS = ["강한 부정", "부정", "약한 부정", "부정도 동의도 아님", "약한 동의", "동의", "강한 동의"], KEY = 'mb.swls', VER = 'SWLS-KR-Diener';
+    const SCALE = '1에 가까울수록 동의하지 않는다는 뜻이고, 7에 가까울수록 동의한다는 뜻이에요.', HERE = '답은 이 기기에만 남아요.';
+    const NTH = ['첫 번째', '두 번째', '세 번째', '네 번째', '다섯 번째'];
+    const ov = $('#swOv'), box = $('#swBox'), row = $('#swRow');
+    const good = r => r && r.판 === VER && /^\d{4}-\d{2}-\d{2}$/.test(r.날짜) && Array.isArray(r.답) && r.답.length === 5 && r.답.every(n => Number.isInteger(n) && n >= 1 && n <= 7);
+    let log = []; try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(v)) log = v; } catch (_) {}
+    const mine = () => log.filter(good), last = () => mine().slice(-1)[0];
+    const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const kday = s => { const [, m, d] = s.split('-').map(Number); return `${m}월 ${d}일`; };
+    // 마친 날에서 석 달 뒤. 그달에 같은 날짜가 없으면 그달 마지막 날
+    const again = s => { const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y, m + 2, Math.min(d, new Date(y, m + 3, 0).getDate()))); };
+    let ans = [], i = -1, from = null, sure = false, saved = true;
+
+    const card = () => {
+      const l = last();
+      if (!l) { row.innerHTML = '<div class="swrow"><button class="mbtn" data-sw="open">시작하기</button></div>'; return; }
+      if (sure) { row.innerHTML = '<div class="mreply">남겨 두신 답을 모두 지울까요? 지우면 되돌릴 수 없어요.<div class="mrow"><button class="mbtn" data-sw="wipe">네, 지울게요</button><button class="mbtn ghost" data-sw="keep">그대로 둘게요</button></div></div>'; return; }
+      const next = again(l.날짜), ok = ymd(new Date()) >= next;
+      row.innerHTML = (ok ? '' : `<p class="swnext">${kday(next)}부터 다시 하실 수 있어요</p>`)
+        + `<div class="swrow">${ok ? '<button class="mbtn" data-sw="open">시작하기</button>' : ''}<button class="mbtn ghost" data-sw="last">지난번 답 보기</button><button class="mlink" data-sw="ask">기록 지우기</button></div>`;
+    };
+    const top = (t, x, listen = true) => `<div class="swtop"><b>${t}</b>${listen ? '<button data-sw="say">🔈 소리로 듣기</button>' : ''}<button data-sw="close">${x}</button></div>`;
+    const put = h => { SAY.stop(); box.innerHTML = h; const f = box.querySelector('[tabindex="-1"]'); if (f) f.focus({ preventScroll: true }); };
+    const show = () => { from = document.activeElement; ov.hidden = false; };
+    const close = quiet => { if (ov.hidden) return; SAY.stop(); const mid = i >= 0; ov.hidden = true; box.innerHTML = ''; ans = []; i = -1; card();
+      if (mid && !quiet) toast('답은 남기지 않았어요. 천천히 쉬어 가세요');
+      const f = from && from.isConnected ? from : row.querySelector('button'); if (f && !quiet) f.focus({ preventScroll: true }); };
+
+    const intro = () => { i = -1;
+      put(top('마음 살피기', '그만하기') + `<div class="swmain swintro"><p class="swp" tabindex="-1" style="outline:0">${GUIDE}</p><div class="swnote"><p class="swp">${SCALE}</p><p class="swp">${HERE}</p></div></div><div class="swnav"><button class="mbtn" data-sw="go">시작하기</button></div>`); };
+    const more = () => { const o = box.querySelector('.swopts'), m = box.querySelector('.swmore'); if (!o || !m) return; m.hidden = true; m.hidden = !(o.scrollHeight - o.clientHeight - o.scrollTop > 12); };
+    const ask = () => {
+      put(top(`${i + 1} / ${ITEMS.length}`, '그만하기') + `<div class="swmain swask"><h2 class="swq" id="swQ" tabindex="-1">${ITEMS[i]}</h2><div class="swcol"><div class="swopts" role="radiogroup" aria-labelledby="swQ">`
+        + OPTS.map((t, n) => `<button class="swopt" role="radio" aria-checked="${ans[i] === n + 1}" data-swv="${n + 1}"><i>${n + 1}</i><span>${t}</span></button>`).join('')
+        + `</div><p class="swmore" hidden>아래에 보기가 더 있어요 ↓</p></div></div><div class="swnav"><button class="mbtn ghost" data-sw="prev">이전</button><button class="mbtn" data-sw="next"${ans[i] ? '' : ' disabled'}>${i === ITEMS.length - 1 ? '마치기' : '다음'}</button></div>`);
+      box.querySelector('.swopts').addEventListener('scroll', more, { passive: true }); more(); };
+    const pick = n => `${n} ${OPTS[n - 1]}`;
+    const list = (now, old) => '<ol class="swlist">' + ITEMS.map((t, n) => `<li>${t}<div class="swans">${old ? `<div><small><span>지난번</span><i> · </i><span>${kday(old.날짜)}</span></small>${pick(old.답[n])}</div><div><small><span>이번</span><i> · </i><span>${kday(now.날짜)}</span></small>${pick(now.답[n])}</div>` : `<div>${pick(now.답[n])}</div>`}</div></li>`).join('') + '</ol>';
+    const CREDIT = '<p class="swfine">본 제품은 의료기기가 아니므로 질병 유무를 판단할 수 없으며, 질병 유무 판단을 위해서는 의사의 검진이 필요합니다.</p><p class="swfine">삶의 만족 척도(SWLS): Diener, Emmons, Larsen, &amp; Griffin (1985). 한국어 번역: Hyung Joong Won</p>';
+    const THANKS = '천천히 답해 주셔서 고마워요.';
+    const done = () => { const old = last(), now = { 판: VER, 날짜: ymd(new Date()), 답: ans.slice() };
+      log = log.concat([now]); try { localStorage.setItem(KEY, JSON.stringify(log)); saved = true; } catch (_) { saved = false; }
+      i = -1; ans = []; card();
+      put(top('마음 살피기', '닫기') + `<div class="swmain"><h2 class="swh" tabindex="-1">${old ? '지난번과 이번에 고르신 답이에요' : '이번에 고르신 답이에요'}</h2>${list(now, old)}`
+        + `<div class="swend"><p class="swh">${THANKS}</p><div class="swgo"><button class="mbtn ghost" data-sw="calm">숨 고르기</button><button class="mbtn ghost" data-sw="radio">라디오 듣기</button><button class="mbtn ghost" data-sw="talk">마음 이야기 나누기</button></div><p class="swp">이야기할 곳이 필요하시면 <a href="tel:1577-0199">1577-0199</a>로 전화하세요. 24시간 받아요.</p></div>${CREDIT}</div>`);
+      if (!saved) toast('이 기기에는 답을 남겨 두지 못했어요'); };
+    const review = () => { const l = last(); if (!l) return; i = -1;
+      put(top('마음 살피기', '닫기', false) + `<div class="swmain"><h2 class="swh" tabindex="-1">지난번 답 · ${kday(l.날짜)}</h2>${list(l)}${CREDIT}</div>`); };
+    const words = () => i >= 0 ? [`${NTH[i]} 문장이에요.`, ITEMS[i], '보기를 읽어 드릴게요.'].concat(OPTS.map((t, n) => `${n + 1}번, ${t}.`))
+      : box.querySelector('.swend') ? [THANKS, '이야기할 곳이 필요하시면 일오칠칠, 공일구구로 전화하세요. 24시간 받아요.'] : [GUIDE, SCALE, HERE];
+
+    row.addEventListener('click', e => { const b = e.target.closest('[data-sw]'); if (!b) return; const k = b.dataset.sw;
+      if (k === 'open') { ans = []; show(); intro(); } else if (k === 'last') { show(); review(); }
+      else if (k === 'ask') { sure = true; card(); row.querySelector('[data-sw="keep"]').focus({ preventScroll: true }); }
+      else if (k === 'keep') { sure = false; card(); }
+      else if (k === 'wipe') { sure = false; log = []; try { localStorage.removeItem(KEY); } catch (_) {} card(); toast('남겨 두신 답을 지웠어요'); } });
+    box.addEventListener('click', e => {
+      const o = e.target.closest('[data-swv]'); if (o) { ans[i] = +o.dataset.swv; box.querySelectorAll('.swopt').forEach(x => x.setAttribute('aria-checked', x === o)); box.querySelector('[data-sw="next"]').disabled = false; return; }
+      const b = e.target.closest('[data-sw]'); if (!b) return; const k = b.dataset.sw;
+      if (k === 'close') close(); else if (k === 'say') SAY.say(b, words()); else if (k === 'go') { i = 0; ask(); }
+      else if (k === 'prev') { if (i > 0) { i--; ask(); } else intro(); }
+      else if (k === 'next') { if (!ans[i]) return; if (i < ITEMS.length - 1) { i++; ask(); } else done(); }
+      else if (k === 'calm') { close(true); go('hall'); const c = document.querySelector('[data-prog="calm"]'); if (c) c.click(); }
+      else if (k === 'radio') { close(true); go('radio'); }
+      else if (k === 'talk') { close(true); const q = $('#mQ').closest('.mcard'); q.scrollIntoView({ block: 'start' }); } });
+    // 첫 문장에서 「이전」을 누르면 안내로 돌아가되, 고르신 답은 그대로 두어요
+    document.addEventListener('keydown', e => { if (ov.hidden) return; if (e.key === 'Escape') return close();
+      const r = e.target.closest && e.target.closest('.swopt'); if (r && /^Arrow/.test(e.key)) { const L = [...box.querySelectorAll('.swopt')], n = L[L.indexOf(r) + (/Down|Right/.test(e.key) ? 1 : -1)]; if (n) { e.preventDefault(); n.focus(); } return; }
+      if (e.key === 'Tab') { const L = [...box.querySelectorAll('button:not(:disabled),a')]; if (!L.length) return; const a = document.activeElement, f = L[0], z = L[L.length - 1];
+        if (!box.contains(a) || (e.shiftKey && (a === f || !L.includes(a)))) { e.preventDefault(); (e.shiftKey ? z : f).focus(); } else if (!e.shiftKey && a === z) { e.preventDefault(); f.focus(); } } });
+    addEventListener('resize', more);
+    document.addEventListener('mb:screen', e => { if (e.detail !== 'mind') close(true); else { sure = false; card(); } });
+    card();
+  })();
+
 
 });
 </script>
@@ -6190,7 +6319,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261225091706' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261225121251' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6299,7 +6428,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261225091706';
+  const VER = '20261225121251';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
