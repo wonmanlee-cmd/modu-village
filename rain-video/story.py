@@ -157,7 +157,7 @@ def online(G,m,fr):
     if off<.05:return im
     for n,x,y,c,t0 in OB:
         u=min(1,seg(m,t0,t0+.25))
-        if u>0:z=off*u*(1+.15*np.sin(u*np.pi));chip(im,X(x),Y(y),n,26,(255,255,255),(13,84,153),z=max(.05,z),line=(13,84,153));chip(im,X(x),Y(y)-46*z,f'{c}분 안에',22,(30,123,79),(255,255,255),z=max(.05,z))
+        if u>0:z=off*u*(1+.15*np.sin(u*np.pi));chip(im,X(x),Y(y),n,26,(255,255,255),(13,84,153),z=max(.05,z),line=(13,84,153));chip(im,X(x),Y(y)-46*z,f'지금 {c}명',22,(30,123,79),(255,255,255),z=max(.05,z))
     for x,y,mv,who,tag,hi,th in ps:
         t_=Y(y)-66*cam[2]-16;chip(im,X(x),t_,tag,24,(196,80,42) if tag[0]=='나' and '·' in tag else (30,123,79),(255,255,255),None if '·' in tag else (184,240,201),z=off)
         if hi and th<m<th+1.9:u=min(1,seg(m,th,th+.22));chip(im,X(x),t_-62,hi,32,(255,255,255),(58,46,36),tail=11,z=max(.05,u*(1+.18*np.sin(u*np.pi))),line=(217,198,165))
