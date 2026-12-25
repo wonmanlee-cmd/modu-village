@@ -2832,46 +2832,57 @@ document.addEventListener('DOMContentLoaded', () => {
 .swrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .swrow .mlink{align-self:auto}
 .swnext{margin:0 0 10px;font-size:calc(19px*var(--s));font-weight:800;color:#1F5C43;word-break:keep-all}
-.swov{position:fixed;inset:0;z-index:8000;background:#F3FAF6;overflow:hidden}
+.swov{position:fixed;inset:0;z-index:8000;background:#fff;overflow:hidden}
 .swov[hidden]{display:none}
 #toast{z-index:9100}
-.swbox{height:100dvh;max-width:calc(760px*var(--vs));margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
-.swtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none}
-.swtop b{margin-right:auto;font-size:calc(21px*var(--s));font-weight:900;color:#1F5C43;white-space:nowrap}
-.swtop button{min-height:46px;padding:0 14px;border-radius:14px;border:2px solid #A9D6BC;background:#fff;color:#1F5C43;font-family:inherit;font-size:calc(17px*var(--s));font-weight:800;white-space:nowrap;cursor:pointer}
-.swmain{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain}
-.swq{flex:none;margin:0;padding:16px 18px;border-radius:18px;background:#fff;border:2px solid #CFE6D9;font-size:calc(26px*var(--s));font-weight:900;line-height:1.4;color:#1F2329;word-break:keep-all;outline:0}
-.swopts{flex:1 1 auto;min-height:190px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-auto-rows:minmax(calc(50px*var(--s)),76px);gap:8px;align-content:start}
-.swopt{display:flex;align-items:center;gap:14px;padding:4px 14px;border-radius:16px;border:3px solid #DCE8E1;background:#fff;color:#1F2329;font-family:inherit;font-size:calc(21px*var(--s));font-weight:800;line-height:1.25;text-align:left;cursor:pointer}
-.swopt i{flex:none;width:calc(36px*var(--s));height:calc(36px*var(--s));border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:#EAF3EE;color:#1F5C43}
-.swopt[aria-checked="true"]{border-color:#2F7A5B;background:#E6F4EC}
-.swopt[aria-checked="true"] i{background:#2F7A5B;color:#fff}
-.swmore{flex:none;margin:-4px 0 0;text-align:center;font-size:calc(17px*var(--s));font-weight:800;color:#1F5C43}
+.swbox{height:100dvh;margin:0 auto;padding:10px 20px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;background:#fff;display:flex;flex-direction:column;gap:14px}
+.swtop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -8px}
+.swtop button{min-height:46px;padding:0 8px;border:0;border-radius:12px;background:none;color:#4B5A53;font-family:inherit;font-size:min(calc(18px*var(--s)),5vw);font-weight:700;white-space:nowrap;cursor:pointer}
+.swtop b{font-size:min(calc(18px*var(--s)),5vw);font-weight:800;color:#1F5C43;white-space:nowrap}
+.swbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:-8px}
+.swbar i{height:6px;border-radius:3px;background:#E3ECE7}
+.swbar i.on{background:#2F7A5B}
+.swmain{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:14px;overflow-y:auto;overscroll-behavior:contain}
+.swq{flex:none;margin:0;padding:8px 2px 4px;font-size:calc(27px*var(--s));font-weight:900;line-height:1.42;color:#1F2329;word-break:keep-all;outline:0}
+.swcol{flex:1 1 auto;min-height:190px;display:flex;flex-direction:column;gap:6px}
+.swopts{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-auto-rows:minmax(calc(48px*var(--s)),68px)}
+.swopt{position:relative;display:flex;align-items:center;gap:16px;padding:2px 12px;border:0;border-radius:14px;background:none;color:#1F2329;font-family:inherit;font-size:calc(21px*var(--s));font-weight:700;line-height:1.25;text-align:left;cursor:pointer}
+.swopt + .swopt::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:#E6ECE9}
+.swopt i{flex:none;width:calc(34px*var(--s));height:calc(34px*var(--s));border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.9em;color:#4B5A53;box-shadow:inset 0 0 0 2px #B9C7C0}
+.swopt[aria-checked="true"]{background:#E9F4EE;color:#1F5C43;font-weight:900}
+.swopt[aria-checked="true"]::before,.swopt[aria-checked="true"] + .swopt::before{opacity:0}
+.swopt[aria-checked="true"] i{background:#2F7A5B;color:#fff;box-shadow:none}
+.swmore{flex:none;margin:0;text-align:center;font-size:calc(17px*var(--s));font-weight:800;color:#1F5C43}
 .swmore[hidden]{display:none}
 .swnav{flex:none;display:flex;gap:10px}
-.swnav .mbtn{flex:1;min-height:60px;font-size:calc(21px*var(--s))}
-.swnav .mbtn:disabled{opacity:.45;cursor:default}
-.swp{margin:0;font-size:calc(21px*var(--s));line-height:1.6;color:#1F2329;word-break:keep-all}
-.swnote{padding:14px 16px;border-radius:16px;background:#fff;border:2px solid #CFE6D9;display:flex;flex-direction:column;gap:8px}
-.swh{margin:0;font-size:calc(26px*var(--s));font-weight:900;color:#1F5C43;word-break:keep-all;outline:0}
-.swlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.swlist li{padding:14px 16px;border-radius:16px;background:#fff;border:2px solid #CFE6D9;font-size:calc(19px*var(--s));line-height:1.45;word-break:keep-all}
-.swans{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
-.swans div{padding:9px 12px;border-radius:12px;background:#EEF4F1;color:#1F2329;font-weight:900}
-.swans small{display:block;font-size:calc(16px*var(--s));font-weight:700;color:var(--ink2)}
-.swend{padding:18px;border-radius:18px;background:#fff;border:2px solid #CFE6D9;display:flex;flex-direction:column;gap:12px}
+.swnav .mbtn{flex:1;min-height:60px;border-radius:16px;font-size:calc(21px*var(--s))}
+.swnav .mbtn.ghost{flex:0 0 32%;border-color:transparent;background:#EFF4F1;color:#1F5C43}
+.swnav .mbtn:disabled{opacity:1;background:#E3E9E6;border-color:#E3E9E6;color:#66736D;cursor:default}
+.swintro{justify-content:safe center;gap:20px}
+.swh{margin:0;font-size:calc(28px*var(--s));font-weight:900;line-height:1.35;color:#1F2329;word-break:keep-all;outline:0}
+.swp{margin:0;font-size:calc(21px*var(--s));line-height:1.65;color:#1F2329;word-break:keep-all}
+.swp.sub{font-size:calc(19px*var(--s));color:#4B5A53}
+.swline{border:0;border-top:1px solid #E0E8E4;margin:0;width:100%}
+.swlist{list-style:none;margin:0;padding:0}
+.swlist li{padding:16px 0;border-top:1px solid #E0E8E4;font-size:calc(19px*var(--s));line-height:1.45;color:#4B5A53;word-break:keep-all}
+.swlist > li:first-child{border-top:0;padding-top:4px}
+.swans{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:14px;margin-top:4px}
+.swans div{text-wrap:balance;font-size:calc(21px*var(--s));font-weight:900;color:#1F2329}
+.swhead{position:sticky;top:0;z-index:1;background:#fff;margin:0;padding:6px 0 10px;border-bottom:2px solid #2F7A5B;color:#1F5C43}
+.swhead div{font-size:calc(19px*var(--s));color:#1F5C43}
+.swhead span{white-space:nowrap}
+.swend{display:flex;flex-direction:column;gap:16px;padding-top:22px;border-top:1px solid #E0E8E4}
+.swend .swh{font-size:calc(25px*var(--s));color:#1F5C43}
 .swend a{color:#1F5C43;font-weight:900;white-space:nowrap}
-.swans small span{white-space:nowrap}.swans small i{font-style:normal}
-.swgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(190px*var(--s)),1fr));gap:10px}
-.swfine{margin:0;font-size:calc(15px*var(--s));line-height:1.5;color:var(--ink2);word-break:keep-all}
-.swov :focus-visible{outline:4px solid #F2B53A;outline-offset:-2px}
-@media (max-width:480px){.swtop{gap:6px}.swtop button{padding:0 9px;font-size:min(calc(17px*var(--s)),4.9vw)}.swtop b{font-size:min(calc(21px*var(--s)),5.4vw)}.swans small span{display:block}.swans small i{display:none}.swq{font-size:calc(24px*var(--s))}.swopt{font-size:calc(20px*var(--s))}}
-@media (max-height:680px){.swbox{gap:8px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.swmain{gap:8px}.swq{padding:10px 14px;font-size:calc(21px*var(--s));line-height:1.35}.swopts{gap:5px;grid-auto-rows:minmax(calc(45px*var(--s)),60px)}.swopt{padding:0 12px;font-size:calc(19px*var(--s));border-radius:13px}.swopt i{width:calc(31px*var(--s));height:calc(31px*var(--s))}.swnav .mbtn{min-height:52px}.swtop button{min-height:44px}}
-@media (orientation:landscape) and (max-height:560px){.swbox{max-width:none}.swmain.swask{flex-direction:row}.swask .swq{flex:0 0 38%;align-self:flex-start}.swask .swcol{flex:1}}
-@media (min-width:700px) and (min-height:1000px){.swbox{gap:18px;padding:24px 24px 28px}.swq{padding:24px 26px;font-size:calc(33px*var(--s))}.swmain{gap:18px}.swopts{gap:12px;grid-auto-rows:minmax(calc(50px*var(--s)),9.2dvh)}.swopt{gap:20px;padding:4px 22px;font-size:calc(27px*var(--s));border-radius:20px}.swopt i{width:calc(46px*var(--s));height:calc(46px*var(--s))}.swnav .mbtn{min-height:76px;font-size:calc(25px*var(--s))}.swintro .swp{font-size:calc(27px*var(--s))}.swlist li{font-size:calc(21px*var(--s))}}
-.swintro{justify-content:safe center}
-.swcol{flex:1 1 auto;min-height:190px;display:flex;flex-direction:column;gap:6px}
-.swcol .swopts{min-height:0}
+.swgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(180px*var(--s)),1fr));gap:8px}
+.swgo .mbtn{border-color:transparent;background:#EFF4F1;color:#1F5C43;min-height:56px;padding:0 10px}
+.swfine{margin:0;font-size:calc(15px*var(--s));line-height:1.5;color:#5A6862;word-break:keep-all}
+.swov :focus-visible{outline:3px solid #F2B53A;outline-offset:-3px}
+@media (max-width:480px){.swq{font-size:calc(25px*var(--s))}}
+@media (max-height:680px){.swbox{gap:9px;padding:4px 16px calc(10px + env(safe-area-inset-bottom))}.swmain{gap:8px}.swq{padding-top:4px;font-size:calc(22px*var(--s));line-height:1.36}.swopts{grid-auto-rows:minmax(calc(44px*var(--s)),58px)}.swopt{font-size:calc(20px*var(--s))}.swopt i{width:calc(31px*var(--s));height:calc(31px*var(--s))}.swnav .mbtn{min-height:54px}.swintro{gap:14px}.swh{font-size:calc(25px*var(--s))}}
+@media (min-width:700px) and (min-height:640px){.swov{background:#EDF4F0;display:flex;align-items:center;justify-content:center}.swov[hidden]{display:none}.swbox{width:min(calc(700px*var(--vs)),94vw);height:min(96dvh,calc(860px*var(--vs)));margin:0;padding:20px 40px 32px;border-radius:28px;box-shadow:0 10px 40px rgba(31,92,67,.10)}.swq{font-size:calc(29px*var(--s))}.swopt{font-size:calc(22px*var(--s))}}
+@media (min-width:700px) and (min-height:1000px){.swbox{width:min(740px,92vw);height:min(94dvh,1040px);padding:26px 46px 40px;gap:20px}.swq{font-size:calc(33px*var(--s));padding:14px 2px 10px}.swopts{grid-auto-rows:minmax(calc(50px*var(--s)),84px)}.swopt{font-size:calc(25px*var(--s));gap:20px}.swopt i{width:calc(42px*var(--s));height:calc(42px*var(--s))}.swnav .mbtn{min-height:72px;font-size:calc(24px*var(--s))}.swh{font-size:calc(34px*var(--s))}.swp{font-size:calc(25px*var(--s))}.swp.sub{font-size:calc(22px*var(--s))}.swtop button,.swtop b{font-size:calc(20px*var(--s))}}
+@media (orientation:landscape) and (max-height:560px){.swmain.swask{flex-direction:row}.swask .swq{flex:0 0 38%;align-self:flex-start}.swask .swcol{flex:1}}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
@@ -4847,7 +4858,8 @@ document.addEventListener("DOMContentLoaded", () => {
       row.innerHTML = (ok ? '' : `<p class="swnext">${kday(next)}부터 다시 하실 수 있어요</p>`)
         + `<div class="swrow">${ok ? '<button class="mbtn" data-sw="open">시작하기</button>' : ''}<button class="mbtn ghost" data-sw="last">지난번 답 보기</button><button class="mlink" data-sw="ask">기록 지우기</button></div>`;
     };
-    const top = (t, x, listen = true) => `<div class="swtop"><b>${t}</b>${listen ? '<button data-sw="say">🔈 소리로 듣기</button>' : ''}<button data-sw="close">${x}</button></div>`;
+    const top = (t, x, listen = true) => `<div class="swtop"><button data-sw="close">${x}</button>${t ? `<b>${t}</b>` : ''}${listen ? '<button data-sw="say">🔈 소리로 듣기</button>' : '<span></span>'}</div>`;
+    const bar = () => `<div class="swbar" aria-hidden="true">${ITEMS.map((_, n) => `<i${n <= i ? ' class="on"' : ''}></i>`).join('')}</div>`;
     const put = h => { SAY.stop(); box.innerHTML = h; const f = box.querySelector('[tabindex="-1"]'); if (f) f.focus({ preventScroll: true }); };
     const show = () => { from = document.activeElement; ov.hidden = false; };
     const close = quiet => { if (ov.hidden) return; SAY.stop(); const mid = i >= 0; ov.hidden = true; box.innerHTML = ''; ans = []; i = -1; card();
@@ -4855,25 +4867,25 @@ document.addEventListener("DOMContentLoaded", () => {
       const f = from && from.isConnected ? from : row.querySelector('button'); if (f && !quiet) f.focus({ preventScroll: true }); };
 
     const intro = () => { i = -1;
-      put(top('마음 살피기', '그만하기') + `<div class="swmain swintro"><p class="swp" tabindex="-1" style="outline:0">${GUIDE}</p><div class="swnote"><p class="swp">${SCALE}</p><p class="swp">${HERE}</p></div></div><div class="swnav"><button class="mbtn" data-sw="go">시작하기</button></div>`); };
+      put(top('', '그만하기') + `<div class="swmain swintro"><h2 class="swh" tabindex="-1">마음 살피기</h2><p class="swp">${GUIDE}</p><hr class="swline"><p class="swp sub">${SCALE}</p><p class="swp sub">${HERE}</p></div><div class="swnav"><button class="mbtn" data-sw="go">시작하기</button></div>`); };
     const more = () => { const o = box.querySelector('.swopts'), m = box.querySelector('.swmore'); if (!o || !m) return; m.hidden = true; m.hidden = !(o.scrollHeight - o.clientHeight - o.scrollTop > 12); };
     const ask = () => {
-      put(top(`${i + 1} / ${ITEMS.length}`, '그만하기') + `<div class="swmain swask"><h2 class="swq" id="swQ" tabindex="-1">${ITEMS[i]}</h2><div class="swcol"><div class="swopts" role="radiogroup" aria-labelledby="swQ">`
+      put(top(`${i + 1} / ${ITEMS.length}`, '그만하기') + bar() + `<div class="swmain swask"><h2 class="swq" id="swQ" tabindex="-1">${ITEMS[i]}</h2><div class="swcol"><div class="swopts" role="radiogroup" aria-labelledby="swQ">`
         + OPTS.map((t, n) => `<button class="swopt" role="radio" aria-checked="${ans[i] === n + 1}" data-swv="${n + 1}"><i>${n + 1}</i><span>${t}</span></button>`).join('')
         + `</div><p class="swmore" hidden>아래에 보기가 더 있어요 ↓</p></div></div><div class="swnav"><button class="mbtn ghost" data-sw="prev">이전</button><button class="mbtn" data-sw="next"${ans[i] ? '' : ' disabled'}>${i === ITEMS.length - 1 ? '마치기' : '다음'}</button></div>`);
       box.querySelector('.swopts').addEventListener('scroll', more, { passive: true }); more(); };
     const pick = n => `${n} ${OPTS[n - 1]}`;
-    const list = (now, old) => '<ol class="swlist">' + ITEMS.map((t, n) => `<li>${t}<div class="swans">${old ? `<div><small><span>지난번</span><i> · </i><span>${kday(old.날짜)}</span></small>${pick(old.답[n])}</div><div><small><span>이번</span><i> · </i><span>${kday(now.날짜)}</span></small>${pick(now.답[n])}</div>` : `<div>${pick(now.답[n])}</div>`}</div></li>`).join('') + '</ol>';
+    const list = (now, old) => (old ? `<div class="swans swhead"><div>지난번 <span>${kday(old.날짜)}</span></div><div>이번 <span>${kday(now.날짜)}</span></div></div>` : '') + '<ol class="swlist">' + ITEMS.map((t, n) => `<li>${t}<div class="swans">${old ? `<div aria-label="지난번 ${pick(old.답[n])}">${pick(old.답[n])}</div><div aria-label="이번 ${pick(now.답[n])}">${pick(now.답[n])}</div>` : `<div>${pick(now.답[n])}</div>`}</div></li>`).join('') + '</ol>';
     const CREDIT = '<p class="swfine">본 제품은 의료기기가 아니므로 질병 유무를 판단할 수 없으며, 질병 유무 판단을 위해서는 의사의 검진이 필요합니다.</p><p class="swfine">삶의 만족 척도(SWLS): Diener, Emmons, Larsen, &amp; Griffin (1985). 한국어 번역: Hyung Joong Won</p>';
     const THANKS = '천천히 답해 주셔서 고마워요.';
     const done = () => { const old = last(), now = { 판: VER, 날짜: ymd(new Date()), 답: ans.slice() };
       log = log.concat([now]); try { localStorage.setItem(KEY, JSON.stringify(log)); saved = true; } catch (_) { saved = false; }
       i = -1; ans = []; card();
-      put(top('마음 살피기', '닫기') + `<div class="swmain"><h2 class="swh" tabindex="-1">${old ? '지난번과 이번에 고르신 답이에요' : '이번에 고르신 답이에요'}</h2>${list(now, old)}`
+      put(top('', '닫기') + `<div class="swmain"><h2 class="swh" tabindex="-1">${old ? '지난번과 이번에 고르신 답' : '이번에 고르신 답'}</h2>${list(now, old)}`
         + `<div class="swend"><p class="swh">${THANKS}</p><div class="swgo"><button class="mbtn ghost" data-sw="calm">숨 고르기</button><button class="mbtn ghost" data-sw="radio">라디오 듣기</button><button class="mbtn ghost" data-sw="talk">마음 이야기 나누기</button></div><p class="swp">이야기할 곳이 필요하시면 <a href="tel:1577-0199">1577-0199</a>로 전화하세요. 24시간 받아요.</p></div>${CREDIT}</div>`);
       if (!saved) toast('이 기기에는 답을 남겨 두지 못했어요'); };
     const review = () => { const l = last(); if (!l) return; i = -1;
-      put(top('마음 살피기', '닫기', false) + `<div class="swmain"><h2 class="swh" tabindex="-1">지난번 답 · ${kday(l.날짜)}</h2>${list(l)}${CREDIT}</div>`); };
+      put(top('', '닫기', false) + `<div class="swmain"><h2 class="swh" tabindex="-1">지난번 답 · ${kday(l.날짜)}</h2>${list(l)}${CREDIT}</div>`); };
     const words = () => i >= 0 ? [`${NTH[i]} 문장이에요.`, ITEMS[i], '보기를 읽어 드릴게요.'].concat(OPTS.map((t, n) => `${n + 1}번, ${t}.`))
       : box.querySelector('.swend') ? [THANKS, '이야기할 곳이 필요하시면 일오칠칠, 공일구구로 전화하세요. 24시간 받아요.'] : [GUIDE, SCALE, HERE];
 
@@ -6319,7 +6331,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261225121251' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261225131454' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6428,7 +6440,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261225121251';
+  const VER = '20261225131454';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
