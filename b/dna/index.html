@@ -52,7 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}butto
 <div id="endp" hidden><span>함께 보면 좋은 강의</span><b>생물학 첫걸음 3주차</b><p>생명의 설계도, DNA</p><button type="button" id="lec">3주차 들으러 가기</button><button type="button" class="w" id="re">처음부터 다시 보기</button><button type="button" class="w" id="back">목록으로</button><div id="note" role="status"></div><small>DNA 모양: 단백질 정보은행(PDB) 1BNA, 실제로 잰 DNA 구조를 바탕으로 그림</small></div></div>
 <div id="ctl"><button type="button" id="pv">이전 장면</button><button type="button" id="pp">잠깐 멈춤</button><button type="button" id="nx">다음 장면</button><button type="button" id="small">작게 보기</button></div>
 </section>
-<script src="dna.js"></script>
+<script src="dna.js?2"></script>
 <script>
 {
 // 사이트 안에서 열 때(주소 끝 #embed): 목록 없이 바로 시작하고, 닫기·들은 표시·강의 이동은 바깥 화면에 알림
@@ -80,14 +80,14 @@ function size(){if(P.hidden)return;$('small').textContent=flat()?'나가기':'�
  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(Math.min(1920,w*d));cv.height=Math.round(cv.width*k/VW);B.set(cv,cv.width/VW,big,tall);paint(true)}
 function paint(f){B.draw(Math.min(T,B.end-.45));const s=sceneAt(T);if(s!==scI||f){scI=s;[...$('dots').children].forEach((e,i)=>e.className=i<s?'d':i===s?'n':'');$('pv').disabled=s===0&&T<4;$('nx').textContent=s===S.length-1?'끝으로':'다음 장면'}
  $('pv').disabled=s===0&&T<4;let i=B.caps.findIndex(c=>T>=c[0]&&T<c[1]);if(i<0&&T<B.caps[0][0])i=0;if(i>=0&&i!==capI){capI=i;$('cap').textContent=B.caps[i][2]}}
-function tick(n){raf=0;if(!on)return;const dt=Math.min(.1,(n-last)/1000);last=n;const a=A.currentTime;T+=dt;if(Math.abs(a-T)>.09)T=a;if(big&&quiet&&n>quiet){quiet=0;P.classList.add('quiet')}
+function tick(n){raf=0;if(!on)return;const dt=Math.min(.1,(n-last)/1000);last=n;const a=A.currentTime;const e=a-T;if(A.seeking||A.readyState<3&&e<0){}else if(e>.6||e<-1.5)T=a;else T+=dt*Math.max(0,Math.min(2,1+e*6));if(big&&quiet&&n>quiet){quiet=0;P.classList.add('quiet')}
  if(T>=B.end-.4)return finish();paint();raf=requestAnimationFrame(tick)}
 const label=()=>{$('pp').textContent=on?'잠깐 멈춤':'이어 보기'};
 function start(){if(ended)return;A.currentTime=T;const p=A.play();const go=()=>{on=true;last=performance.now();T=A.currentTime||T;label();stir();if(!raf)raf=requestAnimationFrame(tick)};p&&p.then?p.then(go).catch(()=>{on=false;label();if(T<.1){capI=-1;$('cap').textContent='아래 파란 단추를 누르시면 시작합니다.';$('pp').textContent='시작하기'}}):go()}
 function stop(){on=false;A.pause();label();P.classList.remove('quiet');quiet=0}
-function seek(t){T=Math.max(0,Math.min(t,B.end-.5));A.currentTime=T;capI=-1;paint(true);if(on)last=performance.now()}
+function seek(t){T=Math.max(0,Math.min(t,B.end-.5));B.skip?.(T);A.currentTime=T;capI=-1;paint(true);if(on)last=performance.now()}
 function finish(){on=false;A.pause();ended=true;T=B.end-.45;if(big)setBig(false);$('endp').hidden=false;$('ctl').hidden=true;$('note').textContent='';try{localStorage.setItem(KEY,'1')}catch(_){}tell('seen');$('lec').focus({preventScroll:true})}
-function begin(){ended=false;$('endp').hidden=true;$('ctl').hidden=false;T=0;capI=scI=-1;if(flat()&&!big){big=auto=true;P.classList.add('big')}size();start()}
+function begin(){ended=false;$('endp').hidden=true;$('ctl').hidden=false;T=0;B.skip?.(-1);capI=scI=-1;if(flat()&&!big){big=auto=true;P.classList.add('big')}size();start()}
 function setBig(v){big=v;auto=false;P.classList.toggle('big',v);P.classList.remove('quiet');
  if(v&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});size();stir()}
 function stir(){P.classList.remove('quiet');quiet=big&&on?performance.now()+3500:0}
