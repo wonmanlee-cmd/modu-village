@@ -3121,7 +3121,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </style>
 <style>
 /* 칠판 특강 */
-@font-face{font-family:BoardPen;src:url(b/pen.woff2?5) format('woff2');font-display:swap}
+@font-face{font-family:BoardPen;src:url(b/pen.woff2?6) format('woff2');font-display:swap}
 .r2 .bdc{display:block;width:100%;padding:0;text-align:left;font:inherit;border:9px solid #8C5830;border-radius:16px;background:#2F5D4A;color:#fff;overflow:hidden;cursor:pointer;box-shadow:0 3px 12px rgba(60,45,20,.16)}
 .bdc:focus-visible{outline:4px solid #E0A33A;outline-offset:2px}
 .bdc+.bdc{margin-top:4px}
@@ -6734,7 +6734,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261226133104' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261226153331' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6843,7 +6843,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261226133104';
+  const VER = '20261226153331';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -8283,7 +8283,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ['ly', '1광년은 얼마나 먼 거리일까', '2분 10초 · 별과 하늘 첫걸음 8주차와 함께 보면 좋아요', 308, 'uvsci'],
     ['road', '그림 속 길은 왜 멀어 보일까', '2분 20초 · 미술사 첫걸음 4주차와 함께 보면 좋아요', 604, 'uvart'],
     ['price', '물가는 왜 오를까', '2분 20초 · 경제학 첫걸음 6주차와 함께 보면 좋아요', 206, 'uvsoc'],
-    ['hangul', '한글은 왜 배우기 쉬울까', '2분 50초 · 한국사 첫걸음 7주차와 함께 보면 좋아요', 407, 'uvhum']];
+    ['hangul', '한글은 왜 배우기 쉬울까', '2분 50초 · 한국사 첫걸음 7주차와 함께 보면 좋아요', 407, 'uvhum'],
+    ['tide', '밀물과 썰물은 왜 생길까', '2분 30초 · 별과 하늘 첫걸음 2주차와 함께 보면 좋아요', 302, 'uvsci']];
   const boardCard = ([id, t, d], sm) => { const v = !!uvLS('board-' + id); return `<button type="button" class="bdc${sm ? ' sm' : ''}${v ? ' seen' : ''}" data-uv="board-${id}"><picture><source media="(max-width:699px)" srcset="b/${id}/cover-s.jpg"><img src="b/${id}/cover.jpg" alt="" loading="lazy"></picture><span class="bdt">${sm ? '<small>칠판 특강</small>' : ''}<b>${t}</b><span class="bds">${d}</span><span class="bdr"><i>${v ? '다시 보기' : '보러 가기'}</i><em>봤어요</em></span></span></button>`; };
   let boardBack = null, boardT = 0;
   const boardShut = () => { clearTimeout(boardT); const f = document.getElementById('boardF'); if (f) f.remove(); document.documentElement.classList.remove('boardon'); if (boardBack) { try { boardBack.focus({ preventScroll: true }); } catch (_) {} boardBack = null; } };
