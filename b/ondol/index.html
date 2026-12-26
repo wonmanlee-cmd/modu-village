@@ -31,7 +31,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}butto
 #top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 auto}
 #dots{display:flex;gap:7px}#dots i{width:10px;height:10px;border-radius:9px;background:#D9D2C5}#dots i.d{background:#7FB39A}#dots i.n{width:26px;background:var(--board)}
 #cv{display:block;flex:none;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(60,50,30,.14)}
-#cap{flex:none;width:100%;margin:0 auto;padding:12px 16px;background:#fff;border:2px solid var(--line);border-radius:14px;font-weight:700;font-size:var(--cf,22px);line-height:1.5}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#cap{flex:none;display:grid;width:100%;margin:0 auto;padding:12px 16px;background:#fff;border:2px solid var(--line);border-radius:14px;font-weight:700;font-size:var(--cf,22px);line-height:1.5}#cap>span{grid-area:1/1;min-width:0;visibility:hidden;overflow-wrap:anywhere}#cap>span.on{visibility:visible}
 #ctl{flex:none;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
 #ctl button{min-height:58px;padding:4px 6px;border-radius:16px;border:2px solid #CFE0F0;background:#fff;color:var(--blue);font-weight:800;font-size:18px;line-height:1.25}
 #ctl #pp{background:var(--blue);border-color:var(--blue);color:#fff}#ctl button:disabled{opacity:.4;cursor:default}
@@ -71,22 +72,25 @@ const thumb=()=>{const t=$('thumb');B.set(t,1200/1920,false);const x=t.getContex
 fonts.then(()=>{seen();thumb()});
 // 소리는 다 받은 뒤에 재생
 const load=()=>ready||(ready=(FILE?Promise.resolve(null):fetch('ondol.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()})).then(b=>new Promise((ok,no)=>{A.preload='auto';A.oncanplaythrough=()=>{A.oncanplaythrough=null;ok()};A.onerror=no;A.src=b?URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})):'ondol.mp3';A.load();setTimeout(ok,4000)})).catch(e=>{ready=null;throw e}));
-const meas=document.createElement('div');meas.style.cssText='position:absolute;visibility:hidden;left:0;top:0';document.body.append(meas);
+// 자막은 모두 같은 칸에 겹쳐 두고 지금 것만 보임. 그래서 상자는 늘 가장 긴 자막보다 작아지지 않음(높이를 따로 재지 않음)
+const capS=B.caps.map(c=>{const e=document.createElement('span');e.textContent=c[2];$('cap').append(e);return e}),capM=document.createElement('span');$('cap').append(capM);let capH=0;
+const capOn=e=>{for(const s of $('cap').children)s.classList.toggle('on',s===e);if(e!==capM)capM.textContent=''},say=t=>{capM.textContent=t;capOn(capM)};
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!big&&!P.hidden&&Math.abs($('cap').offsetHeight-capH)>1)size()}).observe($('cap'));
 function size(){if(P.hidden)return;$('small').textContent=flat()?'나가기':'작게 보기';const m=$('mid'),W=innerWidth,H=innerHeight,d=Math.min(2,devicePixelRatio||1);let w,h,k,tall=false,VW=1920,VH=970;
  if(big){const rot=H>W;P.style.cssText=rot?`inset:auto;left:0;top:0;width:${H}px;height:${W}px;transform-origin:0 0;transform:translateX(${W}px) rotate(90deg)`:'';
   const L=rot?H:W,M=rot?W:H;w=Math.min(L,M*1920/1080);h=w*1080/1920;k=1080}
  else{P.style.cssText='';const cs=getComputedStyle(m),aw=m.clientWidth-24,ah=m.clientHeight-20;
   let f=Math.max(20,Math.min(28,W*.032+10));if(H<480)f=18;
-  const fit=()=>{const cap=$('cap');P.style.setProperty('--cf',f+'px');const s=getComputedStyle(cap);meas.style.width=cw+'px';meas.style.font=s.font;meas.style.lineHeight=s.lineHeight;meas.style.padding=s.padding;meas.style.border=s.border;meas.style.boxSizing='border-box';meas.style.wordBreak='keep-all';let q=0;for(const c of B.caps){meas.textContent=c[2];q=Math.max(q,meas.offsetHeight)}return q};
+  const fit=()=>{const cap=$('cap');P.style.setProperty('--cf',f+'px');cap.style.width=cw+'px';return capH=cap.offsetHeight};
   let cw=Math.min(aw,1600),ch=fit();w=Math.min(aw,1600);const room=ah-ch-$('top').offsetHeight-20,sc=(a,b)=>Math.min(w/a,room/b);tall=sc(1080,1040)>sc(1920,970)*1.08;if(tall){VW=1080;VH=1040}h=w*VH/VW;if(h>room){h=Math.max(90,room);w=h*VW/VH}
-  cw=Math.min(aw,Math.max(w,tall?aw:520));ch=fit();$('cap').style.height=ch+'px';$('cap').style.width=$('top').style.width=cw+'px';k=VH}
+  cw=Math.min(aw,Math.max(w,tall?aw:520));ch=fit();$('top').style.width=cw+'px';k=VH}
  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(Math.min(1920,w*d));cv.height=Math.round(cv.width*k/VW);B.set(cv,cv.width/VW,big,tall);paint(true)}
 function paint(f){B.draw(Math.min(T,B.end-.45));const s=sceneAt(T);if(s!==scI||f){scI=s;[...$('dots').children].forEach((e,i)=>e.className=i<s?'d':i===s?'n':'');$('pv').disabled=s===0&&T<4;$('nx').textContent=s===S.length-1?'끝으로':'다음 장면'}
- $('pv').disabled=s===0&&T<4;let i=B.caps.findIndex(c=>T>=c[0]&&T<c[1]);if(i<0&&T<B.caps[0][0])i=0;if(i>=0&&i!==capI){capI=i;const q=$('cap');q.textContent=B.caps[i][2];if(!big&&q.scrollHeight>q.clientHeight+1)size()}}
+ $('pv').disabled=s===0&&T<4;let i=B.caps.findIndex(c=>T>=c[0]&&T<c[1]);if(i<0&&T<B.caps[0][0])i=0;if(i>=0&&i!==capI){capI=i;capOn(capS[i])}}
 function tick(n){raf=0;if(!on)return;const dt=Math.min(.1,(n-last)/1000);last=n;const a=A.currentTime;const e=a-T;if(A.seeking||A.readyState<3&&e<0){}else if(e>.6||e<-1.5)T=a;else T+=dt*Math.max(0,Math.min(2,1+e*6));if(big&&quiet&&n>quiet){quiet=0;P.classList.add('quiet')}
  if(T>=B.end-.4)return finish();paint();raf=requestAnimationFrame(tick)}
 const label=()=>{$('pp').textContent=on?'잠깐 멈춤':'이어 보기'};
-function start(){if(ended)return;A.currentTime=T;const p=A.play();const go=()=>{on=true;last=performance.now();T=A.currentTime||T;label();stir();if(!raf)raf=requestAnimationFrame(tick)};p&&p.then?p.then(go).catch(()=>{on=false;label();if(T<.1){capI=-1;$('cap').textContent='아래 파란 단추를 누르시면 시작합니다.';$('pp').textContent='시작하기'}}):go()}
+function start(){if(ended)return;A.currentTime=T;const p=A.play();const go=()=>{on=true;last=performance.now();T=A.currentTime||T;label();stir();if(!raf)raf=requestAnimationFrame(tick)};p&&p.then?p.then(go).catch(()=>{on=false;label();if(T<.1){capI=-1;say('아래 파란 단추를 누르시면 시작합니다.');$('pp').textContent='시작하기'}}):go()}
 function stop(){on=false;A.pause();label();P.classList.remove('quiet');quiet=0}
 function seek(t){T=Math.max(0,Math.min(t,B.end-.5));B.skip?.(T);A.currentTime=T;capI=-1;paint(true);if(on)last=performance.now()}
 function finish(){on=false;A.pause();ended=true;T=B.end-.45;if(big)setBig(false);$('endp').hidden=false;$('ctl').hidden=true;$('note').textContent='';try{localStorage.setItem(KEY,'1')}catch(_){}tell('seen');$('lec').focus({preventScroll:true})}
@@ -95,7 +99,7 @@ function setBig(v){big=v;auto=false;P.classList.toggle('big',v);P.classList.remo
  if(v&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});size();stir()}
 function stir(){P.classList.remove('quiet');quiet=big&&on?performance.now()+3500:0}
 function close(){stop();if(big)setBig(false);if(EMB)return tell('close');P.hidden=true;$('list').hidden=false;seen();thumb();$('open').focus({preventScroll:true})}
-$('open').onclick=async()=>{$('list').hidden=true;P.hidden=false;ended=false;$('endp').hidden=true;$('ctl').hidden=false;T=0;capI=scI=-1;$('pp').textContent='소리 받는 중';await Promise.all([fonts,capF]);size();$('cap').textContent='소리를 받고 있습니다. 잠시만 기다려 주세요.';try{await load();capI=-1;if(!P.hidden)begin()}catch(_){$('cap').textContent='소리를 받지 못했습니다. 인터넷 연결을 확인하고 나갔다가 다시 들어와 주세요.';$('pp').textContent='이어 보기'}};
+$('open').onclick=async()=>{$('list').hidden=true;P.hidden=false;ended=false;$('endp').hidden=true;$('ctl').hidden=false;T=0;capI=scI=-1;$('pp').textContent='소리 받는 중';await Promise.all([fonts,capF]);size();say('소리를 받고 있습니다. 잠시만 기다려 주세요.');try{await load();capI=-1;if(!P.hidden)begin()}catch(_){say('소리를 받지 못했습니다. 인터넷 연결을 확인하고 나갔다가 다시 들어와 주세요.');$('pp').textContent='이어 보기'}};
 $('pp').onclick=()=>on?stop():load().then(start).catch(()=>{});
 $('pv').onclick=()=>{const s=sceneAt(T);seek(T-S[s]>3||s===0?(s?S[s]:0):(s-1?S[s-1]:0));stir()};
 $('nx').onclick=()=>{const s=sceneAt(T);if(s===S.length-1)finish();else{seek(S[s+1]);stir()}};
