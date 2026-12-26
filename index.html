@@ -4870,7 +4870,7 @@ document.addEventListener("DOMContentLoaded", () => {
       r2: { q: '이 생각에 반대하는 사람이 있다면 어떤 이유를 댈까요?', ex: '예: 아이들이 다칠까 봐 걱정된다' },
       w1: { q: '1961년 12월 2일, 서울에서 문화방송(MBC) 라디오가 첫 방송을 내보냈어요. 그 무렵 즐겨 들으시던 라디오 방송이 있으셨나요?', ex: '예: 저녁마다 연속극을 들었어요', book: 1, radio: 1 },
       v1: { q: '처음으로 끝까지 읽으신 소설과, 그 소설을 읽던 때 기억나는 일을 들려주세요.', ex: '예: 학교 도서관에서 빌린 책이었어요', book: 1 },
-      v3: { q: '선생님이 되고 싶으셨다고 하셨지요. 처음 아이들을 가르치는 사람에게 꼭 일러 주고 싶은 요령 세 가지는 무엇일까요? 그 가운데 가장 중요한 것도 말씀해 주세요.', ex: '예: 먼저 이름을 불러 준다', book: 1 },
+      v3: { q: '잘하시는 일 하나를 떠올려 보세요. 처음 배우는 사람에게 꼭 일러 주고 싶은 것 세 가지는 무엇인가요? 그 가운데 가장 중요한 것도 말씀해 주세요.', ex: '예: 된장찌개는 육수부터 잘 내야 한다', book: 1 },
     };
     const st = { step: 0, tries: {}, solved: {}, reveal: {}, voice: {}, order: [null, null, null, null], orderDone: false, pick: null, showText: false };
 
@@ -6754,7 +6754,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261227011556' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261227023133' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6863,7 +6863,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261227011556';
+  const VER = '20261227023133';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
