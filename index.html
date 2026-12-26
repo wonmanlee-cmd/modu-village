@@ -2503,7 +2503,7 @@ window.MBTALK = (() => {
         <div style="display:flex;flex-direction:column;gap:16px">
           <section class="rlist" aria-label="오늘의 소식 차례">
             <h2>이런 소식을 전해 드려요</h2>
-            <ol><li><button type="button" class="rnew" data-at="7.3"><i>0:07</i><b>대법원장 탄핵 재판, 29일에 시작</b></button></li><li><button type="button" class="rnew" data-at="46.6"><i>0:47</i><b>이 대통령 「원자력 잠수함 만드는 절차 시작」</b></button></li><li><button type="button" class="rnew" data-at="68.0"><i>1:08</i><b>기초연금법, 국회 마지막 투표 남아</b></button></li><li><button type="button" class="rnew" data-at="104.1"><i>1:44</i><b>우크라이나 수도에 미사일, 물 끊겨</b></button></li><li><button type="button" class="rnew" data-at="129.2"><i>2:09</i><b>10년째 이름 없이 보낸 성금</b></button></li><li><button type="button" class="rnew" data-at="159.3"><i>2:39</i><b>27일 날씨, 서울 아침 영하 12도</b></button></li></ol>
+            <ol><li><button type="button" class="rnew" data-at="7.3"><i>0:07</i><b>대법원장 탄핵 재판, 29일에 시작</b></button></li><li><button type="button" class="rnew" data-at="46.6"><i>0:47</i><b>이 대통령 「원자력 잠수함 만드는 절차 시작」</b></button></li><li><button type="button" class="rnew" data-at="68.0"><i>1:08</i><b>기초연금법, 국회 마지막 투표 남아</b></button></li><li><button type="button" class="rnew" data-at="104.1"><i>1:44</i><b>우크라이나 수도에 미사일, 물 끊겨</b></button></li><li><button type="button" class="rnew" data-at="129.6"><i>2:10</i><b>10년째 이름 없이 보낸 성금</b></button></li><li><button type="button" class="rnew" data-at="159.7"><i>2:40</i><b>27일 날씨, 서울 아침 영하 12도</b></button></li></ol>
             <details class="rsrc"><summary>어디서 확인했나요</summary><ul><li>대법원장 탄핵 재판, 29일에 시작<br><a href="https://news.nate.com/view/20261225n04900" target="_blank" rel="noopener">네이트 뉴스 25일</a> · <a href="https://news.nate.com/view/20261226n01069" target="_blank" rel="noopener">네이트 뉴스 26일</a></li><li>이 대통령 「원자력 잠수함 만드는 절차 시작」<br><a href="https://www.khan.co.kr/article/202612261339001/" target="_blank" rel="noopener">경향신문</a> · <a href="https://www.fnnews.com/news/202612261136440404" target="_blank" rel="noopener">파이낸셜뉴스</a></li><li>기초연금법, 국회 마지막 투표 남아<br><a href="https://elderlypress.co.kr/news/articleView.html?idxno=57261" target="_blank" rel="noopener">고령자주택신문</a> · <a href="https://www.careyounews.org/news/articleView.html?idxno=12709" target="_blank" rel="noopener">캐어유 뉴스</a></li><li>우크라이나 수도에 미사일, 물 끊겨<br><a href="https://www.npr.org/sections/world/" target="_blank" rel="noopener">NPR</a> · <a href="https://aa.com.tr/en/world/morning-briefing-dec-26-2026/4171471" target="_blank" rel="noopener">아나돌루 통신</a></li><li>10년째 이름 없이 보낸 성금<br><a href="https://www.seoul.co.kr/news/peoples/2026/12/22/20261222024001" target="_blank" rel="noopener">서울신문</a> · <a href="https://www.fnnews.com/news/202612211100229689" target="_blank" rel="noopener">파이낸셜뉴스</a></li><li>27일 날씨, 서울 아침 영하 12도<br><a href="https://khan.co.kr/article/202612262100001" target="_blank" rel="noopener">경향신문</a> · <a href="https://www.dailian.co.kr/news/view/1732180/" target="_blank" rel="noopener">데일리안</a></li></ul><p>여러 기사에서 사실만 확인해 새로 쓴 글이에요. 목소리는 AI로 만들었어요.</p></details>
           </section>
                   </div>
@@ -6699,7 +6699,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261226223442' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261226230222' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6808,7 +6808,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261226223442';
+  const VER = '20261226230222';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -8749,7 +8749,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
 <script type="text/plain" id="art-s3">a/art-s3.jpg</script>
 <script type="text/plain" id="art-s4">a/art-s4.jpg</script>
 <script type="text/plain" id="art-s5">a/art-s5.jpg</script>
-<script type="application/octet-stream" id="radio-all">a/radio-news-20261226.mp3</script>
+<script type="application/octet-stream" id="radio-all">a/radio-news-20261226b.mp3</script>
 
 
 
