@@ -239,6 +239,18 @@
   .reader .text{font-size:calc(21px*var(--s));line-height:1.9;color:var(--ink)}
 
   /* ── 방송실 ── */
+  .rlist{background:#fff;border:2px solid var(--line);border-radius:22px;padding:20px}
+  #rpane-all .twocol > div + div{margin-top:16px}
+  @media (min-width:900px){#rpane-all .twocol > div + div{margin-top:0}}
+  .rlist h2{margin:0 0 12px;font-size:calc(21px*var(--s));font-weight:900}
+  .rlist ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .rnew{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:var(--cream);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .rnew i{flex:none;min-width:3em;font-style:normal;font-weight:900;font-size:calc(16px*var(--s));color:var(--blue)}
+  .rnew b{flex:1;min-width:0;font-size:calc(18px*var(--s));line-height:1.4;word-break:keep-all}
+  .rnew[data-on]{background:var(--blue-soft);border-color:var(--blue)}
+  .rsrc{margin-top:14px;font-size:calc(16px*var(--s));color:var(--ink3);line-height:1.6;word-break:keep-all}
+  .rsrc summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  .rsrc ul{margin:4px 0 8px;padding-left:1.2em}.rsrc li{margin-bottom:8px}.rsrc a{color:var(--blue)}.rsrc p{margin:0}
   .onair{padding:22px;background:#203040;color:#fff;border-radius:22px;display:flex;flex-direction:column;gap:14px}
   .onair .live{align-self:flex-start;display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:12px;background:var(--red);font-size:calc(15px*var(--s));font-weight:900}
   .onair .live i{width:8px;height:8px;border-radius:4px;background:#fff;animation:blink 1.2s infinite}
@@ -2253,7 +2265,7 @@ window.MBTALK = (() => {
     <div class="main">
       <div class="rooms">
         <button class="room" data-room="자서전 도서관"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 H22 a6 6 0 0 1 6 6 V46 a5 5 0 0 0 -5 -5 H8 Z"/><path d="M48 12 H34 a6 6 0 0 0 -6 6 V46 a5 5 0 0 1 5 -5 H48 Z"/></svg><div><b>자서전 도서관</b><p>내 인생 이야기를 남기고 읽어요</p></div></button>
-        <button class="room" data-room="방송실"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="40" height="28" rx="5"/><circle cx="20" cy="34" r="7"/><path d="M34 30 H42 M34 38 H42"/><path d="M16 20 L38 8"/></svg><span class="badge live">방송 중</span></div><div><b>라디오 사랑방</b><p>다 같이 듣는 방송과 내 라디오</p></div></button>
+        <button class="room" data-room="방송실"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="40" height="28" rx="5"/><circle cx="20" cy="34" r="7"/><path d="M34 30 H42 M34 38 H42"/><path d="M16 20 L38 8"/></svg><span class="badge live">방송 중</span></div><div><b>라디오 사랑방</b><p>오늘의 소식을 들어 보세요</p></div></button>
         <button class="room" data-room="공부방"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="8" width="32" height="42" rx="4"/><path d="M19 20 H37 M19 28 H37 M19 36 H30"/></svg><span class="badge today">오늘 1장</span></div><div><b>공부방</b><p>오늘의 활동지 풀기</p></div></button>
         <button class="room" data-room="강당"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 48 H50"/><path d="M10 48 V22 L28 10 L46 22 V48"/><path d="M22 48 V34 H34 V48"/></svg><div><b>강당</b><p>체조·스트레칭·마음 쉬는 시간</p></div></button>
         <button class="room" data-room="동아리방"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="40" height="32" rx="3"/><path d="M8 34 L20 24 L30 32 L38 26 L48 34"/><circle cx="36" cy="18" r="3"/><path d="M28 42 V48 M20 48 H36"/></svg><div><b>전시관</b><p>동아리 작품과 자서전 전시</p></div></button>
@@ -2268,7 +2280,7 @@ window.MBTALK = (() => {
           <div class="prog"><span>10:00</span>아침 체조<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>11:00</span>마음 쉬는 시간<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>13:30</span>얼굴 체조<button class="where" data-room="강당">강당</button></div>
-          <div class="prog"><span>16:00</span>리마인드 라디오<button class="where" data-room="방송실">방송실</button></div>
+          <div class="prog"><span>16:00</span>라디오 「오늘의 소식」<button class="where" data-room="방송실">방송실</button></div>
           <div class="prog"><span>19:00</span>하루 마무리 스트레칭<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>20:30</span>잠들기 전 마음 쉬기<button class="where" data-room="강당">강당</button></div>
         </section>
@@ -2415,11 +2427,7 @@ window.MBTALK = (() => {
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>라디오 사랑방</h1>
-      <button class="listen" data-say="방송실입니다. 다 같이 듣기에서는 전국 어르신들이 함께 듣는 방송을, 내 라디오에서는 어르신 이야기로 만든 방송을 들으실 수 있어요.">🔈 소리로 듣기</button>
-    </div>
-    <div class="tabs" role="tablist">
-      <button class="tab rtab" role="tab" aria-selected="true" data-rtab="all">다 같이 듣기</button>
-      <button class="tab rtab" role="tab" aria-selected="false" data-rtab="mine">내 라디오</button>
+      <button class="listen" data-say="라디오 사랑방입니다. 라디오를 누르시면 오늘의 소식을 들으실 수 있어요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="pane on" id="rpane-all">
@@ -2445,29 +2453,21 @@ window.MBTALK = (() => {
   <path d="M520 0 V48" stroke="#7A6450" stroke-width="3"/><path d="M488 48 H552 L538 74 H502 Z" fill="#D9A866"/>
   <ellipse cx="520" cy="300" rx="420" ry="250" fill="url(#lamp)"/>
   <!-- 칠판 -->
-  <g class="hot" id="hotBoard" role="button" tabindex="0" aria-label="다음 방송 안내 듣기" transform="translate(372 56)">
+  <g class="hot" id="hotBoard" role="button" tabindex="0" aria-label="방송 안내 듣기" transform="translate(372 56)">
     <rect width="240" height="132" rx="8" fill="#355543" stroke="#9C7552" stroke-width="8"/>
-    <text x="120" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#E8E3D2">다음 방송</text>
-    <text x="120" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="#FFFFFF">내일 16:00</text>
-    <text x="120" y="112" text-anchor="middle" font-size="22" font-weight="700" fill="#F6E2A8">운동회 날</text>
+    <text x="120" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#E8E3D2">12월 26일 토요일</text>
+    <text x="120" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="#FFFFFF">오늘의 소식</text>
+    <text x="120" y="112" text-anchor="middle" font-size="22" font-weight="700" fill="#F6E2A8">진행 최상호</text>
   </g>
   <!-- 진행자 부스 -->
   <g id="booth" transform="translate(690 44)">
     <rect width="230" height="176" rx="12" fill="#E8D8BE" stroke="#9C7552" stroke-width="6"/>
     <rect x="16" y="46" width="198" height="112" rx="8" fill="#2A3B4E"/>
-    <g transform="translate(80 120)"><circle r="17" fill="#3E5269"/><circle cy="-8" r="10" fill="#F4D6BC"/><path d="M-16 -16 Q0 -34 16 -16" fill="#3E3A37"/><rect x="18" y="-26" width="10" height="20" rx="5" fill="#AFC2D4"/></g>
-    <g transform="translate(150 120)"><circle r="17" fill="#6C5A7A"/><circle cy="-8" r="10" fill="#F4D6BC"/><path d="M-16 -10 Q-14 -30 0 -30 Q14 -30 16 -10 L12 -14 Q0 -22 -12 -14 Z" fill="#4A3B33"/><rect x="-28" y="-26" width="10" height="20" rx="5" fill="#AFC2D4"/></g>
+    <g transform="translate(112 120)"><circle r="17" fill="#3E5269"/><circle cy="-8" r="10" fill="#F4D6BC"/><path d="M-16 -16 Q0 -34 16 -16" fill="#3E3A37"/><rect x="18" y="-26" width="10" height="20" rx="5" fill="#AFC2D4"/></g>
     <rect id="onairSign" x="55" y="8" width="120" height="30" rx="8" fill="#7A6654"/>
     <text id="onairText" x="115" y="29" text-anchor="middle" font-size="18" font-weight="900" fill="#C9B8A2">ON AIR</text>
   </g>
-  <text x="805" y="245" text-anchor="middle" font-size="18" font-weight="700" fill="#6B5640">최상호 · 박다은</text>
-  <!-- 사연함 -->
-  <g class="hot" id="hotMail" style="display:none" role="button" tabindex="0" aria-label="사연 보내기" transform="translate(28 120)">
-    <rect x="-8" y="-8" width="126" height="200" fill="transparent"/>
-    <rect x="47" y="78" width="16" height="104" fill="#7A6450"/>
-    <rect width="110" height="84" rx="18" fill="#C4502A"/><rect x="20" y="22" width="70" height="10" rx="5" fill="#6B230E"/>
-    <text x="55" y="64" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF">사연함</text>
-  </g>
+  <text x="805" y="245" text-anchor="middle" font-size="18" font-weight="700" fill="#6B5640">최상호</text>
   <!-- 라디오 장식장 -->
   <g class="hot" id="hotRadio" role="button" tabindex="0" aria-label="라디오 켜기" transform="translate(452 214)">
     <rect x="-70" y="-50" width="276" height="180" fill="transparent"/>
@@ -2487,12 +2487,12 @@ window.MBTALK = (() => {
             <div class="tap-hint" id="tapHint">라디오를 누르면 방송이 나와요</div>
           </div>
           <div class="onair">
-            <div class="live" id="liveBadge"><i></i>지금 방송 중 · 16:00</div>
-            <h2>학교 가던 길</h2>
-            <div class="hosts">진행 최상호 · 박다은</div>
+            <div class="live" id="liveBadge"><i></i>12월 26일 토요일</div>
+            <h2>오늘의 소식</h2>
+            <div class="hosts">진행 최상호</div>
             <div class="player">
               <button class="playbtn" id="allPlay" aria-label="방송 듣기"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg></button>
-              <div class="bar"><div class="track" id="allTrack"><b></b></div><div class="times"><span id="allCur">0:00</span><span id="allDur">0:00</span></div></div>
+              <div class="bar"><div class="track" id="allTrack"><b></b></div><div class="times"><span id="allCur">0:00</span><span id="allDur">3:05</span></div></div>
             </div>
             <div class="row2">
               <div class="with">그림 이웃들과 함께 들어요</div>
@@ -2501,25 +2501,15 @@ window.MBTALK = (() => {
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:16px">
-          <div class="share send" id="sendPanel" style="display:none">
-            <h2>사연 보내기</h2>
-            <div class="note">오늘 이야기를 듣고 떠오른 일을 말씀만 해 주세요. 다음 방송에서 읽어 드려요.</div>
-            <button class="mic" id="storyMic" style="width:120px;height:120px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="storyText">눌러서 말씀하기</span></button>
-            <div class="timer" id="storyTimer"></div>
-          </div>
+          <section class="rlist" aria-label="오늘의 소식 차례">
+            <h2>이런 소식을 전해 드려요</h2>
+            <ol><li><button type="button" class="rnew" data-at="7.3"><i>0:07</i><b>대법원장 탄핵 재판, 29일에 시작</b></button></li><li><button type="button" class="rnew" data-at="46.6"><i>0:47</i><b>이 대통령 「원자력 잠수함 만드는 절차 시작」</b></button></li><li><button type="button" class="rnew" data-at="68.0"><i>1:08</i><b>기초연금법, 국회 마지막 투표 남아</b></button></li><li><button type="button" class="rnew" data-at="104.1"><i>1:44</i><b>우크라이나 수도에 미사일, 물 끊겨</b></button></li><li><button type="button" class="rnew" data-at="129.2"><i>2:09</i><b>10년째 이름 없이 보낸 성금</b></button></li><li><button type="button" class="rnew" data-at="159.3"><i>2:39</i><b>27일 날씨, 서울 아침 영하 12도</b></button></li></ol>
+            <details class="rsrc"><summary>어디서 확인했나요</summary><ul><li>대법원장 탄핵 재판, 29일에 시작<br><a href="https://news.nate.com/view/20261225n04900" target="_blank" rel="noopener">네이트 뉴스 25일</a> · <a href="https://news.nate.com/view/20261226n01069" target="_blank" rel="noopener">네이트 뉴스 26일</a></li><li>이 대통령 「원자력 잠수함 만드는 절차 시작」<br><a href="https://www.khan.co.kr/article/202612261339001/" target="_blank" rel="noopener">경향신문</a> · <a href="https://www.fnnews.com/news/202612261136440404" target="_blank" rel="noopener">파이낸셜뉴스</a></li><li>기초연금법, 국회 마지막 투표 남아<br><a href="https://elderlypress.co.kr/news/articleView.html?idxno=57261" target="_blank" rel="noopener">고령자주택신문</a> · <a href="https://www.careyounews.org/news/articleView.html?idxno=12709" target="_blank" rel="noopener">캐어유 뉴스</a></li><li>우크라이나 수도에 미사일, 물 끊겨<br><a href="https://www.npr.org/sections/world/" target="_blank" rel="noopener">NPR</a> · <a href="https://aa.com.tr/en/world/morning-briefing-dec-26-2026/4171471" target="_blank" rel="noopener">아나돌루 통신</a></li><li>10년째 이름 없이 보낸 성금<br><a href="https://www.seoul.co.kr/news/peoples/2026/12/22/20261222024001" target="_blank" rel="noopener">서울신문</a> · <a href="https://www.fnnews.com/news/202612211100229689" target="_blank" rel="noopener">파이낸셜뉴스</a></li><li>27일 날씨, 서울 아침 영하 12도<br><a href="https://khan.co.kr/article/202612262100001" target="_blank" rel="noopener">경향신문</a> · <a href="https://www.dailian.co.kr/news/view/1732180/" target="_blank" rel="noopener">데일리안</a></li></ul><p>여러 기사에서 사실만 확인해 새로 쓴 글이에요. 목소리는 AI로 만들었어요.</p></details>
+          </section>
                   </div>
       </div>
     </div>
 
-    <div class="pane" id="rpane-mine">
-      <div class="note">자서전 한 장을 마치실 때마다 어르신 이야기로 라디오가 한 편씩 생겨요.</div>
-      <div class="nowplay" id="minePlayer">
-        <b class="ttl" id="mineTitle"></b>
-        <div class="track" id="mineTrack"><b></b></div>
-        <div class="times"><span id="mineCur">0:00</span><span id="mineDur">0:00</span></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px" id="myEps"></div>
-    </div>
   </div>
 </section>
 
@@ -3627,7 +3617,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.open(); document.write(html); document.close(); }).catch(() => { toast('자서전을 여는 중에 문제가 생겼어요'); });
   });
   /* ── 방송실 ── */
-  // 음성: 파일 안에 담아 둔 mp3 (id: radio-all, radio-1, radio-2)
+  // 음성: 파일 안에 담아 둔 mp3 (id: radio-all)
   const audio = new Audio(); audio.volume = .8; document.addEventListener('mb:board', () => audio.pause());
   let nowKey = null;
   const srcOf = k => { const el = document.getElementById('radio-' + k); return el && el.textContent.trim() ? el.textContent.trim() : null; };
@@ -3646,18 +3636,18 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#allPlay').setAttribute('aria-label', (nowKey === 'all' && playing) ? '멈추기' : '방송 듣기');
     const pct = audio.duration ? (audio.currentTime / audio.duration * 100) : 0;
     if (nowKey === 'all') { $('#allTrack b').style.width = pct + '%'; $('#allCur').textContent = mm(audio.currentTime); $('#allDur').textContent = mm(audio.duration); }
-    if (nowKey === '1' || nowKey === '2') { $('#mineTrack b').style.width = pct + '%'; $('#mineCur').textContent = mm(audio.currentTime); $('#mineDur').textContent = mm(audio.duration); }
-    $$('#myEps .go').forEach(b => { const on = b.dataset.k === nowKey && playing; b.setAttribute('aria-pressed', on); b.textContent = on ? '멈추기' : '듣기'; });
+    $$('.rnew').forEach((b, i, a) => { const t = audio.currentTime, on = nowKey === 'all' && playing && t >= +b.dataset.at && (!a[i + 1] || t < +a[i + 1].dataset.at); b.toggleAttribute('data-on', on); });
   };
   ['play','pause','timeupdate','loadedmetadata','ended'].forEach(ev => audio.addEventListener(ev, refresh));
   const seek = (el, k) => el.addEventListener('click', e => { if (nowKey !== k || !audio.duration) return; const r = el.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; });
   seek($('#allTrack'), 'all');
-  $('#mineTrack').addEventListener('click', e => { if (!audio.duration || !(nowKey === '1' || nowKey === '2')) return; const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; });
   $('#allPlay').addEventListener('click', () => playKey('all'));
-  $$('.rtab').forEach(t => t.addEventListener('click', () => {
-    $$('.rtab').forEach(x => x.setAttribute('aria-selected', x === t ? 'true' : 'false'));
-    $('#rpane-all').classList.toggle('on', t.dataset.rtab === 'all');
-    $('#rpane-mine').classList.toggle('on', t.dataset.rtab === 'mine');
+  // 소식 하나를 누르면 그 소식부터 들려 드림
+  $$('.rnew').forEach(b => b.addEventListener('click', () => {
+    const t = +b.dataset.at, jump = () => { audio.currentTime = t; if (audio.paused) audio.play().catch(() => toast('재생을 한 번 더 눌러 주세요')); };
+    if (nowKey === 'all' && audio.readyState >= 1) return jump();
+    audio.addEventListener('loadedmetadata', jump, { once: true });
+    if (nowKey !== 'all') playKey('all');
   }));
 
   // 사랑방 그림 연결
@@ -3666,8 +3656,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ['play','pause','ended'].forEach(ev => audio.addEventListener(ev, syncScene));
   const hot = (id, fn) => { const el = $(id); el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
   hot('#hotRadio', () => playKey('all'));
-  hot('#hotMail', () => { $('#sendPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('마이크를 누르고 말씀만 해 주세요'); });
-  hot('#hotBoard', () => { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('다음 방송은 내일 오후 네 시, 운동회 날입니다.'); u.lang = 'ko-KR'; u.rate = 0.85; speechSynthesis.speak(u); } toast('다음 방송: 내일 16:00 · 운동회 날'); });
+  hot('#hotBoard', () => { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('12월 26일 토요일, 오늘의 소식입니다. 라디오를 누르시면 들으실 수 있어요.'); u.lang = 'ko-KR'; u.rate = 0.85; speechSynthesis.speak(u); } toast('12월 26일 토요일 · 오늘의 소식'); });
   // 다 같이 박수: 모든 자리 위로 박수 표시가 올라감
   const NS = 'http://www.w3.org/2000/svg';
   const seatsXY = {"me": [530, 428], "others": [[215, 267.0], [275, 267.0], [760, 261.0], [822, 261.0], [884, 261.0], [315, 319.0], [425, 331.0], [640, 325.0], [230, 420.5], [770, 420.5], [910, 425.0], [95, 425.0]]};
@@ -3686,30 +3675,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }, 2600);
   let claps = 0;
   $('#clapBtn').addEventListener('click', () => { claps++; clapFx(); $('#clapBtn').textContent = `박수 쳤어요 · ${claps}`; });
-
-  // 내 라디오: 마친 장만큼 열림 (가상 어르신: 2장까지)
-  const EPT = [];
-  const renderMyEps = () => {
-    const done = CH.filter((_, i) => [0,1,2].every(q => isDone(i, q))).length;
-    $('#myEps').innerHTML = CH.map((c, i) => {
-      const open = i < done && i < EPT.length;
-      return open
-        ? `<div class="myep"><div class="no">${i+1}회</div><div class="t"><b>${EPT[i]}</b><small>자서전 ${i+1}장 · ${c.t}</small></div><button class="go" data-k="${i+1}" aria-pressed="false">듣기</button></div>`
-        : `<div class="myep locked"><div class="no">${i+1}회</div><div class="t"><b>${c.t}</b><small>${i < done ? '방송이 준비되면 열려요' : `${i+1}장을 마치시면 열려요`}</small></div></div>`;
-    }).join('');
-    $$('#myEps .go').forEach(b => b.addEventListener('click', () => {
-      $('#minePlayer').classList.add('on'); $('#mineTitle').textContent = `${b.dataset.k}회 · ${EPT[b.dataset.k - 1]}`;
-      playKey(b.dataset.k);
-    }));
-  };
-  renderMyEps(); document.addEventListener('mb:screen', e => { if (e.detail === 'radio') renderMyEps(); });
-
-  // 사연 보내기 (시안: 녹음 흉내)
-  let sRec = false, sSec = 0, sTick = null;
-  $('#storyMic').addEventListener('click', () => {
-    if (!sRec) { sRec = true; sSec = 0; $('#storyMic').classList.add('rec'); $('#storyText').textContent = '다 말씀하시면 누르기'; $('#storyTimer').textContent = '0분 00초'; sTick = setInterval(() => { sSec++; $('#storyTimer').textContent = fmt(sSec); }, 1000); }
-    else { sRec = false; clearInterval(sTick); $('#storyMic').classList.remove('rec'); $('#storyText').textContent = '눌러서 말씀하기'; $('#storyTimer').textContent = ''; toast('사연을 보냈어요. 다음 방송에서 읽어 드릴게요'); }
-  });
 
   // ───────── 강당 ─────────
   const HALL = (() => {
@@ -4867,7 +4832,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="qfb${st.solved[id] ? ' ok' : t.length ? ' again' : ''}">${st.solved[id] ? '맞아요! ' + c.explain : st.reveal[id] ? '같이 볼까요? ' + c.explain : t.length ? '다시 한번 볼까요? ' + c.hint : ''}</div></div>`; };
     const voiceHTML = id => { const v = V[id], ans = st.voice[id];
       return `<div class="qq qv" data-v="${id}"><p class="qtext">${v.q}</p>
-        ${ans ? `<div class="qans"><b>내 이야기</b><p>${ans}</p>${v.book ? `<div class="qafter"><button class="restart" data-tobook="${id}">📖 자서전에 담기</button>${v.radio ? `<button class="restart" data-toradio="${id}">📻 라디오 사연으로</button>` : ''}</div>` : ''}</div>`
+        ${ans ? `<div class="qans"><b>내 이야기</b><p>${ans}</p>${v.book ? `<div class="qafter"><button class="restart" data-tobook="${id}">📖 자서전에 담기</button></div>` : ''}</div>`
         : `<div class="note">${v.ex}</div><div data-talk="scene" data-ch="${v.book ? { w1: 2, v1: 2, v3: 3 }[id] || 8 : ''}" data-q="${v.q}"></div>`}</div>`; };
     const calHTML = () => {
       const ev = { 4: '시 낭송 모임', 11: '시 낭송 모임', 18: '연말 낭송회', 25: '성탄절 휴관' };
@@ -4992,7 +4957,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="ntip">💡 ${n.tip}</div>
           <div class="nact"><button class="nbtn" data-say="${sayText(n)}">🔈 들려주기</button><button class="nbtn" data-words="${i}">📖 어려운 낱말</button></div>
           <div class="nwords" id="nw${i}"${openW.has(i) ? '' : ' hidden'}>${n.words.map(([w, m]) => `<div><b>${w}</b><span>${m}</span></div>`).join('')}</div>
-          <div class="nask"><b>이야기 나눠요</b><p>${n.ask}</p>${answered[i] ? `<div class="qans"><b>내 이야기</b><p>(말씀하신 이야기가 여기에 글로 적혀요)</p><div class="qafter"><button class="restart" data-nbook="${i}">📖 자서전에 담기</button><button class="restart" data-nradio="${i}">📻 라디오 사연으로</button></div></div>` : `<div data-talk="scene" data-ch="${[1, 3, 1, 3, 1][i] || 8}" data-q="${n.ask}"></div>`}</div>
+          <div class="nask"><b>이야기 나눠요</b><p>${n.ask}</p>${answered[i] ? `<div class="qans"><b>내 이야기</b><p>(말씀하신 이야기가 여기에 글로 적혀요)</p><div class="qafter"><button class="restart" data-nbook="${i}">📖 자서전에 담기</button></div></div>` : `<div data-talk="scene" data-ch="${[1, 3, 1, 3, 1][i] || 8}" data-q="${n.ask}"></div>`}</div>
           <div class="nsrc">출처 · ${n.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}<span>쉬운 말 정리 · 모두의 복지관</span></div>
         </article>`).join('');
       MBTALK.mount($('#nList'));
@@ -5429,7 +5394,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const B = [
     { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 1, gy: 9, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
-    { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '다 같이 듣는 방송과 내 라디오', gx: 19, gy: -2, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
+    { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '오늘의 소식을 들어 보세요', gx: 19, gy: -2, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: 13, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
     { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·스트레칭·마음 쉬는 시간', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
@@ -6206,11 +6171,11 @@ document.addEventListener('DOMContentLoaded', () => {
     { h: 9, m: 0, dur: 30, b: 'garden', name: '꽃밭 물 주는 시간', go: '꽃밭에 물 주러 가요', who: '마을 이웃들', note: '하루 한 번, 내 꽃에 물을 주세요' },
   ];
   const WEEK = [ // 0=일 … 6=토
-    [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 둘러보기', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품과 자서전을 천천히 구경해요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '한 주 라디오 다시 듣기', go: '라디오 들으러 가요', who: '최상호·박다은 (녹음)' }],
+    [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 둘러보기', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품과 자서전을 천천히 구경해요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
     [{ h: 14, m: 0, dur: 40, b: 'library', name: '그 시절 우리 동네', go: '자서전 도서관 가요', who: '편한 때 들러 보세요', note: '고향 지도에서 동네를 고르고, 그 시절 이야기를 읽어 봐요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '편한 때 들러 보세요', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
     [/* 노래 교실(14:00, 강당)은 문을 열 때 다시 넣어요 */ { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
     [{ h: 14, m: 0, dur: 40, b: 'study', name: '활동지 풀기', go: '공부방 가요', who: '편한 때 들러 보세요', note: '공부방에 있는 활동지를 한 장 풀어 봐요' }],
-    [{ h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「학교 가던 길」', go: '라디오 들으러 가요', who: '최상호·박다은 (녹음)', note: '어릴 적 학교 가던 길 이야기를 들려 드려요' }],
+    [{ h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '이번 주 작품 구경', go: '전시관 가요', who: '편한 때 들러 보세요', note: '이번 주 주제로 걸린 작품을 구경해요' }],
     [{ h: 11, m: 30, dur: 30, b: 'library', name: '자서전 읽어 보기', go: '도서관 가요', who: '편한 때 들러 보세요', note: '책장에 꽂힌 자서전을 천천히 펼쳐 봐요' }],
   ];
@@ -6734,7 +6699,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261226215211' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261226223442' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6843,7 +6808,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261226215211';
+  const VER = '20261226223442';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -8784,9 +8749,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
 <script type="text/plain" id="art-s3">a/art-s3.jpg</script>
 <script type="text/plain" id="art-s4">a/art-s4.jpg</script>
 <script type="text/plain" id="art-s5">a/art-s5.jpg</script>
-<script type="application/octet-stream" id="radio-all">a/radio-all.mp3</script>
-<script type="application/octet-stream" id="radio-1">a/radio-1.mp3</script>
-<script type="application/octet-stream" id="radio-2">a/radio-2.mp3</script>
+<script type="application/octet-stream" id="radio-all">a/radio-news-20261226.mp3</script>
 
 
 
