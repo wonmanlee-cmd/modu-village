@@ -64,6 +64,9 @@ const S=B.scenes,sceneAt=t=>{let i=0;while(i+1<S.length&&t>=S[i+1])i++;return i}
 $('dots').innerHTML=S.map(()=>'<i></i>').join('');
 const seen=()=>{let v=false;try{v=localStorage.getItem(KEY)==='1'}catch(_){}$('seen').hidden=!v;$('go').textContent=v?'다시 보기':'보러 가기'};
 const fonts=Promise.all([document.fonts.load('50px Pen','피는 왜'),document.fonts.load('50px PenL','?18')]).catch(()=>{});
+// 자막 글꼴을 먼저 받아 둠(늦으면 2.5초까지만 기다림). 나중에 도착해도 상자 높이를 다시 잼
+const capF=Promise.race([document.fonts.load('700 22px "Noto Sans KR"',B.caps.map(c=>c[2]).join('')).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
+document.fonts.addEventListener?.('loadingdone',()=>{if(!P.hidden)size()});
 const thumb=()=>{const t=$('thumb');B.set(t,1200/1920,false);const x=t.getContext('2d');B.draw(153.9);x.setTransform(1,0,0,1,0,0)};
 fonts.then(()=>{seen();thumb()});
 // 소리는 다 받은 뒤에 재생
@@ -79,7 +82,7 @@ function size(){if(P.hidden)return;$('small').textContent=flat()?'나가기':'�
   cw=Math.min(aw,Math.max(w,tall?aw:520));ch=fit();$('cap').style.height=ch+'px';$('cap').style.width=$('top').style.width=cw+'px';k=VH}
  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(Math.min(1920,w*d));cv.height=Math.round(cv.width*k/VW);B.set(cv,cv.width/VW,big,tall);paint(true)}
 function paint(f){B.draw(Math.min(T,B.end-.45));const s=sceneAt(T);if(s!==scI||f){scI=s;[...$('dots').children].forEach((e,i)=>e.className=i<s?'d':i===s?'n':'');$('pv').disabled=s===0&&T<4;$('nx').textContent=s===S.length-1?'끝으로':'다음 장면'}
- $('pv').disabled=s===0&&T<4;let i=B.caps.findIndex(c=>T>=c[0]&&T<c[1]);if(i<0&&T<B.caps[0][0])i=0;if(i>=0&&i!==capI){capI=i;$('cap').textContent=B.caps[i][2]}}
+ $('pv').disabled=s===0&&T<4;let i=B.caps.findIndex(c=>T>=c[0]&&T<c[1]);if(i<0&&T<B.caps[0][0])i=0;if(i>=0&&i!==capI){capI=i;const q=$('cap');q.textContent=B.caps[i][2];if(!big&&q.scrollHeight>q.clientHeight+1)size()}}
 function tick(n){raf=0;if(!on)return;const dt=Math.min(.1,(n-last)/1000);last=n;const a=A.currentTime;const e=a-T;if(A.seeking||A.readyState<3&&e<0){}else if(e>.6||e<-1.5)T=a;else T+=dt*Math.max(0,Math.min(2,1+e*6));if(big&&quiet&&n>quiet){quiet=0;P.classList.add('quiet')}
  if(T>=B.end-.4)return finish();paint();raf=requestAnimationFrame(tick)}
 const label=()=>{$('pp').textContent=on?'잠깐 멈춤':'이어 보기'};
@@ -92,7 +95,7 @@ function setBig(v){big=v;auto=false;P.classList.toggle('big',v);P.classList.remo
  if(v&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});size();stir()}
 function stir(){P.classList.remove('quiet');quiet=big&&on?performance.now()+3500:0}
 function close(){stop();if(big)setBig(false);if(EMB)return tell('close');P.hidden=true;$('list').hidden=false;seen();thumb();$('open').focus({preventScroll:true})}
-$('open').onclick=async()=>{$('list').hidden=true;P.hidden=false;ended=false;$('endp').hidden=true;$('ctl').hidden=false;T=0;capI=scI=-1;$('pp').textContent='소리 받는 중';await fonts;size();$('cap').textContent='소리를 받고 있습니다. 잠시만 기다려 주세요.';try{await load();capI=-1;if(!P.hidden)begin()}catch(_){$('cap').textContent='소리를 받지 못했습니다. 인터넷 연결을 확인하고 나갔다가 다시 들어와 주세요.';$('pp').textContent='이어 보기'}};
+$('open').onclick=async()=>{$('list').hidden=true;P.hidden=false;ended=false;$('endp').hidden=true;$('ctl').hidden=false;T=0;capI=scI=-1;$('pp').textContent='소리 받는 중';await Promise.all([fonts,capF]);size();$('cap').textContent='소리를 받고 있습니다. 잠시만 기다려 주세요.';try{await load();capI=-1;if(!P.hidden)begin()}catch(_){$('cap').textContent='소리를 받지 못했습니다. 인터넷 연결을 확인하고 나갔다가 다시 들어와 주세요.';$('pp').textContent='이어 보기'}};
 $('pp').onclick=()=>on?stop():load().then(start).catch(()=>{});
 $('pv').onclick=()=>{const s=sceneAt(T);seek(T-S[s]>3||s===0?(s?S[s]:0):(s-1?S[s-1]:0));stir()};
 $('nx').onclick=()=>{const s=sceneAt(T);if(s===S.length-1)finish();else{seek(S[s+1]);stir()}};
