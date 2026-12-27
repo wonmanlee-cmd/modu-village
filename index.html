@@ -2283,7 +2283,7 @@ window.MBTALK = (() => {
       <div class="rooms">
         <button class="room" data-room="자서전 도서관"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 H22 a6 6 0 0 1 6 6 V46 a5 5 0 0 0 -5 -5 H8 Z"/><path d="M48 12 H34 a6 6 0 0 0 -6 6 V46 a5 5 0 0 1 5 -5 H48 Z"/></svg><div><b>자서전 도서관</b><p>내 인생 이야기를 남기고 읽어요</p></div></button>
         <button class="room" data-room="방송실"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="40" height="28" rx="5"/><circle cx="20" cy="34" r="7"/><path d="M34 30 H42 M34 38 H42"/><path d="M16 20 L38 8"/></svg><span class="badge live">방송 중</span></div><div><b>라디오 사랑방</b><p>오늘의 소식, 요즘 말, AI 이야기</p></div></button>
-        <button class="room" data-room="공부방"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="8" width="32" height="42" rx="4"/><path d="M19 20 H37 M19 28 H37 M19 36 H30"/></svg><span class="badge today">오늘 1장</span></div><div><b>공부방</b><p>오늘의 활동지 풀기</p></div></button>
+        <button class="room" data-room="게임방"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="30" width="18" height="18" rx="3"/><rect x="13" y="12" width="18" height="18" rx="3"/><circle cx="40" cy="39" r="9"/></svg><div><b>게임방</b><p>여섯 가지 놀이 즐기기</p></div></button>
         <button class="room" data-room="마을 공항"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M49 10c-3-3-7-2-10 1l-8 8-20-6-4 4 16 10-8 8-7-1-3 3 9 5 5 9 3-3-1-7 8-8 10 16 4-4-6-20 8-8c3-3 7-4 4-7z"/></svg></div><div><b>마을 공항</b><p>비행기 타고 세계 여행하기</p></div></button>
         <button class="room" data-room="강당"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 48 H50"/><path d="M10 48 V22 L28 10 L46 22 V48"/><path d="M22 48 V34 H34 V48"/></svg><div><b>강당</b><p>체조·스트레칭·마음 쉬는 시간</p></div></button>
         <button class="room" data-room="동아리방"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="40" height="32" rx="3"/><path d="M8 34 L20 24 L30 32 L38 26 L48 34"/><circle cx="36" cy="18" r="3"/><path d="M28 42 V48 M20 48 H36"/></svg><div><b>전시관</b><p>동아리 작품과 자서전 전시</p></div></button>
@@ -3170,7 +3170,9 @@ document.addEventListener('DOMContentLoaded', () => {
 @media (max-width:699px){.r2 .bdc{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:stretch;border-width:7px;border-radius:14px}.bdc picture{display:flex;background:#fff}.bdc img{height:100%;min-height:0;aspect-ratio:auto;object-fit:contain;position:absolute;inset:0;padding:5px}.bdc picture{position:relative}.bdc .bdt{padding:10px 12px 12px}.bdc b,.bdc.sm b{font-size:calc(26px*var(--s))}.bdc .bds{margin-top:3px;font-size:calc(15px*var(--s));line-height:1.4}.bdc .bdr{margin-top:8px;gap:6px 10px}.bdc i{padding:8px 16px;font-size:calc(16px*var(--s));border-radius:12px}.bdc em{font-size:calc(15px*var(--s))}.bdc.sm small{margin-bottom:1px;font-size:calc(14px*var(--s))}}
 @media (min-width:700px){.bdc picture{display:block;height:100%}.r2 .bdc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center}.bdc img{height:100%;aspect-ratio:auto;min-height:180px;object-fit:contain}.bdc.sm{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.bdc.sm img{min-height:150px}}
 #boardF{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#FAF7F2}
-html.boardon,html.boardon body{overflow:hidden}
+#gameF{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#f3dfbd}
+html.boardon,html.boardon body,html.gameon,html.gameon body{overflow:hidden}
+html.gameon .screen{visibility:hidden}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
@@ -3260,7 +3262,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go);
     const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
     const r = e.target.closest('[data-room]');
-    if (r) { if (r.dataset.room === '자서전 도서관') go('library'); else if (r.dataset.room === '방송실') go('radio'); else if (r.dataset.room === '강당') go('hall'); else if (r.dataset.room === '우리 동네 방') go('town'); else if (r.dataset.room === '동아리방') go('club'); else if (r.dataset.room === '공부방') go('study'); else if (r.dataset.room === '마을 공항') go('airport'); else if (r.dataset.room === '뉴스방') go('news'); else if (r.dataset.room === '마음 쉼터') go('mind'); else { $('#roomTitle').textContent = r.dataset.room; go('room'); } }
+    if (r) { if (r.dataset.room === '자서전 도서관') go('library'); else if (r.dataset.room === '방송실') go('radio'); else if (r.dataset.room === '강당') go('hall'); else if (r.dataset.room === '우리 동네 방') go('town'); else if (r.dataset.room === '동아리방') go('club'); else if (r.dataset.room === '게임방') window.gameOpen(r); else if (r.dataset.room === '마을 공항') go('airport'); else if (r.dataset.room === '뉴스방') go('news'); else if (r.dataset.room === '마음 쉼터') go('mind'); else { $('#roomTitle').textContent = r.dataset.room; go('room'); } }
     const l = e.target.closest('[data-say]');
     if (l) SAY.say(l, l.dataset.say);
   });
@@ -5463,7 +5465,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·스트레칭·마음 쉬는 시간', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
     { id: 'club', room: '전시관', sub: '동아리 작품과 자서전 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
-    { id: 'study', room: '공부방', sub: '오늘의 활동지 풀기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
+    { id: 'gameroom', room: '게임방', sub: '여섯 가지 놀이 즐기기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
     { id: 'airport', room: '마을 공항', sub: '비행기 타고 다녀오는 세계 여행', gx: 10, gy: -6, w: 4, d: 2, h: 48, wall: '#EEF5F8', roof: '#3A78A8', key: '#3A78A8' },
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
     { id: 'garden', room: '마을 꽃밭', sub: '꽃씨를 심고 하루 한 번 물 주기', gx: 28, gy: -3, w: 3, d: 2, h: 40, wall: '#F1F8EC', roof: '#5C9A4A', key: '#4A8A3A', glass: true },
@@ -5766,7 +5768,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el('polygon', { points: pts([P(dx + .18, gy + d, h * .62), P(dx + .82, gy + d, h * .62), P(dx + .82, gy + d + .3, h * .5), P(dx + .18, gy + d + .3, h * .5)]), fill: b.roof }, g);
     el('polygon', { points: pts([P(dx + .2, gy + d + .02), P(dx + .8, gy + d + .02), P(dx + .8, gy + d + .35), P(dx + .2, gy + d + .35)]), fill: '#D8C7A5' }, g);
     // 지붕: 방마다 모양을 달리 (박공·평지붕·돔·뾰족·톱니)
-    const RT = { welfare: 'flat', library: 'gable', radio: 'flat', hall: 'barrel', mind: 'hip', news: 'flat', town: 'gable', club: 'saw', study: 'gable', airport: 'flat', market: 'flat', garden: 'glass', gallery: 'flat', uvmain: 'tower', uvlang: 'barrel', uvart: 'saw', uvsci: 'dome', uvhum: 'gable', uvsoc: 'hip', uvlib: 'gable', uvunion: 'flat' }[b.id] || 'gable';
+    const RT = { welfare: 'flat', library: 'gable', radio: 'flat', hall: 'barrel', mind: 'hip', news: 'flat', town: 'gable', club: 'saw', gameroom: 'gable', airport: 'flat', market: 'flat', garden: 'glass', gallery: 'flat', uvmain: 'tower', uvlang: 'barrel', uvart: 'saw', uvsci: 'dome', uvhum: 'gable', uvsoc: 'hip', uvlib: 'gable', uvunion: 'flat' }[b.id] || 'gable';
     const rz = RT === 'flat' || RT === 'dome' || RT === 'glass' ? h + 6 : h + 26, R1 = P(gx, gy + d / 2, rz), R2 = P(gx + w, gy + d / 2, rz);
     const lerp2 = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t];
     if (RT === 'gable' || RT === 'tower') {
@@ -5860,9 +5862,10 @@ document.addEventListener('DOMContentLoaded', () => {
           R(S, SW * .25, -h * .85, SW * .5, h * .5, '#FFFFFF', { stroke: '#7A5232', 'stroke-width': 3 }); Pth(S, `M${SW * .25 + 4} ${-h * .45} l10 -14 l8 8 l10 -16 l12 22z`, { fill: '#9AC880' }); C(S, SW * .62, -h * .74, 5, '#F6C54E');
           Pth(S, `M${SW * .35} ${-h * .35} l-8 ${h * .33} M${SW * .65} ${-h * .35} l8 ${h * .33}`, { stroke: '#7A5232', 'stroke-width': 3 });
           break;
-        case 'study': // 옆벽 칠판과 시계
-          R(S, 8, -h * .86, SW - 16, h * .55, '#2F5A44', { stroke: '#8A6544', 'stroke-width': 4 }); T(S, SW / 2, -h * .62, '가 나 다', 12, '#F7F1E3', 700); Pth(S, `M14 ${-h * .48} q14 -6 28 0`, { stroke: '#F7F1E3', 'stroke-width': 1.5, fill: 'none' });
-          C(F, FW * .1 + 12, -h * .78, 10, '#FFFFFF', { stroke: '#2E7D8A', 'stroke-width': 3 }); Pth(F, `M${FW * .1 + 12} ${-h * .78} v-6 M${FW * .1 + 12} ${-h * .78} l5 2`, { stroke: '#2E3440', 'stroke-width': 2 });
+        case 'gameroom': // 옆벽 쌓은 블록과 공, 앞벽 별
+          R(S, 8, -h * .86, SW - 16, h * .55, '#FFF6E2', { stroke: '#8A6544', 'stroke-width': 4 });
+          [[.2, .37, '#0F9FB8'], [.38, .37, '#F4573F'], [.29, .59, '#FFC928']].forEach(([x, y, c]) => R(S, SW * x, -h * y - 11, SW * .16, h * .2, c, { rx: 2 })); C(S, SW * .7, -h * .47, 8, '#F4573F'); C(S, SW * .7 - 2.5, -h * .47 - 2.5, 2, '#FFFFFF');
+          Pth(F, `M${FW * .1 + 12} ${-h * .78 - 12} l3.5 8 8.6 .8 -6.5 5.8 1.9 8.4 -7.5 -4.4 -7.5 4.4 1.9 -8.4 -6.5 -5.8 8.6 -.8z`, { fill: '#FFC928', stroke: '#2E7D8A', 'stroke-width': 2, 'stroke-linejoin': 'round' });
           break;
         case 'airport': { // 앞벽 큰 유리창, 옆벽 비행기 그림, 지붕 위 관제탑
           R(F, 8, -h * .8, FW * .4, h * .46, '#BFE1F3', { stroke: '#3A78A8', 'stroke-width': 2.5 }); Pth(F, `M${8 + FW * .13} ${-h * .8} v${h * .46} M${8 + FW * .27} ${-h * .8} v${h * .46}`, { stroke: '#3A78A8', 'stroke-width': 2 });
@@ -6252,7 +6255,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 그림 이웃 (마을 분위기를 위한 그림이에요)
   const NPC = [['동백', 0], ['봄날', 2], ['청춘', 3], ['들국화', 1], ['느티나무', 4], ['꽃분이', 0], ['성북천', 5], ['아우라지', 2], ['갈매기', 4], ['낙산', 3]];
-  const NPC_SAY = ['안녕하세요', '날이 많이 춥네요', '라디오 들으러 가요', '오늘 체조 하셨어요?', '반가워요', '천천히 다니세요', '점심 맛있게 드셨어요?', '공부방 다녀왔어요', '공항에 다녀왔어요'];
+  const NPC_SAY = ['안녕하세요', '날이 많이 춥네요', '라디오 들으러 가요', '오늘 체조 하셨어요?', '반가워요', '천천히 다니세요', '점심 맛있게 드셨어요?', '게임방 다녀왔어요', '공항에 다녀왔어요'];
   const npcs = NPC.map(([n, l], i) => { const p = mk('npc', l, n); const s = near(2 + (i * 5) % 22, 2 + (i * 7) % 22); p.gx = s[0]; p.gy = s[1]; p.speed = 1.2 + Math.random() * .5; p.wait = performance.now() + 1500 + Math.random() * 6000; return p; });
   // 주간 편성표: 매일 하는 것 + 요일마다 하나씩
   const DAILY = [
@@ -6268,7 +6271,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 둘러보기', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품과 자서전을 천천히 구경해요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
     [{ h: 14, m: 0, dur: 40, b: 'library', name: '그 시절 우리 동네', go: '자서전 도서관 가요', who: '편한 때 들러 보세요', note: '고향 지도에서 동네를 고르고, 그 시절 이야기를 읽어 봐요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '편한 때 들러 보세요', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
     [/* 노래 교실(14:00, 강당)은 문을 열 때 다시 넣어요 */ { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
-    [{ h: 14, m: 0, dur: 40, b: 'study', name: '활동지 풀기', go: '공부방 가요', who: '편한 때 들러 보세요', note: '공부방에 있는 활동지를 한 장 풀어 봐요' }],
+    [{ h: 14, m: 0, dur: 40, b: 'gameroom', name: '게임방 놀이', go: '게임방 가요', who: '편한 때 들러 보세요', note: '탁자마다 놀이가 하나씩 있어요. 마음 가는 것부터 즐겨 보세요' }],
     [{ h: 14, m: 0, dur: 40, b: 'airport', name: '비행기 타고 스위스 여행', go: '공항 가요', who: '편한 때 들러 보세요', note: '마을 공항에서 비행기를 타고 인터라켄에 다녀와요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '이번 주 작품 구경', go: '전시관 가요', who: '편한 때 들러 보세요', note: '이번 주 주제로 걸린 작품을 구경해요' }],
     [{ h: 11, m: 30, dur: 30, b: 'library', name: '자서전 읽어 보기', go: '도서관 가요', who: '편한 때 들러 보세요', note: '책장에 꽂힌 자서전을 천천히 펼쳐 봐요' }],
@@ -6432,7 +6435,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const STEPS = [
     { t: '반가워요! <em>빨간 이름표</em>가 붙은 분이 바로 어르신이에요.', say: '반가워요! 빨간 이름표가 붙은 분이 바로 어르신이에요.', me: true },
     { t: '가고 싶은 땅을 손가락으로 <em>한 번 톡</em> 눌러 보세요. 그쪽으로 걸어가요.', say: '가고 싶은 땅을 손가락으로 한 번 톡 눌러 보세요. 그쪽으로 걸어가요.', wait: true, done: '<span class="ok">잘하셨어요!</span> 이렇게 걸어 다니시면 돼요.', doneSay: '잘하셨어요! 이렇게 걸어 다니시면 돼요.' },
-    { t: '<em>건물</em>을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', say: '건물을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', b: 'study' },
+    { t: '<em>건물</em>을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', say: '건물을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', b: 'gameroom' },
     { t: '잘 안 보이시면 <em>＋ 크게</em>, 너무 크면 <em>－ 작게</em>를 누르세요. 손가락으로 밀면 마을 다른 곳도 볼 수 있어요.', say: '잘 안 보이시면 크게, 너무 크면 작게를 누르세요. 손가락으로 밀면 마을 다른 곳도 볼 수 있어요.', hl: () => [$('.vzoom')] },
     { t: () => `어디로 갈지 모르겠으면 ${wide() ? '오른쪽' : '아래'} <em>바로 들어가기</em>를 누르거나, 광장 앞 <em>모두의 복지관 1층 안내 데스크</em>에 가 보세요. 이 안내는 <em>다니는 법</em>을 누르면 다시 볼 수 있어요.`, say: () => `어디로 갈지 모르겠으면 ${wide() ? '오른쪽' : '아래'} 바로 들어가기를 누르거나, 광장 앞 모두의 복지관 1층 안내 데스크에 가 보세요. 이 안내는 다니는 법을 누르면 다시 볼 수 있어요.`, hl: () => [wide() ? $('.vgo') : $('#vPeek'), $('#vHow')], last: true },
   ];
@@ -6515,7 +6518,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vAskGo').addEventListener('click', () => guide.go($('#vAskGo').dataset.b));
   $('#vAskOther').addEventListener('click', () => guide.pick());
   $('#vAskNo').addEventListener('click', () => { $('#vAsk').hidden = true; sayBubble(guide.p, '네, 편하게 둘러보세요'); setTimeout(() => { guide.p.hidden = true; }, 3500); });
-  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'club', 'study']], ['마을', ['airport', 'market', 'garden']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion']]];
+  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'club', 'gameroom']], ['마을', ['airport', 'market', 'garden']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion']]];
   $('#vAskList').innerHTML = '<button data-ask="__tour" class="tour">🚶 마을 한 바퀴 같이 돌기</button>' + GRP.map(([t, ids]) => `<p class="vask-h">${t}</p>` + ids.map(id => B.find(b => b.id === id)).filter(Boolean).map(b => `<button data-ask="${b.id}"><i style="background:${b.key}"></i>${b.name}</button>`).join('')).join('') + '<button data-ask="" class="no">괜찮아요</button>';
   $('#vAskList').addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b) return; if (!b.dataset.ask) { $('#vAskNo').click(); return; } if (b.dataset.ask === '__tour') { guide.tour(); return; } guide.go(b.dataset.ask); });
   $('#vGuideBtn').addEventListener('click', () => guide.pick());
@@ -6624,6 +6627,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const visits = { all() { return store.get('visits', {}) || {}; }, add(id) { const a = visits.all(), k = dayKey(); const l = a[k] || (a[k] = []); if (l.includes(id)) return; l.push(id);
     Object.keys(a).sort().slice(0, -21).forEach(d => delete a[d]); store.set('visits', a); } };
   document.addEventListener('mb:screen', e => { const id = e.detail; if (id === 'village' || B.some(b => b.id === id)) visits.add(id); });
+  document.addEventListener('mb:gameroom', () => visits.add('gameroom'));
   const weekly = (() => {
     const hk = k => { try { return typeof LS !== 'undefined' ? LS.getItem(k) : localStorage.getItem('hk.' + k); } catch (_) { return null; } };
     const md = d => `${d.getMonth() + 1}월 ${d.getDate()}일`;
@@ -6633,7 +6637,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const v = visits.all(), dq = dqStore.all();
       const days = keys.filter(k => (v[k] && v[k].length) || dq[k]).length;
       const seen = []; keys.forEach(k => (v[k] || []).forEach(id => { if (id !== 'village' && !seen.includes(id)) seen.push(id); }));
-      const places = seen.map(id => (B.find(b => b.id === id) || {}).name).filter(Boolean);
+      const places = seen.map(id => (B.find(b => b.id === id) || (id === 'study' ? { name: '공부방' } : {})).name).filter(Boolean);
       const told = keys.filter(k => dq[k]).map(k => dq[k].q);
       let gp = {}; try { gp = JSON.parse(hk('garden2') || '{}') || {}; } catch (_) {}
       const garden = !gp.crop ? '' : gp.stage >= 5 ? `${gp.crop}${jong(gp.crop) ? '이' : '가'} 활짝 피었어요` : `${gp.crop}${jong(gp.crop) ? '을' : '를'} 정성껏 키우고 계세요`;
@@ -6793,7 +6797,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261227170820' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261227174615' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6837,6 +6841,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const order = [];
   const frame = now => {
     if (here !== 'village') { running = false; return; }
+    if (window.__gameOn) { last = now; requestAnimationFrame(frame); return; } // 게임방이 열려 있는 동안 마을은 쉬어요
     if (now - last < 30) { requestAnimationFrame(frame); return; }
     const dt = Math.min(.08, (now - last) / 1000); last = now;
     // 나
@@ -6902,7 +6907,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261227170820';
+  const VER = '20261227174615';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -7687,7 +7692,7 @@ document.addEventListener('DOMContentLoaded', () => {
     univ: ROW,
   };
   // 방마다 어울리는 자세: 서기 · 앉기 · 책 읽기 · 신문 · 팔 들기 · 물뿌리개 · 장바구니 · 찻잔
-  const POSE = { library: 'read', radio: 'sit', mind: 'sit', news: 'paper', hall: 'arms', study: 'sit', airport: 'sit', club: 'read', market: 'basket', garden: 'water', uvsci: 'sit', uvhum: 'sit', uvsoc: 'sit', uvlang: 'sit', uvlib: 'read', uvunion: 'cup' };
+  const POSE = { library: 'read', radio: 'sit', mind: 'sit', news: 'paper', hall: 'arms', gameroom: 'sit', airport: 'sit', club: 'read', market: 'basket', garden: 'water', uvsci: 'sit', uvhum: 'sit', uvsoc: 'sit', uvlang: 'sit', uvlib: 'read', uvunion: 'cup' };
   const SKIN = '#F1CFAE';
   const avatar = (x, y, look, name, kind, pose = 'stand') => {
     const L = (window.__mbLooks || [])[look] || { top: '#7FA36A', hair: '#9C968E' };
@@ -7873,7 +7878,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <g class="r2ppl"></g></svg>`; }
   const drawWelfare = () => { try { drawWelfare0(); } catch (err) { console.error(err); $('#wfList').innerHTML = '<p class="r2p">안내를 불러오지 못했어요. 뒤로 갔다가 다시 들어와 주세요.</p>'; } };
   const drawWelfare0 = () => {
-    const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'club', 'study'].includes(b.id)], ['마을', b => ['airport', 'market', 'garden'].includes(b.id)], ['모두 대학교', b => b.uv]];
+    const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'club', 'gameroom'].includes(b.id)], ['마을', b => ['airport', 'market', 'garden'].includes(b.id)], ['모두 대학교', b => b.uv]];
     const S = window.__mbSched ? window.__mbSched() : null; let todayHtml = '';
     if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
       todayHtml = `<h2 class="r2h">오늘 프로그램</h2><div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
@@ -8363,6 +8368,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (board === 'seen') { try { LS.setItem('board-' + id, '1'); } catch (_) {} document.querySelectorAll(`[data-uv="board-${id}"]`).forEach(b => { b.classList.add('seen'); b.querySelector('i').textContent = '다시 보기'; }); return; }
     if (board === 'close') return boardShut();
     if (board === 'lecture') { boardBack = null; boardShut(); if (HK.lecOpen) HK.lecOpen(+value); } });
+  // 게임방: 별도 폴더(game/)를 전체 화면으로 열어요
+  let gameBack = null, gameT = 0;
+  const gameShut = () => { clearTimeout(gameT); const f = document.getElementById('gameF'); if (f) f.remove(); window.__gameOn = false; document.documentElement.classList.remove('gameon'); if (gameBack) { try { gameBack.focus({ preventScroll: true }); } catch (_) {} gameBack = null; } };
+  window.gameOpen = () => { if (document.getElementById('gameF')) return; const a = document.activeElement; gameBack = a && a !== document.body ? a : null;
+    try { speechSynthesis.cancel(); } catch (_) {} try { if (voA) voA.pause(); } catch (_) {} document.dispatchEvent(new Event('mb:board')); // 다른 소리는 모두 멈춰요
+    window.__gameOn = true; document.documentElement.classList.add('gameon');
+    const f = document.createElement('iframe'); f.id = 'gameF'; f.title = '게임방'; f.allow = 'autoplay *'; f.src = 'game/index.html#embed'; document.body.append(f);
+    f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (_) {} });
+    gameT = setTimeout(() => { gameShut(); toast('게임방을 열지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'); }, 25000); };
+  addEventListener('message', e => { const f = document.getElementById('gameF'); if (!f || e.source !== f.contentWindow || !e.data || !e.data.gameroom) return;
+    if (e.data.gameroom === 'ready') { clearTimeout(gameT); document.dispatchEvent(new Event('mb:gameroom')); return; }
+    if (e.data.gameroom === 'close') gameShut(); });
   const drawUV = id => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
