@@ -4964,7 +4964,7 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   // ───────── 마을 공항 (들어올 때 lib/air.js를 불러와요) ─────────
-  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=1'; s.onerror = () => { on = 0; s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
+  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=2'; s.onerror = () => { on = 0; s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
     document.addEventListener('mb:screen', e => { if (e.detail === 'airport') load(); });
     document.addEventListener('mb:airstamp', () => { if (!stamped) { try { stamped = true; renderWeek(); } catch (_) {} } }); })();
 
@@ -6273,7 +6273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [{ h: 14, m: 0, dur: 40, b: 'library', name: '그 시절 우리 동네', go: '자서전 도서관 가요', who: '편한 때 들러 보세요', note: '고향 지도에서 동네를 고르고, 그 시절 이야기를 읽어 봐요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '편한 때 들러 보세요', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
     [/* 노래 교실(14:00, 강당)은 문을 열 때 다시 넣어요 */ { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
     [{ h: 14, m: 0, dur: 40, b: 'gameroom', name: '게임방 놀이', go: '게임방 가요', who: '편한 때 들러 보세요', note: '탁자마다 놀이가 하나씩 있어요. 마음 가는 것부터 즐겨 보세요' }],
-    [{ h: 14, m: 0, dur: 40, b: 'airport', name: '비행기 타고 스위스 여행', go: '공항 가요', who: '편한 때 들러 보세요', note: '마을 공항에서 비행기를 타고 인터라켄에 다녀와요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
+    [{ h: 14, m: 0, dur: 40, b: 'airport', name: '비행기 타고 떠나는 여행', go: '공항 가요', who: '편한 때 들러 보세요', note: '마을 공항에서 비행기를 타고 인터라켄이나 파리에 다녀와요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '이번 주 작품 구경', go: '전시관 가요', who: '편한 때 들러 보세요', note: '이번 주 주제로 걸린 작품을 구경해요' }],
     [{ h: 11, m: 30, dur: 30, b: 'library', name: '자서전 읽어 보기', go: '도서관 가요', who: '편한 때 들러 보세요', note: '책장에 꽂힌 자서전을 천천히 펼쳐 봐요' }],
   ];
@@ -6798,7 +6798,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261227234616' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261228070432' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6908,7 +6908,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261227234616';
+  const VER = '20261228070432';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
