@@ -6797,7 +6797,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261227174615' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261227193620' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6907,7 +6907,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261227174615';
+  const VER = '20261227193620';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -8370,15 +8370,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (board === 'lecture') { boardBack = null; boardShut(); if (HK.lecOpen) HK.lecOpen(+value); } });
   // 게임방: 별도 폴더(game/)를 전체 화면으로 열어요
   let gameBack = null, gameT = 0;
-  const gameShut = () => { clearTimeout(gameT); const f = document.getElementById('gameF'); if (f) f.remove(); window.__gameOn = false; document.documentElement.classList.remove('gameon'); if (gameBack) { try { gameBack.focus({ preventScroll: true }); } catch (_) {} gameBack = null; } };
+  // 휴대폰 뒤로 가기: 게임방에 들어간 만큼 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 한 겹씩 나온다
+  let hN = 0, hW = 0, hB = 0, hT = 0;
+  const hSync = () => { if (hB) return; try { while (hN < hW) history.pushState({ mbg: ++hN }, ''); if (hN > hW) { hB = 1; clearTimeout(hT); hT = setTimeout(() => { hB = 0; }, 1500); history.go(hW - hN); } } catch (_) {} };
+  addEventListener('popstate', e => { const g = (e.state && e.state.mbg) || 0, f = document.getElementById('gameF'); hN = g;
+    if (hB) { hB = 0; clearTimeout(hT); hSync(); return; }
+    if (g >= hW) { hSync(); return; }
+    hW = g; if (!f) return; if (!g) gameShut(); else f.contentWindow.postMessage({ gameroom: 'back', to: g }, location.origin); });
+  if (history.state && history.state.mbg) { hN = history.state.mbg; hSync(); }
+  const gameShut = () => { hW = 0; hSync(); clearTimeout(gameT); const f = document.getElementById('gameF'); if (f) f.remove(); window.__gameOn = false; document.documentElement.classList.remove('gameon'); if (gameBack) { try { gameBack.focus({ preventScroll: true }); } catch (_) {} gameBack = null; } };
   window.gameOpen = () => { if (document.getElementById('gameF')) return; const a = document.activeElement; gameBack = a && a !== document.body ? a : null;
     try { speechSynthesis.cancel(); } catch (_) {} try { if (voA) voA.pause(); } catch (_) {} document.dispatchEvent(new Event('mb:board')); // 다른 소리는 모두 멈춰요
     window.__gameOn = true; document.documentElement.classList.add('gameon');
-    const f = document.createElement('iframe'); f.id = 'gameF'; f.title = '게임방'; f.allow = 'autoplay *'; f.src = 'game/index.html#embed'; document.body.append(f);
+    const f = document.createElement('iframe'); f.id = 'gameF'; f.title = '게임방'; f.allow = 'autoplay *'; f.src = 'game/index.html#embed'; document.body.append(f); hW = 1; hSync();
     f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (_) {} });
     gameT = setTimeout(() => { gameShut(); toast('게임방을 열지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'); }, 25000); };
   addEventListener('message', e => { const f = document.getElementById('gameF'); if (!f || e.source !== f.contentWindow || !e.data || !e.data.gameroom) return;
     if (e.data.gameroom === 'ready') { clearTimeout(gameT); document.dispatchEvent(new Event('mb:gameroom')); return; }
+    if (e.data.gameroom === 'depth') { hW = e.data.n; hSync(); return; }
     if (e.data.gameroom === 'close') gameShut(); });
   const drawUV = id => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;

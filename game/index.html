@@ -788,7 +788,7 @@ function playFree(k){if(!RA)return say('놀이를 준비하고 있어요. 잠시
 
 /* ===== 매 프레임 ===== */
 const v=V(0,0,0);let pt=performance.now(),el=0;
-function frame(now){requestAnimationFrame(frame);if(document.hidden||$('dlg').open||!$('rest').hidden||!$('how').hidden){pt=now;return}pace(now-pt);const dt=Math.min(.05,(now-pt)/1000);pt=now;el+=dt;
+function frame(now){requestAnimationFrame(frame);if(EMB)depth();if(document.hidden||$('dlg').open||!$('rest').hidden||!$('how').hidden){pt=now;return}pace(now-pt);const dt=Math.min(.05,(now-pt)/1000);pt=now;el+=dt;
  for(const w of[...tws]){w.t=Math.min(1,w.t+dt/w.d);w.f(w.e(w.t));if(w.t>=1){tws.delete(w);w.r()}}
  stepWorld(dt);ambient(dt);upd(dt,calm?0:el);if(kong&&!calm){kong.b.scale.y=1+Math.sin(el*3)*.025;kong.b.rotation.z=Math.sin(el*1.5)*.04}
  clouds.forEach((c,i)=>{if(!calm)c.position.x+=dt*.12*(1+i*.2);if(c.position.x>20)c.position.x=-20});
@@ -806,6 +806,10 @@ const begin=()=>{snd();sfx.win();$('start').hidden=true;dirty=1;home()};
 const starts=()=>{const r=$('ages');r.textContent='';r.append(btn('게임방 들어가기','게임방 들어가기',begin,'')) };
 const panel=()=>{$('doms').innerHTML=Object.keys(NAMES).map(k=>{const v=S.d[k].lv;return`<div class="dom"><h3>${NAMES[k]}</h3><button class="st" id="dn-${k}"${v<2?' disabled':''}>조금 쉽게</button><strong>${v}단계</strong><button class="st" id="up-${k}"${v>=Adapt.MAX?' disabled':''}>조금 어렵게</button></div>`}).join('');
  for(const k in NAMES)for(const[i,d]of[['dn-',-1],['up-',1]])$(i+k).onclick=()=>{const q=S.d[k];q.lv=Math.min(Adapt.MAX,Math.max(1,q.lv+d));q.t=q.lv+Adapt.OFF;save();panel();$(i+k).disabled||$(i+k).focus()};$('snd').value=S.snd;$('gfx').value=S.q};
+/* 휴대폰 뒤로 가기: 지금 몇 겹 들어와 있는지 마을에 알려 주고, 마을이 부탁하면 「뒤로」를 대신 누른다. 방 1, 놀이 2, 자유 놀이 3, 설정·방법·쉬는 화면은 한 겹 더 */
+const deep=()=>1+(game?1:0)+(fr?1:0)+(!$('how').hidden||!$('rest').hidden||$('dlg').open?1:0);let dp=1;
+const depth=f=>{const n=deep();if(n!==dp||f){dp=n;parent.postMessage({gameroom:'depth',n},location.origin)}};
+if(EMB)addEventListener('message',e=>{if(e.source!==parent||!e.data||e.data.gameroom!=='back')return;for(let i=0;i<6&&deep()>Math.max(1,e.data.to);i++){if($('dlg').open)$('dlg').close();else $(!$('how').hidden?'hb':!$('rest').hidden?'rb':'home').click()}depth(1)});
 let lv0;$('par').onclick=()=>{snd();sfx.pop();handOff();lv0=game&&S.d[game].lv;panel();$('dlg').showModal()};
 document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{S.fs=+b.dataset.fs;save();size();dirty=1});size();
 $('hgo').onclick=()=>{snd();sfx.pop();$('how').hidden=true;idle=0;const f=hcb;hcb=null;if(f)f();else demo()};
