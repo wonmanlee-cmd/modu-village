@@ -374,18 +374,12 @@
   .tchips{display:flex;flex-wrap:wrap;gap:8px}
   .tchip{min-height:48px;padding:0 16px;border:2px solid var(--line);background:#fff;border-radius:24px;font-family:inherit;font-size:calc(17px*var(--s));font-weight:700;color:var(--ink2);cursor:pointer}
   .tchip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
-  .tpeople{display:flex;flex-wrap:wrap;gap:6px}
-  .tpeople span{padding:6px 12px;border-radius:14px;background:var(--amber-soft);color:var(--amber-text);font-size:calc(16px*var(--s));font-weight:700}
-  .tpeople span.more{background:#EFEAE1;color:var(--ink3)}
   .tstories{display:flex;flex-direction:column;gap:10px}
   .tstory{padding:14px;border-radius:14px;background:#FAF7F2;border:1px solid var(--line)}
-  .tstory.me{background:#FFF4E0;border-color:#E9C98F}
   .tstory .who{display:flex;gap:8px;align-items:center;font-size:calc(16px*var(--s))}
-  .tstory .who i{font-style:normal;font-size:calc(13px*var(--s));color:#fff;background:var(--red);padding:1px 8px;border-radius:8px}
   .tstory p{margin:6px 0 10px;font-size:calc(18px*var(--s));line-height:1.55;word-break:keep-all}
   .tstory .act{display:flex;gap:8px}
   .tstory .act button{min-height:44px;padding:0 14px;border:2px solid var(--line);background:#fff;border-radius:22px;font-family:inherit;font-size:calc(16px*var(--s));font-weight:700;color:var(--ink2);cursor:pointer}
-  .tstory .act .tlike.on{border-color:#E3A0A0;color:#B4441F;background:#FFF0EE}
   .tbrag{display:flex;flex-direction:column;gap:8px}
   .tbrag div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F3F8EE}
   .tbrag b{font-size:calc(15px*var(--s));color:#4F7A3A}
@@ -2693,7 +2687,7 @@ window.MBTALK = (() => {
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>우리 동네 방</h1>
-      <button class="listen" data-say="우리 동네 방입니다. 지도에서 고향을 누르시면, 같은 동네가 고향인 분들과 그 시절 동네 이야기를 보실 수 있어요.">🔈 소리로 듣기</button>
+      <button class="listen" data-say="우리 동네 방입니다. 지도에서 고향을 누르시면, 그 동네의 그 시절 이야기와 먹거리를 보실 수 있어요.">🔈 소리로 듣기</button>
     </div>
     <div class="twocol">
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
@@ -2712,7 +2706,7 @@ window.MBTALK = (() => {
             <g id="townMap" transform="translate(270 40)"></g>
             <!-- 벽 장식 -->
             <g transform="translate(60 70)"><rect width="140" height="104" rx="8" fill="#FFFDF6" stroke="#9C7552" stroke-width="6"/><path d="M14 80 L48 46 L72 68 L94 52 L126 80 Z" fill="#A9C690"/><circle cx="104" cy="30" r="11" fill="#F3C969"/><text x="70" y="128" text-anchor="middle" font-size="18" font-weight="700" fill="#6B5640">옛 동네 사진</text></g>
-            <g transform="translate(800 70)"><rect width="140" height="150" rx="8" fill="#355543" stroke="#9C7552" stroke-width="6"/><text x="70" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#E8E3D2">오늘 많이 본</text><text x="70" y="76" text-anchor="middle" font-size="24" font-weight="900" fill="#FFFFFF">빨래터</text><text x="70" y="112" text-anchor="middle" font-size="24" font-weight="900" fill="#F6E2A8">영도다리</text></g>
+            <g transform="translate(800 70)"><rect width="140" height="150" rx="8" fill="#355543" stroke="#9C7552" stroke-width="6"/><text x="70" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#E8E3D2">그 시절 이야기</text><text x="70" y="76" text-anchor="middle" font-size="24" font-weight="900" fill="#FFFFFF">빨래터</text><text x="70" y="112" text-anchor="middle" font-size="24" font-weight="900" fill="#F6E2A8">영도다리</text></g>
             <g id="townCrowd"></g>
           </svg>
         </div>
@@ -2722,27 +2716,16 @@ window.MBTALK = (() => {
         <div class="share">
           <h2 id="townName">서울 성북동</h2>
           <div class="note" id="townCount"></div>
-          <div class="tpeople" id="townPeople"></div>
         </div>
         <div class="share">
-          <h2>그때 그 동네</h2>
+          <h2>그 시절 이야기</h2>
           <div class="tstories" id="townStories"></div>
         </div>
         <div class="share">
           <h2>동네 자랑</h2>
           <div class="tbrag" id="townBrag"></div>
         </div>
-        <div class="share send" style="display:none">
-          <h2 id="townAskTitle">우리 동네 이야기 남기기</h2>
-          <div class="note" id="townAskNote"></div>
-          <button class="mic" id="townMic" style="width:120px;height:120px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="townMicText">눌러서 말씀하기</span></button>
-          <div class="timer" id="townTimer"></div>
-          <div class="tafter" id="townAfter" hidden>
-            <b>이 이야기, 자서전 1장에 담아 둘까요?</b>
-            <div><button class="primary" id="townToBook">담아 둘게요</button><button class="restart" id="townLater">나중에요</button></div>
-          </div>
-        </div>
-        <div class="note" style="font-size:calc(15px*var(--s))">지금 사시는 곳은 보이지 않아요. 고향과 옛 동네 이름만 나와요.</div>
+        <div class="note" style="font-size:calc(15px*var(--s))">그 시절을 떠올리시도록 정리한 글이에요. 어느 한 분이 들려주신 이야기는 아니에요.</div>
       </div>
     </div>
   </div>
@@ -4449,89 +4432,78 @@ document.addEventListener("DOMContentLoaded", () => {
   const TOWN = (() => {
     const NS = 'http://www.w3.org/2000/svg';
     const el = (tag, at = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+    // 그 시절을 떠올리시도록 정리한 글이에요. 실제 어르신의 말이나 숫자처럼 적지 않아요
     const R = [
-      { id: 'seongbuk', name: '서울 성북동', short: '성북동', xy: [134, 179], n: 12, mine: true,
-        people: ['성북천', '동백', '봄날', '삼선교', '낙산'],
+      { id: 'seongbuk', name: '서울 성북동', short: '성북동', xy: [134, 179],
         stories: [
-          { who: '성북천', t: '성북천 빨래터에서 방망이 소리가 하루 종일 났어요. 겨울엔 손이 빨갛게 얼었지요.', like: 14 },
-          { who: '동백', t: '삼선교 앞 만화방에 십 원 내고 들어가면 해 질 때까지 있었어요.', like: 9 },
-          { who: '봄날', t: '산동네 꼭대기까지 물지게 지고 올라가던 생각이 나요. 물 한 방울도 아까웠어요.', like: 11 },
+          ['빨래터', '성북천 냇가는 동네 빨래터였어요. 방망이 두드리는 소리가 골목까지 들렸어요.'],
+          ['만화방', '동네마다 만화방이 있었어요. 동전 몇 개만 있으면 오후 내내 만화책을 볼 수 있었어요.'],
+          ['물지게', '수도가 없던 산동네에서는 공동 수도에서 물을 받아 물지게로 날랐어요.'],
         ],
-        brag: { 장: '돈암시장 — 명절 앞이면 발 디딜 틈이 없었어요', 말: '"연탄 갈 시간이다!" 하면 온 집이 바빴지요', 맛: '시장 골목 칼국수, 떡볶이' } },
-      { id: 'jeongseon', name: '강원 정선', short: '정선', xy: [315, 205], n: 7,
-        people: ['아우라지', '산나물', '콧등치기'],
+        brag: { 장: '돈암시장. 명절 앞이면 발 디딜 틈이 없었어요', 말: '"연탄 갈 시간이다!"', 맛: '시장 골목 칼국수, 떡볶이' } },
+      { id: 'jeongseon', name: '강원 정선', short: '정선', xy: [315, 205],
         stories: [
-          { who: '아우라지', t: '나룻배 타고 장 보러 가던 날이 제일 신났어요. 물이 불면 배가 못 떴지요.', like: 8 },
-          { who: '산나물', t: '겨울이면 눈이 처마까지 쌓였드래요. 굴 파듯이 길을 냈어요.', like: 6 },
+          ['아우라지 나룻배', '아우라지에는 나룻배가 다녔어요. 강물이 불어나면 배가 뜨지 못했어요.'],
+          ['겨울 눈', '정선은 눈이 많이 오는 고장이에요. 눈이 쌓인 아침이면 길부터 쓸었어요.'],
         ],
-        brag: { 장: '정선 오일장 — 2일, 7일에 섰어요', 말: '"그랬드래요~"', 맛: '곤드레밥, 콧등치기 국수' } },
-      { id: 'cheongju', name: '충북 청주', short: '청주', xy: [186, 298], n: 9,
-        people: ['무심천', '육거리', '플라타너스'],
+        brag: { 장: '정선 오일장. 2일과 7일이 들어가는 날에 서요', 말: '"그랬드래요~"', 맛: '곤드레밥, 콧등치기 국수' } },
+      { id: 'cheongju', name: '충북 청주', short: '청주', xy: [186, 298],
         stories: [
-          { who: '무심천', t: '무심천 둑길에 벚꽃 피면 동네 사람들이 다 나왔어요.', like: 10 },
-          { who: '플라타너스', t: '가로수 길 그늘이 얼마나 시원했는지 몰라요.', like: 5 },
+          ['무심천 벚꽃', '봄이면 무심천 둑길에 벚꽃이 피어요. 온 동네 사람이 꽃구경을 나왔어요.'],
+          ['가로수길', '청주로 들어가는 길에는 플라타너스가 줄지어 서 있어요. 여름이면 그늘이 시원해요.'],
         ],
-        brag: { 장: '육거리시장 — 없는 게 없었지유', 말: '"그려유~ 천천히 혀"', 맛: '올갱이국' } },
-      { id: 'gongju', name: '충남 공주', short: '공주', xy: [145, 320], n: 5,
-        people: ['금강', '알밤'],
+        brag: { 장: '육거리시장. 없는 게 없는 큰 시장이에요', 말: '"그려유~ 천천히 혀"', 맛: '올갱이국' } },
+      { id: 'gongju', name: '충남 공주', short: '공주', xy: [145, 320],
         stories: [
-          { who: '알밤', t: '가을이면 밤 줍느라 산에서 내려올 줄을 몰랐어요.', like: 7 },
-          { who: '금강', t: '금강 모래밭에서 해 지는 거 보던 게 생각나유.', like: 4 },
+          ['밤 줍기', '공주는 밤으로 이름난 고장이에요. 가을이면 산에서 밤을 주웠어요.'],
+          ['금강 모래밭', '금강가에는 넓은 모래밭이 있었어요. 여름이면 아이들이 물놀이를 했어요.'],
         ],
-        brag: { 장: '산성시장 — 장 구경이 제일 재밌었어유', 말: '"했슈? 밥은 먹었슈?"', 맛: '군밤, 밤묵' } },
-      { id: 'jeonju', name: '전북 전주', short: '전주', xy: [149, 400], n: 8,
-        people: ['한옥마을', '풍남문', '모주'],
+        brag: { 장: '산성시장. 장날이면 구경거리가 많았어요', 말: '"밥은 먹었슈?"', 맛: '군밤, 밤묵' } },
+      { id: 'jeonju', name: '전북 전주', short: '전주', xy: [149, 400],
         stories: [
-          { who: '풍남문', t: '남부시장 국밥집 아저씨가 늘 한 국자 더 떠 주셨어요.', like: 12 },
-          { who: '모주', t: '단오에 덕진 연못에서 창포물에 머리 감았지라.', like: 6 },
+          ['남부시장 국밥', '남부시장은 콩나물국밥으로 이름났어요. 이른 아침부터 국밥집에 김이 올랐어요.'],
+          ['단옷날', '단오에는 덕진연못에 모여 창포물에 머리를 감았어요.'],
         ],
-        brag: { 장: '남부시장 — 새벽부터 사람이 바글바글', 말: '"거시기 있잖여~"', 맛: '콩나물국밥, 비빔밥' } },
-      { id: 'mokpo', name: '전남 목포', short: '목포', xy: [65, 526], n: 6,
-        people: ['유달산', '갈매기'],
+        brag: { 장: '남부시장. 새벽부터 사람이 바글바글했어요', 말: '"거시기 있잖여~"', 맛: '콩나물국밥, 비빔밥' } },
+      { id: 'mokpo', name: '전남 목포', short: '목포', xy: [65, 526],
         stories: [
-          { who: '갈매기', t: '도시락 반찬은 늘 김치였어요. 책보에 국물이 배서 교과서가 빨갰당께요.', like: 15 },
-          { who: '유달산', t: '배 들어오는 날이면 항구에 온 동네가 나가 기다렸어요.', like: 8 },
+          ['도시락', '도시락 반찬은 늘 김치였어요. 책보에 국물이 새서 책이 빨갛게 물들기도 했어요.'],
+          ['항구', '배가 들어오는 날이면 항구가 사람들로 북적였어요.'],
         ],
-        brag: { 장: '항구 어시장 — 생선 비린내가 정겨웠어요', 말: '"그랬당께~"', 맛: '세발낙지, 홍어' } },
-      { id: 'andong', name: '경북 안동', short: '안동', xy: [322, 306], n: 10,
-        people: ['하회', '낙동강', '간고등어'],
+        brag: { 장: '항구 어시장. 갓 잡은 생선이 가득했어요', 말: '"그랬당께~"', 맛: '세발낙지, 홍어' } },
+      { id: 'andong', name: '경북 안동', short: '안동', xy: [322, 306],
         stories: [
-          { who: '낙동강', t: '학교까지 십 리 길, 아버지가 말없이 같이 걸어 주셨어요.', like: 13 },
-          { who: '하회', t: '정월 대보름이면 강가에서 쥐불놀이를 했니더.', like: 7 },
+          ['쥐불놀이', '정월 대보름이면 논둑에서 쥐불놀이를 했어요. 깡통에 불씨를 담아 빙빙 돌렸어요.'],
+          ['간고등어', '바다에서 먼 안동까지 고등어를 가져오려고 소금을 쳤어요. 그게 안동 간고등어예요.'],
         ],
-        brag: { 장: '안동 구시장 — 찜닭 냄새가 골목에 가득', 말: '"그래가 우째 됐니껴?"', 맛: '간고등어, 헛제삿밥' } },
-      { id: 'daegu', name: '대구', short: '대구', xy: [308, 394], n: 9,
-        people: ['서문시장', '팔공산'],
+        brag: { 장: '안동 구시장. 찜닭 냄새가 골목에 가득해요', 말: '"그래가 우째 됐니껴?"', 맛: '간고등어, 헛제삿밥' } },
+      { id: 'daegu', name: '대구', short: '대구', xy: [308, 394],
         stories: [
-          { who: '서문시장', t: '여름엔 너무 더워서 수돗가에서 등목을 몇 번이나 했는지 몰라요.', like: 9 },
-          { who: '팔공산', t: '소풍은 늘 팔공산이었어요. 김밥 한 줄이 그렇게 귀했지예.', like: 6 },
+          ['여름 등목', '대구는 여름이 덥기로 이름났어요. 마당 수돗가에서 등목을 하며 더위를 식혔어요.'],
+          ['팔공산 소풍', '학교 소풍으로 팔공산에 많이 갔어요. 소풍날에는 김밥을 싸 갔어요.'],
         ],
-        brag: { 장: '서문시장 — 옷감 사러 다들 여기로', 말: '"마카 다 온나!"', 맛: '따로국밥, 납작만두' } },
-      { id: 'jinju', name: '경남 진주', short: '진주', xy: [252, 480], n: 6,
-        people: ['남강', '촉석루'],
+        brag: { 장: '서문시장. 옷감 사러 많이 갔어요', 말: '"마카 다 온나!"', 맛: '따로국밥, 납작만두' } },
+      { id: 'jinju', name: '경남 진주', short: '진주', xy: [252, 480],
         stories: [
-          { who: '남강', t: '가을 유등 띄우는 날이면 강물이 온통 불빛이었어요.', like: 10 },
+          ['남강 유등', '가을이면 남강에 유등을 띄워요. 강물에 불빛이 비쳐서 밤이 환해요.'],
         ],
-        brag: { 장: '진주 중앙시장 — 비빔밥 한 그릇이 꿀맛', 말: '"와 그라노~"', 맛: '진주비빔밥, 진주냉면' } },
-      { id: 'busan', name: '부산', short: '부산', xy: [360, 480], n: 11,
-        people: ['자갈치', '영도다리', '동백섬'],
+        brag: { 장: '진주 중앙시장. 비빔밥집이 유명해요', 말: '"와 그라노~"', 맛: '진주비빔밥, 진주냉면' } },
+      { id: 'busan', name: '부산', short: '부산', xy: [360, 480],
         stories: [
-          { who: '영도다리', t: '다리가 들리는 걸 보려고 시간 맞춰 뛰어갔어요.', like: 16 },
-          { who: '자갈치', t: '어머니가 자갈치에서 생선 팔아 우리를 키우셨어요.', like: 12 },
+          ['영도다리', '배가 지나갈 때면 영도다리가 번쩍 들렸어요. 그걸 보려고 사람들이 모여들었어요.'],
+          ['자갈치시장', '자갈치시장에는 생선을 파는 아주머니가 많았어요. 손님 부르는 소리가 끊이지 않았어요.'],
         ],
-        brag: { 장: '자갈치시장 — "오이소, 보이소, 사이소"', 말: '"아이고 마, 됐다 마!"', 맛: '돼지국밥, 어묵' } },
-      { id: 'jeju', name: '제주', short: '제주', xy: [80, 696], n: 4,
-        people: ['돌담', '한라'],
+        brag: { 장: '자갈치시장. "오이소, 보이소, 사이소"', 말: '"아이고 마, 됐다 마!"', 맛: '돼지국밥, 어묵' } },
+      { id: 'jeju', name: '제주', short: '제주', xy: [80, 696],
         stories: [
-          { who: '돌담', t: '바람 부는 날엔 돌담 아래 쪼그려 앉아 바람을 피했어요.', like: 7 },
+          ['돌담', '제주는 바람이 많아서 밭과 집 둘레에 돌담을 쌓았어요. 돌 틈으로 바람이 지나가서 잘 무너지지 않아요.'],
         ],
-        brag: { 장: '제주 오일장 — 2일, 7일', 말: '"혼저 옵서예~"', 맛: '자리물회, 몸국' } },
-      { id: 'north', name: '이북이 고향', short: '이북', xy: [210, 18], n: 8,
-        people: ['대동강', '흥남'],
+        brag: { 장: '제주 오일장. 2일과 7일이 들어가는 날에 서요', 말: '"혼저 옵서예~"', 맛: '자리물회, 몸국' } },
+      { id: 'north', name: '이북 고향', short: '이북', xy: [210, 18],
         stories: [
-          { who: '대동강', t: '어머니가 빚던 만두 맛이 아직도 생각나요. 설이면 몇 백 개를 빚었지요.', like: 18 },
+          ['설날 만두', '이북에서는 설에 만둣국을 많이 먹었어요. 온 식구가 둘러앉아 만두를 빚었어요.'],
         ],
-        brag: { 장: '고향 장터 이야기를 남겨 주세요', 말: '"그랬디요?"', 맛: '만두, 냉면, 녹두지짐' } },
+        brag: { 장: '고향 장터. 장날이면 이웃 마을에서도 모였어요', 말: '"그랬디요?"', 맛: '만두, 냉면, 녹두지짐' } },
     ];
     const OUTLINE = 'M66 165 C71 160 94 153 105 146 C116 140 122 135 132 128 C142 120 154 109 165 102 C176 96 185 95 198 90 C211 85 229 78 242 71 C255 65 264 47 275 53 C286 58 297 85 308 102 C319 120 330 143 341 159 C352 174 365 181 374 196 C383 212 391 233 396 253 C401 272 398 294 401 315 C405 336 419 357 418 378 C417 398 405 421 396 440 C387 459 373 480 363 490 C353 500 345 497 335 503 C326 508 322 519 308 521 C294 523 269 512 253 515 C236 518 224 532 209 540 C194 548 178 562 165 565 C152 568 143 555 132 559 C121 563 109 588 99 590 C89 592 79 582 72 571 C64 561 56 545 55 528 C54 510 62 483 66 465 C70 447 73 436 77 421 C81 407 88 393 88 378 C88 362 85 343 77 328 C69 312 40 294 39 284 C37 273 56 269 66 265 C76 261 93 264 99 259 C105 254 106 244 105 234 C103 223 93 206 88 196 C83 187 81 183 77 178 C73 172 61 170 66 165 Z';
 
@@ -4551,14 +4523,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const pins = {};
     R.forEach(r => {
       const [x, y] = r.xy;
-      const g = el('g', { class: 'tpin', role: 'button', tabindex: 0, 'aria-label': `${r.name}, ${r.n}분`, transform: `translate(${x} ${y})`, 'data-town': r.id }, pinG);
+      const g = el('g', { class: 'tpin', role: 'button', tabindex: 0, 'aria-label': r.name, transform: `translate(${x} ${y})`, 'data-town': r.id }, pinG);
       el('circle', { r: 34, fill: 'transparent' }, g);
-      el('path', { d: 'M0 0 C-14 -16 -18 -24 -18 -32 A18 18 0 1 1 18 -32 C18 -24 14 -16 0 0 Z', fill: r.mine ? '#C4502A' : '#0D5499', class: 'pinhead' }, g);
-      const t = el('text', { x: 0, y: -26, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#fff' }, g); t.textContent = r.n;
+      el('path', { d: 'M0 0 C-14 -16 -18 -24 -18 -32 A18 18 0 1 1 18 -32 C18 -24 14 -16 0 0 Z', fill: '#0D5499', class: 'pinhead' }, g);
+      el('circle', { cx: 0, cy: -32, r: 7.5, fill: '#fff' }, g);
       const lbW = r.short.length * 17 + 18;
-      el('rect', { x: -lbW / 2, y: 6, width: lbW, height: 26, rx: 13, fill: '#FFFFFF', stroke: r.mine ? '#C4502A' : '#C9D7E6', 'stroke-width': 2 }, g);
+      el('rect', { x: -lbW / 2, y: 6, width: lbW, height: 26, rx: 13, fill: '#FFFFFF', stroke: '#C9D7E6', 'stroke-width': 2 }, g);
       const lb = el('text', { x: 0, y: 25, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#2A3340' }, g); lb.textContent = r.short;
-      if (r.mine) { const m = el('text', { x: 0, y: -66, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#C4502A' }, g); m.textContent = '내 고향'; }
       pins[r.id] = g;
     });
 
@@ -4595,62 +4566,24 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(loop);
 
     // ── 고른 동네 보여 주기 ──
-    const liked = new Set();
-    const mine = [];
     function show(id) {
       sel = id; const r = R.find(x => x.id === id);
       Object.entries(pins).forEach(([k, g]) => g.classList.toggle('on', k === id));
       $$('.tchip').forEach(c => c.setAttribute('aria-pressed', c.dataset.town === id ? 'true' : 'false'));
-      $('#townName').textContent = r.name + (r.mine ? ' · 내 고향' : '');
-      const jo = w => ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '이' : '가');
-      $('#townCount').textContent = `${r.id === 'north' ? '이북이 고향인 분' : r.short + jo(r.short) + ' 고향인 분'}이 ${r.n}분 계세요`;
-      $('#townPeople').innerHTML = r.people.map(p => `<span>${p}</span>`).join('') + (r.n > r.people.length ? `<span class="more">외 ${r.n - r.people.length}분</span>` : '');
-      const list = $('#townStories'); list.innerHTML = '';
-      const all = (r.mine ? mine : []).concat(r.stories);
-      all.forEach((s, i) => {
-        const key = id + ':' + s.who + ':' + i;
-        const card = document.createElement('div'); card.className = 'tstory' + (s.me ? ' me' : '');
-        const n = s.like + (liked.has(key) ? 1 : 0);
-        card.innerHTML = `<div class="who"><b>${s.who}</b>${s.me ? '<i>방금 남김</i>' : ''}</div><p>${s.t}</p>
-          <div class="act"><button class="tlisten" data-say="${s.who} 님 이야기입니다. ${s.t.replace(/"/g, '')}">🔈 듣기</button>
-          ${s.me ? '' : `<button class="tlike${liked.has(key) ? ' on' : ''}" data-key="${key}" aria-pressed="${liked.has(key)}">${liked.has(key) ? '♥' : '♡'} 공감 ${n}</button>`}</div>`;
-        list.appendChild(card);
-      });
-      $('#townBrag').innerHTML = [['장날·시장', r.brag.장], ['그 동네 말', r.brag.말], ['그 시절 먹거리', r.brag.맛]]
+      $('#townName').textContent = r.name;
+      $('#townCount').textContent = '그 시절 이야기와 시장, 먹거리를 모았어요.';
+      $('#townStories').innerHTML = r.stories.map(([h, t]) => `<div class="tstory"><div class="who"><b>${h}</b></div><p>${t}</p>
+          <div class="act"><button class="tlisten" data-say="${h}. ${t}">🔈 듣기</button></div></div>`).join('');
+      $('#townBrag').innerHTML = [['장날과 시장', r.brag.장], [r.id === 'seongbuk' ? '그 시절 자주 듣던 말' : '그 동네 말', r.brag.말], ['그 시절 먹거리', r.brag.맛]]
         .map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`).join('');
-      $('#townAskTitle').textContent = r.mine ? '우리 동네 이야기 남기기' : `${r.short} 분들께 한마디`;
-      $('#townAskNote').textContent = r.mine ? '그 시절 성북동에서 기억나는 일을 말씀만 해 주세요.' : `우리 동네는 어땠는지 ${r.short} 분들께 들려주세요.`;
     }
     // 칩 목록 (지도 누르기 어려울 때)
     const chips = $('#townChips');
-    R.forEach(r => { const b = document.createElement('button'); b.className = 'tchip'; b.dataset.town = r.id; b.textContent = r.short + (r.mine ? ' ★' : ''); chips.appendChild(b); });
+    R.forEach(r => { const b = document.createElement('button'); b.className = 'tchip'; b.dataset.town = r.id; b.textContent = r.short; chips.appendChild(b); });
     $('#town').addEventListener('click', e => {
       const p = e.target.closest('[data-town]'); if (p) { show(p.dataset.town); if (p.classList.contains('tpin') && innerWidth < 900) $('#townInfo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      const l = e.target.closest('.tlike'); if (l) { const k = l.dataset.key; liked.has(k) ? liked.delete(k) : liked.add(k); show(sel); }
     });
     $$('.tpin').forEach(g => g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(g.dataset.town); } }));
-
-    // 말로 남기기 (시안: 녹음 흉내)
-    let rec = null, sec = 0;
-    const mic = $('#townMic');
-    mic.addEventListener('click', () => {
-      if (!rec) {
-        sec = 0; mic.classList.add('on'); $('#townMicText').textContent = '다 했어요';
-        $('#townTimer').textContent = '듣고 있어요 · 0초';
-        rec = setInterval(() => { sec++; $('#townTimer').textContent = `듣고 있어요 · ${sec}초`; }, 1000);
-      } else {
-        clearInterval(rec); rec = null; mic.classList.remove('on'); $('#townMicText').textContent = '눌러서 말씀하기'; $('#townTimer').textContent = '';
-        const r = R.find(x => x.id === sel);
-        const text = r.mine ? '(말씀하신 이야기가 여기에 글로 적혀요) 성북천 다리 밑에서 동생들이랑 송사리 잡던 생각이 나요.' : `(말씀하신 이야기가 여기에 글로 적혀요) ${r.short} 분들 이야기 들으니 우리 동네 생각이 나네요.`;
-        if (r.mine) mine.unshift({ who: MBME.label(), t: text, like: 0, me: true });
-        else r.stories.unshift({ who: MBME.label(), t: text, like: 0, me: true });
-        show(sel);
-        $('#townAfter').hidden = !r.mine;
-        toast('이야기를 남겼어요');
-      }
-    });
-    $('#townToBook').addEventListener('click', () => { $('#townAfter').hidden = true; toast('자서전 1장 「나고 자란 곳」에 담아 두었어요'); });
-    $('#townLater').addEventListener('click', () => { $('#townAfter').hidden = true; });
 
     const fitView = () => svg.setAttribute('viewBox', innerWidth < 600 ? '200 0 600 790' : '0 0 1000 790');
     fitView(); addEventListener('resize', fitView);
@@ -6825,7 +6758,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261228224139' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261228234319' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6935,7 +6868,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261228224139';
+  const VER = '20261228234319';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
