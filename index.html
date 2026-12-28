@@ -995,22 +995,38 @@
   .r2shop .go{margin-top:6px;font-size:calc(15px*var(--s));font-weight:800;color:var(--blue)}
   .r2shop.done{background:#F4FAF1;border-color:#BFDCB2}
   .r2shop.done .go{color:#3F7A3A}
-  .gp-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-  .gp-top .gpe{font-size:46px}
-  .gp-top b{display:block;font-size:calc(22px*var(--s))}
-  .gp-top small{font-size:calc(16px*var(--s));color:var(--ink2)}
-  .gpcard dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:8px 10px;font-size:calc(17px*var(--s));line-height:1.55}
-  .gpcard dt{font-weight:800;color:var(--ink)}
-  .gpcard dd{margin:0;color:var(--ink2)}
+  .gp-top{margin-bottom:10px}
+  .gp-top b{display:block;font-size:calc(23px*var(--s));line-height:1.3}
+  .gp-top small{font-size:calc(17px*var(--s));color:var(--ink2)}
+  .gpcard dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:calc(18px*var(--s));line-height:1.5}
+  .gpcard dt{font-weight:800;color:#3F6B2F}
+  .gpcard dd{margin:0;color:var(--ink)}
   .gp-steps{display:flex;gap:6px;margin:0 0 12px}
-  .gp-steps i{flex:1;height:10px;border-radius:5px;background:#E6EFE0}
+  .gp-steps i{flex:1;height:12px;border-radius:6px;background:#E1E9DA;overflow:hidden}
   .gp-steps i.on{background:#5C9A4A}
-  .gp-seeds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .gp-seeds button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
-  .gp-seeds button.new{background:#F5F0FB;border-color:#D9CCEB}
-  .gp-seeds .e{font-size:32px}
-  .gp-seeds b{font-size:calc(16px*var(--s))}
-  .gp-seeds small{font-size:calc(13px*var(--s));color:var(--ink2)}
+  .gp-wet{height:18px;border-radius:9px;background:#DCE8F0;overflow:hidden;margin:4px 0 12px}
+  .gp-wet i{display:block;height:100%;width:0;border-radius:9px;background:#2F86C8;transition:width .2s}
+  .gp-seeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(76px*var(--s)),1fr));gap:8px}
+  .gp-seeds button{display:flex;flex-direction:column;align-items:stretch;padding:0 0 6px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);overflow:hidden;font-family:inherit}
+  .gp-seeds img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#BFDDE8}
+  .gp-seeds b{font-size:calc(16px*var(--s));margin-top:5px;white-space:nowrap;letter-spacing:-.02em}
+  .gp-cr{margin-top:14px;font-size:calc(15px*var(--s));color:var(--ink2)}.gp-cr summary{cursor:pointer;padding:8px 0}.gp-cr p{margin:0;line-height:1.55}
+  #garden .gdw{display:flex;flex-direction:column;gap:10px}
+  #garden .gdv{position:relative;height:clamp(230px,44vh,560px);border-radius:20px;overflow:hidden;background:linear-gradient(#8CC8EE,#D9EDE0 55%,#8DB55F 56%);border:2px solid #C9DDBB;box-sizing:border-box}
+  #garden .gdv.pour{touch-action:none;cursor:grab}
+  #garden .gdv.pour canvas{touch-action:none}
+  #garden .gdv p{position:absolute;left:0;right:0;top:42%;margin:0;text-align:center;font-size:calc(19px*var(--s));font-weight:800;color:#24401A}
+  #garden .gdv .r2hero{border:0;margin:0;max-width:none;height:100%}
+  #garden .gdv .r2hero svg{width:100%;height:100%}
+  #garden .r2ppl,#garden .r2who{display:none}
+  #garden .gpcard{margin:0}
+  @media (max-height:700px) and (max-width:739px){#garden .gdv{height:34vh;min-height:200px}}
+  @media (min-width:900px),(min-width:740px) and (max-height:500px){
+    #garden .lib-body{max-width:1500px;width:100%;box-sizing:border-box}
+    #garden .gdw{flex-direction:row;align-items:stretch}
+    #garden .gdv{flex:1 1 62%;height:auto;min-height:calc(100vh - 130px)}
+    #garden .gpcard{flex:0 0 clamp(300px,34%,460px);max-height:calc(100vh - 130px);overflow:auto;box-sizing:border-box}
+  }
   .uvid{border-radius:16px;overflow:hidden;border:2px solid #1F3A5A}
   .uvid-h{background:#1F3A5A;color:#fff;font-weight:800;font-size:calc(17px*var(--s));padding:10px 14px}
   .uvid-b{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:#F7F1E3}
@@ -2225,11 +2241,10 @@ window.MBTALK = (() => {
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="마을로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>마을 꽃밭</h1>
-      <button class="listen" data-say="마을 꽃밭에 오셨어요. 꽃씨를 하나 골라 심고, 하루에 한 번 물을 주시면 꽃이 자라요.">🔈 들려주기</button>
+      <button class="listen" data-say="마을 꽃밭에 오셨어요. 꽃을 하나 골라 심고, 하루에 한 번 물을 주시면 꽃이 자라요.">🔈 들려주기</button>
     </div>
-    <div class="r2hero" data-hero="garden"></div>
-    <div class="r2who" data-who="garden"></div>
-    <div class="r2card gpcard" id="gpMain"></div>
+    <div class="gdw"><div class="gdv" id="gdV" role="img" aria-label="꽃밭"><div class="r2hero" data-hero="garden" hidden></div><p id="gdL">꽃밭을 준비하고 있어요</p></div>
+    <div class="r2card gpcard" id="gpMain"></div></div>
   </div>
 </section>
 
@@ -6798,7 +6813,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261228200106' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261228220506' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6908,7 +6923,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261228200106';
+  const VER = '20261228220506';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -7657,12 +7672,21 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
 }
 
 const GP_CROPS={
- '해바라기':{e:'🌻',d:'익숙한 꽃',home:'북아메리카',ml:'기다림',fun:'어린 해바라기는 해를 따라 고개를 돌려요. 다 자라면 동쪽을 보고 멈춘대요.'},
- '튤립':{e:'🌷',d:'익숙한 꽃',home:'중앙아시아 산골',ml:'사랑의 고백',fun:'옛날 네덜란드에서는 알뿌리 하나 값이 집 한 채만큼 치솟은 적도 있었대요.'},
- '코스모스':{e:'🌸',d:'익숙한 꽃',home:'멕시코',ml:'순정',fun:'가을 길가에 흔하지만 고향은 멀리 멕시코예요. 이름은 그리스 말로 「조화」라는 뜻이에요.'},
- '아네모네':{e:'🌺',d:'새로운 꽃',home:'지중해 바닷가',ml:'기대',fun:'이름이 그리스 말 「바람」에서 왔대요. 그래서 우리말로 「바람꽃」이라고도 불러요.'},
- '라넌큘러스':{e:'🏵️',d:'새로운 꽃',home:'서아시아·남유럽',ml:'매력',fun:'얇은 꽃잎이 수십 겹 포개져 있어요. 이름은 라틴 말로 「작은 개구리」 — 개구리 사는 물가에서 자라서래요.'},
- '니겔라':{e:'💠',d:'새로운 꽃',home:'지중해',mlk:'별명',ml:'안개 속의 사랑',fun:'실처럼 가는 잎이 꽃을 안개처럼 감싸요. 꽃이 지면 풍선 같은 씨주머니가 열려요.'}};
+ '해바라기':{e:'🌻',im:'sun',kind:'씨앗',home:'북아메리카',ml:'기다림',fun:'어린 해바라기는 태양을 따라 고개를 돌려요. 다 자라면 동쪽을 보고 멈춘대요.'},
+ '튤립':{e:'🌷',im:'tul',kind:'알뿌리',home:'중앙아시아 산골',ml:'사랑의 고백',fun:'옛날 네덜란드에서는 알뿌리 하나 값이 집 한 채만큼 치솟은 적도 있었대요.'},
+ '코스모스':{e:'🌸',im:'cos',kind:'씨앗',home:'멕시코',ml:'순정',fun:'가을 길가에 흔하지만 고향은 멀리 멕시코예요. 이름은 그리스 말로 「조화」라는 뜻이에요.'},
+ '장미':{e:'🌹',im:'ros',kind:'묘목',home:'아시아와 유럽 여러 곳',ml:'사랑',fun:'줄기에 난 가시는 껍질이 뾰족하게 변한 거예요. 그래서 옆으로 살짝 밀면 똑 떨어져요.'},
+ '수국':{e:'💠',im:'hyb',kind:'묘목',home:'우리나라와 일본',ml:'진심',fun:'흙에 따라 꽃 색이 달라져요. 산성 흙에서는 파랗게, 그렇지 않은 흙에서는 분홍빛으로 피어요.'},
+ '국화':{e:'🌼',im:'mum',kind:'씨앗',home:'중국',ml:'맑고 높은 마음',fun:'날이 추워지는 늦가을에 피어요. 말린 꽃으로 차를 끓이기도 하고, 베갯속에 넣기도 했어요.'},
+ '작약':{e:'🌸',im:'peo',kind:'뿌리',home:'우리나라와 중국',ml:'수줍음',fun:'모란과 닮았지만 모란은 나무이고 작약은 풀이에요. 꽃이 크고 탐스러워서 함박꽃이라고도 불러요.'},
+ '동백':{e:'🌺',im:'cam',kind:'묘목',home:'우리나라 남쪽과 일본',ml:'변함없는 사랑',fun:'추운 겨울에 빨갛게 피어요. 꽃이 질 때는 꽃잎이 흩어지지 않고 송이째 툭 떨어져요.'},
+ '철쭉':{e:'🌸',im:'aza',kind:'묘목',home:'우리나라와 일본',ml:'사랑의 기쁨',fun:'진달래가 지고 나면 피는 봄꽃이에요. 진달래는 먹을 수 있지만, 철쭉은 독이 있어서 먹으면 안 돼요.'},
+ '참나리':{e:'🌼',im:'lil',kind:'알뿌리',home:'우리나라와 중국, 일본',ml:'순결',fun:'여름에 산과 들에서 피어요. 주황빛 꽃잎에 까만 점이 콕콕 박혀 있어요.'},
+ '해당화':{e:'🌸',im:'rug',kind:'묘목',home:'우리나라와 일본의 바닷가',ml:'온화함',fun:'바닷가 모래땅에서 자라는 꽃이에요. 향기가 좋고, 가을에는 빨간 열매가 열려요.'},
+ '찔레꽃':{e:'🌸',im:'jji',kind:'묘목',home:'우리나라와 일본',ml:'고독',fun:'봄이면 산기슭과 개울가에 피어요. 먹을 것이 귀하던 시절에는 어린 순을 꺾어 껍질을 벗겨 먹기도 했어요.'},
+ '아네모네':{old:1,e:'🌺',im:'ane',kind:'알뿌리',home:'지중해 바닷가',ml:'기대',fun:'이름이 그리스 말 「바람」에서 왔대요. 그래서 우리말로 「바람꽃」이라고도 불러요.'},
+ '라넌큘러스':{old:1,e:'🏵️',im:'ran',kind:'알뿌리',home:'서아시아·남유럽',ml:'매력',fun:'얇은 꽃잎이 수십 겹 포개져 있어요. 이름은 라틴 말로 「작은 개구리」라는 뜻이에요. 개구리가 사는 물가에서 자라서 그렇게 불렀대요.'},
+ '니겔라':{old:1,e:'💠',im:'nig',kind:'씨앗',home:'지중해',mlk:'별명',ml:'안개 속의 사랑',fun:'실처럼 가는 잎이 꽃을 안개처럼 감싸요. 꽃이 지면 풍선 같은 씨주머니가 열려요.'}};
 document.querySelectorAll('#hk .mc-card').forEach(c=>{const b=document.createElement('button');b.type='button';b.className='hk-listen';b.textContent='🔈 들려주기';b.onclick=()=>{let t=window.__hkLast||'';if(!t){const e=c.querySelector('.fm-bub,.ag-p,.fm-big');t=e?e.textContent:''}if(t)rdSay(t)};c.prepend(b)});
 window.HK={openFM,openMG,openML,openCG,openFB,openTK,openSK,openEN:typeof openEN==='function'?openEN:null,openAG,ART,lecOpen:window.lecOpen,skGet,stampCount:()=>skGet().length,GP_CROPS};
 });
@@ -7787,7 +7811,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── 마을 꽃밭 ──
   const CROPS = HK.GP_CROPS || {};
-  const COL = { '해바라기': '#F2C62A', '튤립': '#E8445A', '코스모스': '#F29AC0', '아네모네': '#C8325A', '라넌큘러스': '#F58A6A', '니겔라': '#7AA8E8' };
+  const COL = { '해바라기': '#F2C62A', '튤립': '#E8445A', '코스모스': '#F29AC0', '아네모네': '#C8325A', '라넌큘러스': '#F58A6A', '니겔라': '#7AA8E8', '장미': '#D0203A', '수국': '#7D8BEE', '국화': '#F2B01E', '해당화': '#E85A9A', '찔레꽃': '#F0A8C4', '작약': '#E0409A', '동백': '#D0202A', '철쭉': '#F08AA8', '참나리': '#F08A3C' };
   const STAGE = ['', '씨앗을 심었어요', '싹이 났어요', '잎이 무성해졌어요', '꽃봉오리가 맺혔어요', '꽃이 활짝 피었어요'];
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   let GP = { crop: null, stage: 0, last: '', total: 0 };
@@ -7830,52 +7854,72 @@ document.addEventListener('DOMContentLoaded', () => {
       return g + p + pet(5, 6, 6, 3, c, -Math.PI / 2) + `<circle cx="${x}" cy="${ty}" r="${2.4 * s}" fill="#5E9E42"/>`; }
     return g + pet(8, 7, 5, 3, c) + `<circle cx="${x}" cy="${ty}" r="${4 * s}" fill="#F2C62A"/>`;
   };
-  // 이웃 꽃밭: 날마다 한 단계씩 자라고, 다 피면 거두고 새로 심어요
-  const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
-  const NB_CROPS = Object.keys(COL);
-  const nbState = (off) => { const d = dayNo() + off, cyc = Math.floor(d / 7), st = [1, 2, 3, 4, 5, 5, 0][((d % 7) + 7) % 7]; return { crop: NB_CROPS[((cyc * 5 + off) % NB_CROPS.length + NB_CROPS.length) % NB_CROPS.length], st }; };
   const drawBed = () => {
     const bed = document.querySelector('[data-hero="garden"] .r2bed'); if (!bed) return;
     const wet = GP.crop && GP.last === today();
     let g = '';
-    // 이웃 꽃밭 둘
-    [[20, 3, '꽃분이'], [250, 0, '느티나무']].forEach(([x, off, who]) => { const n = nbState(off); g += `<rect x="${x}" y="58" width="90" height="26" rx="6" fill="#8A6544"/><text x="${x + 45}" y="97" text-anchor="middle" font-size="9" font-weight="700" fill="#5E7A4A">${who} 님 꽃밭</text>`; for (let k = 0; k < 4; k++) g += plant(x + 14 + k * 21, 70, n.crop, n.st, .7); });
     g += `<rect x="128" y="50" width="104" height="34" rx="8" fill="${wet ? '#4A2E1A' : '#8A6544'}" stroke="#C4502A" stroke-width="2.5"/><rect x="152" y="87" width="56" height="16" rx="4" fill="#FFF8EC" stroke="#C4502A"/><text x="180" y="99" text-anchor="middle" font-size="10" font-weight="800" fill="#C4502A">내 꽃밭</text>`;
     if (GP.crop && GP.stage) for (let k = 0; k < 3; k++) g += plant(150 + k * 30, 70, GP.crop, GP.stage, .95);
     if (wet) for (let k = 0; k < 5; k++) g += `<circle cx="${140 + k * 20}" cy="${54 + (k % 2) * 6}" r="2" fill="#8EC8F0"/>`;
     bed.innerHTML = g;
   };
+  // 3D 꽃밭 (lib/garden.js). 3D를 그릴 수 없는 기기에서는 옛 그림이 나와요
+  let gdOK = false, gdOn = false, gdBusy = false, gdP = 0;
+  const G3 = () => gdOK && window.GDN && !GDN.lost ? GDN : null;
+  const jo = (w, a, b) => w + (jong(w) ? a : b), kindOf = n => (CROPS[n] || {}).kind || '씨앗';
+  const stageTx = () => GP.stage <= 1 ? jo(kindOf(GP.crop), '을', '를') + ' 심었어요' : GP.stage === 2 && kindOf(GP.crop) === '묘목' ? '새잎이 돋았어요' : STAGE[GP.stage];
+  const gdSync = () => { const g = G3(); if (!g) return; g.set(GP.crop && GP.stage ? GP.crop : null, GP.stage, GP.crop && GP.last === today()); gdLook(); };
+  const gdLook = () => { const g = G3(); if (!g) return; if (gpView === 'card' && gpPick) g.look('near', gpPick); else if (gpView === 'seeds' || !GP.crop || !GP.stage) g.look('home'); else g.look('mine'); };
+  const gdFall = () => { gdOK = false; const h = document.querySelector('[data-hero="garden"]'), l = $('#gdL'); if (h) h.hidden = false; if (l) l.remove(); const c = document.querySelector('#gdV canvas'); if (c) c.remove(); drawBed(); };
+  const gdOpen = async () => { gdOn = true; if (gdOK) { gdSync(); GDN.jump(); GDN.start(); return; } if (window.GDN && GDN.lost) return gdFall();
+    try { if (!window.GDN) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/garden.js?v=1'; s.onload = ok; s.onerror = no; document.head.append(s); }); await GDN.mount($('#gdV')); gdOK = true; GDN.onlost = () => { gdBusy = false; gdFall(); drawGarden(); }; const l = $('#gdL'); if (l) l.remove(); gdSync(); if (!gpView) drawGarden(); GDN.jump(); if (gdOn) GDN.start(); } catch (_) { gdFall(); } };
+  const gdClose = () => { if (!gdOn) return; gdOn = false; if (window.GDN) { GDN.cancel(); GDN.stop(); } gdBusy = false; $('#gdV').classList.remove('pour'); gpView = null; };
+  document.addEventListener('mb:screen', e => { if (e.detail === 'garden') gdOpen(); else gdClose(); });
   const drawGarden = () => {
-    drawBed();
-    const B = $('#gpMain');
+    if (!gdOK) drawBed();
+    const B = $('#gpMain'), top = (b, s) => `<div class="gp-top"><b>${b}</b><small>${s}</small></div>`;
+    if (gpView === 'pour') {
+      B.innerHTML = `<h2>물을 주세요</h2><p class="r2p" id="gdT">물뿌리개를 끌어서 꽃밭에 골고루 뿌려 주세요.</p><div class="gp-wet" role="progressbar" aria-label="흙이 젖은 정도"><i></i></div><div class="r2btns"><button type="button" class="r2sub" data-gp="auto">저절로 뿌리기</button></div>`;
+      return;
+    }
+    if (gpView === 'wait') { B.innerHTML = `<h2>${jo('꽃밭', '이', '가')} 촉촉해졌어요</h2><p class="r2p">잠시 지켜보세요. ${GP.stage >= 4 ? '꽃잎이 벌어져요.' : '조금씩 자라나요.'}</p>`; return; }
     if (gpView === 'card' && gpPick) {
-      const c = CROPS[gpPick];
-      B.innerHTML = `<div class="gp-top"><span class="gpe">${c.e}</span><div><b>${gpPick}</b><small>${c.d}</small></div></div>
-        <dl><dt>🗺️ 고향</dt><dd>${esc(c.home)}</dd><dt>💌 ${esc(c.mlk || '꽃말')}</dt><dd>${esc(c.ml)}</dd><dt>💡 이야기</dt><dd>${esc(c.fun)}</dd></dl>
-        <div class="r2btns"><button type="button" class="r2main" data-gp="plant">🌱 이 꽃 심기</button><button type="button" class="r2sub" data-gp="seeds">다른 꽃 보기</button></div>`;
+      const c = CROPS[gpPick], mine = gdP;
+      B.innerHTML = `${top(gpPick, c.kind === '묘목' ? '어린나무로 심어요' : jo(c.kind, '으로', '로') + ' 심어요')}
+        <dl><dt>고향</dt><dd>${esc(c.home)}</dd><dt>${esc(c.mlk || '꽃말')}</dt><dd>${esc(c.ml)}</dd><dt>이야기</dt><dd>${esc(c.fun)}</dd></dl>
+        <div class="r2btns">${mine ? `<button type="button" class="r2main" data-gp="back">내 꽃밭으로</button>` : `<button type="button" class="r2main" data-gp="plant">이 꽃 심기</button><button type="button" class="r2sub" data-gp="seeds">다른 꽃 보기</button>`}</div>`;
       return;
     }
     if (!GP.crop || !GP.stage || gpView === 'seeds') {
-      B.innerHTML = `<h2>어떤 꽃을 키워 볼까요?</h2><p class="r2p">꽃을 누르면 고향과 꽃말, 재미있는 이야기가 나와요.${GP.total ? ` 지금까지 <b>${GP.total}번</b> 꽃을 거두셨어요.` : ''}</p>
-        <div class="gp-seeds">${Object.entries(CROPS).map(([n, c]) => `<button type="button" data-seed="${n}" class="${c.d === '새로운 꽃' ? 'new' : ''}"><span class="e">${c.e}</span><b>${n}</b><small>${c.d}</small></button>`).join('')}</div>`;
+      B.innerHTML = `<h2>어떤 꽃을 키워 볼까요?</h2><p class="r2p">꽃을 누르면 가까이에서 보여 드려요.${GP.total ? ` 지금까지 <b>${GP.total}번</b> 꽃을 거두셨어요.` : ''}</p>
+        <div class="gp-seeds">${Object.entries(CROPS).filter(([, c]) => !c.old).map(([n, c]) => `<button type="button" data-seed="${n}"><img src="a/gdn/t-${c.im}.jpg" alt="" loading="lazy"><b>${n}</b></button>`).join('')}</div><details class="gp-cr"><summary>꽃과 사진 출처</summary><p>${esc(window.GDN ? GDN.credit : '')}</p></details>`;
       return;
     }
-    const c = CROPS[GP.crop], wet = GP.last === today();
-    const main = GP.stage >= 5 ? `<button type="button" class="r2main" data-gp="harvest">🧺 꽃 거두기</button>` : wet ? `<button type="button" class="r2main" disabled>✅ 오늘은 물을 주셨어요</button>` : `<button type="button" class="r2main" data-gp="water">💧 물 주기</button>`;
-    B.innerHTML = `<div class="gp-top"><span class="gpe">${c.e}</span><div><b>내 ${GP.crop}</b><small>${STAGE[GP.stage]}</small></div></div>
-      <div class="gp-steps">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= GP.stage ? 'on' : ''}"></i>`).join('')}</div>
+    const wet = GP.last === today();
+    const main = GP.stage >= 5 ? `<button type="button" class="r2main" data-gp="harvest">꽃 거두기</button>` : wet ? `<button type="button" class="r2main" disabled>오늘은 물을 주셨어요</button>` : `<button type="button" class="r2main" data-gp="water">물 주기</button>`;
+    B.innerHTML = `${top('내 ' + GP.crop, stageTx())}
+      <div class="gp-steps" role="img" aria-label="다섯 단계 가운데 ${GP.stage}단계">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= GP.stage ? 'on' : ''}"></i>`).join('')}</div>
       <p class="r2p">${GP.stage >= 5 ? '활짝 피었어요! 거두시면 다른 꽃을 또 심을 수 있어요.' : wet ? '흙이 촉촉해요. 물은 하루에 한 번이면 충분해요. 내일 또 와 주세요.' : '물을 주시면 한 단계 자라요. 하루에 한 번만 주시면 돼요.'}</p>
       <div class="r2btns">${main}<button type="button" class="r2sub" data-gp="story">꽃 이야기 보기</button></div>`;
   };
-  $('#garden').addEventListener('click', e => {
-    const s = e.target.closest('[data-seed]'); if (s) { gpPick = s.dataset.seed; gpView = 'card'; drawGarden(); say(gpPick + '. ' + CROPS[gpPick].fun); return; }
-    const b = e.target.closest('[data-gp]'); if (!b) return; const k = b.dataset.gp;
-    if (k === 'seeds') { gpView = 'seeds'; drawGarden(); }
-    if (k === 'story') { gpPick = GP.crop; gpView = 'card'; drawGarden(); const btn = $('#gpMain [data-gp="plant"]'); if (btn) { btn.textContent = '◀ 내 꽃밭으로'; btn.dataset.gp = 'back'; } const sub = $('#gpMain [data-gp="seeds"]'); if (sub) sub.remove(); }
-    if (k === 'back') { gpView = null; drawGarden(); }
-    if (k === 'plant') { GP.crop = gpPick; GP.stage = 1; GP.last = ''; gpSave(); gpView = null; drawGarden(); say(gpPick + ' 씨앗을 심었어요. 하루에 한 번 물을 주시면 자라요.'); toast(CROPS[gpPick].e + ' ' + gpPick + ' 씨앗을 심었어요'); }
-    if (k === 'water') { GP.stage = Math.min(5, GP.stage + 1); GP.last = today(); gpSave(); drawGarden(); say(STAGE[GP.stage]); toast('💧 물을 듬뿍 주었어요 · ' + STAGE[GP.stage]); }
-    if (k === 'harvest') { GP.total = (GP.total || 0) + 1; const cr = GP.crop; GP.crop = null; GP.stage = 0; gpSave(); gpView = null; drawGarden(); say(cr + ' 꽃을 거두었어요. 잘 키우셨어요!'); toast('💐 ' + cr + ' 꽃을 한 아름 거두었어요'); }
+  const gdTop = () => { const v = $('#gdV'); if (v && v.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('#garden').addEventListener('click', async e => {
+    const s = e.target.closest('[data-seed]'); if (s) { gpPick = s.dataset.seed; gpView = 'card'; gdP = 0; drawGarden(); gdLook(); gdTop(); say(gpPick + '. ' + CROPS[gpPick].fun); return; }
+    const b = e.target.closest('[data-gp]'); if (!b) return; const k = b.dataset.gp, g = G3();
+    if (k === 'auto') { if (g) g.auto(); b.disabled = true; const t = $('#gdT'); if (t) t.textContent = '골고루 뿌리고 있어요.'; return; }
+    if (gdBusy) return;
+    if (k === 'seeds') { gpView = 'seeds'; drawGarden(); gdLook(); }
+    if (k === 'story') { gpPick = GP.crop; gpView = 'card'; gdP = 1; drawGarden(); gdLook(); gdTop(); say(gpPick + '. ' + CROPS[gpPick].fun); }
+    if (k === 'back') { gpView = null; drawGarden(); gdLook(); }
+    if (k === 'plant') { GP.crop = gpPick; GP.stage = 1; GP.last = ''; gpSave(); gpView = null; drawGarden(); gdSync(); gdTop(); say(jo(gpPick + ' ' + kindOf(gpPick), '을', '를') + ' 심었어요. 하루에 한 번 물을 주시면 자라요.'); toast(jo(gpPick + ' ' + kindOf(gpPick), '을', '를') + ' 심었어요'); }
+    if (k === 'water') {
+      const day = today(), done = () => { GP.stage = Math.min(5, GP.stage + 1); GP.last = day; gpSave(); };
+      if (!g) { done(); drawGarden(); say(stageTx()); toast(stageTx()); return; }
+      gdBusy = true; gpView = 'pour'; drawGarden(); gdTop(); $('#gdV').classList.add('pour'); say('물뿌리개를 끌어서 꽃밭에 골고루 뿌려 주세요.');
+      await g.water(false, p => { const i = document.querySelector('#garden .gp-wet i'); if (i) i.style.width = Math.min(100, p / .86 * 100) + '%'; });
+      $('#gdV').classList.remove('pour'); const from = GP.stage; gpView = 'wait'; drawGarden(); done(); g.look('mine'); await g.grow(from, GP.stage); gdBusy = false; if (!gdOn) return; gpView = null; drawGarden(); g.look('mine'); say(stageTx()); toast(stageTx());
+    }
+    if (k === 'harvest') { gdBusy = true; if (g) await g.lift(); gdBusy = false; GP.total = (GP.total || 0) + 1; const cr = GP.crop; GP.crop = null; GP.stage = 0; gpSave(); gpView = null; drawGarden(); gdSync(); say(cr + ' 꽃을 거두었어요. 잘 키우셨어요!'); toast(cr + ' 꽃을 한 아름 거두었어요'); }
   });
 
   // ── 모두의 복지관 1층 안내 ──
@@ -8589,7 +8633,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // 넓은 화면 두 칸: 방 그림과 「지금 함께」 줄(복지관은 환영 띠까지)을 한 덩어리로 묶어요.
 // 좁은 화면에서는 이 덩어리가 display:contents라 지금과 똑같이 보여요.
 (() => {
-  const SIDE = new Set(['welfare', 'market', 'garden', 'uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlib', 'uvunion', 'uvlang', 'uvart']);
+  const SIDE = new Set(['welfare', 'market', 'uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlib', 'uvunion', 'uvlang', 'uvart']);
   const wrap = () => document.querySelectorAll('section.r2').forEach(sec => {
     if (!SIDE.has(sec.id)) return;
     const body = sec.querySelector(':scope > .lib-body'); if (!body || body.querySelector(':scope > .r2side')) return;
@@ -8628,7 +8672,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!sec) { busy = false; return; }
     sec.classList.remove('fitc'); sec.style.removeProperty('--fit');
     const body = sec.querySelector(':scope > .lib-body'); const need = body ? body.scrollHeight : 1e9;
-    if (need >= innerHeight * 0.8) { busy = false; return; }
+    if (need >= innerHeight * 0.8 || sec.id === 'garden') { busy = false; return; }
     // 한 줄로 모으고 글씨를 조금 키워요. 그림은 남는 높이만큼 커져요. 넘치면 글씨를 줄이고, 그래도 넘치면 원래대로
     sec.classList.add('fitc');
     for (const f of [1.18, 1.1, 1]) { sec.style.setProperty('--fit', String(f)); if (body.scrollHeight <= innerHeight + 2 && body.querySelector('.r2hero, .r2strip-pic') && (body.querySelector('.r2hero, .r2strip-pic').getBoundingClientRect().height > innerHeight * 0.22)) break; if (f === 1) { sec.classList.remove('fitc'); sec.style.removeProperty('--fit'); } }
