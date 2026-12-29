@@ -399,8 +399,6 @@
   .clubscene .cframe{cursor:pointer}
   .clubscene .cframe:focus{outline:none}
   .clubscene .cframe.on > rect:first-of-type{fill:#C4502A}
-  .cjoin{min-height:56px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-family:inherit;font-size:calc(19px*var(--s));font-weight:900;cursor:pointer}
-  .cjoin.on{background:#E6F0E0;color:#3F6E2E}
   .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .cthumb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px;border:2px solid var(--line);border-radius:14px;background:#fff;font-family:inherit;text-align:left;cursor:pointer}
   .cthumb.on{border-color:var(--blue);background:var(--blue-soft)}
@@ -417,7 +415,6 @@
   .cbtn{align-self:flex-start;min-height:48px;padding:0 16px;border:2px solid var(--line);background:#fff;border-radius:24px;font-family:inherit;font-size:calc(16px*var(--s));font-weight:700;cursor:pointer}
   .cpraises{display:flex;flex-wrap:wrap;gap:8px}
   .cpraise{min-height:52px;padding:0 16px;border:2px solid #EAD9BB;background:#FFF8EC;border-radius:26px;font-family:inherit;font-size:calc(17px*var(--s));font-weight:700;color:#7A4E17;cursor:pointer}
-  .cpraise b{margin-left:4px}
   .cpraise.on{background:#C99A5C;border-color:#C99A5C;color:#fff}
   .cupload{display:flex;align-items:center;justify-content:center;min-height:64px;margin-top:6px;border-radius:16px;background:var(--blue);color:#fff;font-size:calc(19px*var(--s));font-weight:900;cursor:pointer}
   .cform{display:flex;flex-direction:column;gap:8px}
@@ -2272,14 +2269,14 @@ window.MBTALK = (() => {
     <div class="lib-head">
       <button class="back" data-go="club" aria-label="전시관으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>전시실</h1>
-      <button class="listen" data-say="전시실에 오셨어요. 어르신들이 쓰신 자서전과 동아리 작품이 걸려 있어요. 작품을 누르시면 크게 보실 수 있어요.">🔈 들려주기</button>
+      <button class="listen" data-say="전시실에 오셨어요. 어르신들이 쓰신 자서전과 여러 작품이 걸려 있어요. 작품을 누르시면 크게 보실 수 있어요.">🔈 들려주기</button>
     </div>
     <div class="r2hero" data-hero="gallery"></div>
     <div class="r2who" data-who="gallery"></div>
     <h2 class="r2h">어르신 자서전</h2>
     <p class="r2p">작가 분들께 허락을 받는 대로 책을 펼쳐 읽으실 수 있게 열어 드려요.</p>
     <div class="galbooks" id="galBooks"></div>
-    <h2 class="r2h">동아리 작품</h2>
+    <h2 class="r2h">전시 작품</h2>
     <div class="galworks" id="galWorks"></div>
   </div>
 </section>
@@ -2736,18 +2733,17 @@ window.MBTALK = (() => {
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>전시관</h1>
-      <button class="listen" data-say="전시관입니다. 서예, 그림, 사진, 뜨개, 시 쓰기 동아리 회원들의 작품을 구경하고 칭찬을 남길 수 있어요. 내 작품도 올릴 수 있어요.">🔈 소리로 듣기</button>
+      <button class="listen" data-say="전시관입니다. 글씨, 그림, 사진, 뜨개, 시를 구경하실 수 있어요. 내 작품도 걸어 보실 수 있어요.">🔈 소리로 듣기</button>
     </div>
     <div class="ctabs" role="tablist">
-      <button class="ctab" role="tab" data-club="brush">서예반</button>
-      <button class="ctab" role="tab" data-club="paint">그림반</button>
-      <button class="ctab" role="tab" data-club="photo">사진반</button>
-      <button class="ctab" role="tab" data-club="knit">뜨개반</button>
-      <button class="ctab" role="tab" data-club="poem">시 쓰기반</button>
+      <button class="ctab" role="tab" data-club="brush">서예</button>
+      <button class="ctab" role="tab" data-club="paint">그림</button>
+      <button class="ctab" role="tab" data-club="photo">사진</button>
+      <button class="ctab" role="tab" data-club="knit">뜨개</button>
+      <button class="ctab" role="tab" data-club="poem">시</button>
     </div>
     <div class="twocol">
       <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-        <div class="ctheme" id="clubTheme"></div>
         <div class="scene-wrap cwallwrap">
           <button class="cnav prev" id="clubPrev2" aria-label="앞 작품 보기">◀</button>
           <button class="cnav next" id="clubNext2" aria-label="다음 작품 보기">▶</button>
@@ -2777,7 +2773,7 @@ window.MBTALK = (() => {
               <div class="cpoem" id="cvPoem" hidden></div>
               <p id="cvNote"></p>
               <button class="cbtn big" id="cvBig">🔍 화면 가득 크게 보기</button>
-              <button class="tlisten cbtn" id="cvListen" data-say="">🔈 작가의 말 듣기</button>
+              <button class="tlisten cbtn" id="cvListen" data-say="">🔈 설명 듣기</button>
             </div>
           </div>
           <div class="cpraises" id="cvPraise"></div>
@@ -2785,11 +2781,6 @@ window.MBTALK = (() => {
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:16px">
-        <div class="share">
-          <h2 id="clubName">그림반</h2>
-          <div class="note" id="clubInfo"></div>
-          <button class="cjoin" id="clubJoin">이 동아리 들기</button>
-        </div>
         <div class="share">
           <h2>걸린 작품</h2>
           <div class="cgrid" id="clubGrid"></div>
@@ -2805,7 +2796,7 @@ window.MBTALK = (() => {
             <label class="note" for="clubWorkTitle">작품 이름</label>
             <input id="clubWorkTitle" placeholder="예: 우리 집 마당" maxlength="20">
             <div class="crow"><button class="primary" id="clubPost">벽에 걸기</button><button class="restart" id="clubCancel">다시 고르기</button></div>
-            <div class="note" style="font-size:calc(14px*var(--s))">시안이라 올린 사진은 이 기기에서만 보여요.</div>
+            <div class="note">이 기기에서만 보이고, 창을 닫으면 사라져요.</div>
           </div>
         </div>
       </div>
@@ -4619,37 +4610,37 @@ document.addEventListener("DOMContentLoaded", () => {
       knit: (a, b, c) => `<rect width="100" height="120" fill="#F6EFE4"/><g transform="translate(24 10)"><rect width="52" height="100" rx="6" fill="${a}"/>${Array.from({ length: 9 }, (_, r) => `<path d="${Array.from({ length: 6 }, (_, k) => `M${k * 9 + 1} ${r * 11 + 6} l4 4 l4 -4`).join(' ')}" stroke="${r % 3 === 1 ? b : c}" stroke-width="2.2" fill="none"/>`).join('')}</g>${[30, 42, 54, 66].map(x => `<path d="M${x} 110 v8" stroke="${b}" stroke-width="3"/>`).join('')}`,
     };
     const CLUBS = {
-      brush: { name: '서예반', icon: '붓', leader: '봄날', members: 14, when: '화·목 15:00', theme: '이번 주 주제 · 가을', works: [
-        { id: 'b1', art: ['brush', ['가', '을'], '봄날 쓰다'], title: '가을', who: '봄날', note: '붓을 다시 잡은 지 석 달 됐어요. 가을이라는 글자가 제일 좋아요.', likes: [12, 5, 3] },
-        { id: 'b2', art: ['brush', ['정'], '청춘'], title: '정(情)', who: '청춘', note: '우리 집 가훈이었어요. 아버지 글씨를 따라 써 봤어요.', likes: [9, 8, 2] },
-        { id: 'b3', art: ['brush', ['고', '향'], '동백'], title: '고향', who: '동백', note: '동네 방에서 고향 얘기 하다가 쓰고 싶어졌어요.', likes: [15, 9, 4] },
-        { id: 'b4', art: ['brush', ['봄'], '들국화'], title: '봄', who: '들국화', note: '가을에 봄을 쓰니 마음이 따뜻해져요.', likes: [6, 7, 1] },
-        { id: 'b5', art: ['brush', ['웃', '음'], '느티나무'], title: '웃음', who: '느티나무', note: '손주가 제일 좋아하는 글자래요.', likes: [11, 10, 2] },
+      brush: { name: '서예', icon: '붓', works: [
+        { id: 'b1', art: ['brush', ['가', '을']], title: '가을', note: '획이 굵고 시원해요. 천천히 따라 써 보기 좋은 글자예요.' },
+        { id: 'b2', art: ['brush', ['정']], title: '정(情)', note: '오래 함께 지내면서 쌓이는 따뜻한 마음을 정이라고 해요.' },
+        { id: 'b3', art: ['brush', ['고', '향']], title: '고향', note: '글자만 보아도 그리워지는 말이에요.' },
+        { id: 'b4', art: ['brush', ['봄']], title: '봄', note: '먹이 번진 자리가 부드러워요.' },
+        { id: 'b5', art: ['brush', ['웃', '음']], title: '웃음', note: '동그란 이응이 둘이라 글자도 웃는 얼굴 같아요.' },
       ] },
-      paint: { name: '그림반', icon: '물감', leader: '들국화', members: 11, when: '월 14:00', theme: '이번 주 주제 · 우리 집 마당', works: [
-        { id: 'p1', art: ['persimmon'], title: '마당의 감나무', who: '들국화', note: '어릴 적 우리 집 마당에 감나무가 있었어요. 까치밥은 꼭 남겨 뒀지요.', likes: [18, 12, 5] },
-        { id: 'p2', art: ['mountain'], title: '고향 뒷산', who: '아우라지', note: '정선 산이 이렇게 겹겹이었어요.', likes: [10, 6, 3] },
-        { id: 'p3', art: ['house'], title: '옛집', who: '꽃분이', note: '초가집은 아니어도 기와 한 장 한 장 기억나요.', likes: [13, 11, 2] },
-        { id: 'p4', art: ['cosmos'], title: '길가 코스모스', who: '봄날', note: '학교 가는 길에 코스모스가 키보다 컸어요.', likes: [16, 9, 6] },
-        { id: 'p5', art: ['sea'], title: '저녁 바다', who: '갈매기', note: '목포 앞바다에 해 지는 걸 매일 봤어요.', likes: [14, 8, 4] },
+      paint: { name: '그림', icon: '물감', works: [
+        { id: 'p1', art: ['persimmon'], title: '마당의 감나무', note: '감을 다 따지 않고 몇 개 남겨 두는 것을 까치밥이라고 해요.' },
+        { id: 'p2', art: ['mountain'], title: '고향 뒷산', note: '산 너머 또 산이 겹겹이 이어져요.' },
+        { id: 'p3', art: ['house'], title: '옛집', note: '기와집 마당에 장독대가 있어요.' },
+        { id: 'p4', art: ['cosmos'], title: '길가 코스모스', note: '가을이면 길가에 코스모스가 줄지어 피어요.' },
+        { id: 'p5', art: ['sea'], title: '저녁 바다', note: '붉게 물든 바다에 작은 배 한 척이 떠 있어요.' },
       ] },
-      photo: { name: '사진반', icon: '사진기', leader: '청춘', members: 9, when: '수 10:00', theme: '이번 주 주제 · 우리 동네 지금', works: [
-        { id: 'h1', art: ['photo_sunset'], title: '산책길 노을', who: '청춘', note: '복지관 오는 길에 찍었어요. 휴대폰으로도 이렇게 나오네요.', likes: [17, 7, 9] },
-        { id: 'h2', art: ['photo_market'], title: '시장 과일가게', who: '성북천', note: '돈암시장 단골 가게예요. 사장님이 찍으라고 해 주셨어요.', likes: [12, 10, 3] },
-        { id: 'h3', art: ['photo_field'], title: '누런 들판', who: '산나물', note: '추수 앞둔 논이에요. 이맘때가 제일 풍성해요.', likes: [11, 6, 2] },
-        { id: 'h4', art: ['photo_river'], title: '개울 다리', who: '무심천', note: '어릴 때 건너던 다리가 아직 있더라고요.', likes: [9, 12, 1] },
+      photo: { name: '사진', icon: '사진기', works: [
+        { id: 'h1', art: ['photo_sunset'], title: '산책길 노을', note: '산책길 하늘이 분홍빛으로 물들었어요.' },
+        { id: 'h2', art: ['photo_market'], title: '시장 과일가게', note: '사과, 귤, 감, 홍시가 바구니마다 가득해요.' },
+        { id: 'h3', art: ['photo_field'], title: '누런 들판', note: '벼가 누렇게 익었어요. 논 가운데 허수아비가 서 있어요.' },
+        { id: 'h4', art: ['photo_river'], title: '개울 다리', note: '작은 다리 밑으로 개울물이 흘러요.' },
       ] },
-      knit: { name: '뜨개반', icon: '실', leader: '동백', members: 8, when: '금 13:00', theme: '이번 주 주제 · 손주 목도리', works: [
-        { id: 'k1', art: ['knit', '#C7746A', '#FFFFFF', '#A85A52'], title: '손주 목도리', who: '동백', note: '손주가 빨간색을 좋아해서 빨간 실로 떴어요.', likes: [14, 15, 6] },
-        { id: 'k2', art: ['knit', '#7FA9C6', '#F3E7D3', '#5F86A3'], title: '하늘색 목도리', who: '꽃분이', note: '딸이랑 같이 떴어요. 한 줄씩 번갈아 가며요.', likes: [10, 13, 4] },
-        { id: 'k3', art: ['knit', '#D9B75E', '#7A4E17', '#B8963E'], title: '겨자색 목도리', who: '낙산', note: '처음 떠 본 거라 삐뚤빼뚤해도 예쁘죠?', likes: [12, 11, 8] },
+      knit: { name: '뜨개', icon: '실', works: [
+        { id: 'k1', art: ['knit', '#C7746A', '#FFFFFF', '#A85A52'], title: '손주 목도리', note: '빨간 실로 뜨고 끝에 하얀 술을 달았어요.' },
+        { id: 'k2', art: ['knit', '#7FA9C6', '#F3E7D3', '#5F86A3'], title: '하늘색 목도리', note: '하늘색과 흰색을 번갈아 떴어요.' },
+        { id: 'k3', art: ['knit', '#D9B75E', '#7A4E17', '#B8963E'], title: '겨자색 목도리', note: '겨자색 실로 도톰하게 떴어요.' },
       ] },
-      poem: { name: '시 쓰기반', icon: '연필', leader: '느티나무', members: 10, when: '목 10:30', theme: '이번 주 주제 · 그리운 것', works: [
-        { id: 's1', art: ['poem', 0, '연탄', ['까만 연탄 한 장', '밤새 아랫목을 데우고', '하얗게 식어서도', '골목 빙판에 뿌려졌지', '우리 엄마 같았다']], title: '연탄', who: '성북천', note: '연탄 갈던 어머니 생각하면서 썼어요.', likes: [19, 16, 4] },
-        { id: 's2', art: ['poem', 1, '아우라지', ['강물 둘이 만나', '하나로 흘러간다', '영감 만나 오십 년', '우리도 그렇게 왔다']], title: '아우라지', who: '아우라지', note: '정선 아우라지는 두 물이 만나는 곳이에요.', likes: [14, 13, 2] },
-        { id: 's3', art: ['poem', 2, '손주 전화', ['할머니, 밥 먹었어?', '그 한마디에', '식은 밥도', '따뜻해진다']], title: '손주 전화', who: '동백', note: '손주 목소리 들은 날 쓴 시예요.', likes: [21, 18, 3] },
-        { id: 's4', art: ['poem', 3, '가을 마당', ['감 하나 까치에게', '감 하나 손주에게', '남은 하나는', '하늘에 걸어 둔다']], title: '가을 마당', who: '들국화', note: '그림반에서 감나무 그리다가 시도 써 봤어요.', likes: [12, 9, 5] },
-        { id: 's5', art: ['poem', 4, '복지관 가는 길', ['지팡이 짚고 나서면', '은행잎이 먼저 마중 나와', '오늘도 왔냐고', '노랗게 웃는다']], title: '복지관 가는 길', who: '느티나무', note: '복지관 오는 길이 요즘 제일 예뻐요.', likes: [17, 12, 7] },
+      poem: { name: '시', icon: '연필', works: [
+        { id: 's1', art: ['poem', 0, '연탄', ['까만 연탄 한 장', '밤새 아랫목을 데우고', '하얗게 식어서도', '골목 빙판에 뿌려졌지', '우리 엄마 같았다']], title: '연탄', note: '겨울밤을 따뜻하게 해 주던 연탄 이야기예요.' },
+        { id: 's2', art: ['poem', 1, '아우라지', ['강물 둘이 만나', '하나로 흘러간다', '영감 만나 오십 년', '우리도 그렇게 왔다']], title: '아우라지', note: '정선 아우라지는 두 물줄기가 만나는 곳이에요.' },
+        { id: 's3', art: ['poem', 2, '손주 전화', ['할머니, 밥 먹었어?', '그 한마디에', '식은 밥도', '따뜻해진다']], title: '손주 전화', note: '손주 전화 한 통에 마음이 따뜻해져요.' },
+        { id: 's4', art: ['poem', 3, '가을 마당', ['감 하나 까치에게', '감 하나 손주에게', '남은 하나는', '하늘에 걸어 둔다']], title: '가을 마당', note: '감 하나까지 나누는 마음이 담겨 있어요.' },
+        { id: 's5', art: ['poem', 4, '복지관 가는 길', ['지팡이 짚고 나서면', '은행잎이 먼저 마중 나와', '오늘도 왔냐고', '노랗게 웃는다']], title: '복지관 가는 길', note: '은행잎이 노랗게 물든 길을 걸어요.' },
       ] },
     };
     // 제미나이로 만든 그림이 들어오면 그걸 써요 (id="art-작품번호" 인 text/plain 블록)
@@ -4663,7 +4654,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const perPage = () => innerWidth < 600 ? 1 : 3;
     const slots = n => n === 1 ? [[340, 34, 320, 384]] : [[85, 40, 240, 288], [380, 40, 240, 288], [675, 40, 240, 288]];
     let club = 'paint', selId = null;
-    const joined = new Set(['paint']);
     const pressed = new Set();
     const myWorks = { brush: [], paint: [], photo: [], knit: [], poem: [] };
     const worksOf = c => myWorks[c].concat(CLUBS[c].works);
@@ -4676,7 +4666,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const S = slots(n);
       all.slice(page * n, page * n + n).forEach((w, i) => {
         const [x, y, fw, fh] = S[i];
-        const g = el('g', { class: 'cframe' + (w.id === selId ? ' on' : ''), role: 'button', tabindex: 0, 'data-work': w.id, 'aria-label': `${w.title}, ${w.who}`, transform: `translate(${x} ${y})` }, wall);
+        const g = el('g', { class: 'cframe' + (w.id === selId ? ' on' : ''), role: 'button', tabindex: 0, 'data-work': w.id, 'aria-label': w.title, transform: `translate(${x} ${y})` }, wall);
         el('path', { d: `M${fw / 2} -30 L${fw * .2} 0 M${fw / 2} -30 L${fw * .8} 0`, stroke: '#9C7552', 'stroke-width': 2, fill: 'none' }, g);
         el('rect', { x: -10, y: -10, width: fw + 20, height: fh + 20, rx: 4, fill: '#8A5C38' }, g);
         el('rect', { x: -4, y: -4, width: fw + 8, height: fh + 8, fill: '#F5EBDA' }, g);
@@ -4686,7 +4676,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const t = el('text', { x: fw / 2, y: fh + 50, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: '#3A2E24' }, g); t.textContent = w.title;
         if (w.mine) { const m = el('text', { x: fw / 2, y: -40, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#C4502A' }, g); m.textContent = '내 작품'; }
       });
-      $('#clubTheme').textContent = CLUBS[club].theme;
     }
     // 의자에 앉아 구경하는 분들
     const crowd = $('#clubCrowd');
@@ -4710,37 +4699,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ── 패널 ──
     function renderClub() {
-      const c = CLUBS[club];
       $$('.ctab').forEach(t => t.setAttribute('aria-selected', t.dataset.club === club ? 'true' : 'false'));
-      $('#clubName').textContent = c.name;
-      $('#clubInfo').textContent = `반장 ${c.leader} · 회원 ${c.members + (joined.has(club) ? 1 : 0)}명 · ${c.when}`;
-      const jb = $('#clubJoin'); jb.textContent = joined.has(club) ? '✓ 함께하는 중' : '이 동아리 들기'; jb.classList.toggle('on', joined.has(club));
-      $('#clubGrid').innerHTML = worksOf(club).map(w => `<button class="cthumb${w.id === selId ? ' on' : ''}" data-work="${w.id}"><span class="art">${w.img ? `<img src="${w.img}" alt="">` : `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">${artSvg(w.art, 't' + w.id)}</svg>`}</span><b>${w.title}</b><i>${w.who}</i></button>`).join('');
-      $('#clubUpTitle').textContent = `${c.name}에 내 작품 올리기`;
+      $('#clubGrid').innerHTML = worksOf(club).map(w => `<button class="cthumb${w.id === selId ? ' on' : ''}" data-work="${w.id}"><span class="art">${w.img ? `<img src="${w.img}" alt="">` : `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">${artSvg(w.art, 't' + w.id)}</svg>`}</span><b>${w.title}</b>${w.mine ? '<i>내 작품</i>' : ''}</button>`).join('');
       drawWall();
     }
     function openWork(id) {
       selId = id; const w = worksOf(club).find(x => x.id === id); if (!w) return;
       const box = $('#clubView'); box.hidden = false;
       $('#cvArt').innerHTML = w.img ? `<img src="${w.img}" alt="${w.title}">` : `<svg viewBox="0 0 100 120">${artSvg(w.art, 'v' + w.id)}</svg>`;
-      $('#cvTitle').textContent = w.title; $('#cvWho').textContent = `${w.who} · ${CLUBS[club].name}`;
+      $('#cvTitle').textContent = w.title; $('#cvWho').textContent = (w.mine ? w.who + ' · ' : '') + CLUBS[club].name;
       $('#cvNote').textContent = w.note;
       $('#cvPoem').innerHTML = w.poem ? w.poem.map(l => `<span>${l}</span>`).join('') : ''; $('#cvPoem').hidden = !w.poem;
-      $('#cvListen').textContent = w.poem ? '🔈 시 낭송 듣기' : '🔈 작가의 말 듣기';
-      $('#cvListen').dataset.say = w.poem ? `${w.who} 님의 시, ${w.title}. ${w.poem.join('. ')}` : `${w.who} 님의 작품, ${w.title}. ${w.note}`;
-      $('#cvPraise').innerHTML = w.mine ? '<div class="note">다른 분들이 칭찬을 남기면 여기에 모여요.</div>' : PRAISE.map((p, i) => { const k = id + ':' + i, on = pressed.has(k); return `<button class="cpraise${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}">${p} <b>${w.likes[i] + (on ? 1 : 0)}</b></button>`; }).join('');
+      $('#cvListen').textContent = w.poem ? '🔈 시 낭송 듣기' : '🔈 설명 듣기';
+      $('#cvListen').dataset.say = `${w.title}. ${w.poem ? w.poem.join('. ') : w.note}`;
+      $('#cvPraise').innerHTML = w.mine ? '' : PRAISE.map((p, i) => { const k = id + ':' + i, on = pressed.has(k); return `<button class="cpraise${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}">${p}</button>`; }).join('');
       renderClub();
       if (innerWidth < 900) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     $('#club').addEventListener('click', e => {
       const t = e.target.closest('.ctab'); if (t) { club = t.dataset.club; selId = null; page = 0; $('#clubView').hidden = true; renderClub(); return; }
       const w = e.target.closest('[data-work]'); if (w) { openWork(w.dataset.work); return; }
-      const p = e.target.closest('.cpraise'); if (p) { const k = p.dataset.k; pressed.has(k) ? pressed.delete(k) : pressed.add(k); openWork(selId); if (pressed.has(k)) toast('칭찬을 남겼어요'); return; }
+      const p = e.target.closest('.cpraise'); if (p) { const k = p.dataset.k; pressed.has(k) ? pressed.delete(k) : pressed.add(k); openWork(selId); return; }
       if (e.target.closest('#cvClose')) { $('#clubView').hidden = true; selId = null; renderClub(); }
     });
     $$('.cframe').forEach(() => {});
     $('#clubWall').addEventListener('keydown', e => { const g = e.target.closest('[data-work]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWork(g.dataset.work); } });
-    $('#clubJoin').addEventListener('click', () => { joined.has(club) ? joined.delete(club) : joined.add(club); renderClub(); toast(joined.has(club) ? `${CLUBS[club].name}에 들었어요. ${CLUBS[club].when}에 만나요` : '동아리에서 나왔어요'); });
     // 내 작품 올리기: 이 기기 안에서만 미리 보여 줘요
     $('#clubFile').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -4750,7 +4733,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     $('#clubPost').addEventListener('click', () => {
       const title = $('#clubWorkTitle').value.trim() || '제목 없음';
-      const w = { id: 'm' + Date.now(), img: $('#clubPrev').src, title, who: MBME.label(), note: '방금 올린 작품이에요.', likes: [0, 0, 0], mine: true };
+      const w = { id: 'm' + Date.now(), img: $('#clubPrev').src, title, who: MBME.label(), note: '방금 올린 작품이에요.', mine: true };
       myWorks[club].unshift(w); $('#clubUpForm').hidden = true; $('#clubPick').hidden = false; $('#clubFile').value = ''; $('#clubWorkTitle').value = '';
       openWork(w.id); toast('벽에 걸었어요');
     });
@@ -4766,7 +4749,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(lb);
     const openLB = () => { const w = worksOf(club).find(x => x.id === selId); if (!w) return;
       $('#lbArt').innerHTML = w.img ? `<img src="${w.img}" alt="${w.title}">` : `<svg viewBox="0 0 100 120">${artSvg(w.art, 'L' + w.id)}</svg>`;
-      $('#lbCap').textContent = `${w.title} · ${w.who}`; lb.hidden = false; };
+      $('#lbCap').textContent = w.title; lb.hidden = false; };
     $('#cvArt').addEventListener('click', openLB);
     $('#cvBig').addEventListener('click', openLB);
     lb.addEventListener('click', () => { lb.hidden = true; });
@@ -5424,7 +5407,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: 13, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
     { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·스트레칭·마음 쉬는 시간', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
-    { id: 'club', room: '전시관', sub: '동아리 작품과 자서전 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
+    { id: 'club', room: '전시관', sub: '작품과 자서전 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
     { id: 'gameroom', room: '게임방', sub: '여섯 가지 놀이 즐기기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
     { id: 'airport', room: '마을 공항', sub: '비행기 타고 다녀오는 세계 여행', gx: 10, gy: -6, w: 4, d: 2, h: 48, wall: '#EEF5F8', roof: '#3A78A8', key: '#3A78A8' },
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
@@ -6233,7 +6216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [/* 노래 교실(14:00, 강당)은 문을 열 때 다시 넣어요 */ { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
     [{ h: 14, m: 0, dur: 40, b: 'gameroom', name: '게임방 놀이', go: '게임방 가요', who: '편한 때 들러 보세요', note: '탁자마다 놀이가 하나씩 있어요. 마음 가는 것부터 즐겨 보세요' }],
     [{ h: 14, m: 0, dur: 40, b: 'airport', name: '비행기 타고 떠나는 여행', go: '공항 가요', who: '편한 때 들러 보세요', note: '마을 공항에서 비행기를 타고 세계 여러 도시에 다녀와요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
-    [{ h: 14, m: 0, dur: 40, b: 'club', name: '이번 주 작품 구경', go: '전시관 가요', who: '편한 때 들러 보세요', note: '이번 주 주제로 걸린 작품을 구경해요' }],
+    [{ h: 14, m: 0, dur: 40, b: 'club', name: '전시관 작품 구경', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품을 천천히 구경해요' }],
     [{ h: 11, m: 30, dur: 30, b: 'library', name: '자서전 읽어 보기', go: '도서관 가요', who: '편한 때 들러 보세요', note: '책장에 꽂힌 자서전을 천천히 펼쳐 봐요' }],
   ];
   const dayProg = (wd = new Date().getDay()) => DAILY.concat(WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
@@ -6757,7 +6740,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261229001300' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261229102004' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6867,7 +6850,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261229001300';
+  const VER = '20261229102004';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -7637,7 +7620,7 @@ window.HK={openFM,openMG,openML,openCG,openFB,openTK,openSK,openEN:typeof openEN
 
 </script>
 <script>
-window.GAL={"books": [{"t": "최선을 다하자", "v": "1", "img": "a/e51996d26bcd0f.jpg"}, {"t": "나를 위해서 선물할 수 있는 시간", "v": "2", "img": "a/d373c9b58dd990.jpg"}, {"t": "죽을 때까지 배워야 되겠구나", "v": "3", "img": "a/300c45e9b7716a.jpg"}, {"t": "편안하게 잘 살았다", "v": "4", "img": "a/08bc14d4b46c0e.jpg"}, {"t": "대문이 열리는 거야", "v": "5", "img": "a/f7554b370d375c.jpg"}, {"t": "행복은 내가 만들어 가는 것", "v": "6", "img": "a/83d3c68b32ad51.jpg"}, {"t": "그냥 한 페이지야", "v": "7", "img": "a/ac023ecb3ddd13.jpg"}, {"t": "버틸 수 있어야 한다", "v": "8", "img": "a/9b369f64c7eaf2.jpg"}], "works": [{"t": "가을", "club": "서예반", "by": "봄날", "txt": "붓을 다시 잡은 지 석 달 됐어요. 가을이라는 글자가 제일 좋아요.", "img": "a/fbacdad84289e3.jpg"}, {"t": "마당의 감나무", "club": "그림반", "by": "들국화", "txt": "어릴 적 우리 집 마당에 감나무가 있었어요. 까치밥은 꼭 남겨 뒀지요.", "img": "a/7a7ba2d259b752.jpg"}, {"t": "산책길 노을", "club": "사진반", "by": "청춘", "txt": "복지관 오는 길에 찍었어요. 휴대폰으로도 이렇게 나오네요.", "img": "a/a2d9723ea0618e.jpg"}, {"t": "손주 목도리", "club": "뜨개반", "by": "동백", "txt": "손주가 빨간색을 좋아해서 빨간 실로 떴어요.", "img": "a/c18bcae479c754.jpg"}, {"t": "연탄", "club": "시 쓰기반", "by": "성북천", "txt": "연탄 갈던 어머니 생각하면서 썼어요.", "img": "a/a030bbd732372b.jpg"}, {"t": "정(情)", "club": "서예반", "by": "청춘", "txt": "우리 집 가훈이었어요. 아버지 글씨를 따라 써 봤어요.", "img": "a/f07002e659bbd6.jpg"}, {"t": "고향 뒷산", "club": "그림반", "by": "아우라지", "txt": "정선 산이 이렇게 겹겹이었어요.", "img": "a/10a5d07620445d.jpg"}, {"t": "시장 과일가게", "club": "사진반", "by": "성북천", "txt": "돈암시장 단골 가게예요. 사장님이 찍으라고 해 주셨어요.", "img": "a/b71f19e7b5658c.jpg"}, {"t": "하늘색 목도리", "club": "뜨개반", "by": "꽃분이", "txt": "딸이랑 같이 떴어요. 한 줄씩 번갈아 가며요.", "img": "a/e53ccc51686c57.jpg"}, {"t": "아우라지", "club": "시 쓰기반", "by": "아우라지", "txt": "정선 아우라지는 두 물이 만나는 곳이에요.", "img": "a/68f670d5bd6894.jpg"}, {"t": "고향", "club": "서예반", "by": "동백", "txt": "동네 방에서 고향 얘기 하다가 쓰고 싶어졌어요.", "img": "a/0382c64f819799.jpg"}, {"t": "옛집", "club": "그림반", "by": "꽃분이", "txt": "초가집은 아니어도 기와 한 장 한 장 기억나요.", "img": "a/dbe29782c9784c.jpg"}, {"t": "누런 들판", "club": "사진반", "by": "산나물", "txt": "추수 앞둔 논이에요. 이맘때가 제일 풍성해요.", "img": "a/98394052d0ea7e.jpg"}, {"t": "겨자색 목도리", "club": "뜨개반", "by": "낙산", "txt": "처음 떠 본 거라 삐뚤빼뚤해도 예쁘죠?", "img": "a/835fd50702408e.jpg"}, {"t": "손주 전화", "club": "시 쓰기반", "by": "동백", "txt": "손주 목소리 들은 날 쓴 시예요.", "img": "a/0ea58c50661107.jpg"}, {"t": "봄", "club": "서예반", "by": "들국화", "txt": "가을에 봄을 쓰니 마음이 따뜻해져요.", "img": "a/0208a5ae4a1c7e.jpg"}, {"t": "길가 코스모스", "club": "그림반", "by": "봄날", "txt": "학교 가는 길에 코스모스가 키보다 컸어요.", "img": "a/0547eaa601813a.jpg"}, {"t": "개울 다리", "club": "사진반", "by": "무심천", "txt": "어릴 때 건너던 다리가 아직 있더라고요.", "img": "a/9a31be8c191da6.jpg"}, {"t": "가을 마당", "club": "시 쓰기반", "by": "들국화", "txt": "그림반에서 감나무 그리다가 시도 써 봤어요.", "img": "a/10a230af882288.jpg"}, {"t": "웃음", "club": "서예반", "by": "느티나무", "txt": "손주가 제일 좋아하는 글자래요.", "img": "a/ad82aa81d31761.jpg"}, {"t": "저녁 바다", "club": "그림반", "by": "갈매기", "txt": "목포 앞바다에 해 지는 걸 매일 봤어요.", "img": "a/aa1af8003aa7ff.jpg"}, {"t": "복지관 가는 길", "club": "시 쓰기반", "by": "느티나무", "txt": "복지관 오는 길이 요즘 제일 예뻐요.", "img": "a/24184bd3ec77f4.jpg"}]};
+window.GAL={"books": [{"t": "최선을 다하자", "v": "1", "img": "a/e51996d26bcd0f.jpg"}, {"t": "나를 위해서 선물할 수 있는 시간", "v": "2", "img": "a/d373c9b58dd990.jpg"}, {"t": "죽을 때까지 배워야 되겠구나", "v": "3", "img": "a/300c45e9b7716a.jpg"}, {"t": "편안하게 잘 살았다", "v": "4", "img": "a/08bc14d4b46c0e.jpg"}, {"t": "대문이 열리는 거야", "v": "5", "img": "a/f7554b370d375c.jpg"}, {"t": "행복은 내가 만들어 가는 것", "v": "6", "img": "a/83d3c68b32ad51.jpg"}, {"t": "그냥 한 페이지야", "v": "7", "img": "a/ac023ecb3ddd13.jpg"}, {"t": "버틸 수 있어야 한다", "v": "8", "img": "a/9b369f64c7eaf2.jpg"}], "works": [{"t": "가을", "club": "서예", "txt": "획이 굵고 시원해요. 천천히 따라 써 보기 좋은 글자예요.", "img": "a/art-b1n.jpg"}, {"t": "마당의 감나무", "club": "그림", "txt": "감을 다 따지 않고 몇 개 남겨 두는 것을 까치밥이라고 해요.", "img": "a/art-p1.jpg"}, {"t": "산책길 노을", "club": "사진", "txt": "산책길 하늘이 분홍빛으로 물들었어요.", "img": "a/art-h1.jpg"}, {"t": "손주 목도리", "club": "뜨개", "txt": "빨간 실로 뜨고 끝에 하얀 술을 달았어요.", "img": "a/art-k1.jpg"}, {"t": "연탄", "club": "시", "txt": "겨울밤을 따뜻하게 해 주던 연탄 이야기예요.", "img": "a/a030bbd732372b.jpg"}, {"t": "정(情)", "club": "서예", "txt": "오래 함께 지내면서 쌓이는 따뜻한 마음을 정이라고 해요.", "img": "a/art-b2.jpg"}, {"t": "고향 뒷산", "club": "그림", "txt": "산 너머 또 산이 겹겹이 이어져요.", "img": "a/art-p2.jpg"}, {"t": "시장 과일가게", "club": "사진", "txt": "사과, 귤, 감, 홍시가 바구니마다 가득해요.", "img": "a/art-h2.jpg"}, {"t": "하늘색 목도리", "club": "뜨개", "txt": "하늘색과 흰색을 번갈아 떴어요.", "img": "a/art-k2.jpg"}, {"t": "아우라지", "club": "시", "txt": "정선 아우라지는 두 물줄기가 만나는 곳이에요.", "img": "a/68f670d5bd6894.jpg"}, {"t": "고향", "club": "서예", "txt": "글자만 보아도 그리워지는 말이에요.", "img": "a/art-b3n.jpg"}, {"t": "옛집", "club": "그림", "txt": "기와집 마당에 장독대가 있어요.", "img": "a/art-p3.jpg"}, {"t": "누런 들판", "club": "사진", "txt": "벼가 누렇게 익었어요. 논 가운데 허수아비가 서 있어요.", "img": "a/art-h3.jpg"}, {"t": "겨자색 목도리", "club": "뜨개", "txt": "겨자색 실로 도톰하게 떴어요.", "img": "a/art-k3.jpg"}, {"t": "손주 전화", "club": "시", "txt": "손주 전화 한 통에 마음이 따뜻해져요.", "img": "a/0ea58c50661107.jpg"}, {"t": "봄", "club": "서예", "txt": "먹이 번진 자리가 부드러워요.", "img": "a/art-b4.jpg"}, {"t": "길가 코스모스", "club": "그림", "txt": "가을이면 길가에 코스모스가 줄지어 피어요.", "img": "a/art-p4.jpg"}, {"t": "개울 다리", "club": "사진", "txt": "작은 다리 밑으로 개울물이 흘러요.", "img": "a/art-h4.jpg"}, {"t": "가을 마당", "club": "시", "txt": "감 하나까지 나누는 마음이 담겨 있어요.", "img": "a/10a230af882288.jpg"}, {"t": "웃음", "club": "서예", "txt": "동그란 이응이 둘이라 글자도 웃는 얼굴 같아요.", "img": "a/art-b5.jpg"}, {"t": "저녁 바다", "club": "그림", "txt": "붉게 물든 바다에 작은 배 한 척이 떠 있어요.", "img": "a/art-p5.jpg"}, {"t": "복지관 가는 길", "club": "시", "txt": "은행잎이 노랗게 물든 길을 걸어요.", "img": "a/24184bd3ec77f4.jpg"}]};
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -7932,12 +7915,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ${[0, 1, 2, 3].map(i => `<path d="M${55 + i * 85} 0 L${45 + i * 85} 14" stroke="#9A8A6A" stroke-width="2"/>`).join('')}
     <rect x="120" y="108" width="120" height="12" rx="3" fill="#8A6544"/><g class="r2ppl"></g></svg>`; }
   $('#galBooks').innerHTML = GAL.books.map(b => `<div class="galbook"><img src="${b.img}" alt="${esc(b.t)} 표지 그림"><div><small>나의 인생 이야기 ${esc(b.v)}권</small><b>${esc(b.t)}</b><span>○○○ 님</span><em>🔒 작가 허락 후 열려요</em></div></div>`).join('');
-  $('#galWorks').innerHTML = GAL.works.map((w, i) => `<button type="button" data-work="${i}"><img src="${w.img}" alt="${esc(w.t)}"><b>${esc(w.t)}</b><small>${esc(w.club)} · ${esc(w.by)}</small></button>`).join('');
+  $('#galWorks').innerHTML = GAL.works.map((w, i) => `<button type="button" data-work="${i}"><img src="${w.img}" alt="${esc(w.t)}"><b>${esc(w.t)}</b><small>${esc(w.club)}</small></button>`).join('');
   let galCur = null;
   $('#galWorks').addEventListener('click', e => { const b = e.target.closest('[data-work]'); if (!b) return; const w = GAL.works[+b.dataset.work]; galCur = w;
-    $('#galImg').src = w.img; $('#galImg').alt = w.t; $('#galT').textContent = w.t; $('#galBy').textContent = w.club + ' · ' + w.by + ' 님'; $('#galTx').textContent = '“' + w.txt + '”'; $('#galView').hidden = false; });
+    $('#galImg').src = w.img; $('#galImg').alt = w.t; $('#galT').textContent = w.t; $('#galBy').textContent = w.club; $('#galTx').textContent = w.txt; $('#galView').hidden = false; });
   $('#galX').addEventListener('click', () => { $('#galView').hidden = true; try { speechSynthesis.cancel(); } catch (_) {} });
-  $('#galSay').addEventListener('click', () => { if (galCur) say(`${galCur.club} ${galCur.by} 님의 작품, ${galCur.t}. ${galCur.txt}`); });
+  $('#galSay').addEventListener('click', () => { if (galCur) say(`${galCur.t}. ${galCur.txt}`); });
 
   // ── 모두 대학교 (건물마다 따로) ──
   const BACK = '<button class="back" data-go="lobby" aria-label="마을로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>';
@@ -8560,7 +8543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   { const h = document.querySelector('#library .lib-head'); if (h) h.insertAdjacentHTML('afterend', `<button type="button" class="clubgal townin" data-go="town"><span class="e">🗺️</span><div><b>우리 동네 방</b><p>고향 지도와 그 시절 동네 이야기</p></div><em>들어가기 ›</em></button>`); }
   { const bk = document.querySelector('#town .lib-head .back'); if (bk) { bk.dataset.go = 'library'; bk.setAttribute('aria-label', '자서전 도서관으로'); } }
   // 옛 전시관 화면은 「전시실」로, 전시관(옛 동아리방) 안에서 들어가요
-  { const h = document.querySelector('#club .lib-head'); if (h) h.insertAdjacentHTML('afterend', `<button type="button" class="clubgal" data-go="gallery"><span class="e">🖼️</span><div><b>전시실</b><p>자서전과 이번 주 작품이 걸려 있어요</p></div><em>둘러보기 ›</em></button>`); }
+  { const h = document.querySelector('#club .lib-head'); if (h) h.insertAdjacentHTML('afterend', `<button type="button" class="clubgal" data-go="gallery"><span class="e">🖼️</span><div><b>전시실</b><p>자서전과 여러 작품이 걸려 있어요</p></div><em>둘러보기 ›</em></button>`); }
   const ROOMS = ['market', 'garden', 'gallery', 'welfare'].concat(Object.keys(UV), Object.keys(OLD));
   // 듣던 강의는 목록에서도 「이어서 듣기」로 보인다
   const LBASE = { bio: 0, phil: 100, econ: 200, astro: 300, hist: 400, anth: 500, arth: 600, mus: 700, astb: 800, hisb: 900 };
@@ -8877,9 +8860,9 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
 <script type="application/octet-stream" id="hv-n6">a/hv-n6.mp3</script>
 <script type="application/octet-stream" id="hv-n7">a/hv-n7.mp3</script>
 <script type="application/octet-stream" id="hv-n8">a/hv-n8.mp3</script>
-<script type="text/plain" id="art-b1">a/art-b1.jpg</script>
+<script type="text/plain" id="art-b1">a/art-b1n.jpg</script>
 <script type="text/plain" id="art-b2">a/art-b2.jpg</script>
-<script type="text/plain" id="art-b3">a/art-b3.jpg</script>
+<script type="text/plain" id="art-b3">a/art-b3n.jpg</script>
 <script type="text/plain" id="art-b4">a/art-b4.jpg</script>
 <script type="text/plain" id="art-b5">a/art-b5.jpg</script>
 <script type="text/plain" id="art-h1">a/art-h1.jpg</script>
