@@ -2284,6 +2284,14 @@ window.MBTALK = (() => {
   #pane-mine .qcard .wtog { margin-top:8px;width:100%;border-radius:18px;min-height:48px }
 }
 </style>
+<style>
+.story-save-notice:has(p:empty){display:none}
+.story-save-notice{padding:12px 16px;border-radius:16px;background:#edf5ed;color:#24554a}
+.story-save-notice p{margin:0;font-size:calc(19px*var(--s));font-weight:800}
+.story-save-notice button{margin-top:8px;min-height:48px;padding:8px 14px;border:2px solid #cfe0f0;border-radius:14px;background:white;color:var(--blue);font:inherit;font-weight:800;cursor:pointer}
+.story-save-notice button[hidden]{display:none}
+#myPages .page:focus{outline:3px solid var(--blue);outline-offset:2px}
+</style>
 </head>
 <body>
 
@@ -2597,6 +2605,10 @@ window.MBTALK = (() => {
             <div class="chapters" id="chapBar"></div>
           </div>
 
+          <div id="storySaveNotice" class="story-save-notice">
+            <p id="storySaveStatus" role="status" aria-atomic="true"></p>
+            <button type="button" id="storySaveView" hidden>방금 남긴 이야기 보기</button>
+          </div>
           <div class="qcard">
             <div class="k" id="qKicker"></div>
             <p class="q" id="todayQ"></p>
@@ -3763,7 +3775,7 @@ document.addEventListener("DOMContentLoaded", () => {
     recording = false; clearInterval(tick); restAt = 0; tfu.hidden = true; ball.rest(); card.classList.remove('fu', 're'); card.classList.add('fin');
     mic.classList.remove('rec'); micText.textContent = '눌러서 말씀하기';
     blobP = recorder.stop(); blobP.then(b => { lastUrl = URL.createObjectURL(b); });
-    timer.textContent = '들려주신 이야기를 잘 담았어요';
+    timer.textContent = '녹음을 마쳤어요. 듣거나 자서전에 남길 수 있어요.';
     afterMode(true); after.classList.add('on');
   };
   // 짧게 끝내셨으면 한 번만 더 여쭤요. 짧다는 말은 하지 않고, 그만두셔도 마무리는 똑같아요
@@ -3784,34 +3796,70 @@ document.addEventListener("DOMContentLoaded", () => {
   const playUrl = (u, b, lab) => { if (playBtn === b) return stopPlay(); stopPlay(); playBtn = b; playLab = lab; b.textContent = '멈추기'; player.src = u; MBSOUND.play(player).catch(() => { stopPlay(); toast('소리를 켜지 못했어요. 한 번 더 눌러 주세요'); }); };
   player.addEventListener('ended', stopPlay);
   document.addEventListener('mb:screen', e => { if (e.detail === 'library') return; stopPlay(); if (recording) stopRec(); });
-  $('#keep').addEventListener('click', () => {
-    if (ci >= CH.length) return;
-    stopPlay(); resumed = false;
+  let savingStory = false, lastSavedStory = null;
+  const storyRows = new WeakMap();
+  const status = $('#storySaveStatus'), viewSaved = $('#storySaveView');
+  const scrollToStory = element => element.scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    block: 'center'
+  });
+  viewSaved.addEventListener('click', () => {
+    const row = lastSavedStory && storyRows.get(lastSavedStory);
+    if (!row?.isConnected) return;
+    row.focus({ preventScroll: true });
+    scrollToStory(row);
+  });
+  $('#keep').addEventListener('click', async () => {
+    if (savingStory || ci >= CH.length) return;
+    stopPlay();
     const k = ci + '-' + qi, tx = typed, bp = tx ? null : blobP;
     typed = '';
     const wasAnswered = answered.has(k);
-    answered.add(k);
-    if (tx) {
-      const d = new Date();
-      pages.unshift({ mine: true, id: 't' + d.getTime().toString(36), k, vid: '', a: tx, q: CH[ci].q[qi], ch: ci + 1, len: 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일` });
-      if (!saveStory()) {
-        pages.shift();
-        if (!wasAnswered) answered.delete(k);
-        toast('자서전에 담지 못했어요. 다시 눌러 주세요.');
+    const d = new Date();
+    const id = (tx ? 't' : 's') + d.getTime().toString(36) + Math.random().toString(36).slice(2, 8);
+    const page = tx || bp ? {
+      mine: true, id, k, vid: bp ? id : '', a: tx, q: CH[ci].q[qi],
+      ch: ci + 1, len: bp ? sec : 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일`
+    } : null;
+    viewSaved.hidden = true;
+    status.textContent = '';
+    if (bp) {
+      savingStory = true;
+      card.inert = true;
+      status.textContent = '녹음을 저장하고 있어요.';
+      let stored = false;
+      try {
+        const blob = await bp;
+        if (blob.size) stored = await MBVOICE.put(id, blob);
+      } catch (_) {}
+      finally { savingStory = false; card.inert = false; }
+      if (!stored) {
+        status.textContent = '녹음을 저장하지 못했어요. 다시 눌러 주세요.';
         return;
       }
-      putDraft(k, '');
-      toast(`${ci + 1}장에 담깁니다`);
     }
+    answered.add(k);
+    if (page) pages.unshift(page);
+    if (!saveStory()) {
+      if (page) pages.shift();
+      if (!wasAnswered) answered.delete(k);
+      if (bp) MBVOICE.backupBatch([[id]], true).catch(() => {});
+      status.textContent = '이 기기에 저장하지 못했어요. 다시 눌러 주세요.';
+      return;
+    }
+    if (tx) putDraft(k, '');
+    resumed = false;
     blobP = null;
     after.classList.remove('on'); timer.textContent = ''; ballOff();
-    if (bp) {
-      const d = new Date(), page = { mine: true, id: 's' + d.getTime().toString(36), k, vid: 's' + d.getTime().toString(36), q: CH[ci].q[qi], ch: ci + 1, len: sec, when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
-      pages.unshift(page); toast(`${ci + 1}장에 담깁니다`);
-      bp.then(b => { page.url = URL.createObjectURL(b); return MBVOICE.put(page.vid, b); }).then(ok => { if (!ok) toast('이 기기에 목소리를 저장하지 못했어요. 화면을 닫기 전까지만 들으실 수 있어요'); });
-    }
-    if (!tx) saveStory();
     renderPages();
+    if (page) {
+      lastSavedStory = page;
+      status.textContent = '이야기를 저장했어요.';
+      viewSaved.hidden = false;
+      if ($('#library').classList.contains('on') && $('#pane-mine').classList.contains('on')) {
+        scrollToStory($('#storySaveNotice'));
+      }
+    }
     const left = [0, 1, 2].filter(q => !isDone(ci, q));
     if (left.length) qi = left.find(q => q > qi) ?? left[0];
     else {
@@ -3824,7 +3872,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $('#wTog').addEventListener('click', () => { if (recording || asking) return; writing = !writing; stopPlay(); if (writing) { ballOff(); after.classList.remove('on'); timer.textContent = ''; } drawWrite(); if (writing) $('#wText').focus(); });
   $('#wText').addEventListener('input', () => { if (ci < CH.length) putDraft(ci + '-' + qi, $('#wText').value); });
-  $('#wSend').addEventListener('click', () => { const v = $('#wText').value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); $('#wText').focus(); return; } typed = v; $('#keep').click(); $('#pane-mine .progress').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#wSend').addEventListener('click', () => { const v = $('#wText').value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); $('#wText').focus(); return; } typed = v; $('#keep').click(); });
   const editPage = (p, row) => {
     row.classList.add('editing');
     row.innerHTML = `<b>${escT(p.q)}</b><textarea rows="6" maxlength="3000" aria-label="적으신 글 고치기"></textarea><div class="erow"><button type="button" class="eno">그만두기</button><button type="button" class="eok">고친 글로 바꾸기</button></div>`;
@@ -3840,6 +3888,8 @@ document.addEventListener("DOMContentLoaded", () => {
     box.innerHTML = '';
     pages.forEach(p => {
       const row = document.createElement('div'); row.className = 'page';
+      row.tabIndex = -1;
+      storyRows.set(p, row);
       row.innerHTML = `<div><b>${p.mine ? escT(p.q) : p.q}</b>${p.a ? `<div class="ans${p.a.length > 140 ? ' cut' : ''}">${p.mine ? escT(p.a) : p.a}</div>${p.a.length > 140 ? '<button type="button" class="amore">이어서 보기</button>' : ''}` : ''}<small>${p.ch}장 · ${p.when}${p.len ? ' · ' + fmt(p.len) : ''}</small></div>${p.url || p.vid ? '<button class="plis">듣기</button>' : p.mine && p.a ? '<button class="pedit">고치기</button>' : ''}`;
       const pe = row.querySelector('.pedit'); if (pe) pe.addEventListener('click', () => editPage(p, row));
       const am = row.querySelector('.amore'); if (am) am.addEventListener('click', () => { const c = row.querySelector('.ans').classList.toggle('cut'); am.textContent = c ? '이어서 보기' : '접기'; });
