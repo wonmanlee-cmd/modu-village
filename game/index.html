@@ -28,7 +28,24 @@ html.emb #start{display:none!important}#wait{display:none}html.emb #wait{positio
 <canvas id="c" aria-hidden="true"></canvas>
 <style>
 #hits button{position:absolute;left:0;top:0;background:none;border-radius:50%;padding:0}
-#hits button.zone{border-radius:24px;width:auto!important;height:auto!important;background:var(--paper);padding:9px 15px 10px;box-shadow:0 5px 0 #12324a33;line-height:1.2;font-size:min(calc(20px*var(--s)),5.9vw);font-weight:800;white-space:nowrap}
+#hits button.zone{border-radius:24px;width:auto!important;height:auto!important;min-height:48px;background:var(--paper);padding:9px 15px 10px;box-shadow:0 5px 0 #12324a33;line-height:1.2;font-size:min(calc(20px*var(--s)),5.9vw);font-weight:800;white-space:nowrap}
+/* 짧은 가로 화면에서도 놀이 이름이 서로 가리지 않도록 줄을 맞춰요. */
+.wide.low #hits:has(.zone){
+  position:absolute;top:50%;left:50%;width:min(55vw,380px);
+  transform:translate(-50%,-12px);display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:8px
+}
+/* 양쪽 안내와 자유 놀이 버튼을 침범하지 않아요. */
+.wide.low.side #hits:has(.zone){
+  left:var(--cl);right:var(--cr);width:auto;transform:translateY(-12px);gap:6px
+}
+@media (max-width:630px){
+  .wide.low.side #hits:has(.zone){top:36%;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.wide.low #hits button.zone{
+  position:relative;inset:auto;translate:none!important;transform:none!important;
+  padding-inline:4px;white-space:normal;word-break:keep-all
+}
 #hits button.glow{animation:glow .9s infinite;box-shadow:0 0 0 5px var(--sun)}
 @keyframes glow{50%{box-shadow:0 0 0 12px var(--sun)}}
 #top{position:absolute;inset:12px 12px auto;display:flex;gap:7px;align-items:center;pointer-events:none}
