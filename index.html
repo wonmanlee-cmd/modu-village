@@ -2380,6 +2380,7 @@ window.MBTALK = (() => {
       </div>
       <div class="vmail" id="vMail" role="dialog" aria-label="가족 우체통" hidden>
         <div class="vweek-head"><b>가족 우체통</b><button class="vdq-x" id="vMailX">닫기</button></div>
+        <p class="vweek-note">이 브라우저에 저장한 편지와 예시 편지를 볼 수 있어요.</p>
         <div id="vMailList"></div>
         <button class="primary vwkopen" id="vWklyOpen">이번 주 소식 가족에게 보내기</button>
       </div>
@@ -2420,19 +2421,19 @@ window.MBTALK = (() => {
 
 <!-- 가족 손님 화면 -->
 <section class="screen family" id="family">
-  <header class="fbar"><div><small>가족으로 들어오셨어요</small><b><span data-mbn="{n} 님의" data-mbf="어르신의">어르신의</span> 이야기 방</b></div><button class="vtool" id="fBack">마을로</button></header>
+  <header class="fbar"><div><small>가족 화면 미리 보기</small><b><span data-mbn="{n} 님의" data-mbf="어르신의">어르신의</span> 이야기 방</b></div><button class="vtool" id="fBack">마을로</button></header>
   <div class="fbody">
     <section class="fcard"><h2>이번 주 어머님 소식</h2><div class="wkcard" id="fWeekly"></div></section>
-    <section class="fcard"><h2>어머님이 들려주신 이야기</h2><p class="fsub">어머님이 '가족만' 또는 '모두에게'로 열어 두신 이야기만 보여요.</p><div id="fTold"></div></section>
-    <section class="fcard"><h2>어머님께 여쭤보고 싶은 것</h2><p class="fsub">보내 주시면 마을 가판대의 아이들이 대신 여쭤봐요. 답해 주시면 여기와 자서전에 담겨요.</p>
+    <section class="fcard"><h2>어머님이 들려주신 이야기</h2><p class="fsub">이 브라우저에서 오늘의 질문에 남긴 답변을 볼 수 있어요.</p><div id="fTold"></div></section>
+    <section class="fcard"><h2>어머님께 여쭤보고 싶은 것</h2><p class="fsub">이 브라우저에만 저장돼요. 저장한 질문은 같은 브라우저의 오늘의 질문에서 볼 수 있어요.</p>
       <div class="fideas" id="fIdeas"></div>
       <textarea id="fQText" rows="2" maxlength="140" placeholder="예) 엄마, 처음 서울 오셨을 때 이야기 들려주세요."></textarea>
-      <button class="primary" id="fQSend">질문 보내기</button>
-      <h3>보낸 질문</h3><div id="fQueue"></div></section>
-    <section class="fcard"><h2>응원 한마디 보내기</h2><p class="fsub">어머님 마을 우체통에 들어가요. 글을 읽기 어려우시면 소리로 읽어 드려요.</p>
+      <button class="primary" id="fQSend">질문 저장하기</button>
+      <h3>저장한 질문</h3><div id="fQueue"></div></section>
+    <section class="fcard"><h2>응원 편지 적기</h2><p class="fsub">이 브라우저에만 저장돼요. 같은 브라우저의 가족 우체통에서 읽거나 들을 수 있어요.</p>
       <textarea id="fMText" rows="3" maxlength="300" placeholder="예) 엄마, 오늘도 마을에서 재미있게 지내세요."></textarea>
       <label class="fcheck" style="display:none"><input type="checkbox" id="fRadio"> 목요일 라디오에서도 읽어 주세요</label>
-      <button class="primary" id="fMSend">우체통에 넣기</button></section>
+      <button class="primary" id="fMSend">편지 저장하기</button></section>
     <section class="fcard fbook" style="display:none"><h2>어머님 이야기를 책으로</h2><p class="fsub">모인 이야기는 자서전 책과 기억 서랍장으로 만들어 드릴 수 있어요.</p><button class="secondary" id="fBook">안내 받기</button></section>
   </div>
 </section>
@@ -5691,7 +5692,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, at = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2400); };
-  const store = { get(k, d) { try { const v = localStorage.getItem('mb.' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem('mb.' + k, JSON.stringify(v)); } catch (_) {} } };
+  const store = { get(k, d) { try { const v = localStorage.getItem('mb.' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem('mb.' + k, JSON.stringify(v)); return true; } catch (_) { return false; } } };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ── 모습과 별명 ──
@@ -6508,7 +6509,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const dayNo = (d = new Date()) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5);
   const honor = () => me.look < 3 ? '할머니' : '할아버지';
   const FAM = { name: '은정', rel: '따님' };
-  const famQ = { all() { return store.get('famq', []) || []; }, set(v) { store.set('famq', v); } };
+  const famQ = { all() { return store.get('famq', []) || []; }, set(v) { return store.set('famq', v); } };
   const famToday = () => { const list = famQ.all(), k = dayKey(); let it = list.find(x => x.day === k); if (!it) { if (dqStore.all()[k]) return null; it = list.find(x => !x.done && (!x.day || x.day < k)); if (it) { it.day = k; famQ.set(list); } } return it || null; };
   const todayQ0 = () => { const [ch, q] = DQ[((dayNo() % DQ.length) + DQ.length) % DQ.length]; return { ch, q: q.replaceAll('{호칭}', honor()), raw: q }; };
   const todayQ = () => { const f = famToday(); if (f) return { ch: f.ch || 8, q: f.q, fam: f }; return todayQ0(); };
@@ -6907,7 +6908,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mode = m => { $('#vDQAsk').hidden = m !== 'ask'; $('#vDQAfter').hidden = m !== 'after'; $('#vDQDone').hidden = m !== 'done'; };
     const fill = () => {
       const t = todayQ(), d = new Date(), kid = KIDS[dayNo() % 2];
-      $('#vDQWho').textContent = t.fam ? `${FAM.rel} ${FAM.name} 님이 꼭 여쭤봐 달래요` : `${kid === '하린' ? '하린이가' : kid + '가'} 물어봐요`;
+      $('#vDQWho').textContent = t.fam ? '이 브라우저에 저장한 질문이에요' : `${kid === '하린' ? '하린이가' : kid + '가'} 물어봐요`;
       $('#vDQDate').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 오늘의 질문`;
       $('#vDQQ').textContent = t.q; $('#vDQSay').dataset.say = t.q;
       const done = dqStore.all()[dayKey()];
@@ -6931,7 +6932,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const entry = { ch: t.ch, q: t.q, a: text || '', len: len || 0, when, fam: t.fam ? FAM.name : '', vid }; blobP = null;
       if (t.fam) { const l = famQ.all(); const it = l.find(x => x.day === dayKey()); if (it) { it.done = true; it.a = text || ''; it.len = len || 0; famQ.set(l); } }
       dqStore.put(dayKey(), entry);
-      try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: t.ch, q: t.fam ? `${FAM.name} 님이 물어본 이야기 · ${t.q}` : `오늘의 질문 · ${t.q}`, a: entry.a, len: entry.len, vid, when } })); } catch (_) {}
+      try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: t.ch, q: t.fam ? `저장한 질문 · ${t.q}` : `오늘의 질문 · ${t.q}`, a: entry.a, len: entry.len, vid, when } })); } catch (_) {}
       fill(); refreshDot();
     };
     $('#vDQKeep').addEventListener('click', () => keep('', sec));
@@ -6970,11 +6971,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── 가족 우체통 (어르신 쪽) ──
   const MAIL_FRONT = near(MAIL[0], MAIL[1] + 1), MAIL_OBJ = { name: '우체통', mail: true, door: MAIL_FRONT };
-  const famMail = { all() { const v = store.get('fammail', null); if (v) return v; const seed = [{ from: FAM.name, rel: FAM.rel, text: '엄마, 복지관 마을에서 고향 이야기 하셨다면서요. 저도 다음에 들려주세요. 날 추운데 따뜻하게 입으세요.', radio: false, at: '11월 25일', read: false }]; store.set('fammail', seed); return seed; }, set(v) { store.set('fammail', v); } };
+  const exampleMail = {
+    from: FAM.name, rel: FAM.rel, at: '11월 25일', radio: false, read: false, example: true,
+    text: '엄마, 복지관 마을에서 고향 이야기 하셨다면서요. 저도 다음에 들려주세요. 날 추운데 따뜻하게 입으세요.',
+  };
+  // 예시 표시가 도입되기 전에 이 브라우저에 저장된 편지도 알아봐요.
+  const isExampleMail = m => m.example === true || (m.example !== false && m.from === exampleMail.from && m.rel === exampleMail.rel && m.at === exampleMail.at && m.text === exampleMail.text);
+  const famMail = {
+    all() {
+      const saved = store.get('fammail', null);
+      if (Array.isArray(saved)) return saved;
+      const seed = [{ ...exampleMail }];
+      famMail.set(seed);
+      return seed;
+    },
+    set(v) { return store.set('fammail', v); },
+  };
+  const unreadMail = () => famMail.all().filter(m => !m.read && !isExampleMail(m)).length;
   const mail = (() => {
     const box = $('#vMail');
     const render = () => { const l = famMail.all();
-      $('#vMailList').innerHTML = l.length ? l.slice().reverse().map((m, i) => `<div class="mrow${m.read ? '' : ' new'}"><div class="mfrom">${esc(m.rel)} ${esc(m.from)} 님 · ${esc(m.at)}${m.read ? '' : ' <em>새 편지</em>'}</div><p>${esc(m.text)}</p>${m.radio ? '<small>목요일 라디오에서도 읽어 드려요</small>' : ''}<button class="vtut-say" data-say="${esc(m.rel + ' ' + m.from + ' 님이 보낸 편지예요. ' + m.text)}">🔈 읽어 주세요</button></div>`).join('') : '<p class="mempty">아직 온 편지가 없어요.</p>';
+      $('#vMailList').innerHTML = l.length ? l.slice().reverse().map(m => {
+        const example = isExampleMail(m);
+        const title = example ? `${m.from} 님 · 예시 편지` : '이 브라우저에 저장한 편지';
+        return `<div class="mrow${!example && !m.read ? ' new' : ''}"><div class="mfrom">${esc(title)} · ${esc(m.at)}</div><p>${esc(m.text)}</p><button class="vtut-say" data-say="${esc(title + '예요. ' + m.text)}">🔈 읽어 주세요</button></div>`;
+      }).join('') : '<p class="mempty">아직 저장한 편지가 없어요.</p>';
       l.forEach(m => m.read = true); famMail.set(l); refreshMail(); };
     const panel = villagePanel(box, () => {});
     $('#vMailX').addEventListener('click', panel.close);
@@ -6984,8 +7005,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const panel = e.detail === 'mail' ? mail : e.detail === 'dq' ? dq : null;
     panel?.open(true);
   });
-  window.__mbNews = () => { const tq = todayQ(); return { mail: famMail.all().filter(m => !m.read).length, dq: !!dqStore.all()[dayKey()], q: tq.q, fam: !!tq.fam, famName: FAM.rel }; };
-  const refreshMail = () => { const n = famMail.all().filter(m => !m.read).length; if (window.__mailDot) window.__mailDot.setAttribute('visibility', n ? 'visible' : 'hidden'); const gd = $('#mailGoDot'); if (gd) gd.textContent = n ? `새 편지 ${n}` : ''; };
+  window.__mbNews = () => { const tq = todayQ(); return { mail: unreadMail(), dq: !!dqStore.all()[dayKey()], q: tq.q, fam: !!tq.fam }; };
+  const refreshMail = () => { const n = unreadMail(); if (window.__mailDot) window.__mailDot.setAttribute('visibility', n ? 'visible' : 'hidden'); const gd = $('#mailGoDot'); if (gd) gd.textContent = n ? `안 읽은 편지 ${n}통` : ''; };
 
   // ── 가족에게 보내는 이번 주 소식 ──
   // 들른 곳 기록: 날짜별로 건물 id만 남겨요 (3주치만)
@@ -7008,7 +7029,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const garden = !gp.crop ? '' : gp.stage >= 5 ? `${gp.crop}${jong(gp.crop) ? '이' : '가'} 활짝 피었어요` : `${gp.crop}${jong(gp.crop) ? '을' : '를'} 정성껏 키우고 계세요`;
       const lec = !!hk('lec-bio1-w1'), lec2 = !!hk('lec-bio1-w2'), lec3 = !!hk('lec-bio1-w3'), lec4 = !!hk('lec-bio1-w4'), lec5 = !!hk('lec-bio1-w5'), lec6 = !!hk('lec-bio1-w6'), lec7 = !!hk('lec-bio1-w7'), lec8 = !!hk('lec-bio1-w8');
       const y = now.getFullYear(); const inWeek = at => { const m = /(\d+)월\s*(\d+)일/.exec(at || ''); if (!m) return false; const d = new Date(y, +m[1] - 1, +m[2]); return d >= mon && d <= now; };
-      const read = famMail.all().filter(m => m.read && inWeek(m.at)).length;
+      const read = famMail.all().filter(m => !isExampleMail(m) && m.read && inWeek(m.at)).length;
       return { from: md(mon), to: md(now), days, places, told, garden, lec, lec2, lec3, lec4, lec5, lec6, lec7, lec8, read };
     };
     const jong = n => { const c = String(n).charCodeAt(String(n).length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? 1 : 0; };
@@ -7018,7 +7039,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (d.told.length) L.push(['💬', `이야기 ${d.told.length}편을 들려주셨어요 · 「${d.told[0]}」${d.told.length > 1 ? ' 등' : ''}`]);
       if (d.garden) L.push(['🌷', `꽃밭에서 ${d.garden}`]);
       if (d.lec) L.push(['🎓', `모두대학교에서 생물학 첫걸음 ${d.lec8 ? '1~8' : d.lec7 ? '1~7' : d.lec6 ? '1~6' : d.lec5 ? '1~5' : d.lec4 ? '1~4' : d.lec3 ? '1·2·3' : d.lec2 ? '1·2' : '1'}주차 수업을 들으셨어요`]);
-      if (d.read) L.push(['💌', `가족이 보낸 편지 ${d.read}통을 읽으셨어요`]);
+      if (d.read) L.push(['💌', `이 브라우저에 저장한 편지 ${d.read}통을 읽으셨어요`]);
       return L; };
     const html = fam => { const d = data(), L = lines(d);
       return `<div class="wkhead">${d.from}부터 ${d.to}까지</div>` + (L.length ? `<ul class="wklist">${L.map(([e, t]) => `<li><span>${e}</span><p>${esc(t)}</p></li>`).join('')}</ul>` : `<p class="wkempty">${fam ? '이번 주 소식은 아직 모이는 중이에요.' : '마을을 둘러보시면 이번 주 소식이 채워져요.'}</p>`)
@@ -7047,14 +7068,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const IDEAS = [['처음 서울 오셨을 때 이야기', 3], ['아빠를 처음 만난 날', 4], ['어릴 때 제일 친했던 친구', 1], ['저 어릴 때 기억나는 일', 6], ['요즘 제일 즐거운 일', 8]];
     const render = () => {
       const told = SEEDTOLD.concat(Object.values(dqStore.all()).map(v => ({ ch: v.ch, q: v.q, a: v.a, when: v.when, len: v.len, fam: v.fam }))).reverse();
-      $('#fTold').innerHTML = told.length ? '' : '<div class="ftold"><p>아직 남기신 이야기가 없어요. 이야기를 남기시면 여기에 모여요.</p></div>'; if (told.length) $('#fTold').innerHTML = told.map(t => `<div class="ftold"><small>${esc(t.when)}${t.fam ? ' · <b>내가 물어본 이야기</b>' : ''}</small><b>${esc(t.q)}</b><p>${t.a ? '“' + esc(t.a) + '”' : `목소리로 ${Math.max(1, Math.round((t.len || 0) / 60))}분쯤 들려주셨어요`}</p></div>`).join('');
+      $('#fTold').innerHTML = told.length ? '' : '<div class="ftold"><p>아직 남기신 이야기가 없어요. 이야기를 남기시면 여기에 모여요.</p></div>'; if (told.length) $('#fTold').innerHTML = told.map(t => `<div class="ftold"><small>${esc(t.when)}${t.fam ? ' · <b>이 브라우저에 저장한 질문</b>' : ''}</small><b>${esc(t.q)}</b><p>${t.a ? '“' + esc(t.a) + '”' : `목소리로 ${Math.max(1, Math.round((t.len || 0) / 60))}분쯤 들려주셨어요`}</p></div>`).join('');
       const qs = famQ.all();
-      $('#fQueue').innerHTML = qs.length ? qs.map(x => `<div class="fq"><b>${esc(x.q)}</b><span>${x.done ? '어머님이 답해 주셨어요' : x.day ? '오늘 가판대에서 여쭤보는 중이에요' : '차례를 기다리는 중이에요'}</span></div>`).join('') : '<p class="mempty">아직 보낸 질문이 없어요.</p>';
+      $('#fQueue').innerHTML = qs.length ? qs.map(x => `<div class="fq"><b>${esc(x.q)}</b><span>${x.done ? '답변을 저장했어요' : x.day ? '이 브라우저의 오늘의 질문에 표시돼요' : '이 브라우저에 저장했어요'}</span></div>`).join('') : '<p class="mempty">아직 저장한 질문이 없어요.</p>';
       $('#fIdeas').innerHTML = IDEAS.map(([t, c]) => `<button data-idea="${c}">${t}</button>`).join('');
     };
     $('#fIdeas').addEventListener('click', e => { const b = e.target.closest('[data-idea]'); if (!b) return; $('#fQText').value = `엄마, ${b.textContent} 들려주세요.`; $('#fQText').dataset.ch = b.dataset.idea; $('#fQText').focus(); });
-    $('#fQSend').addEventListener('click', () => { const v = $('#fQText').value.trim().slice(0, 140); if (!v) { $('#fQText').focus(); return; } const l = famQ.all(); if (l.filter(x => !x.done).length >= 3) { toast('질문은 한 번에 세 개까지 기다릴 수 있어요'); return; } l.push({ q: v, ch: +$('#fQText').dataset.ch || 8, from: FAM.name }); famQ.set(l); $('#fQText').value = ''; delete $('#fQText').dataset.ch; render(); toast('보냈어요. 마을 가판대의 아이들이 대신 여쭤봐요'); });
-    $('#fMSend').addEventListener('click', () => { const v = $('#fMText').value.trim().slice(0, 300); if (!v) { $('#fMText').focus(); return; } const d = new Date(); const l = famMail.all(); l.push({ from: FAM.name, rel: FAM.rel, text: v, radio: $('#fRadio').checked, at: `${d.getMonth() + 1}월 ${d.getDate()}일`, read: false }); famMail.set(l); $('#fMText').value = ''; refreshMail(); toast('어머님 우체통에 넣었어요'); });
+    $('#fQSend').addEventListener('click', () => { const v = $('#fQText').value.trim().slice(0, 140); if (!v) { $('#fQText').focus(); return; } const l = famQ.all(); if (l.filter(x => !x.done).length >= 3) { toast('답변을 기다리는 질문은 세 개까지 저장할 수 있어요.'); return; } l.push({ q: v, ch: +$('#fQText').dataset.ch || 8, from: FAM.name }); if (!famQ.set(l)) return toast('질문을 저장하지 못했어요. 다시 눌러 주세요.'); $('#fQText').value = ''; delete $('#fQText').dataset.ch; render(); toast('이 브라우저에 질문을 저장했어요.'); });
+    $('#fMSend').addEventListener('click', () => { const v = $('#fMText').value.trim().slice(0, 300); if (!v) { $('#fMText').focus(); return; } const d = new Date(); const l = famMail.all(); l.push({ from: FAM.name, rel: FAM.rel, text: v, radio: $('#fRadio').checked, example: false, at: `${d.getMonth() + 1}월 ${d.getDate()}일`, read: false }); if (!famMail.set(l)) return toast('편지를 저장하지 못했어요. 다시 눌러 주세요.'); $('#fMText').value = ''; refreshMail(); toast('이 브라우저에 편지를 저장했어요.'); });
     $('#fBook').addEventListener('click', () => toast('담당 선생님이 안내 연락을 드릴게요 (시안)'));
     $('#fBack').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); window.go('village'); });
     return { open() { render(); try { $('#fWeekly').innerHTML = weekly.html(true); } catch (_) {} window.go('family'); } };
@@ -8316,8 +8337,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let gp = {}; try { gp = JSON.parse(LS.getItem('garden2') || '{}'); } catch (_) {}
     const wet = gp.crop && gp.last === today();
     const tiles = [
-      N ? ['💌', '가족 편지', N.mail ? `새 편지 ${N.mail}통` : '다 읽으셨어요', N.mail ? 'hot' : '', 'v:mail'] : null,
-      N ? ['❓', '오늘의 질문', N.dq ? '오늘은 남기셨어요' : N.fam ? `${N.famName}이 보낸 질문이 있어요` : '아직 안 남기셨어요', N.dq ? '' : 'hot', 'v:dq'] : null,
+      N ? ['💌', '가족 편지', N.mail ? `안 읽은 편지 ${N.mail}통` : '우체통 보기', N.mail ? 'hot' : '', 'v:mail'] : null,
+      N ? ['❓', '오늘의 질문', N.dq ? '오늘은 남기셨어요' : N.fam ? '이 브라우저에 저장한 질문이 있어요' : '아직 안 남기셨어요', N.dq ? '' : 'hot', 'v:dq'] : null,
       ['🌷', '내 꽃밭', !gp.crop ? '꽃씨를 심어 보세요' : gp.stage >= 5 ? '꽃이 활짝 피었어요' : wet ? '오늘 물을 주셨어요' : '오늘 물 줄 차례예요', gp.crop && !wet && gp.stage < 5 ? 'hot' : '', 'garden'],
       ['🧺', '시장 도장', `오늘 ${stp} / 6`, stp >= 6 ? 'ok' : '', 'market'],
       ['🎓', '대학 수업', lec8 ? '생물학 첫걸음 8주 모두 수료' : lec7 ? '7주차 수료 · 8주차 열림' : lec6 ? '6주차 수료 · 7주차 열림' : lec5 ? '5주차 수료 · 6주차 열림' : lec4 ? '4주차 수료 · 5주차 열림' : lec3 ? '3주차 수료 · 4주차 열림' : lec2 ? '2주차 수료 · 3주차 열림' : lec ? '1주차 수료 · 2주차 열림' : '생물학 1주차 듣기 전', lec ? 'ok' : '', 'uvsci'],
