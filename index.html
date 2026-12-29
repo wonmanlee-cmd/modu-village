@@ -1396,7 +1396,15 @@
   .uvbdg-note{margin:10px 2px 6px;font-size:calc(15px*var(--s));line-height:1.55;color:var(--ink2)}
   .bdg-d:empty{display:none}
 
-  /* 학생회관 · 낱말 퍼즐 */
+  /* AI대학 */
+  .r2 .ai-welcome{border-color:#B4D7D0;background:#EFF8F5}
+  .r2 .ai-welcome h2{color:#195254}
+  .r2 .ai-welcome p{margin:0}
+  .ai-examples{display:grid;gap:10px}
+  .ai-examples details{background:white;border:2px solid var(--line);border-radius:16px}
+  .ai-examples summary{cursor:pointer;padding:16px;font-size:calc(18px*var(--s));font-weight:800;color:#195254}
+  .ai-examples p{font-size:calc(18px*var(--s));line-height:1.65;margin:0;padding:0 18px 18px}
+  /* 대학 도서관 · 낱말 퍼즐 */
   .xwcard-h{display:flex;gap:14px;align-items:flex-start}
   .xwcard-h .e{flex:0 0 auto;width:56px;height:56px;border-radius:16px;background:#FFF4E6;display:flex;align-items:center;justify-content:center;font-size:32px}
   .xwcard-h h2{margin:2px 0 4px}
@@ -5936,8 +5944,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'uvsci', room: '자연과학대학', sub: '생물학 · 별과 하늘 강의', gx: 31, gy: 9, w: 3, d: 2, h: 62, wall: '#EEF3F5', roof: '#2E6A7A', key: '#2E6A7A', em: '🔭', uv: true },
     { id: 'uvhum', room: '인문대학', sub: '철학 · 한국사 강의', gx: 22, gy: 21, w: 3, d: 2, h: 62, wall: '#F6EFE2', roof: '#8A5A2E', key: '#8A5A2E', em: '📜', uv: true },
     { id: 'uvsoc', room: '사회과학대학', sub: '경제학 · 민속학 강의', gx: 27, gy: 21, w: 3, d: 2, h: 56, wall: '#F1F0F6', roof: '#5A4A8A', key: '#5A4A8A', em: '⚖️', uv: true },
-    { id: 'uvlib', room: '대학 도서관', sub: '들은 강의를 다시 읽는 강의 노트', gx: 32, gy: 21, w: 3, d: 2, h: 56, wall: '#F4EEE6', roof: '#6A4A3A', key: '#6A4A3A', em: '🏛️', uv: true },
-    { id: 'uvunion', room: '학생회관', sub: '동기들과 쉬어 가며 낱말 퍼즐 풀기', gx: 38, gy: 22, w: 3, d: 2, h: 50, wall: '#FFF4E6', roof: '#C8703A', key: '#C8703A', em: '☕', uv: true },
+    { id: 'uvlib', room: '대학 도서관', sub: '낱말 퍼즐 풀기 · 강의 노트 읽기', gx: 32, gy: 21, w: 3, d: 2, h: 56, wall: '#F4EEE6', roof: '#6A4A3A', key: '#6A4A3A', em: '📚', uv: true },
+    { id: 'uvunion', room: 'AI대학', sub: '휴대폰으로 인공지능 배우기', gx: 38, gy: 22, w: 3, d: 2, h: 56, wall: '#E9F4F3', roof: '#246568', key: '#246568', em: '📱', uv: true },
   ];
   B.forEach(b => { b.door = [b.gx + Math.floor(b.w / 2), b.gy + b.d]; b.name = b.name || b.room; });
   const block = new Set();
@@ -6373,10 +6381,10 @@ document.addEventListener('DOMContentLoaded', () => {
           for (let k = 0; k < 4; k++) R(S, 8 + k * (SW - 16) / 3.4, -h * .82, 8, h * .82, '#F7F3EA', { stroke: '#C8BEB0' }); Pth(S, `M2 ${-h * .82} L${SW / 2} ${-h * 1.02} L${SW - 2} ${-h * .82}z`, { fill: '#E8DFD0', stroke: '#B8AE9A' });
           for (let k = 0; k < 5; k++) R(F, FW * .06 + k * 7, -h * .55, 5, h * .3, ['#C4502A', '#0D5499', '#E0A33A', '#2F7A5B', '#8C7BB0'][k]);
           break;
-        case 'uvunion': // 커피잔과 줄무늬 파라솔
-          Pth(S, `M${SW * .3} ${-h * .55} h34 v18 q0 12 -17 12 q-17 0 -17 -12z`, { fill: '#FFFFFF', stroke: '#C8703A', 'stroke-width': 2.5 }); Pth(S, `M${SW * .3 + 34} ${-h * .5} q10 2 0 12`, { stroke: '#C8703A', 'stroke-width': 2.5, fill: 'none' });
-          [0, 10, 20].forEach(o => Pth(S, `M${SW * .3 + 8 + o} ${-h * .62} q4 -6 0 -12`, { stroke: '#B8AEA0', 'stroke-width': 2, fill: 'none' }));
-          for (let k = 0; k < 4; k++) Pth(F, `M${FW * .08 + k * 10} ${-h * .55} l10 0 l-5 -14z`, { fill: k % 2 ? '#FFF4E6' : '#C8703A' }); Pth(F, `M${FW * .08 + 20} ${-h * .55} v${h * .45}`, { stroke: '#7A5232', 'stroke-width': 2 });
+        case 'uvunion': // AI대학 · 말풍선 간판
+          R(S, SW * .18, -h * .84, SW * .64, h * .55, '#246568', { rx: 6 });
+          T(S, SW * .5, -h * .45, 'AI', 18, '#FFFFFF', 900);
+          Pth(S, `M${SW * .32} ${-h * .31} v8 l10 -8z`, { fill: '#246568' });
           break;
       }
     }
@@ -8218,7 +8226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     univ: ROW,
   };
   // 방마다 어울리는 자세: 서기 · 앉기 · 책 읽기 · 신문 · 팔 들기 · 물뿌리개 · 장바구니 · 찻잔
-  const POSE = { library: 'read', radio: 'sit', mind: 'sit', news: 'paper', hall: 'arms', gameroom: 'sit', airport: 'sit', club: 'read', market: 'basket', garden: 'water', uvsci: 'sit', uvhum: 'sit', uvsoc: 'sit', uvlang: 'sit', uvlib: 'read', uvunion: 'cup' };
+  const POSE = { library: 'read', radio: 'sit', mind: 'sit', news: 'paper', hall: 'arms', gameroom: 'sit', airport: 'sit', club: 'read', market: 'basket', garden: 'water', uvsci: 'sit', uvhum: 'sit', uvsoc: 'sit', uvlang: 'sit', uvlib: 'read', uvunion: 'sit' };
   const SKIN = '#F1CFAE';
   const avatar = (x, y, look, name, kind, pose = 'stand') => {
     const L = (window.__mbLooks || [])[look] || { top: '#7FA36A', hair: '#9C968E' };
@@ -8504,8 +8512,8 @@ document.addEventListener('DOMContentLoaded', () => {
     uvsci: { t: '자연과학대학', c: '#2E6A7A', e: '🔭', say: '자연과학대학이에요. 생물학과 별과 하늘 수업을 들으실 수 있어요.' },
     uvhum: { t: '인문대학', c: '#8A5A2E', e: '📜', say: '인문대학이에요. 철학 첫걸음과 한국사 첫걸음 수업을 들으실 수 있어요.' },
     uvsoc: { t: '사회과학대학', c: '#5A4A8A', e: '⚖️', say: '사회과학대학이에요. 경제학 첫걸음과 문화인류학·민속학 첫걸음 수업을 들으실 수 있어요.' },
-    uvlib: { t: '대학 도서관', c: '#6A4A3A', e: '📚', say: '' },
-    uvunion: { t: '학생회관', c: '#C8703A', e: '☕', say: '학생회관이에요. 동기들과 쉬어 가며 낱말 퍼즐을 풀 수 있어요.' },
+    uvlib: { t: '대학 도서관', c: '#6A4A3A', e: '📚', say: '대학 도서관입니다. 낱말 퍼즐을 풀거나, 마친 수업의 강의 노트를 읽을 수 있어요.' },
+    uvunion: { t: 'AI대학', c: '#246568', e: '📱', say: '에이아이 대학입니다. 휴대폰으로 인공지능에게 질문하는 수업을 준비하고 있어요. 아래에서 궁금한 주제를 눌러 보세요.' },
   };
   const uvHero = (id, U) => {
     const floor = `<rect width="360" height="170" fill="#F3EFE8"/><rect y="118" width="360" height="52" fill="#D9CBB0"/>`;
@@ -8527,8 +8535,20 @@ document.addEventListener('DOMContentLoaded', () => {
         <path d="M300 112 v-60 M276 60 h48" stroke="#5A4A8A" stroke-width="3"/>${[-24, 24].map(o => `<path d="M${290 + o} 78 q10 10 20 0z M${300 + o} 60 v18" fill="#D9CCEB" stroke="#5A4A8A" stroke-width="1.5"/>`).join('')}${desk(120)}${desk(190)}`;
       case 'uvlib': return `<rect width="360" height="170" fill="#F4EEE6"/><rect y="122" width="360" height="48" fill="#C9B89C"/>${[0, 1, 2, 3, 4].map(k => `<rect x="${8 + k * 72}" y="12" width="60" height="104" fill="#6A4A3A"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4, 5].map(c => `<rect x="${12 + k * 72 + c * 9}" y="${16 + r * 25}" width="7" height="21" fill="${['#C4502A', '#0D5499', '#E0A33A', '#2F7A5B', '#8C7BB0', '#F3E7D3'][(c * 3 + r + k) % 6]}"/>`).join('')).join('')}`).join('')}
         <rect x="120" y="112" width="120" height="12" rx="3" fill="#8A6544"/><circle cx="150" cy="104" r="6" fill="#F6C54E"/><path d="M150 110 v-6" stroke="#5B5450" stroke-width="2"/>`;
-      case 'uvunion': return `<rect width="360" height="170" fill="#FFF4E6"/><rect y="118" width="360" height="52" fill="#E3C9A6"/>${win(20)}${win(300)}<rect x="110" y="20" width="140" height="44" rx="6" fill="#C8703A"/><text x="180" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#FFF4E6">☕ 학생 쉼터</text>
-        ${[90, 180, 270].map(x => `<ellipse cx="${x}" cy="104" rx="28" ry="8" fill="#FFFFFF" stroke="#C8703A" stroke-width="2"/><rect x="${x - 2}" y="104" width="4" height="22" fill="#7A5232"/><path d="M${x - 6} 98 h12 v6 h-12z" fill="#fff" stroke="#8A5A2E"/>`).join('')}`;
+      case 'uvunion': return floor + win(20) + win(300) + `
+        <rect x="79" y="9" width="202" height="91" rx="6" fill="#996D45"/>
+        <rect x="84" y="14" width="192" height="81" rx="3" fill="#215659"/>
+        <g fill="#FEF9E8" text-anchor="middle" font-weight="800">
+          <text x="198" y="43" font-size="18">인공지능 교실</text>
+          <text x="198" y="67" font-size="14" fill="#CAEDDC">휴대폰으로 배워요</text>
+        </g>
+        <rect x="98" y="27" width="31" height="52" rx="6" fill="#FBFAF0"/>
+        <rect x="101" y="32" width="25" height="38" rx="3" fill="#B6E1DB"/>
+        <path d="M105 41 h17 v13 h-9 l-5 5 v-5 h-3z" fill="#246568"/>
+        <circle cx="114" cy="75" r="2" fill="#215659"/>
+        <path d="M150 78 Q194 74 243 78" stroke="#EBC668" stroke-width="2" fill="none"/>
+        <rect x="234" y="90" width="20" height="4" fill="#fff" rx="2"/>
+        ${desk(66)}${desk(154)}${desk(242)}`;
     }
     return floor;
   };
@@ -8979,7 +8999,7 @@ document.addEventListener('DOMContentLoaded', () => {
       B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${!done() && (phDone(1) || ecDone(1) || stDone(1) || sbDone(1) || hsDone(1) || hbDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${sbDone(1) ? `<span>수료 🌞 별과 하늘 심화: 태양계 구석구석 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${hbDone(1) ? `<span>수료 👑 한국사 심화: 삼국 통일 이야기 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div></div>`
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + `<h2 class="r2h">칠판 특강</h2><p class="r2p">궁금한 것 하나를 그림으로 그려 가며 풀어 드려요.</p>${BOARD.map(x => boardCard(x)).join('')}`
-        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '강의 노트를 볼 수 있어요' : k === 'uvunion' ? '낱말 퍼즐을 풀 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
+        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '낱말 퍼즐과 강의 노트' : k === 'uvunion' ? '첫 수업을 준비하고 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
           return `<h2 class="r2h">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
         + (uvId ? (() => {
@@ -9043,7 +9063,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const rows = [1, 2, 3, 4, 5, 6, 7, 8].filter(w => noteData(base, w)).map(w => { const D = noteData(base, w), ok = !!uvLS(key + w);
           return `<button type="button" class="libnt${ok ? '' : ' lock'}" ${ok ? `data-uv="note-${base + w}"` : 'disabled'}><small>${w}주차</small><b>${esc(noteSub(base, w, D))}</b><em>${ok ? '📝 노트 보기' : '🔒 강의를 마치면 열려요'}</em></button>`; }).join('');
         return `<details class="libcs"${dn ? ' open' : ''}><summary><span class="e">${e}</span><b>${name}</b><small>노트 ${dn}권 / ${n}권</small></summary><div class="libnts">${rows}</div></details>`; }).join('');
-      B.innerHTML = `<div class="r2card libintro"><b>📝 강의 노트</b><span>강의를 마치면 그 강의의 노트가 열려요. 오늘의 한 줄, 강의에서 정리한 내용, 퀴즈와 생각 질문을 한 장에 모아 두었어요. 언제든 다시 펼쳐 보세요.</span></div>`
+      const n = window.__xwCount ? window.__xwCount() : 0, td = window.__xwTodayDone && window.__xwTodayDone();
+      B.innerHTML = `<div class="r2card xwcard"><div class="xwcard-h"><span class="e">🧩</span><div><h2>낱말 퍼즐</h2><p class="r2p">풀이를 읽고, 아래 보기 글자를 눌러 칸을 채워요. 날마다 새 퍼즐이 한 판씩 나와요.</p></div></div><div class="r2btns"><button type="button" class="r2main" data-uv="xw-today">${td ? '오늘의 퍼즐 다시 풀기' : '오늘의 퍼즐 풀기'}</button><button type="button" class="r2sub" data-uv="xw-other">다른 퍼즐 풀기</button></div>${n ? `<p class="xwcnt">지금까지 ${n}판을 채우셨어요 🏅</p>` : ''}</div>`
+        + `<div class="r2card libintro"><b>📝 강의 노트</b><span>강의를 마치면 그 강의의 노트가 열려요. 오늘의 한 줄, 강의에서 정리한 내용, 퀴즈와 생각 질문을 한 장에 모아 두었어요. 언제든 다시 펼쳐 보세요.</span></div>`
         + `<div class="libcss">${sec}</div>`
         + `<div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 본관 시간표 보기</button></div>`;
       return;
@@ -9055,14 +9077,30 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (id === 'uvunion') {
-      const n = window.__xwCount ? window.__xwCount() : 0, td = window.__xwTodayDone && window.__xwTodayDone();
-      B.innerHTML = `<div class="r2card xwcard"><div class="xwcard-h"><span class="e">🧩</span><div><h2>낱말 퍼즐</h2><p class="r2p">풀이를 읽고, 아래 보기 글자를 눌러 칸을 채워요. 날마다 새 퍼즐이 한 판씩 나와요.</p></div></div><div class="r2btns"><button type="button" class="r2main" data-uv="xw-today">${td ? '오늘의 퍼즐 다시 풀기' : '오늘의 퍼즐 풀기'}</button><button type="button" class="r2sub" data-uv="xw-other">다른 퍼즐 풀기</button></div>${n ? `<p class="xwcnt">지금까지 ${n}판을 채우셨어요 🏅</p>` : ''}</div>`
-        + `<div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 본관으로</button></div>`;
+      B.innerHTML = `<div class="r2card ai-welcome">
+        <h2>인공지능에게 물어보세요</h2>
+        <p class="r2p">평소에 궁금했던 일을 휴대폰으로 물어보는 법을 배워요. 지금은 첫 수업을 준비하고 있어요.</p>
+      </div>
+      <h2 class="r2h">어떻게 물어볼까요?</h2>
+      <p class="r2p">궁금한 주제를 누르면 질문 예시가 나와요.</p>
+      <div class="ai-examples">
+        <details><summary>🍲 오늘 저녁 메뉴 정하기</summary><p>“두부 반 모랑 달걀 두 개가 있어. 이걸로 반찬 하나만 알려 줘.”</p></details>
+        <details><summary>💌 고마운 마음 전하기</summary><p>“친구가 김치를 담가 줬어. 고맙다고 문자로 보낼 말을 두 줄로 써 줘.”</p></details>
+        <details><summary>🚆 당일치기 여행 계획하기</summary><p>“친구랑 기차로 춘천에 가려고 해. 많이 걷지 않고 하루 동안 둘러볼 만한 곳을 알려 줘.”</p></details>
+      </div>
+      <div class="r2btns">
+        <button type="button" class="r2sub" data-go="uvmain">🏛️ 대학 본관으로</button></div>`;
       return;
     }
     B.innerHTML = `<div class="r2card"><h2>${U.e} ${U.t}은 곧 문을 열어요</h2><p class="r2p">이런 수업을 준비하고 있어요.</p><ul class="uvsoonlist">${U.soon.map(x => `<li>${x}</li>`).join('')}</ul><div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 본관 시간표 보기</button></div></div>`;
   };
-  window.__xwRefresh = () => { try { if (document.getElementById('uvunion')) drawUV('uvunion'); } catch (_) {} };
+  window.__xwRefresh = () => {
+    const library = document.getElementById('uvlibBody');
+    if (!library) return;
+    const opened = Array.from(library.querySelectorAll('.libcs'), note => note.open);
+    drawUV('uvlib');
+    library.querySelectorAll('.libcs').forEach((note, index) => { note.open = opened[index]; });
+  };
   document.addEventListener('click', e => {
     const scr = e.target.closest('.screen'); if (!scr || !UV[scr.id]) return;
     const b = e.target.closest('[data-uv]'); if (!b) return;
@@ -9111,7 +9149,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 우리 동네 방은 이제 자서전 도서관 안에서 들어가요
     { const t = rooms.querySelector('[data-room="우리 동네 방"]'); if (t) t.remove(); }
     // 모두 대학교는 목록 맨 위에 크게: 본관과 단과대학으로 바로 가는 단추를 함께 둬요
-    rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 ${64 + ASTB.length + HISB.length}편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
+    rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 ${64 + ASTB.length + HISB.length}편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvunion', '📱', 'AI대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
     rooms.insertAdjacentHTML('beforeend', add.map(([id, e, n, d]) => `<button class="room r2room" data-go="${id}"><span class="r2e">${e}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')); } }
   // 우리 동네 방 건물은 지도에서 빼고, 자서전 도서관 안에서 들어가요
   { const bk = document.querySelector('#town .lib-head .back'); if (bk) { bk.dataset.go = 'library'; bk.setAttribute('aria-label', '자서전 도서관으로'); } }
@@ -9265,7 +9303,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script>
 window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하는 참나무 열매예요. 묵을 쑤어요.",6],["개나리",1,4,"d","봄에 담장 따라 노랗게 피는 꽃이에요.",3],["지도",2,2,"d","땅의 모양을 줄여서 그린 그림이에요.",5],["누룽지",2,0,"a","솥 바닥에 눌어붙은 밥이에요. 물을 부어 숭늉을 끓여요.",4],["토끼",3,3,"d","귀가 길고 깡충깡충 뛰는 동물이에요.",7],["조개",1,3,"a","바닷가 모래 속에 사는, 껍데기가 둘인 생물이에요.",2],["누나",2,0,"d","남자가 손위 여자 형제를 부르는 말이에요.",4],["타조",0,3,"d","날지 못하지만 아주 빨리 달리는 큰 새예요.",1]]},{"h":5,"w":5,"W":[["주전자",1,2,"a","물이나 보리차를 끓여 따르는 그릇이에요.",2],["제주도",0,2,"d","우리나라에서 가장 큰 섬이에요. 한라산이 있어요.",1],["자장가",1,4,"d","아기를 재울 때 부르는 노래예요.",3],["지도",2,1,"a","땅의 모양을 줄여서 그린 그림이에요.",4],["지구",2,1,"d","우리가 사는 별이에요.",4],["장구",3,0,"a","허리가 잘록한 우리 악기예요. 덩더쿵 소리가 나요.",5],["장날",3,0,"d","시골 장이 서는 날이에요. 닷새마다 돌아오곤 했어요.",5]]},{"h":5,"w":6,"W":[["카메라",3,2,"a","사진을 찍는 기계예요.",6],["리어카",1,2,"d","짐을 싣고 사람이 끄는 바퀴 둘 달린 수레예요.",3],["도토리",1,0,"a","다람쥐가 좋아하는 참나무 열매예요. 묵을 쑤어요.",2],["도라지",2,4,"d","하얀 뿌리를 나물로 먹는 풀이에요. 민요에도 나와요.",5],["도장",2,4,"a","이름을 새겨 찍는 물건이에요.",5],["지게",4,4,"a","짐을 얹어 등에 지고 나르던 나무 기구예요.",7],["광장",1,5,"d","여러 사람이 모일 수 있게 넓게 만든 마당이에요.",4],["지도",0,0,"d","땅의 모양을 줄여서 그린 그림이에요.",1]]},{"h":5,"w":6,"W":[["개나리",3,2,"a","봄에 담장 따라 노랗게 피는 꽃이에요.",6],["도토리",1,4,"d","다람쥐가 좋아하는 참나무 열매예요. 묵을 쑤어요.",4],["나비",3,3,"d","꽃 사이를 팔랑팔랑 날아다니는 곤충이에요.",7],["무지개",1,2,"d","비 갠 뒤 하늘에 뜨는 일곱 빛깔 다리예요.",3],["토끼",2,4,"a","귀가 길고 깡충깡충 뛰는 동물이에요.",5],["감나무",1,0,"a","가을에 주황색 열매가 주렁주렁 열리는 나무예요.",2],["누나",0,1,"d","남자가 손위 여자 형제를 부르는 말이에요.",1]]},{"h":5,"w":4,"W":[["소나무",3,0,"a","사철 푸른 바늘잎 나무예요. 애국가에도 나와요.",6],["나무",3,1,"d","땅에 뿌리를 내리고 높이 자라는 식물이에요.",7],["감나무",1,2,"d","가을에 주황색 열매가 주렁주렁 열리는 나무예요.",3],["나비",2,2,"a","꽃 사이를 팔랑팔랑 날아다니는 곤충이에요.",5],["채소",2,0,"d","밭에서 기르는 배추, 무, 오이 같은 먹을거리예요.",4],["물감",1,1,"a","그림에 색을 칠할 때 쓰는 것이에요.",2],["선물",0,1,"d","마음을 담아 건네는 물건이에요.",1]]},{"h":5,"w":6,"W":[["표지판",2,2,"a","길에 세워 방향이나 안내를 알려 주는 판이에요.",5],["차표",1,2,"d","버스나 기차를 탈 때 사는 표예요.",4],["판소리",2,4,"d","소리꾼 한 사람이 북 장단에 맞춰 긴 이야기를 노래하는 우리 소리예요.",6],["유리",4,3,"a","투명해서 창문에 끼우는 단단한 판이에요.",8],["기차",1,1,"a","길게 이어진 칸이 철길 위를 달리는 탈것이에요.",3],["향기",0,1,"d","꽃이나 차에서 나는 좋은 냄새예요.",2],["고향",0,0,"a","태어나 자란 곳이에요.",1],["소리",3,4,"a","귀로 듣는 모든 것이에요.",7]]},{"h":6,"w":7,"W":[["소나무",2,2,"a","사철 푸른 바늘잎 나무예요. 애국가에도 나와요.",5],["무지개",2,4,"d","비 갠 뒤 하늘에 뜨는 일곱 빛깔 다리예요.",6],["채소",1,2,"d","밭에서 기르는 배추, 무, 오이 같은 먹을거리예요.",4],["개나리",4,4,"a","봄에 담장 따라 노랗게 피는 꽃이에요.",8],["유리",3,6,"d","투명해서 창문에 끼우는 단단한 판이에요.",7],["나무",4,5,"d","땅에 뿌리를 내리고 높이 자라는 식물이에요.",9],["부채",1,1,"a","손으로 흔들어 바람을 일으키는 물건이에요.",3],["두부",0,1,"d","콩을 갈아 굳혀 만든 하얀 음식이에요.",2],["구두",0,0,"a","가죽으로 만든 신발이에요.",1]]},{"h":4,"w":6,"W":[["비빔밥",0,1,"a","밥에 나물과 고추장을 넣어 비벼 먹는 음식이에요.",1],["밥상",0,3,"d","밥과 반찬을 차려 놓는 상이에요.",2],["상자",1,3,"a","물건을 담는 네모난 통이에요.",4],["자전거",1,4,"d","두 바퀴를 발로 굴려 타고 다니는 탈것이에요.",5],["비행기",0,1,"d","하늘을 나는 큰 탈것이에요.",1],["기와",2,1,"a","지붕에 얹는 구운 흙판이에요.",6],["은행",1,0,"a","돈을 맡기고 찾는 곳이에요. 가을에 노랗게 물드는 나무의 열매 이름이기도 해요.",3],["전화",2,4,"a","멀리 있는 사람과 목소리로 이야기하는 기계예요.",7]]},{"h":7,"w":6,"W":[["리어카",3,2,"a","짐을 싣고 사람이 끄는 바퀴 둘 달린 수레예요.",6],["소리",2,2,"d","귀로 듣는 모든 것이에요.",5],["카메라",3,4,"d","사진을 찍는 기계예요.",7],["채소",2,1,"a","밭에서 기르는 배추, 무, 오이 같은 먹을거리예요.",4],["도라지",5,3,"a","하얀 뿌리를 나물로 먹는 풀이에요. 민요에도 나와요.",8],["도장",5,3,"d","이름을 새겨 찍는 물건이에요.",8],["부채",1,1,"d","손으로 흔들어 바람을 일으키는 물건이에요.",3],["두부",1,0,"a","콩을 갈아 굳혀 만든 하얀 음식이에요.",2],["구두",0,0,"d","가죽으로 만든 신발이에요.",1]]},{"h":5,"w":6,"W":[["박물관",3,3,"a","옛 물건을 모아 두고 보여 주는 곳이에요.",7],["수박",2,3,"d","여름에 시원하게 먹는, 겉은 초록이고 속은 빨간 과일이에요.",6],["관광",3,5,"d","이름난 곳을 찾아가 구경하는 일이에요.",8],["산수",2,2,"a","더하기, 빼기 같은 셈을 배우는 과목이에요.",5],["우산",1,2,"d","비가 올 때 펴서 쓰는 것이에요.",4],["새우",1,1,"a","구부정한 몸에 수염이 긴 바다 생물이에요.",3],["억새",0,1,"d","가을 들판에 은빛으로 흔들리는 풀이에요.",2],["추억",0,0,"a","지난날을 떠올리는 일이에요.",1]]},{"h":5,"w":6,"W":[["무궁화",1,1,"a","우리나라를 상징하는 꽃이에요.",3],["화분",1,3,"d","꽃이나 나무를 심어 기르는 그릇이에요.",4],["분수",2,3,"a","물을 위로 뿜어 올리는 장치예요. 광장에 있지요.",5],["수영",2,4,"d","물에서 팔다리를 저어 헤엄치는 일이에요.",6],["영화",3,4,"a","극장 큰 화면으로 보는 이야기예요.",7],["화로",3,5,"d","숯불을 담아 방을 데우던 그릇이에요.",8],["나무",0,1,"d","땅에 뿌리를 내리고 높이 자라는 식물이에요.",2],["누나",0,0,"a","남자가 손위 여자 형제를 부르는 말이에요.",1]]},{"h":4,"w":5,"W":[["비빔밥",0,1,"a","밥에 나물과 고추장을 넣어 비벼 먹는 음식이에요.",1],["비행기",0,1,"d","하늘을 나는 큰 탈것이에요.",1],["기차",2,1,"a","길게 이어진 칸이 철길 위를 달리는 탈것이에요.",5],["밥상",0,3,"d","밥과 반찬을 차려 놓는 상이에요.",2],["차표",2,2,"d","버스나 기차를 탈 때 사는 표예요.",6],["은행",1,0,"a","돈을 맡기고 찾는 곳이에요. 가을에 노랗게 물드는 나무의 열매 이름이기도 해요.",3],["상추",1,3,"a","고기를 싸 먹는 넓은 잎채소예요.",4]]},{"h":5,"w":6,"W":[["두루미",2,2,"a","다리와 목이 긴 하얀 새예요. 학이라고도 해요.",5],["미역",2,4,"d","생일에 국을 끓여 먹는 바다풀이에요.",6],["구두",1,2,"d","가죽으로 만든 신발이에요.",4],["장구",1,1,"a","허리가 잘록한 우리 악기예요. 덩더쿵 소리가 나요.",3],["광장",0,1,"d","여러 사람이 모일 수 있게 넓게 만든 마당이에요.",2],["역사",3,4,"a","지나온 일들을 적어 남긴 것이에요.",7],["사과",3,5,"d","빨갛고 동그란 가을 과일이에요. 미안하다고 말하는 일도 같은 이름이에요.",8],["탄광",0,0,"a","석탄을 캐는 굴이에요.",1]]},{"h":6,"w":5,"W":[["표지판",4,2,"a","길에 세워 방향이나 안내를 알려 주는 판이에요.",6],["지구",4,3,"d","우리가 사는 별이에요.",7],["차표",3,2,"d","버스나 기차를 탈 때 사는 표예요.",5],["기차",3,1,"a","길게 이어진 칸이 철길 위를 달리는 탈것이에요.",4],["불고기",1,1,"d","양념한 고기를 구운, 잔칫상에 빠지지 않는 음식이에요.",3],["이불",1,0,"a","잠잘 때 덮는 두툼한 것이에요.",2],["오이",0,0,"d","길쭉하고 초록색이며 아삭한 채소예요. 소박이를 담가요.",1]]},{"h":5,"w":7,"W":[["라디오",1,2,"a","소리로만 방송을 듣는 기계예요.",3],["오이",1,4,"d","길쭉하고 초록색이며 아삭한 채소예요. 소박이를 담가요.",4],["이불",2,4,"a","잠잘 때 덮는 두툼한 것이에요.",5],["불고기",2,5,"d","양념한 고기를 구운, 잔칫상에 빠지지 않는 음식이에요.",6],["기와",4,5,"a","지붕에 얹는 구운 흙판이에요.",7],["도라지",0,2,"d","하얀 뿌리를 나물로 먹는 풀이에요. 민요에도 나와요.",2],["제주도",0,0,"a","우리나라에서 가장 큰 섬이에요. 한라산이 있어요.",1]]},{"h":6,"w":6,"W":[["라디오",2,2,"a","소리로만 방송을 듣는 기계예요.",3],["카메라",0,2,"d","사진을 찍는 기계예요.",2],["오이",2,4,"d","길쭉하고 초록색이며 아삭한 채소예요. 소박이를 담가요.",4],["이불",3,4,"a","잠잘 때 덮는 두툼한 것이에요.",5],["리어카",0,0,"a","짐을 싣고 사람이 끄는 바퀴 둘 달린 수레예요.",1],["리본",0,0,"d","선물 상자를 묶거나 머리를 꾸밀 때 쓰는 고운 끈이에요.",1],["불고기",3,5,"d","양념한 고기를 구운, 잔칫상에 빠지지 않는 음식이에요.",6]]},{"h":3,"w":6,"W":[["울타리",1,3,"a","집이나 밭 둘레를 막아 놓은 담이에요.",5],["타조",1,4,"d","날지 못하지만 아주 빨리 달리는 큰 새예요.",6],["거울",0,3,"d","얼굴을 비춰 보는 물건이에요.",2],["유리",0,5,"d","투명해서 창문에 끼우는 단단한 판이에요.",3],["자전거",0,1,"a","두 바퀴를 발로 굴려 타고 다니는 탈것이에요.",1],["자석",0,1,"d","쇠붙이를 끌어당기는 돌이나 쇳덩이예요.",1],["객석",1,0,"a","공연장에서 관객이 앉는 자리예요.",4]]},{"h":4,"w":5,"W":[["자장가",2,1,"a","아기를 재울 때 부르는 노래예요.",5],["장구",2,2,"d","허리가 잘록한 우리 악기예요. 덩더쿵 소리가 나요.",6],["화가",1,3,"d","그림을 그리는 사람이에요.",4],["감자",1,1,"d","땅속에서 캐는 동그란 채소예요. 쪄 먹으면 포슬포슬해요.",3],["화로",1,3,"a","숯불을 담아 방을 데우던 그릇이에요.",4],["물감",1,0,"a","그림에 색을 칠할 때 쓰는 것이에요.",2],["선물",0,0,"d","마음을 담아 건네는 물건이에요.",1]]},{"h":4,"w":5,"W":[["자장가",2,2,"a","아기를 재울 때 부르는 노래예요.",4],["도자기",1,2,"d","흙으로 빚어 구운 그릇이에요.",3],["제주도",1,0,"a","우리나라에서 가장 큰 섬이에요. 한라산이 있어요.",2],["제비",1,0,"d","봄에 처마 밑에 둥지를 짓는 새예요. 흥부전에 나와요.",2],["가을",2,4,"d","여름 다음, 곡식이 익는 철이에요.",5],["향기",3,1,"a","꽃이나 차에서 나는 좋은 냄새예요.",6],["행주",0,1,"d","그릇이나 상을 닦는 천이에요.",1]]},{"h":4,"w":5,"W":[["박물관",1,0,"a","옛 물건을 모아 두고 보여 주는 곳이에요.",2],["박수",1,0,"d","손뼉을 마주 치는 일이에요. 잘했다고 칭찬할 때 쳐요.",2],["관객",1,2,"d","공연이나 영화를 보는 사람이에요.",3],["선물",0,1,"d","마음을 담아 건네는 물건이에요.",1],["객석",2,2,"a","공연장에서 관객이 앉는 자리예요.",4],["석탄",2,3,"d","땅속에서 캐는 검은 땔감이에요. 연탄을 만들었어요.",5],["탄산",3,3,"a","사이다처럼 톡 쏘는 맛을 내는 기운이에요.",6]]},{"h":4,"w":5,"W":[["고구마",1,2,"a","땅속에서 캐는 단 뿌리예요. 겨울에 구워 먹으면 참 맛있어요.",2],["지구",0,3,"d","우리가 사는 별이에요.",1],["마늘",1,4,"d","매운맛이 나는 양념 채소예요. 쪽으로 나뉘어요.",3],["고추",1,2,"d","빨갛게 익으면 말려서 가루로 빻는 매운 채소예요.",2],["상추",2,1,"a","고기를 싸 먹는 넓은 잎채소예요.",4],["상자",2,1,"d","물건을 담는 네모난 통이에요.",4],["모자",3,0,"a","햇볕을 가리려고 머리에 쓰는 것이에요.",5]]},{"h":5,"w":4,"W":[["수박씨",2,1,"a","수박 속에 박힌 까만 씨예요.",5],["분수",1,1,"d","물을 위로 뿜어 올리는 장치예요. 광장에 있지요.",3],["화분",1,0,"a","꽃이나 나무를 심어 기르는 그릇이에요.",2],["박물관",2,2,"d","옛 물건을 모아 두고 보여 주는 곳이에요.",6],["관광",4,2,"a","이름난 곳을 찾아가 구경하는 일이에요.",7],["영화",0,0,"d","극장 큰 화면으로 보는 이야기예요.",1],["글씨",1,3,"d","손으로 쓴 글자의 모양이에요.",4]]},{"h":4,"w":6,"W":[["비빔밥",0,0,"a","밥에 나물과 고추장을 넣어 비벼 먹는 음식이에요.",1],["비행기",0,0,"d","하늘을 나는 큰 탈것이에요.",1],["기와",2,0,"a","지붕에 얹는 구운 흙판이에요.",5],["밥상",0,2,"d","밥과 반찬을 차려 놓는 상이에요.",2],["상추",1,2,"a","고기를 싸 먹는 넓은 잎채소예요.",3],["추석",1,3,"d","음력 팔월 보름 명절이에요. 송편을 빚어요.",4],["석탄",2,3,"a","땅속에서 캐는 검은 땔감이에요. 연탄을 만들었어요.",6],["탄광",2,4,"d","석탄을 캐는 굴이에요.",7],["광장",3,4,"a","여러 사람이 모일 수 있게 넓게 만든 마당이에요.",8]]},{"h":5,"w":6,"W":[["수박씨",3,3,"a","수박 속에 박힌 까만 씨예요.",8],["분수",2,3,"d","물을 위로 뿜어 올리는 장치예요. 광장에 있지요.",6],["글씨",2,5,"d","손으로 쓴 글자의 모양이에요.",7],["화분",2,2,"a","꽃이나 나무를 심어 기르는 그릇이에요.",5],["영화",1,2,"d","극장 큰 화면으로 보는 이야기예요.",4],["박수",3,4,"d","손뼉을 마주 치는 일이에요. 잘했다고 칭찬할 때 쳐요.",9],["수영",1,1,"a","물에서 팔다리를 저어 헤엄치는 일이에요.",3],["가수",0,1,"d","노래를 부르는 일을 하는 사람이에요.",2],["화가",0,0,"a","그림을 그리는 사람이에요.",1]]},{"h":3,"w":7,"W":[["누룽지",1,1,"a","솥 바닥에 눌어붙은 밥이에요. 물을 부어 숭늉을 끓여요.",5],["표지판",0,3,"d","길에 세워 방향이나 안내를 알려 주는 판이에요.",3],["비누",0,1,"d","손을 씻을 때 거품을 내는 것이에요.",2],["제비",0,0,"a","봄에 처마 밑에 둥지를 짓는 새예요. 흥부전에 나와요.",1],["판소리",2,3,"a","소리꾼 한 사람이 북 장단에 맞춰 긴 이야기를 노래하는 우리 소리예요.",7],["울타리",0,5,"d","집이나 밭 둘레를 막아 놓은 담이에요.",4],["타조",1,5,"a","날지 못하지만 아주 빨리 달리는 큰 새예요.",6]]},{"h":6,"w":6,"W":[["자전거",4,3,"a","두 바퀴를 발로 굴려 타고 다니는 탈것이에요.",7],["주전자",2,3,"d","물이나 보리차를 끓여 따르는 그릇이에요.",6],["행주",2,2,"a","그릇이나 상을 닦는 천이에요.",5],["은행",1,2,"d","돈을 맡기고 찾는 곳이에요. 가을에 노랗게 물드는 나무의 열매 이름이기도 해요.",4],["전화",4,4,"d","멀리 있는 사람과 목소리로 이야기하는 기계예요.",8],["니은",1,1,"a","한글 자음 ㄴ의 이름이에요.",3],["끼니",0,1,"d","아침, 점심, 저녁처럼 때마다 먹는 밥이에요.",2],["토끼",0,0,"a","귀가 길고 깡충깡충 뛰는 동물이에요.",1]]},{"h":5,"w":5,"W":[["수박씨",3,2,"a","수박 속에 박힌 까만 씨예요.",6],["산수",2,2,"d","더하기, 빼기 같은 셈을 배우는 과목이에요.",5],["씨름",3,4,"d","모래판에서 샅바를 잡고 겨루는 우리 운동이에요.",7],["탄산",2,1,"a","사이다처럼 톡 쏘는 맛을 내는 기운이에요.",4],["석탄",1,1,"d","땅속에서 캐는 검은 땔감이에요. 연탄을 만들었어요.",3],["방석",1,0,"a","바닥에 앉을 때 깔고 앉는 작은 깔개예요.",2],["가방",0,0,"d","물건을 넣어 들고 다니는 주머니예요.",1]]},{"h":6,"w":3,"W":[["강아지",3,0,"a","개의 새끼예요.",5],["누룽지",1,2,"d","솥 바닥에 눌어붙은 밥이에요. 물을 부어 숭늉을 끓여요.",3],["아리랑",3,1,"d","우리 민족이 오래도록 부른 대표 민요예요.",6],["비누",1,1,"a","손을 씻을 때 거품을 내는 것이에요.",2],["사랑",5,0,"a","아끼고 위하는 따뜻한 마음이에요.",7],["나비",0,1,"d","꽃 사이를 팔랑팔랑 날아다니는 곤충이에요.",1],["한강",2,0,"d","서울 한가운데를 흐르는 큰 강이에요.",4]]},{"h":5,"w":7,"W":[["두루미",2,1,"a","다리와 목이 긴 하얀 새예요. 학이라고도 해요.",4],["자두",1,1,"d","여름에 나는 새콤달콤한 자줏빛 과일이에요.",3],["감자",1,0,"a","땅속에서 캐는 동그란 채소예요. 쪄 먹으면 포슬포슬해요.",2],["미역",2,3,"d","생일에 국을 끓여 먹는 바다풀이에요.",5],["물감",0,0,"d","그림에 색을 칠할 때 쓰는 것이에요.",1],["역사",3,3,"a","지나온 일들을 적어 남긴 것이에요.",6],["사진",3,4,"d","카메라로 찍어 남긴 모습이에요.",7],["진달래",4,4,"a","봄에 산을 분홍빛으로 물들이는 꽃이에요.",8]]},{"h":4,"w":6,"W":[["두루미",1,0,"a","다리와 목이 긴 하얀 새예요. 학이라고도 해요.",2],["마루",0,1,"d","방과 방 사이에 나무로 깐 넓은 곳이에요.",1],["두부",1,0,"d","콩을 갈아 굳혀 만든 하얀 음식이에요.",2],["미역",1,2,"d","생일에 국을 끓여 먹는 바다풀이에요.",3],["역사",2,2,"a","지나온 일들을 적어 남긴 것이에요.",4],["사진",2,3,"d","카메라로 찍어 남긴 모습이에요.",5],["진달래",3,3,"a","봄에 산을 분홍빛으로 물들이는 꽃이에요.",6]]},{"h":6,"w":6,"W":[["주전자",4,0,"a","물이나 보리차를 끓여 따르는 그릇이에요.",5],["감자",3,2,"d","땅속에서 캐는 동그란 채소예요. 쪄 먹으면 포슬포슬해요.",4],["전화",4,1,"d","멀리 있는 사람과 목소리로 이야기하는 기계예요.",6],["감나무",3,2,"a","가을에 주황색 열매가 주렁주렁 열리는 나무예요.",4],["소나무",1,4,"d","사철 푸른 바늘잎 나무예요. 애국가에도 나와요.",2],["소리",1,4,"a","귀로 듣는 모든 것이에요.",2],["보리",0,5,"d","쌀과 함께 밥을 짓던 곡식이에요. 보릿고개라는 말도 있어요.",1],["행주",3,0,"d","그릇이나 상을 닦는 천이에요.",3]]},{"h":3,"w":6,"W":[["강아지",1,0,"a","개의 새끼예요.",4],["무지개",0,2,"d","비 갠 뒤 하늘에 뜨는 일곱 빛깔 다리예요.",2],["한강",0,0,"d","서울 한가운데를 흐르는 큰 강이에요.",1],["무궁화",0,2,"a","우리나라를 상징하는 꽃이에요.",2],["화가",0,4,"d","그림을 그리는 사람이에요.",3],["가수",1,4,"a","노래를 부르는 일을 하는 사람이에요.",5],["수건",1,5,"d","얼굴이나 몸의 물기를 닦는 천이에요.",6]]},{"h":5,"w":5,"W":[["울타리",1,0,"a","집이나 밭 둘레를 막아 놓은 담이에요.",2],["리본",1,2,"d","선물 상자를 묶거나 머리를 꾸밀 때 쓰는 고운 끈이에요.",3],["본관",2,2,"a","학교나 관청에서 가장 중심이 되는 건물이에요.",4],["관객",2,3,"d","공연이나 영화를 보는 사람이에요.",5],["거울",0,0,"d","얼굴을 비춰 보는 물건이에요.",1],["객석",3,3,"a","공연장에서 관객이 앉는 자리예요.",6],["석류",3,4,"d","껍질을 벌리면 붉은 알이 가득 찬 과일이에요.",7]]}];
-// ── 학생회관 · 낱말 퍼즐 (보기 글자를 눌러 칸을 채워요) ──
+// ── 대학 도서관 · 낱말 퍼즐 (보기 글자를 눌러 칸을 채워요) ──
 (function () {
   const D = window.XW_DATA || []; if (!D.length) return;
   const LS = window.HK_LS || window.localStorage;
@@ -9312,9 +9350,9 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
     }
     const list = d => P.W.map((x, i) => [x, i]).filter(([x]) => x[3] === d).sort((a, b) => a[0][5] - b[0][5]).map(([x, i]) => `<button type="button" class="xl${i === S.sel ? ' on' : ''}${wordCells(x).every(([r, c]) => S.fill[key(r, c)]) ? ' full' : ''}" data-xl="${i}"><b>${x[5]}</b>${esc(x[4])}</button>`).join('');
     const n = done().length;
-    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-xclose="1">← 학생회관</button><b>🧩 낱말 퍼즐</b></div>
+    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-xclose="1">← 대학 도서관</button><b>🧩 낱말 퍼즐</b></div>
 <div class="libv-sc"><div class="xwpg">
-${S.won ? `<div class="xwwin"><b>🎉 다 채우셨어요!</b><p>지금까지 낱말 퍼즐 ${n}판을 채우셨어요. ${hasId() ? '대학 본관의 학생증에 놀이 도장이 찍혔어요.' : '대학 본관에서 학생증을 만드시면 놀이 도장을 볼 수 있어요.'}</p><div class="xwrow"><button type="button" class="r2main" data-xnext="1">다른 퍼즐 풀기</button><button type="button" data-xclose="1">학생회관으로</button></div></div>`
+${S.won ? `<div class="xwwin"><b>🎉 다 채우셨어요!</b><p>지금까지 낱말 퍼즐 ${n}판을 채우셨어요. ${hasId() ? '대학 본관의 학생증에 놀이 도장이 찍혔어요.' : '대학 본관에서 학생증을 만드시면 놀이 도장을 볼 수 있어요.'}</p><div class="xwrow"><button type="button" class="r2main" data-xnext="1">다른 퍼즐 풀기</button><button type="button" data-xclose="1">대학 도서관으로</button></div></div>`
 : `<div class="xwclue"><small>${clueLabel(w)} · ${w[0].length}글자</small><p>${esc(w[4])}</p><button type="button" class="xwsay" data-xsay="1" aria-label="풀이 소리로 듣기">🔈</button></div>`}
 <div class="xwgrid" style="--xw:${P.w};--xh:${P.h}">${g}</div>
 ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" data-xb="${esc(x)}">${esc(x)}</button>`).join('')}</div>
