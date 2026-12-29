@@ -3959,12 +3959,43 @@ document.addEventListener("DOMContentLoaded", () => {
   micRetry.addEventListener('click', startRec);
   $('#wText').addEventListener('input', () => { if (ci < CH.length) putDraft(ci + '-' + qi, $('#wText').value); });
   $('#wSend').addEventListener('click', () => { const v = $('#wText').value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); $('#wText').focus(); return; } typed = v; $('#keep').click(); });
+  const captureStoryPosition = row => ({
+    row,
+    top: row?.getBoundingClientRect().top ?? 0,
+    scroll: window.scrollY
+  });
+  const restoreStoryPosition = (position, row, focus) => {
+    focus?.focus({preventScroll: true});
+    const top = row?.isConnected
+      ? window.scrollY + row.getBoundingClientRect().top - position.top
+      : position.scroll;
+    window.scrollTo({top, behavior: 'instant'});
+  };
+
   const editPage = (p, row) => {
+    const position = captureStoryPosition(row);
     row.classList.add('editing');
     row.innerHTML = `<b>${escT(p.q)}</b><textarea rows="6" maxlength="3000" aria-label="적으신 글 고치기"></textarea><div class="erow"><button type="button" class="eno">그만두기</button><button type="button" class="eok">고친 글로 바꾸기</button></div>`;
     const ta = row.querySelector('textarea'); ta.value = p.a; ta.focus();
-    row.querySelector('.eno').addEventListener('click', () => renderPages());
-    row.querySelector('.eok').addEventListener('click', () => { const v = ta.value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); ta.focus(); return; } p.a = v; toast(saveStory() ? '고친 글로 바꾸었어요' : '이 기기에 저장하지 못했어요'); renderPages(); });
+    const closeEditor = () => {
+      renderPages();
+      const updated = storyRows.get(p);
+      restoreStoryPosition(position, updated, updated?.querySelector('.pedit'));
+    };
+    row.querySelector('.eno').addEventListener('click', closeEditor);
+    row.querySelector('.eok').addEventListener('click', () => {
+      const text = ta.value.trim();
+      if (!text) { toast('한 줄이라도 적어 주세요'); ta.focus(); return; }
+      const original = p.a;
+      p.a = text;
+      if (!saveStory()) {
+        p.a = original;
+        toast('이 기기에 저장하지 못했어요. 다시 눌러 주세요.');
+        return;
+      }
+      toast('고친 글로 바꾸었어요');
+      closeEditor();
+    });
   };
   const storyChapterFilter = $('#storyChapterFilter');
   storyChapterFilter.add(new Option('전체 · 최근 순', ''));
@@ -4107,7 +4138,31 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#bkPrn').addEventListener('click', () => { stopPlay(); pr.innerHTML = leaves(true).map(x => `<article class="bkleaf bk-${x.k}">${x.h}</article>`).join(''); document.body.classList.add('bkprinting'); if (!window.print) return toast('이 기기에서는 인쇄하기 어려워요'); setTimeout(() => window.print(), 60); });
     window.addEventListener('afterprint', endPrint);
     document.addEventListener('mb:screen', e => { if (e.detail === 'mybook') { L = []; draw(true); } else { shut(); endPrint(); } });
-    $('#bkOpen').addEventListener('click', () => { at = 0; go('mybook'); });
+    const bookOpen = $('#bkOpen');
+    let returnPosition = null;
+    bookOpen.addEventListener('click', () => {
+      const row = $$('#myPages .page').find(item => {
+        const box = item.getBoundingClientRect();
+        return box.bottom > 0 && box.top < window.innerHeight;
+      });
+      returnPosition = { ...captureStoryPosition(row), chapter: storyChapterFilter.value };
+      at = 0;
+      go('mybook');
+    });
+    document.addEventListener('mb:screen', e => {
+      if (!returnPosition || e.detail === 'mybook') return;
+      const position = returnPosition;
+      returnPosition = null;
+      if (e.detail !== 'library') return;
+      if (storyChapterFilter.value !== position.chapter) {
+        storyChapterFilter.value = position.chapter;
+        renderPages();
+      }
+      setTimeout(() => {
+        if (!mineVisible()) return;
+        restoreStoryPosition(position, position.row, bookOpen);
+      }, 160);
+    });
     return { leaves };
   })();
   // 공개 범위
