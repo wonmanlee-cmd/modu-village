@@ -800,6 +800,7 @@
   .vsteam path{opacity:.7}
 
   /* 오늘의 질문 */
+  #welfare > :is(.vdq,.vmail){position:fixed;inset:auto 12px 12px;max-height:calc(100% - 24px);z-index:80;box-shadow:0 0 0 100vmax rgba(31,35,41,.38)}
   .vdq{position:absolute;left:12px;right:12px;bottom:12px;margin:0 auto;max-width:520px;max-height:calc(100% - 24px);overflow:auto;padding:16px 18px 18px;border-radius:22px;background:#FFFDF7;border:3px solid #E08A1E;box-shadow:0 10px 30px rgba(30,40,20,.28);display:flex;flex-direction:column;gap:12px;z-index:7}
   .vdq[hidden]{display:none}
   .vdq-head{display:flex;align-items:center;gap:10px}
@@ -3403,8 +3404,38 @@ html.gameon .screen{visibility:hidden}
 document.addEventListener("DOMContentLoaded", () => {
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
-  const go = id => { if (id === 'lobby' && window.__viewMode !== 'list') id = 'village'; try { if (typeof SAY !== 'undefined') SAY.stop(); } catch (_) {} $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0,0); try { document.dispatchEvent(new CustomEvent('mb:screen', { detail: id })); } catch (_) {} };
+  const backSelector = '.back[data-go], #air-back, #fBack';
+  let welfareRoom = '';
+  let relabeledBack = null, previousLabel = null;
+  const backTarget = (screen, button) => {
+    const fallback = button?.dataset.go;
+    return welfareRoom && screen?.id === welfareRoom && (!fallback || fallback === 'lobby') ? 'welfare' : fallback;
+  };
+  const labelBack = () => {
+    if (relabeledBack) {
+      if (previousLabel === null) relabeledBack.removeAttribute('aria-label');
+      else relabeledBack.setAttribute('aria-label', previousLabel);
+      relabeledBack = null;
+    }
+    const screen = $('.screen.on'), button = screen?.querySelector(backSelector);
+    if (!button || backTarget(screen, button) !== 'welfare') return;
+    relabeledBack = button;
+    previousLabel = button.getAttribute('aria-label');
+    button.setAttribute('aria-label', '복지관 1층 안내로 돌아가기');
+  };
+  const go = id => {
+    if (id === 'lobby' && window.__viewMode !== 'list') id = 'village';
+    const from = $('.screen.on')?.id;
+    if (id === 'lobby' || id === 'village' || id === 'welfare') welfareRoom = '';
+    else if (from === 'welfare' && document.getElementById(id)?.classList.contains('screen')) welfareRoom = id;
+    try { if (typeof SAY !== 'undefined') SAY.stop(); } catch (_) {}
+    $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    labelBack();
+    window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent('mb:screen', { detail: id }));
+  };
   window.go = go;
+  window.MBNAV = { backSelector, backTarget, labelBack };
   const toast = msg => { const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); };
 
   // 소리로 읽기: 한 번 누르면 읽고, 다시 누르면 멈춰요
@@ -3482,7 +3513,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 이동
   document.addEventListener('click', e => {
-    const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go);
+    const g = e.target.closest('[data-go]');
+    if (g) {
+      const screen = g.closest('.screen');
+      if (screen?.id === 'welfare' && g.dataset.go === 'gameroom') window.gameOpen();
+      else go(backTarget(screen, g));
+    }
     const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
     const r = e.target.closest('[data-room]');
     if (r) { if (r.dataset.room === '자서전 도서관') go('library'); else if (r.dataset.room === '방송실') go('radio'); else if (r.dataset.room === '강당') go('hall'); else if (r.dataset.room === '우리 동네 방') go('town'); else if (r.dataset.room === '동아리방') go('club'); else if (r.dataset.room === '게임방') window.gameOpen(r); else if (r.dataset.room === '마을 공항') go('airport'); else if (r.dataset.room === '뉴스방') go('news'); else if (r.dataset.room === '마음 쉼터') go('mind'); else { $('#roomTitle').textContent = r.dataset.room; go('room'); } }
@@ -5241,7 +5277,7 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   // ───────── 마을 공항 (들어올 때 lib/air.js를 불러와요) ─────────
-  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=6'; s.onerror = () => { on = 0; s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
+  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=6'; s.onload = MBNAV.labelBack; s.onerror = () => { on = 0; s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
     document.addEventListener('mb:screen', e => { if (e.detail === 'airport') load(); });
     document.addEventListener('mb:airstamp', () => { if (!stamped) { try { stamped = true; renderWeek(); } catch (_) {} } }); })();
 
@@ -6818,6 +6854,29 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(() => { try { checkProg(); } catch (_) {} }, 30000);
 
 
+  // 안내 데스크에서 열면 패널 뒤에 1층 안내를 그대로 보여요.
+  const villagePanel = (box, dismiss) => {
+    const home = document.createComment('village panel');
+    box.before(home);
+    let desk = false;
+    const close = () => {
+      dismiss();
+      box.hidden = true;
+      if (!desk) return;
+      desk = false;
+      home.after(box);
+    };
+    document.addEventListener('mb:screen', e => { if (desk && e.detail !== 'welfare') close(); });
+    return {
+      close,
+      place(fromDesk) {
+        desk = fromDesk;
+        if (desk) $('#welfare').append(box);
+        else home.after(box);
+      },
+    };
+  };
+
   // ── 오늘의 질문 창 ──
   const STAND_OBJ = { name: '오늘의 질문 가판대', stand: true, door: STAND_FRONT };
   const dq = (() => {
@@ -6856,10 +6915,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     $('#vDQKeep').addEventListener('click', () => keep('', sec));
     $('#vDQSend').addEventListener('click', () => { const v = $('#vDQText').value.trim().slice(0, 600); if (!v) { $('#vDQText').focus(); return; } keep(v, 0); });
-    $('#vDQX').addEventListener('click', () => { if (recording) stopRec(); talk.kill(); box.hidden = true; });
-    $('#vDQClose').addEventListener('click', () => { box.hidden = true; });
-    $('#vDQBook').addEventListener('click', () => { box.hidden = true; enter('library'); });
-    return { open() { $('#vEnter').hidden = true; $('#vAsk').hidden = true; ['#vWeek', '#vMail', '#vWkly'].forEach(q => { const n = $(q); if (n) n.hidden = true; }); fill(); box.hidden = false; } };
+    const panel = villagePanel(box, () => { if (recording) stopRec(); talk.kill(); });
+    $('#vDQX').addEventListener('click', panel.close);
+    $('#vDQClose').addEventListener('click', panel.close);
+    $('#vDQBook').addEventListener('click', () => { panel.close(); enter('library'); });
+    return { open(fromDesk = false) { panel.place(fromDesk); $('#vEnter').hidden = true; $('#vAsk').hidden = true; ['#vWeek', '#vMail', '#vWkly'].forEach(q => { const n = $(q); if (n) n.hidden = true; }); fill(); box.hidden = false; } };
   })();
   const refreshDot = () => { const done = !!dqStore.all()[dayKey()]; if (window.__standDot) window.__standDot.setAttribute('visibility', done ? 'hidden' : 'visible'); const gd = $('#dqGoDot'); if (gd) gd.textContent = done ? '남겼어요' : '새 질문'; };
   refreshDot();
@@ -6895,9 +6955,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const render = () => { const l = famMail.all();
       $('#vMailList').innerHTML = l.length ? l.slice().reverse().map((m, i) => `<div class="mrow${m.read ? '' : ' new'}"><div class="mfrom">${esc(m.rel)} ${esc(m.from)} 님 · ${esc(m.at)}${m.read ? '' : ' <em>새 편지</em>'}</div><p>${esc(m.text)}</p>${m.radio ? '<small>목요일 라디오에서도 읽어 드려요</small>' : ''}<button class="vtut-say" data-say="${esc(m.rel + ' ' + m.from + ' 님이 보낸 편지예요. ' + m.text)}">🔈 읽어 주세요</button></div>`).join('') : '<p class="mempty">아직 온 편지가 없어요.</p>';
       l.forEach(m => m.read = true); famMail.set(l); refreshMail(); };
-    $('#vMailX').addEventListener('click', () => { box.hidden = true; });
-    return { open() { ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vWkly'].forEach(q => $(q).hidden = true); render(); box.hidden = false; } };
+    const panel = villagePanel(box, () => {});
+    $('#vMailX').addEventListener('click', panel.close);
+    return { open(fromDesk = false) { panel.place(fromDesk); ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vWkly'].forEach(q => $(q).hidden = true); render(); box.hidden = false; } };
   })();
+  document.addEventListener('mb:welfare-panel', e => {
+    const panel = e.detail === 'mail' ? mail : e.detail === 'dq' ? dq : null;
+    panel?.open(true);
+  });
   window.__mbNews = () => { const tq = todayQ(); return { mail: famMail.all().filter(m => !m.read).length, dq: !!dqStore.all()[dayKey()], q: tq.q, fam: !!tq.fam, famName: FAM.rel }; };
   const refreshMail = () => { const n = famMail.all().filter(m => !m.read).length; if (window.__mailDot) window.__mailDot.setAttribute('visibility', n ? 'visible' : 'hidden'); const gd = $('#mailGoDot'); if (gd) gd.textContent = n ? `새 편지 ${n}` : ''; };
 
@@ -8242,7 +8307,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const jong = n => { const c = String(n).charCodeAt(String(n).length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? 1 : 0; };
   $('#welfare').addEventListener('click', e => { const b = e.target.closest('[data-news]'); if (!b) return; const to = b.dataset.news;
-    if (to.startsWith('v:')) { window.go('village'); setTimeout(() => { const t = document.querySelector(`[data-vgo="${to.slice(2)}"]`); if (t) t.click(); }, 400); } else window.go(to); });
+    if (to.startsWith('v:')) document.dispatchEvent(new CustomEvent('mb:welfare-panel', { detail: to.slice(2) }));
+    else window.go(to);
+  });
   setInterval(() => { if (cur === 'welfare') drawWelfare(); }, 30000);
 
   // ── 전시관 ──
@@ -8711,8 +8778,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ['#gpMain [data-gp="back"]', ''], ['#gpMain [data-gp="seeds"]', '']];
   const hOn = q => { const e = document.querySelector(q); return e && e.getClientRects().length ? e : null; };
   const hTop = () => { for (const [q, x] of HL) { const e = hOn(q); if (e) return x ? e.querySelector(x) : e; } return null; };
-  const hBack = s => s.querySelector('.back[data-go], #air-back, #fBack');
-  const hRooms = () => { let n = 0, s = document.querySelector('.screen.on'); while (s && n < 6 && !['s1', 'village', 'lobby'].includes(s.id) && !(s.id === 'family' && location.hash === '#family')) { n++; const b = hBack(s), p = b && b.dataset.go; if (!p || p === 'lobby') break; s = document.getElementById(p); } return n; };
+  const hBack = s => s.querySelector(MBNAV.backSelector);
+  const hRooms = () => { let n = 0, s = document.querySelector('.screen.on'); while (s && n < 6 && !['s1', 'village', 'lobby'].includes(s.id) && !(s.id === 'family' && location.hash === '#family')) { n++; const p = MBNAV.backTarget(s, hBack(s)); if (!p || p === 'lobby') break; s = document.getElementById(p); } return n; };
   let hG = 0; // 게임방 안에서 들어간 겹
   const hLevel = () => hRooms() + HL.filter(([q]) => hOn(q)).length + (document.getElementById('boardF') ? 1 : 0) + (document.getElementById('gameF') ? hG : 0);
   let hN = 0, hB = 0, hT = 0;
@@ -8720,7 +8787,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hStep = to => { const f = document.getElementById('gameF'); if (f) { const n = to - (hLevel() - hG); if (n < 1) gameShut(); else { hG = n; f.contentWindow.postMessage({ gameroom: 'back', to: n }, location.origin); } return; }
     if (document.getElementById('boardF')) return boardShut();
     const x = hTop(); if (x) return x.click();
-    const s = document.querySelector('.screen.on'), b = s && hBack(s); if (b) b.click(); else window.go('lobby'); };
+    const s = document.querySelector('.screen.on'), b = s && hBack(s); if (b) b.click(); else window.go(MBNAV.backTarget(s) || 'lobby'); };
   addEventListener('popstate', e => { const g = (e.state && e.state.mbg) || 0, d = hN - g; hN = g;
     if (hB) { hB = 0; clearTimeout(hT); hSync(); return; }
     const to = d > 0 ? Math.max(0, hLevel() - d) : 99; // 누르신 만큼만 나온다
