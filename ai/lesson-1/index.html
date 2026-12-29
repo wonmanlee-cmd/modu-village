@@ -54,6 +54,7 @@ const scenes = [
   },
   {
     "title": "질문 보내기",
+    "audio": "question-send-v2.mp3",
     "cues": [
       {
         "text": "화면에 ‘오늘 저녁 메뉴 추천해 줘’라고 적혀 있지요?",
@@ -64,7 +65,7 @@ const scenes = [
       },
       {
         "text": "이 질문을 보내려면 오른쪽 아래 파란 화살표를 한 번 누릅니다.",
-        "at": 4.64,
+        "at": 4.43,
         "image": "send",
         "focus": "send",
         "alt": "오른쪽 아래의 파란 화살표"
@@ -126,7 +127,7 @@ function show(index) {
   el('count').textContent = (step + 1) + ' / ' + scenes.length;
   el('back').disabled = step === 0;
   el('next').textContent = step === scenes.length - 1 ? '강의 마치기' : '다음';
-  voice.src = 'fresh-yul-' + (step + 1) + '.mp3';
+  voice.src = scene.audio || ('fresh-yul-' + (step + 1) + '.mp3');
   el('title').focus();
   play();
 }
