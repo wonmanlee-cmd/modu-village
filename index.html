@@ -2308,6 +2308,14 @@ window.MBTALK = (() => {
 #storyMicHelp button+button{margin-top:8px}
 #pane-mine .qcard:has(#storyMicHelp:not([hidden])) :is(.mic,.wtog){display:none}
 </style>
+<style>
+#storyBrowse{display:grid;gap:6px;padding:12px 14px;background:#f6f1e8;border-radius:16px}
+#storyBrowse[hidden]{display:none}
+#storyBrowse label{color:var(--ink);font-weight:800}
+#storyBrowse select{width:100%;min-height:48px;padding:8px 12px;border:2px solid #cfe0f0;border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+.story-kind{display:inline-block;margin:0 0 5px;padding:1px 8px;border-radius:999px;background:#e7eff8;color:#174879;font-weight:800}
+.story-kind.voice{background:#e7f1eb;color:#22594e}
+</style>
 </head>
 <body>
 
@@ -2664,6 +2672,10 @@ window.MBTALK = (() => {
               <p role="status" id="memoInfo"></p>
               <p>새 휴대폰으로 파일을 옮긴 뒤 여기서 선택하세요. 기존 이야기는 그대로 남아요.</p>
             </details>
+            <div id="storyBrowse" hidden>
+              <label for="storyChapterFilter">이야기 보기</label>
+              <select id="storyChapterFilter"></select>
+            </div>
             <div id="myPages"><div class="empty">아직 남기신 이야기가 없어요.<br>말씀하시거나 글로 적어 첫 이야기를 남겨 보세요.</div></div>
           </div>
         </div>
@@ -3860,6 +3872,10 @@ document.addEventListener("DOMContentLoaded", () => {
     block: 'center'
   });
   viewSaved.addEventListener('click', () => {
+    if (lastSavedStory && storyChapterFilter.value && Number(storyChapterFilter.value) !== lastSavedStory.ch) {
+      storyChapterFilter.value = '';
+      renderPages();
+    }
     const row = lastSavedStory && storyRows.get(lastSavedStory);
     if (!row?.isConnected) return;
     row.focus({ preventScroll: true });
@@ -3950,26 +3966,55 @@ document.addEventListener("DOMContentLoaded", () => {
     row.querySelector('.eno').addEventListener('click', () => renderPages());
     row.querySelector('.eok').addEventListener('click', () => { const v = ta.value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); ta.focus(); return; } p.a = v; toast(saveStory() ? '고친 글로 바꾸었어요' : '이 기기에 저장하지 못했어요'); renderPages(); });
   };
+  const storyChapterFilter = $('#storyChapterFilter');
+  storyChapterFilter.add(new Option('전체 · 최근 순', ''));
+  CH.forEach((chapter, i) => storyChapterFilter.add(new Option(`${i + 1}장 · ${chapter.t}`, String(i + 1))));
+  storyChapterFilter.addEventListener('change', () => renderPages());
+
+  // 예전 기록도 저장할 때 붙인 식별자와 오늘의 질문 날짜에서 정렬 순서를 얻어요.
+  const storyDate = page => {
+    const id = String(page.vid || page.id || '');
+    const main = page.mine && /^[st]([a-z0-9]{8})(?:[a-z0-9]{6})?$/.exec(id);
+    if (main) return parseInt(main[1], 36);
+    const talk = /^(?:tk-|txt-)(\d{13})(?:-|$)/.exec(id);
+    if (talk) return Number(talk[1]);
+    const day = page.day || /^dq-(\d{4}-\d{2}-\d{2})$/.exec(id)?.[1];
+    if (day) return Date.parse(day + 'T00:00:00') || 0;
+    return 0;
+  };
   const renderPages = () => {
     const box = $('#myPages');
-    $('#bkOpen').hidden = !pages.length;
+    $('#bkOpen').hidden = $('#storyBrowse').hidden = !pages.length;
+    stopPlay();
     if (!pages.length) return;
-    if (typeof stopPlay === 'function') stopPlay();
-    box.innerHTML = '';
-    pages.forEach(p => {
+    const chapter = Number(storyChapterFilter.value);
+    const matches = pages.filter(p => !chapter || p.ch === chapter)
+      .map(p => ({p, date: storyDate(p)}))
+      .sort((a, b) => b.date - a.date);
+    box.replaceChildren();
+    if (!matches.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = `${chapter}장에 남기신 이야기가 아직 없어요.`;
+      box.appendChild(empty);
+      return;
+    }
+    matches.forEach(({p}) => {
       const row = document.createElement('div'); row.className = 'page';
       row.tabIndex = -1;
       storyRows.set(p, row);
-      row.innerHTML = `<div><b>${p.mine ? escT(p.q) : p.q}</b>${p.a ? `<div class="ans${p.a.length > 140 ? ' cut' : ''}">${p.mine ? escT(p.a) : p.a}</div>${p.a.length > 140 ? '<button type="button" class="amore">이어서 보기</button>' : ''}` : ''}<small>${p.ch}장 · ${p.when}${p.len ? ' · ' + fmt(p.len) : ''}</small></div>${p.url || p.vid ? '<button class="plis">듣기</button>' : p.mine && p.a ? '<button class="pedit">고치기</button>' : ''}`;
+      const hasVoice = Boolean(p.vid || p.url);
+      const kind = hasVoice ? (p.a ? '글과 녹음' : '녹음') : '글';
+      row.innerHTML = `<div><span class="story-kind${hasVoice ? ' voice' : ''}">${kind}</span><br><b>${p.mine ? escT(p.q) : p.q}</b>${p.a ? `<div class="ans${p.a.length > 140 ? ' cut' : ''}">${p.mine ? escT(p.a) : p.a}</div>${p.a.length > 140 ? '<button type="button" class="amore">이어서 보기</button>' : ''}` : ''}<small>${p.ch}장 · ${p.when}${p.len ? ' · ' + fmt(p.len) : ''}</small></div>${p.url || p.vid ? '<button class="plis">듣기</button>' : p.mine && p.a ? '<button class="pedit">고치기</button>' : ''}`;
       const pe = row.querySelector('.pedit'); if (pe) pe.addEventListener('click', () => editPage(p, row));
       const am = row.querySelector('.amore'); if (am) am.addEventListener('click', () => { const c = row.querySelector('.ans').classList.toggle('cut'); am.textContent = c ? '이어서 보기' : '접기'; });
       const pb = row.querySelector('.plis');
-      if (pb) pb.addEventListener('click', async () => { const u = p.url || (p.url = await MBVOICE.url(p.vid)); if (u) playUrl(u, pb, '듣기'); else toast('이 기기에 목소리가 남아 있지 않아요'); });
+      if (pb) pb.addEventListener('click', async () => { const u = p.url || (p.url = await MBVOICE.url(p.vid)); if (!pb.isConnected || !$('#library').classList.contains('on') || !$('#pane-mine').classList.contains('on')) return; if (u) playUrl(u, pb, '듣기'); else toast('이 기기에 목소리가 남아 있지 않아요'); });
       box.appendChild(row);
     });
   };
 
-  document.addEventListener('mb:addPage', e => { try { const d = e.detail || {}; const esc = v => String(v || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); pages.unshift({ id: d.id, ch: +d.ch || 1, q: esc(d.q), a: esc(d.a), len: +d.len || 0, url: d.url || null, vid: d.vid || null, when: esc(d.when) }); renderPages(); } catch (_) {} });
+  document.addEventListener('mb:addPage', e => { try { const d = e.detail || {}; const esc = v => String(v || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); pages.unshift({ id: d.id, day: d.day, ch: +d.ch || 1, q: esc(d.q), a: esc(d.a), len: +d.len || 0, url: d.url || null, vid: d.vid || null, when: esc(d.when) }); renderPages(); } catch (_) {} });
   document.addEventListener('mb:screen', e => { if (e.detail === 'library') pages.forEach(p => { if (!p.url && p.vid) MBVOICE.url(p.vid).then(u => { p.url = u; }); }); });
   // ───────── 내 자서전 미리보기 ─────────
   // 성북 1기 여덟 권과 같은 원칙: 하신 말씀은 그대로, 하지 않으신 이야기는 넣지 않음, 넣고 뺄 이야기는 어르신이 정함
@@ -7125,7 +7170,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const entry = { ch: t.ch, q: t.q, a: text || '', len: len || 0, when, fam: t.fam ? FAM.name : '', vid }; blobP = null;
       if (t.fam) { const l = famQ.all(); const it = l.find(x => x.day === dayKey()); if (it) { it.done = true; it.a = text || ''; it.len = len || 0; famQ.set(l); } }
       dqStore.put(dayKey(), entry);
-      try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: t.ch, q: t.fam ? `저장한 질문 · ${t.q}` : `오늘의 질문 · ${t.q}`, a: entry.a, len: entry.len, vid, when } })); } catch (_) {}
+      try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: t.ch, q: t.fam ? `저장한 질문 · ${t.q}` : `오늘의 질문 · ${t.q}`, a: entry.a, len: entry.len, vid, when, day: dayKey() } })); } catch (_) {}
       fill(); refreshDot();
     };
     $('#vDQKeep').addEventListener('click', () => keep('', sec));
@@ -7141,7 +7186,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 뉴스방·공부방·마음 쉼터에서 담으신 이야기도 다시 붙여 둬요
   MBTALK.restore();
   // 지난 오늘의 질문 답을 자서전에 다시 붙여 둬요
-  Object.keys(dqStore.all()).sort().forEach(k => { const v = dqStore.all()[k]; try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: v.ch, q: `오늘의 질문 · ${v.q}`, a: v.a, len: v.len, vid: v.vid || null, when: v.when } })); } catch (_) {} });
+  Object.keys(dqStore.all()).sort().forEach(k => { const v = dqStore.all()[k]; try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: v.ch, q: `오늘의 질문 · ${v.q}`, a: v.a, len: v.len, vid: v.vid || null, when: v.when, day: k } })); } catch (_) {} });
 
 
   // ── 이번 주 프로그램 (게시판) ──
