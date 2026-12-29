@@ -2523,7 +2523,7 @@ window.MBTALK = (() => {
               <button class="secondary" id="redo" style="border-color:transparent;background:transparent;color:var(--ink3)">다시 말하기</button>
             </div>
             <button class="wtog" id="wTog" type="button">✏️ 글로 적을게요</button>
-            <div class="wbox" id="wBox" hidden><label for="wText" class="wlab">떠오르는 대로 편하게 적어 주세요</label><textarea id="wText" rows="5" maxlength="3000"></textarea><button class="primary" id="wSend" type="button">이대로 남기기</button></div>
+            <div class="wbox" id="wBox" hidden><label for="wText" class="wlab">떠오르는 대로 편하게 적어 주세요</label><textarea id="wText" rows="5" maxlength="3000"></textarea><p id="wDraftStatus" class="w-draft-status" role="status" aria-atomic="true"></p><button class="primary" id="wSend" type="button">이대로 남기기</button></div>
             <div class="qsteps" id="qSteps"></div>
           </div>
 
@@ -3283,6 +3283,8 @@ document.addEventListener('DOMContentLoaded', () => {
 #pane-mine .qcard.fin .after-rec{margin-top:18px}
 #pane-mine .tfu .go{width:100%;min-height:64px;border:0;border-radius:18px;background:var(--blue);color:#fff;font-size:calc(21px*var(--s));font-weight:800}
 #pane-mine .tfu .ok{width:100%;min-height:58px;border:2px solid #CFE0F0;border-radius:18px;background:#fff;color:var(--blue);font-size:calc(19px*var(--s));font-weight:800}
+#pane-mine .w-draft-status{margin:0;color:#2B5A52;font-size:calc(16px*var(--s,1));font-weight:700}
+#pane-mine .w-draft-status:empty{display:none}
 #pane-mine .tfu .no{min-height:48px;border:0;background:none;color:var(--ink2);font-size:calc(18px*var(--s));font-weight:700;text-decoration:underline;text-underline-offset:4px}
 </style>
 <style>
@@ -3513,7 +3515,33 @@ document.addEventListener("DOMContentLoaded", () => {
   const escT = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let drafts = {}; try { drafts = JSON.parse(localStorage.getItem('mb.storydraft') || '{}') || {}; } catch (_) {}
   if (typeof drafts !== 'object' || Array.isArray(drafts)) drafts = {};
-  const putDraft = (k, t) => { if (t) drafts[k] = t; else delete drafts[k]; try { localStorage.setItem('mb.storydraft', JSON.stringify(drafts)); } catch (_) {} };
+  for (const k of Object.keys(drafts)) {
+    if (!okKey(k) || typeof drafts[k] !== 'string') delete drafts[k];
+  }
+  const unsavedDrafts = new Set();
+  // 입력 순서대로 두어 마지막으로 쓴 초안을 다시 열어요.
+  const lastDraft = Object.keys(drafts).reverse().find(k => okKey(k) && typeof drafts[k] === 'string' && drafts[k].trim());
+  if (lastDraft) {
+    [ci, qi] = lastDraft.split('-').map(Number);
+    resumed = true;
+  }
+  const draftStatus = k => {
+    const text = unsavedDrafts.has(k) ? '임시저장하지 못했어요. 창을 닫기 전에 글을 복사해 주세요.'
+      : drafts[k]?.trim() ? '이 기기에 임시저장됐어요' : '';
+    const status = $('#wDraftStatus');
+    if (status.textContent !== text) status.textContent = text;
+  };
+  const putDraft = (k, t) => {
+    delete drafts[k];
+    if (t) drafts[k] = t;
+    try {
+      localStorage.setItem('mb.storydraft', JSON.stringify(drafts));
+      unsavedDrafts.clear();
+    } catch (_) {
+      unsavedDrafts.add(k);
+    }
+    draftStatus(k);
+  };
   let writing = false, typed = '';
   const drawWrite = () => { const end = ci >= CH.length; $('.qcard').classList.toggle('writing', writing && !end); $('#wTog').hidden = end; $('#wBox').hidden = !writing || end; $('#wTog').textContent = writing ? '🎙️ 말로 할게요' : '✏️ 글로 적을게요'; };
   const isDone = (c, q) => answered.has(c + '-' + q);
@@ -3533,6 +3561,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#qKicker').textContent = resumed ? '지난번에 이어서 들려주세요' : '오늘의 이야기'; $('#qListen').innerHTML = '🔈 질문 듣기';
     $('#todayQ').textContent = CH[ci].q[qi];
     const dr = String(drafts[ci + '-' + qi] || ''); $('#wText').value = dr; if (dr) writing = true; drawWrite();
+    draftStatus(ci + '-' + qi);
     const tip = QTIP[ci + '-' + qi] || ''; $('#qTip').textContent = tip; $('#qTip').hidden = !tip;
     $('#qListen').dataset.say = CH[ci].q[qi].replace('자식들한테(돌보신 분께)', '자식들한테, 또는 돌보신 분께') + (tip ? ' ' + tip : '');
     $('#qSteps').innerHTML = ORD.map((o, i) => `<button type="button" data-q="${i}" class="${isDone(ci, i) ? 'done' : ''}" aria-current="${i === qi}" aria-label="${o} 질문${isDone(ci, i) ? ', 남기셨어요' : ''}">${isDone(ci, i) ? '✓ ' : ''}${o}</button>`).join('');
@@ -3618,22 +3647,39 @@ document.addEventListener("DOMContentLoaded", () => {
   $('#keep').addEventListener('click', () => {
     if (ci >= CH.length) return;
     stopPlay(); resumed = false;
-    const k = ci + '-' + qi, tx = typed, bp = tx ? null : blobP; blobP = null; typed = '';
-    after.classList.remove('on'); timer.textContent = ''; ballOff();
+    const k = ci + '-' + qi, tx = typed, bp = tx ? null : blobP;
+    typed = '';
+    const wasAnswered = answered.has(k);
     answered.add(k);
     if (tx) {
-      const d = new Date(); putDraft(k, ''); toast(`${ci + 1}장에 담깁니다`);
+      const d = new Date();
       pages.unshift({ mine: true, id: 't' + d.getTime().toString(36), k, vid: '', a: tx, q: CH[ci].q[qi], ch: ci + 1, len: 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일` });
+      if (!saveStory()) {
+        pages.shift();
+        if (!wasAnswered) answered.delete(k);
+        toast('자서전에 담지 못했어요. 다시 눌러 주세요.');
+        return;
+      }
+      putDraft(k, '');
+      toast(`${ci + 1}장에 담깁니다`);
     }
+    blobP = null;
+    after.classList.remove('on'); timer.textContent = ''; ballOff();
     if (bp) {
       const d = new Date(), page = { mine: true, id: 's' + d.getTime().toString(36), k, vid: 's' + d.getTime().toString(36), q: CH[ci].q[qi], ch: ci + 1, len: sec, when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
       pages.unshift(page); toast(`${ci + 1}장에 담깁니다`);
       bp.then(b => { page.url = URL.createObjectURL(b); return MBVOICE.put(page.vid, b); }).then(ok => { if (!ok) toast('이 기기에 목소리를 저장하지 못했어요. 화면을 닫기 전까지만 들으실 수 있어요'); });
     }
-    saveStory(); renderPages();
+    if (!tx) saveStory();
+    renderPages();
     const left = [0, 1, 2].filter(q => !isDone(ci, q));
     if (left.length) qi = left.find(q => q > qi) ?? left[0];
-    else { qi = 0; ci++; setTimeout(() => toast(ci < CH.length ? `${ci}장을 다 채우셨어요` : '여덟 장을 모두 채우셨어요'), 2300); }
+    else {
+      const completed = ci + 1;
+      do { ci++; } while (ci < CH.length && [0, 1, 2].every(q => isDone(ci, q)));
+      qi = ci < CH.length ? [0, 1, 2].find(q => !isDone(ci, q)) : 0;
+      setTimeout(() => toast(ci < CH.length ? `${completed}장을 다 채우셨어요` : '여덟 장을 모두 채우셨어요'), 2300);
+    }
     renderQ();
   });
   $('#wTog').addEventListener('click', () => { if (recording || asking) return; writing = !writing; stopPlay(); if (writing) { ballOff(); after.classList.remove('on'); timer.textContent = ''; } drawWrite(); if (writing) $('#wText').focus(); });
