@@ -233,6 +233,7 @@
   .sample .sbar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border-bottom:4px solid var(--amber)}
   .sample .sbar b{font-size:calc(19px*var(--s));font-weight:900}
   .sample iframe{flex:1;width:100%;border:0;background:#FAF6F1}
+  article.book{cursor:default}
   .book .tag{align-self:flex-start;padding:3px 9px;border-radius:9px;background:rgba(255,255,255,.22);font-size:14px;font-weight:700}
   .reader{flex-direction:column;max-width:720px;margin:0 auto;padding:24px 22px 32px;gap:20px}
   .reader .cover{height:12px;border-radius:6px}
@@ -3659,16 +3660,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const renderShelf = () => {
     const box = $('#shelf'); box.innerHTML = '';
     books.filter(b => filter === 'all' || b.tags.includes(filter)).forEach(b => {
-      const el = document.createElement('button'); el.className = 'book'; el.style.background = b.color;
-      el.innerHTML = `${b.sample ? '<span class="tag">목소리로 들을 수 있어요</span>' : ''}<b>${b.title}</b><small>${b.who}<br>${b.ch === 8 ? '여덟 장 모두' : b.ch + '장까지'}</small>`;
-      el.addEventListener('click', () => {
-        if (b.sample) { openSample(); return; }
-        $('#readerTitle').textContent = b.title;
-        $('#readerMeta').textContent = `${b.who}의 이야기 · ${b.ch === 8 ? '여덟 장 모두' : b.ch + '장까지'}`;
-        $('#readerColor').style.background = b.color;
-        $('#readerListen').dataset.say = `${b.who}의 이야기, ${b.title}`;
-        go('reader');
-      });
+      const el = document.createElement(b.sample ? 'button' : 'article');
+      el.className = 'book';
+      el.style.background = b.color;
+      if (b.sample) {
+        el.type = 'button';
+        el.innerHTML = `<span class="tag">목소리로 들을 수 있어요</span><b>${b.title}</b><small>${b.who}<br>${b.ch === 8 ? '여덟 장 모두' : b.ch + '장까지'}</small>`;
+        el.addEventListener('click', openSample);
+      } else {
+        el.innerHTML = `<span class="tag">준비 중</span><b>${b.title}</b><small>${b.who}</small>`;
+      }
       box.appendChild(el);
     });
   };
