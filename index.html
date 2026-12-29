@@ -2932,9 +2932,9 @@ window.MBTALK = (() => {
     </div>
 
     <div class="nmast">
-      <div class="nmast-top"><span>모두의 복지관</span><span id="nDate">2026년 12월 27일 일요일</span></div>
-      <h2>오늘의 쉬운 뉴스</h2>
-      <p>오늘 꼭 알아 두면 좋은 소식 다섯 가지를 쉬운 말로 정리했어요.</p>
+      <div class="nmast-top"><span>모두의 복지관</span><span>발행일 <time id="nDate" datetime="2026-12-27">2026년 12월 27일 일요일</time></span></div>
+      <h2>쉬운 뉴스</h2>
+      <p>발행일에 전한 소식 다섯 가지를 쉬운 말로 정리했어요.</p>
     </div>
 
     <div class="nbar">
@@ -5071,6 +5071,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
     let cat = '전체', size = 1;
     const answered = {}, openW = new Set();
+    const edition = () => `${$('#nDate').textContent.trim()}에 발행한 쉬운 뉴스입니다.`;
     const sayText = n => `${n.title}. ${n.lines.join(' ')} ${n.tip}`;
     function render() {
       $('#nChips').innerHTML = ['전체', ...Object.keys(ICON)].map(c => `<button class="nchip" role="tab" aria-selected="${c === cat}" data-cat="${c}">${c}</button>`).join('');
@@ -5080,7 +5081,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="nhead"><span class="nicon">${ICON[n.cat]}</span><div><span class="ncat">${n.cat}</span><h3>${n.title}</h3><p class="nsub">${n.sub}</p></div></div>
           <ol class="nlines">${n.lines.map(l => `<li>${l}</li>`).join('')}</ol>
           <div class="ntip">💡 ${n.tip}</div>
-          <div class="nact"><button class="nbtn" data-say="${sayText(n)}">🔈 들려주기</button><button class="nbtn" data-words="${i}">📖 어려운 낱말</button></div>
+          <div class="nact"><button class="nbtn" data-say="${edition()} ${sayText(n)}">🔈 들려주기</button><button class="nbtn" data-words="${i}">📖 어려운 낱말</button></div>
           <div class="nwords" id="nw${i}"${openW.has(i) ? '' : ' hidden'}>${n.words.map(([w, m]) => `<div><b>${w}</b><span>${m}</span></div>`).join('')}</div>
           <div class="nask"><b>이야기 나눠요</b><p>${n.ask}</p>${answered[i] ? `<div class="qans"><b>내 이야기</b><p>(말씀하신 이야기가 여기에 글로 적혀요)</p><div class="qafter"><button class="restart" data-nbook="${i}">📖 자서전에 담기</button></div></div>` : `<div data-talk="scene" data-ch="${[1, 3, 1, 3, 1][i] || 8}" data-q="${n.ask}"></div>`}</div>
           <div class="nsrc">출처 · ${n.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}<span>쉬운 말 정리 · 모두의 복지관</span></div>
@@ -5100,7 +5101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     $('#nAll').addEventListener('click', () => {
       const list = N.filter(n => cat === '전체' || n.cat === cat);
-      if (SAY.say($('#nAll'), [`오늘의 쉬운 뉴스입니다. 모두 ${list.length}가지예요.`, ...list.map((n, i) => `${['첫', '두', '세', '네', '다섯'][i] || i + 1} 번째 소식. ${sayText(n)}`)], .9)) toast('뉴스를 차례로 들려 드릴게요');
+      if (SAY.say($('#nAll'), [`${edition()} 모두 ${list.length}가지예요.`, ...list.map((n, i) => `${['첫', '두', '세', '네', '다섯'][i] || i + 1} 번째 소식. ${sayText(n)}`)], .9)) toast('뉴스를 차례로 들려 드릴게요');
     });
     $('#nBigger').addEventListener('click', () => { size = Math.min(1.4, +(size + .1).toFixed(1)); render(); });
     $('#nSmaller').addEventListener('click', () => { size = Math.max(.9, +(size - .1).toFixed(1)); render(); });
@@ -5521,7 +5522,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 1, gy: 9, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
     { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '오늘의 소식, 요즘 말, AI 이야기', gx: 19, gy: -2, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: 13, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
-    { id: 'news', room: '뉴스방', sub: '오늘의 쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
+    { id: 'news', room: '뉴스방', sub: '쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·스트레칭·마음 쉬는 시간', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
     { id: 'club', room: '전시관', sub: '작품과 자서전 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
     { id: 'gameroom', room: '게임방', sub: '여섯 가지 놀이 즐기기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
