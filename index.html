@@ -2010,12 +2010,46 @@ window.MBBALL = cv => {
 
 // 말씀으로 답하는 자리(이야기 물결). 자서전 질문 말고 다른 곳에서 함께 써요. 말로 답하기가 먼저예요.
 // 종류마다 [가득 차는 초, 이보다 짧으면 한 번 더 여쭙는 초]: 짧은 답 / 한 장면 / 긴 이야기. 새 질문은 종류만 붙이면 돼요
+window.MBSOUND = (() => {
+  const room = () => document.querySelector('.screen.on')?.id;
+  const started = () => {
+    const here = room();
+    if (here && here !== 'radio' && here !== 'airport') document.dispatchEvent(new Event('mb:room-sound'));
+  };
+  const watched = new WeakSet();
+  return {
+    room, started,
+    speak(utterance) { started(); speechSynthesis.speak(utterance); },
+    play(media) {
+      if (!watched.has(media)) {
+        watched.add(media);
+        media.addEventListener('playing', () => {
+          if (!media.paused && !media.muted && media.volume > 0) started();
+        });
+      }
+      return media.play();
+    }
+  };
+})();
+
 window.MBTALK = (() => {
   const KIND = { short: [5, 0], scene: [15, 5], long: [30, 10] };
   const store = { all() { try { const a = JSON.parse(localStorage.getItem('mb.talks') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }, add(e) { try { localStorage.setItem('mb.talks', JSON.stringify(store.all().concat(e).slice(-200))); return true; } catch (_) { return false; } } };
   const page = e => { try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: e.ch, q: e.q, a: e.a || '', id: e.id, len: e.len, vid: e.vid, when: e.when } })); } catch (_) {} };
-  const say = (txt) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = .9; speechSynthesis.speak(u); } catch (_) {} }, hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
-  let cur = null; const player = new Audio(); let pbtn = null; const quiet = () => { player.pause(); if (pbtn) { pbtn.textContent = '다시 듣기'; pbtn = null; } }; player.addEventListener('ended', quiet);
+  const say = (txt) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = .9; MBSOUND.speak(u); } catch (_) {} }, hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
+  let cur = null;
+  const player = new Audio();
+  let pbtn = null, playRoom = null, playRequest = 0;
+  const quiet = () => {
+    playRequest++;
+    player.pause();
+    if (pbtn) pbtn.textContent = '다시 듣기';
+    pbtn = null;
+    playRoom = null;
+  };
+  player.addEventListener('ended', quiet);
+  document.addEventListener('mb:screen', e => { if (playRoom && e.detail !== playRoom) quiet(); });
+  window.addEventListener('pagehide', quiet);
   const make = (host, o) => {
     const [goal, ask] = KIND[o.kind || 'scene'], Q = () => typeof o.q === 'function' ? o.q() : o.q, stopRead = o.hush || hush;
     host.classList.add('mbt'); host.innerHTML = `<canvas class="mbt-ball" hidden role="img" aria-label="말씀하시는 동안 차오르는 이야기 물결"></canvas><p class="mbt-w" aria-live="polite"></p><div class="mbt-again" hidden></div><button type="button" class="mbt-mic"></button><div class="mbt-end" hidden><button type="button" class="mbt-play">다시 듣기</button>${o.keep ? `<button type="button" class="mbt-keep">${o.keep}</button>` : ''}<button type="button" class="mbt-redo">다시 말하기</button></div>`;
@@ -2103,7 +2137,25 @@ window.MBTALK = (() => {
       tk = setInterval(() => { if (!seen()) { finish(); if (o.onleave) o.onleave(); me.kill(); } }, 500); try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} };
     const me = { finish, get st() { return st; }, get answer() { return blobP ? { blobP, len } : null; }, kill: () => { finish(); if (pbtn === play) quiet(); if (ball) ball.end(); }, reset: () => { request++; me.kill(); blobP = url = null; host.removeAttribute('data-mic-retry'); put(''); mode('idle'); } };
     mic.onclick = () => st !== 'rec' ? start() : (!asked && (ball.said < 1 || ball.said < ask)) ? more() : finish();
-    play.onclick = async () => { if (pbtn === play) return quiet(); quiet(); const u = url || (blobP ? URL.createObjectURL(await blobP) : o.prev ? await MBVOICE.url(o.prev) : null); if (!u) return put('이 기기에 목소리가 남아 있지 않아요'); url = u; stopRead(); pbtn = play; play.textContent = '멈추기'; player.src = u; player.play().catch(quiet); };
+    play.onclick = async () => {
+      if (pbtn === play) return quiet();
+      quiet();
+      const attempt = playRequest;
+      playRoom = MBSOUND.room();
+      const recording = blobP;
+      const previous = url || (recording ? null : o.prev ? await MBVOICE.url(o.prev) : null);
+      const clip = !previous && recording ? await recording : null;
+      if (attempt !== playRequest) return;
+      if (!seen() || playRoom !== MBSOUND.room()) return quiet();
+      const u = previous || (clip ? url || URL.createObjectURL(clip) : null);
+      if (!u) { quiet(); return put('이 기기에 목소리가 남아 있지 않아요'); }
+      url = u;
+      stopRead();
+      pbtn = play;
+      play.textContent = '멈추기';
+      player.src = u;
+      MBSOUND.play(player).catch(() => { if (attempt === playRequest) quiet(); });
+    };
     el('redo').onclick = () => { me.reset(); start(); };
     if (keep) keep.onclick = () => { quiet(); if (blobP) o.onkeep(blobP, len, keep); };
     if (form) {
@@ -3368,7 +3420,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cur = btn; keep = btn.innerHTML; btn.classList.add('saying'); btn.setAttribute('aria-pressed', 'true'); btn.innerHTML = '⏹ 멈추기';
       texts.forEach((s, i) => { const u = new SpeechSynthesisUtterance(s); u.lang = 'ko-KR'; u.rate = rate;
         if (i === texts.length - 1) u.onend = u.onerror = () => { if (my === tok) reset(); };
-        speechSynthesis.speak(u); });
+        MBSOUND.speak(u); });
       return true;
     };
     return { say, stop };
@@ -3641,7 +3693,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 녹음 듣기: 한 번에 하나만, 다시 누르면 멈춤
   const player = new Audio(); let playBtn = null, playLab = '';
   function stopPlay() { player.pause(); if (playBtn) { playBtn.textContent = playLab; playBtn = null; } }
-  const playUrl = (u, b, lab) => { if (playBtn === b) return stopPlay(); stopPlay(); playBtn = b; playLab = lab; b.textContent = '멈추기'; player.src = u; player.play().catch(() => { stopPlay(); toast('소리를 켜지 못했어요. 한 번 더 눌러 주세요'); }); };
+  const playUrl = (u, b, lab) => { if (playBtn === b) return stopPlay(); stopPlay(); playBtn = b; playLab = lab; b.textContent = '멈추기'; player.src = u; MBSOUND.play(player).catch(() => { stopPlay(); toast('소리를 켜지 못했어요. 한 번 더 눌러 주세요'); }); };
   player.addEventListener('ended', stopPlay);
   document.addEventListener('mb:screen', e => { if (e.detail === 'library') return; stopPlay(); if (recording) stopRec(); });
   $('#keep').addEventListener('click', () => {
@@ -3881,13 +3933,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const audio = new Audio(); audio.volume = .8; document.addEventListener('mb:board', () => audio.pause());
   // 강당으로 소리를 넘겨도 방송을 듣던 위치는 그대로 둬요.
   let pendingNewsSeek = null;
-  function pauseRadioForHall() {
+  function pauseRadio() {
     if (pendingNewsSeek) {
       audio.removeEventListener('loadedmetadata', pendingNewsSeek);
       pendingNewsSeek = null;
     }
     audio.pause();
   }
+  document.addEventListener('mb:room-sound', pauseRadio);
   let nowKey = null;
   // 방송 목록: 고른 방송(PG)을 「다 같이 듣기」 자리에서 들려 드림
   const PROGS = {
@@ -3944,7 +3997,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ['play','pause','ended'].forEach(ev => audio.addEventListener(ev, syncScene));
   const hot = (id, fn) => { const el = $(id); el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
   hot('#hotRadio', () => playKey('all'));
-  hot('#hotBoard', () => { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(PROGS[PG].say + ' 라디오를 누르시면 들으실 수 있어요.'); u.lang = 'ko-KR'; u.rate = 0.85; speechSynthesis.speak(u); } toast(PROGS[PG].tag + ' · ' + PROGS[PG].t); });
+  hot('#hotBoard', () => { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(PROGS[PG].say + ' 라디오를 누르시면 들으실 수 있어요.'); u.lang = 'ko-KR'; u.rate = 0.85; MBSOUND.speak(u); } toast(PROGS[PG].tag + ' · ' + PROGS[PG].t); });
   // 다 같이 박수: 모든 자리 위로 박수 표시가 올라감
   const NS = 'http://www.w3.org/2000/svg';
   const seatsXY = {"me": [530, 428], "others": [[215, 267.0], [275, 267.0], [760, 261.0], [822, 261.0], [884, 261.0], [315, 319.0], [425, 331.0], [640, 325.0], [230, 420.5], [770, 420.5], [910, 425.0], [95, 425.0]]};
@@ -4461,13 +4514,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const go2 = async () => {
         if (paused && !await wait(1, my)) return;
         if (my !== token) return;
-        voice.play().catch(() => { wait(T[id].length * 125, my).then(done); });
+        MBSOUND.play(voice).catch(() => { wait(T[id].length * 125, my).then(done); });
       }; if (voice.readyState >= 3) go2(); else { let ok = false; const f = () => { if (ok) return; ok = true; voice.removeEventListener('canplaythrough', f); if (my === token) go2(); }; voice.addEventListener('canplaythrough', f); setTimeout(f, 4000); }
     });
     const big = $('#hallBig'), num = $('#hallNum'), breathC = $('#hallBreath');
     const showNum = n => { big.className = 'bignum pop'; big.textContent = n; num.textContent = n; setTimeout(() => big.classList.remove('pop'), 150); };
     const clearNum = () => { big.className = 'bignum'; big.textContent = ''; num.textContent = ''; big.style.transform = ''; };
-    const playNum = i => { const s = numA[i]; if (s) { voice.onended = null; voice.src = s; voice.currentTime = 0; voice.play().catch(() => {}); } };
+    const playNum = i => { const s = numA[i]; if (s) { voice.onended = null; voice.src = s; voice.currentTime = 0; MBSOUND.play(voice).catch(() => {}); } };
 
     function renderList() {
       const ul = $('#hallList'); ul.innerHTML = '';
@@ -4504,19 +4557,19 @@ document.addEventListener("DOMContentLoaded", () => {
         big.style.transform = 'scale(1.25)';
         breathC.setAttribute('opacity', .9); breathC.style.transition = 'r 4s ease-in-out'; breathC.style.r = '50px';
         setTarget(P({ eyes: 1, b: 1 }), 4);
-        if (cue && k === 0 && clip('cin')) { voice.src = clip('cin'); voice.play().catch(() => {}); }
+        if (cue && k === 0 && clip('cin')) { voice.src = clip('cin'); MBSOUND.play(voice).catch(() => {}); }
         if (!await wait(4000, my)) return false;
         big.textContent = '내쉬고'; big.style.transition = 'transform 6s ease-in-out'; big.style.transform = 'scale(.9)';
         breathC.style.transition = 'r 6s ease-in-out'; breathC.style.r = '18px';
         setTarget(P({ eyes: 1, b: 0 }), 6);
-        if (cue && k === 0 && clip('cout')) { voice.src = clip('cout'); voice.play().catch(() => {}); }
+        if (cue && k === 0 && clip('cout')) { voice.src = clip('cout'); MBSOUND.play(voice).catch(() => {}); }
         if (!await wait(6000, my)) return false;
         big.style.transition = '';
       }
       clearNum(); return true;
     }
     async function run() {
-      pauseRadioForHall();
+      pauseRadio();
       const my = ++token; running = true; paused = false; setPlayUI();
       const steps = PROG[prog].steps;
       try { steps.forEach(st => { const u = st.say && clip(st.say); if (u && !/^data:/.test(u)) fetch(u).catch(() => {}); }); ['cin', 'cout'].forEach(c => { const u = clip(c); if (u && !/^data:/.test(u)) fetch(u).catch(() => {}); }); } catch (_) {}
@@ -4592,7 +4645,7 @@ document.addEventListener("DOMContentLoaded", () => {
         for (let c = 0; c < s.n; c++) {
           cuA = { mv: s.mv, set, a: c, t0: performance.now(), dur: s.tempo * 1000 };
           const lab = s.vow ? VOW[c] : NUMS[s.seq ? s.seq[c] : c]; showNum(lab); HC.num(lab);
-          if (s.vow) { const u = clip('y' + (c + 1)); if (u) { voice.onended = null; voice.src = u; voice.currentTime = 0; voice.play().catch(() => {}); } } else playNum(s.seq ? s.seq[c] : c);
+          if (s.vow) { const u = clip('y' + (c + 1)); if (u) { voice.onended = null; voice.src = u; voice.currentTime = 0; MBSOUND.play(voice).catch(() => {}); } } else playNum(s.seq ? s.seq[c] : c);
           if (!await wait(s.tempo * 1000, my)) return false;
         }
         cuA = null; HC.pose(s.mv, s.n, set);
@@ -4642,8 +4695,8 @@ document.addEventListener("DOMContentLoaded", () => {
         paused = !paused;
         if (paused) voice.pause();
         else {
-          pauseRadioForHall();
-          if (voice.src && !voice.ended && voice.currentTime > 0) voice.play().catch(() => {});
+          pauseRadio();
+          if (voice.src && !voice.ended && voice.currentTime > 0) MBSOUND.play(voice).catch(() => {});
         }
         setPlayUI();
       }
@@ -5380,7 +5433,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const soundOn = () => { if (!wet || ac || !wetStage()) return; const url = $('#snd-brook').textContent.trim(); try {
       const a = ac = new (window.AudioContext || window.webkitAudioContext)(); if (a.state === 'suspended') a.resume().catch(() => {}); gain = a.createGain(); gain.gain.value = 0; gain.connect(a.destination); vol(FULL, 1.1);
       brook = brook || fetch(url.startsWith('a/') ? url : 'data:audio/mpeg;base64,' + url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); brook.catch(() => { brook = null; });
-      brook.then(b => new Promise((y, n) => a.decodeAudioData(b.slice(0), y, n))).then(buf => { if (ac !== a) return; const s = a.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = .15; s.loopEnd = 24.15; s.connect(gain); s.start(0, .15); }).catch(() => {});
+      brook.then(b => new Promise((y, n) => a.decodeAudioData(b.slice(0), y, n))).then(buf => { if (ac !== a) return; const s = a.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = .15; s.loopEnd = 24.15; s.connect(gain); MBSOUND.started(); s.start(0, .15); }).catch(() => {});
     } catch (_) { ac = null; } };
     const soundOff = () => { const a = ac; if (a) try { vol(0, .15); setTimeout(() => a.close().catch(() => {}), 700); } catch (_) {} ac = null; };
 
@@ -7319,7 +7372,7 @@ window.MK_T=0;
 let rdVoice=null;const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));rdVoice=vs.find(v=>/google|yuna|sun|heami|female|여/i.test(v.name))||vs[0]||null}catch(e){}};try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
 const RA={ctx:null,talking:0};
 function rdAudio(){if(RA.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{RA.ctx=new AC()}catch(e){}}
-function rdSay(t,onend){try{const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));u.lang='ko-KR';u.rate=.92;if(rdVoice)u.voice=rdVoice;u.onend=u.onerror=()=>{if(onend)onend()};speechSynthesis.speak(u)}catch(e){if(onend)setTimeout(onend,2000)}}
+function rdSay(t,onend){try{const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));u.lang='ko-KR';u.rate=.92;if(rdVoice)u.voice=rdVoice;u.onend=u.onerror=()=>{if(onend)onend()};MBSOUND.speak(u)}catch(e){if(onend)setTimeout(onend,2000)}}
 function gdMark(){}
 function mkToast2(title,text){try{const t=document.getElementById('toast');if(t){t.textContent=title+' · '+text;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3400)}}catch(e){}}
 /* --- 과일가게 장보기 기억 놀이 --- */
@@ -7381,7 +7434,7 @@ try{MG.lv=Math.max(0,Math.min(MG_LV.length-1,+LS.getItem('mg-lv')||0))}catch(e){
 const mgDay=()=>'mg-'+fmDay().slice(3);
 function mgSave(){try{LS.setItem('mg-lv',MG.lv);LS.setItem(mgDay(),JSON.stringify({n:MG.round}))}catch(e){}}
 function mgNew(){const [np]=MG_LV[MG.lv];const pick=MG_FISH.slice().sort(()=>Math.random()-.5).slice(0,np);MG.cards=pick.concat(pick).map((f,i)=>({e:f[0],n:f[1],up:false,ok:false,i})).sort(()=>Math.random()-.5);MG.up=[];MG.tries=0;MG.found=0;MG.lock=true;MG.peek=1}
-function mgTone(ok){try{rdAudio();const c=RA.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?660:330;g.gain.value=.0001;o.connect(g);g.connect(c.destination);const t=c.currentTime;g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+(ok?.35:.25));if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.12)}o.start(t);o.stop(t+.4)}catch(e){}}
+function mgTone(ok){try{rdAudio();const c=RA.ctx;if(!c)return;MBSOUND.started();const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?660:330;g.gain.value=.0001;o.connect(g);g.connect(c.destination);const t=c.currentTime;g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+(ok?.35:.25));if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.12)}o.start(t);o.stop(t+.4)}catch(e){}}
 function mgRender(){const B=$('mgbody');B.innerHTML='';const H=fe('div','fm-h','🐟 생선가게 짝 맞추기');H.append(fe('small',null,'기억 놀이 · '+(MG.lv+1)+'단계'+(MG.round?' · 오늘 '+MG.round+'판':'')));B.append(H);
  if(MG.view==='intro'){const b=fe('div','fm-bub');b.innerHTML='어서 오세요! 뒤집힌 카드 중에서 <b>같은 생선 두 장</b>을 찾아 주세요.<br>처음에 잠깐 다 보여 드릴 테니 자리를 잘 봐 두세요.';B.append(b);
   B.append(fe('p','mc-note','한 번에 두 장씩 뒤집어요. 틀려도 다시 덮이니 천천히 해 보세요.'));const go=fe('button','fm-btn','시작하기');go.type='button';go.onclick=mgStart;B.append(go);return}
@@ -7626,8 +7679,8 @@ function enVoice(){const vs=speechSynthesis.getVoices?speechSynthesis.getVoices(
 const EN_AU={"en": ["a/62cd28b245a296.mp3", "a/52bee8e0d4c3d7.mp3", "a/3032cd034655cb.mp3", "a/795f17a17c6899.mp3", "a/0fecb5eb106748.mp3", "a/b3394f4e96fca8.mp3", "a/9c88347a6d5d23.mp3", "a/db32f9b955354e.mp3", "a/6b81bba821bcd7.mp3", "a/a53547db1f0883.mp3", "a/8ff87ff1908f55.mp3", "a/fa8e21d5c19918.mp3", "a/6c8111f95dc75b.mp3", "a/fcd2ad7b51c8a5.mp3", "a/07f3fa9bd513f9.mp3", "a/828371ef1a29f9.mp3", "a/e2ee64f50506ea.mp3", "a/55064de9ee751b.mp3", "a/43bbb92ffd4680.mp3", "a/ed627942cb5966.mp3", "a/5141e97fd08cfb.mp3", "a/d32a9fd1b2a453.mp3", "a/08384c5ba4bfe3.mp3", "a/81c44982e32806.mp3"], "ja": ["a/929caba4b60f3e.mp3", "a/810e7d52a2f172.mp3", "a/7c9893e9ee0809.mp3", "a/27c149e17e2faa.mp3", "a/be1b45f1b088bc.mp3", "a/37a93f28515d0b.mp3", "a/c8f1a8f57fdebb.mp3", "a/4e201f09e2a719.mp3", "a/093036d0bd5125.mp3", "a/1193a18207bf0e.mp3", "a/302c91025012ff.mp3", "a/2b4920fa49411b.mp3", "a/f77b5d89adf5fa.mp3", "a/b9df45b08ac2ed.mp3", "a/dc4459f8067359.mp3", "a/ce8d0d1f4d3b67.mp3", "a/9723859864dff8.mp3", "a/915a85e0accd08.mp3", "a/358ba1edba5fbd.mp3", "a/56e9c54166feea.mp3", "a/b62834084b0d07.mp3", "a/1f3df3e3df68e4.mp3", "a/09e133eafcbe31.mp3", "a/be4802082f1388.mp3"], "zh": ["a/346c57892af70a.mp3", "a/cc6289f9569075.mp3", "a/2be11f6e64010e.mp3", "a/5e60b98be746fe.mp3", "a/59b0a34ae0b637.mp3", "a/699b66eea0dcec.mp3", "a/362ad1503e33da.mp3", "a/4dc6e6369ed328.mp3", "a/9fceeb20d89ae2.mp3", "a/abd8290b72c302.mp3", "a/8433bef202bd0e.mp3", "a/39dd53d0436d34.mp3", "a/e1e2fd1985a59b.mp3", "a/239e7e2f75c285.mp3", "a/c9dc1176368589.mp3", "a/44b6c9d3c263a3.mp3", "a/4b1bb0a8002aad.mp3", "a/db5b7a375883d3.mp3", "a/b95556f458f1ee.mp3", "a/7e6a8464b4fa4b.mp3", "a/395556b4da8933.mp3", "a/0b0a7f242e75ae.mp3", "a/9f36dc37a6f85d.mp3", "a/0e55cd71feb8fd.mp3"], "fr": ["a/4ff6b9fc327c7c.mp3", "a/3f8d26a0b7e41e.mp3", "a/4895c2bc9b11df.mp3", "a/72178b01ba7b72.mp3", "a/6eb7604e22f2dd.mp3", "a/25a94f9cca167f.mp3", "a/d625449af1de5f.mp3", "a/130637ed7f5b21.mp3", "a/9d291c18fb343f.mp3", "a/44740d180938b1.mp3", "a/5c6ba107102206.mp3", "a/9b01dc9a431f45.mp3", "a/00255f0726b042.mp3", "a/4cd1a350af2d4c.mp3", "a/6a5b621da977f0.mp3", "a/136d069b290c22.mp3", "a/981995350aaeba.mp3", "a/40fc5fcb309056.mp3", "a/11d69a0892ebee.mp3", "a/f9cfbe2830e593.mp3", "a/99e39d2a466195.mp3", "a/a32ed9cd5240d5.mp3", "a/3b10959ccf1d23.mp3", "a/c9229e5acbc147.mp3"]};let EN_A=null;
 function enClip(t){const L=EN_L[EN.lang];if(!L)return null;const i=L.S.findIndex(x=>x[0]===t);return i>=0&&EN_AU[EN.lang]?EN_AU[EN.lang][i]:null}
 function enHush(){try{speechSynthesis.cancel()}catch(e){}try{if(EN_A)EN_A.pause()}catch(e){}}
-function enSay(t,rate){clearTimeout(EN.autoT);EN.heardOnce=true;const c=enClip(t);if(c){enHush();try{if(!EN_A){EN_A=new Audio();EN_A.setAttribute('playsinline','')}EN_A.src=c;EN_A.preservesPitch=true;EN_A.playbackRate=rate&&rate<.7?.72:1;const p=EN_A.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=EN_L[EN.lang].code;u.rate=rate||(EN.lang==='en'?.78:.72);const v=enVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function enSay(t,rate){clearTimeout(EN.autoT);EN.heardOnce=true;const c=enClip(t);if(c){enHush();try{if(!EN_A){EN_A=new Audio();EN_A.setAttribute('playsinline','')}EN_A.src=c;EN_A.preservesPitch=true;EN_A.playbackRate=rate&&rate<.7?.72:1;const p=MBSOUND.play(EN_A);if(p&&p.catch)p.catch(()=>{})}catch(e){}return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=EN_L[EN.lang].code;u.rate=rate||(EN.lang==='en'?.78:.72);const v=enVoice();if(v)u.voice=v;MBSOUND.speak(u)}catch(e){}}
 function enStop(){EN.listening=false;try{if(EN.engine==='web'&&EN.rec)EN.rec.stop();else if(EN.engine==='dict'&&EN.dict)EN.dict.stop().catch(()=>{})}catch(e){}}
 function enFinish(texts){if(!enOpen)return;EN.listening=false;clearTimeout(EN.tm);const q=EN.set[EN.qi];const heard=texts.filter(Boolean);
  if(!heard.length){EN.live='잘 안 들렸어요. 마이크 가까이에서 다시 말씀해 주세요.';enRender();return}
@@ -7815,14 +7868,14 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
  addEventListener('resize',()=>{const b=document.querySelector('#lec .pic');if(b&&b._fit)setTimeout(b._fit,50)});
  const $l=id=>document.getElementById(id),fe2=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  let voice=null;const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));voice=vs.find(v=>/google|yuna|sun|heami|female|여/i.test(v.name))||vs[0]||null}catch(e){}};try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
- function hush(){try{const M=window.__musA;if(M){clearInterval(M._fi);M.pause()}}catch(e){}LEC.speaking=false;LEC.tok=(LEC.tok||0)+1;try{speechSynthesis.cancel()}catch(e){}try{if(window.__lecA)window.__lecA.pause()}catch(e){}}function voURL(id,src){const C=window.__voC||(window.__voC={});if(C[id])return C[id];let u=src;try{if(src.slice(0,5)==='data:'&&window.URL&&URL.createObjectURL){const b=atob(src.slice(src.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);u=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))}}catch(e){u=src}C[id]=u;return u}function lpLoad(p){window.__VPP=window.__VPP||{};if(!window.__VPP[p])window.__VPP[p]=new Promise(ok=>{const sc=document.createElement('script');const t=setTimeout(()=>{delete window.__VPP[p];ok(0)},15000);sc.src=p;sc.onload=()=>{clearTimeout(t);ok(1)};sc.onerror=()=>{clearTimeout(t);delete window.__VPP[p];ok(0)};document.head.appendChild(sc)});return window.__VPP[p]}function vpLoad(src,id){const i=src.indexOf('|'),g=src.slice(1,i),p=src.slice(i+1);return (window.__VP&&window.__VP[g]?Promise.resolve(1):lpLoad(p)).then(()=>window.__VP&&window.__VP[g]&&window.__VP[g][id]||null)}function speakVO(id,txt,cb){if(!window.LEC_VO){try{const d=document.getElementById('lecvoData');window.LEC_VO=d?JSON.parse(d.textContent):{}}catch(e){window.LEC_VO={}}}const src=window.LEC_VO[id];if(!src)return speak(txt,cb,1);if(src[0]==='@'){const tk=LEC.tok;vpLoad(src,id).then(u=>{if(tk!==LEC.tok)return;window.LEC_VO[id]=u||'';speakVO(id,txt,cb)});return}const tok=LEC.tok;let done=false,go=false;const fb=()=>{if(done||tok!==LEC.tok)return;done=true;speak(txt,cb,1)};try{const A=window.__lecA||(window.__lecA=new Audio());A.onended=null;A.onerror=null;A.oncanplaythrough=null;A.pause();try{A.removeAttribute('src');A.load()}catch(e){}A.__id=id;A.preload='auto';A.onended=()=>{if(done||tok!==LEC.tok||A.__id!==id)return;done=true;if(cb)cb()};A.onerror=()=>{if(A.__id===id)fb()};const start=()=>{if(go||done||tok!==LEC.tok||A.__id!==id)return;go=true;A.oncanplaythrough=null;requestAnimationFrame(()=>setTimeout(()=>{if(done||tok!==LEC.tok||A.__id!==id)return;const p=A.play();if(p&&p.catch)p.catch(fb)},120))};A.oncanplaythrough=start;A.src=voURL(id,src);try{A.load()}catch(e){}setTimeout(start,1500)}catch(e){fb()}}function speak(txt,cb,raw){if(!raw){const id=(window.LEC_T||{})[String(txt).replace(/<[^>]+>/g,'')];if(id)return speakVO(id,txt,cb)}const tok=LEC.tok;try{const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,''));u.lang='ko-KR';if(voice)u.voice=voice;u.rate=.8;u.pitch=1;u.onend=()=>{if(tok===LEC.tok&&cb)cb()};u.onerror=()=>{if(tok===LEC.tok&&cb)setTimeout(cb,300)};speechSynthesis.speak(u)}catch(e){setTimeout(()=>{if(tok===LEC.tok&&cb)cb()},Math.max(2500,txt.length*220))}}
+ function hush(){try{const M=window.__musA;if(M){clearInterval(M._fi);M.pause()}}catch(e){}LEC.speaking=false;LEC.tok=(LEC.tok||0)+1;try{speechSynthesis.cancel()}catch(e){}try{if(window.__lecA)window.__lecA.pause()}catch(e){}}function voURL(id,src){const C=window.__voC||(window.__voC={});if(C[id])return C[id];let u=src;try{if(src.slice(0,5)==='data:'&&window.URL&&URL.createObjectURL){const b=atob(src.slice(src.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);u=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))}}catch(e){u=src}C[id]=u;return u}function lpLoad(p){window.__VPP=window.__VPP||{};if(!window.__VPP[p])window.__VPP[p]=new Promise(ok=>{const sc=document.createElement('script');const t=setTimeout(()=>{delete window.__VPP[p];ok(0)},15000);sc.src=p;sc.onload=()=>{clearTimeout(t);ok(1)};sc.onerror=()=>{clearTimeout(t);delete window.__VPP[p];ok(0)};document.head.appendChild(sc)});return window.__VPP[p]}function vpLoad(src,id){const i=src.indexOf('|'),g=src.slice(1,i),p=src.slice(i+1);return (window.__VP&&window.__VP[g]?Promise.resolve(1):lpLoad(p)).then(()=>window.__VP&&window.__VP[g]&&window.__VP[g][id]||null)}function speakVO(id,txt,cb){if(!window.LEC_VO){try{const d=document.getElementById('lecvoData');window.LEC_VO=d?JSON.parse(d.textContent):{}}catch(e){window.LEC_VO={}}}const src=window.LEC_VO[id];if(!src)return speak(txt,cb,1);if(src[0]==='@'){const tk=LEC.tok;vpLoad(src,id).then(u=>{if(tk!==LEC.tok)return;window.LEC_VO[id]=u||'';speakVO(id,txt,cb)});return}const tok=LEC.tok;let done=false,go=false;const fb=()=>{if(done||tok!==LEC.tok)return;done=true;speak(txt,cb,1)};try{const A=window.__lecA||(window.__lecA=new Audio());A.onended=null;A.onerror=null;A.oncanplaythrough=null;A.pause();try{A.removeAttribute('src');A.load()}catch(e){}A.__id=id;A.preload='auto';A.onended=()=>{if(done||tok!==LEC.tok||A.__id!==id)return;done=true;if(cb)cb()};A.onerror=()=>{if(A.__id===id)fb()};const start=()=>{if(go||done||tok!==LEC.tok||A.__id!==id)return;go=true;A.oncanplaythrough=null;requestAnimationFrame(()=>setTimeout(()=>{if(done||tok!==LEC.tok||A.__id!==id)return;const p=MBSOUND.play(A);if(p&&p.catch)p.catch(fb)},120))};A.oncanplaythrough=start;A.src=voURL(id,src);try{A.load()}catch(e){}setTimeout(start,1500)}catch(e){fb()}}function speak(txt,cb,raw){if(!raw){const id=(window.LEC_T||{})[String(txt).replace(/<[^>]+>/g,'')];if(id)return speakVO(id,txt,cb)}const tok=LEC.tok;try{const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,''));u.lang='ko-KR';if(voice)u.voice=voice;u.rate=.8;u.pitch=1;u.onend=()=>{if(tok===LEC.tok&&cb)cb()};u.onerror=()=>{if(tok===LEC.tok&&cb)setTimeout(cb,300)};MBSOUND.speak(u)}catch(e){setTimeout(()=>{if(tok===LEC.tok&&cb)cb()},Math.max(2500,txt.length*220))}}
  const MUS=()=>(LD().MU||{});function musCSS(){if(document.getElementById('muscss'))return;const st=document.createElement('style');st.id='muscss';st.textContent='#lec .mlis{width:min(100%,1100px);flex:none;background:#fff;border-radius:16px;padding:12px 16px;border:2px solid #e6dccb;display:flex;flex-direction:column;gap:10px}#lec .mlis .mt{font-size:clamp(20px,2.8vh,26px);font-weight:800;color:#2a2520;line-height:1.3}#lec .mlis .mby{font-size:clamp(15px,2vh,18px);color:#6a6258;font-weight:600}#lec .mbar{position:relative;height:14px;background:#ece4d6;border-radius:7px}#lec .mbar .mfill{position:absolute;left:0;top:0;bottom:0;background:#7A3A5A;width:0;border-radius:7px}#lec .mbar .mseg{position:absolute;top:0;bottom:0;background:rgba(200,150,58,.6);border-radius:7px}#lec .mbar .mph{position:absolute;top:-4px;width:6px;height:22px;margin-left:-3px;background:#7A3A5A;border-radius:3px}#lec .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(15px,2vh,18px);color:#6a6258;font-weight:600}#lec .mrow button{min-height:46px;font-size:17px;font-weight:800;border-radius:12px;border:2px solid #7A3A5A;background:#fff;color:#7A3A5A;padding:0 14px}#lec .mrow button:disabled{opacity:.45}#lec .mclip{margin-top:10px;display:flex;flex-direction:column;gap:8px;border-top:1px dashed #d8ccb8;padding-top:10px}#lec .mlis .mdone{font-size:clamp(16px,2.2vh,19px);color:#2f5a44;font-weight:800}#lec .mlis .mrow,#lec .mclip .mrow{border:0;padding:0;background:none;box-shadow:none;margin:0;min-height:0}#lec .mclip .mbar{margin:4px 2px 2px}#lec .mbar.mseek{height:16px;border-radius:8px;cursor:pointer;touch-action:none;margin:10px 0}#lec .mbar.mseek::before{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-14px}#lec .mbar.mseek .mfill{border-radius:8px}#lec .mbar .mknob{position:absolute;top:50%;left:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:4px solid #7A3A5A;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}#lec .mlis .mhint{font-size:clamp(14px,1.9vh,16px);color:#8a8070;font-weight:600;text-align:center;margin-top:-4px}#lec .mclip .mctm{text-align:center;font-size:clamp(15px,2vh,17px);color:#6a6258;font-weight:700}#lec .mtt{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:190px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3a2e27 0%,#231b16 60%,#17110d 100%);box-shadow:0 4px 18px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}#lec .mtt svg{width:96%;height:94%;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}#lec .mtt .rec{transform-origin:200px 200px;animation:mttspin 1.8s linear infinite;animation-play-state:paused}#lec .mtt.on .rec{animation-play-state:running}#lec .mtt .arm{transform-origin:440px 90px;transition:transform 1.4s cubic-bezier(.45,.05,.3,1)}#lec .mtt .led{transition:fill .6s,opacity .6s;fill:#5a4a3a}#lec .mtt.on .led{fill:#f2b65a}@keyframes mttspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#lec .mtt .rec{animation-duration:6s}}';document.head.append(st)}
  const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
  function musA(){return window.__musA||(window.__musA=new Audio())}
  function musFade(A,to,ms,cb){clearInterval(A._fi);const from=A.volume,t0=Date.now();A._fi=setInterval(()=>{const r=Math.min(1,(Date.now()-t0)/ms);try{A.volume=Math.max(0,Math.min(1,from+(to-from)*r))}catch(e){}if(r>=1){clearInterval(A._fi);if(cb)cb()}},40)}
  function musLoad(A,src,fn){if(A.getAttribute('src')!==src){A.src=src;try{A.load()}catch(e){}}if(A.readyState>=1&&A.duration)fn();else A.addEventListener('loadedmetadata',fn,{once:true})}
  function playClip(c,host,cb){musCSS();const A=musA(),tok=LEC.tok,src=MUS()[c[2]];if(!src){if(cb)cb();return}const box=fe2('div','mclip'),lab=fe2('div','mrow'),bar=fe2('div','mbar'),seg=fe2('div','mseg'),ph=fe2('div','mph'),again=fe2('button',null,'🔁 이 부분 한 번 더');again.type='button';again.disabled=true;const ctm=fe2('div','mctm','0:00 / '+mmss(c[1]-c[0])),cfill=fe2('div','mfill');lab.append(fe2('span',null,'♪ 이 대목만 들어요'),again);bar.append(cfill,ph);box.append(lab,bar,ctm);host.append(box);let fired=false;
-  const run=first=>{if(tok!==LEC.tok)return;A.pause();clearInterval(A._fi);again.disabled=true;let ending=false;const len=Math.max(.1,c[1]-c[0]);const upd=()=>{if(tok!==LEC.tok){A.removeEventListener('timeupdate',upd);return}const f=Math.max(0,Math.min(1,(A.currentTime-c[0])/len));ph.style.left=(100*f)+'%';cfill.style.width=(100*f)+'%';ctm.textContent=mmss(f*len)+' / '+mmss(len);if(!ending&&A.currentTime>=c[1]-.5){ending=true;musFade(A,0,500,()=>{A.pause();A.removeEventListener('timeupdate',upd);again.disabled=false;if(first&&!fired){fired=true;if(cb)cb()}})}};A.addEventListener('timeupdate',upd);try{A.currentTime=c[0]}catch(e){}A.volume=0;const p=A.play();if(p&&p.catch)p.catch(()=>{A.removeEventListener('timeupdate',upd);again.disabled=false;if(first&&!fired){fired=true;if(cb)cb()}});musFade(A,1,500)};
+  const run=first=>{if(tok!==LEC.tok)return;A.pause();clearInterval(A._fi);again.disabled=true;let ending=false;const len=Math.max(.1,c[1]-c[0]);const upd=()=>{if(tok!==LEC.tok){A.removeEventListener('timeupdate',upd);return}const f=Math.max(0,Math.min(1,(A.currentTime-c[0])/len));ph.style.left=(100*f)+'%';cfill.style.width=(100*f)+'%';ctm.textContent=mmss(f*len)+' / '+mmss(len);if(!ending&&A.currentTime>=c[1]-.5){ending=true;musFade(A,0,500,()=>{A.pause();A.removeEventListener('timeupdate',upd);again.disabled=false;if(first&&!fired){fired=true;if(cb)cb()}})}};A.addEventListener('timeupdate',upd);try{A.currentTime=c[0]}catch(e){}A.volume=0;const p=MBSOUND.play(A);if(p&&p.catch)p.catch(()=>{A.removeEventListener('timeupdate',upd);again.disabled=false;if(first&&!fired){fired=true;if(cb)cb()}});musFade(A,1,500)};
   again.onclick=()=>{if(LEC.speaking)return;run(false)};musLoad(A,src,()=>run(true))}
  function musDeck(S){const w=fe2('div','mtt'),lc=S.lc||'#7A3A5A',la=S.la||['','',''],esc=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');let g='';for(let r=68;r<=161;r+=2.6){const lead=(r>100&&r<103)||(r>132&&r<135);g+='<circle cx="200" cy="200" r="'+r.toFixed(1)+'" fill="none" stroke="'+(lead?'#2c2c2c':'#191919')+'" stroke-width="'+(lead?1.6:.8)+'"/>'}
  w.innerHTML='<svg viewBox="0 0 520 400" role="img" aria-label="음반이 돌아가는 전축"><defs><linearGradient id="mwood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4a2a"/><stop offset=".5" stop-color="#5c3519"/><stop offset="1" stop-color="#43250f"/></linearGradient><linearGradient id="mmet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1efe9"/><stop offset=".5" stop-color="#a9a6a0"/><stop offset="1" stop-color="#e2dfd8"/></linearGradient><linearGradient id="mshn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><pattern id="mgrain" width="520" height="7" patternUnits="userSpaceOnUse"><path d="M0 3 Q130 1 260 4 T520 3" stroke="#2a1608" stroke-opacity=".18" fill="none"/></pattern><clipPath id="mrc"><circle cx="200" cy="200" r="165"/></clipPath></defs>'
@@ -7848,7 +7901,7 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
   if(S.k==='listen'){musCSS();const pic=musDeck(S);const bx=fe2('div','mlis'),tt=fe2('div','mt',S.title||''),by=fe2('div','mby',S.by||''),bar=fe2('div','mbar'),fill=fe2('div','mfill'),row=fe2('div','mrow'),tm=fe2('span',null,'0:00'),rs=fe2('button',null,'↺ 처음부터 듣기'),dn=fe2('div','mdone','');rs.type='button';bar.append(fill);row.append(tm,rs);bx.append(tt,by,bar,fe2('div','mhint','막대를 누르면 그 자리부터 들을 수 있어요.'),row,dn);B.append(pic,bx);
    const A=musA(),tok=LEC.tok,src=MUS()[S.mu];let playing=false,m0=re.m||0,mS=0;const upd=()=>{if(tok!==LEC.tok){A.removeEventListener('timeupdate',upd);return}const d=A.duration||0;if(Math.abs(A.currentTime-mS)>2){mS=A.currentTime;posSet({m:d-mS>8?Math.floor(mS):0})}fill.style.width=(d?100*A.currentTime/d:0)+'%';{const kb=bar.querySelector('.mknob');if(kb)kb.style.left=(d?100*A.currentTime/d:0)+'%'}tm.textContent=mmss(A.currentTime)+' / '+mmss(d);musDeckSet(pic,playing,d?A.currentTime/d:0)};
    const setBtn=()=>{foot(['다 들었어요 ▶',()=>{hush();nextScene()}],[playing?'⏸ 잠깐 멈춤':(A.ended?'▶ 다시 듣기':'▶ 이어 듣기'),()=>{if(playing){A.pause();playing=false;setBtn()}else go()}]);const d=A.duration||0;musDeckSet(pic,playing,d&&A.currentTime<d-.5?A.currentTime/d:0)};
-   const go=()=>{if(tok!==LEC.tok||!src)return;musLoad(A,src,()=>{if(tok!==LEC.tok)return;clearInterval(A._fi);A.volume=1;if(m0){try{A.currentTime=m0}catch(e){}m0=0}A.removeEventListener('timeupdate',upd);A.addEventListener('timeupdate',upd);A.onended=()=>{if(tok!==LEC.tok)return;playing=false;dn.textContent='다 들으셨어요. 「다 들었어요」를 눌러 다음으로 넘어가세요.';setBtn()};const p=A.play();playing=true;setBtn();if(p&&p.catch)p.catch(()=>{playing=false;setBtn()})})};
+   const go=()=>{if(tok!==LEC.tok||!src)return;musLoad(A,src,()=>{if(tok!==LEC.tok)return;clearInterval(A._fi);A.volume=1;if(m0){try{A.currentTime=m0}catch(e){}m0=0}A.removeEventListener('timeupdate',upd);A.addEventListener('timeupdate',upd);A.onended=()=>{if(tok!==LEC.tok)return;playing=false;dn.textContent='다 들으셨어요. 「다 들었어요」를 눌러 다음으로 넘어가세요.';setBtn()};const p=MBSOUND.play(A);playing=true;setBtn();if(p&&p.catch)p.catch(()=>{playing=false;setBtn()})})};
    rs.onclick=()=>{if(tok!==LEC.tok)return;try{A.currentTime=0}catch(e){}dn.textContent='';if(!playing)go()};bar.classList.add('mseek');bar.setAttribute('role','slider');bar.setAttribute('aria-label','재생 위치');const knob=fe2('div','mknob');bar.append(knob);const seekTo=e=>{const r=bar.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));const d=A.duration||0;if(!d)return;try{A.currentTime=f*d}catch(er){}fill.style.width=(100*f)+'%';knob.style.left=(100*f)+'%';tm.textContent=mmss(f*d)+' / '+mmss(d);dn.textContent='';musDeckSet(pic,playing,f)};let drag=false;bar.addEventListener('pointerdown',e=>{if(tok!==LEC.tok)return;drag=true;try{bar.setPointerCapture(e.pointerId)}catch(er){}seekTo(e)});bar.addEventListener('pointermove',e=>{if(drag)seekTo(e)});const up=e=>{if(!drag)return;drag=false;seekTo(e);if(!playing)go()};bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',()=>{drag=false});
    setBtn();const say=(S.say||[])[0];setTimeout(()=>{if(!LEC.on||SC[LEC.i]!==S)return;if(say&&!m0){LEC.speaking=true;speakVO(VP()+LEC.i+'_0',say,()=>{LEC.speaking=false;setTimeout(()=>{if(LEC.on&&LEC.rn===rn&&SC[LEC.i]===S&&tok===LEC.tok)go()},700)})}else go()},400);return}
   if(S.k==='more'){const wr=fe2('div','mr');(S.cards||[]).forEach(c=>{const cd=fe2('div','mrc'),h=document.createElement('button');h.type='button';h.className='mrh';const src=c.img&&IM[c.img];if(src&&src[0]!=='@'){const im=document.createElement('img');im.src=src;im.alt='';h.append(im)}else{const e=fe2('span','em',c.svg?'':(c.em||'📖'));if(c.svg)e.innerHTML=c.svg;h.append(e)}h.append(fe2('span','mt',c.h),fe2('span','cv','▾'));const bd=fe2('div','mrb');bd.innerHTML=(c.b||[]).map(x=>'<p>'+x+'</p>').join('');if(c.pics&&c.pics.length){const D_=(LEC.w>1?window['LEC_W'+LEC.w]:W1)||{},PCm=D_.PC||{},st=fe2('div','mrp');c.pics.forEach(k=>{const u=IM[k];if(!u||u[0]==='@')return;const fg=document.createElement('figure'),im=document.createElement('img');im.src=u;im.alt='';im.onclick=()=>zoomOpen(u);fg.append(im);if(PCm[k]){const cp=document.createElement('figcaption');cp.textContent=String(PCm[k]).replace(/<br\s*\/?>/g,' · ').replace(/&amp;/g,'&');fg.append(cp)}st.append(fg)});if(st.childNodes.length)bd.prepend(st)}h.onclick=()=>{const on=!cd.classList.contains('on');wr.querySelectorAll('.mrc.on').forEach(x=>x.classList.remove('on'));if(on)cd.classList.add('on');let mv=0;const stop=()=>{mv=1};['touchstart','wheel','pointerdown'].forEach(v=>B.addEventListener(v,stop,{once:true,passive:true}));const put=()=>{if(mv||!cd.isConnected)return;const d=cd.getBoundingClientRect().top-B.getBoundingClientRect().top-8;if(on||d<0)B.scrollTop+=d};put();requestAnimationFrame(put);[80,250,600].forEach(ms=>setTimeout(put,ms))};cd.append(h,bd);wr.append(cd)});B.append(fe2('div','q',S.t),fe2('div','mri',S.intro||''),wr);foot(['다 읽었어요 ▶',()=>{hush();nextScene()}]);return}
@@ -7911,13 +7964,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const NS = 'http://www.w3.org/2000/svg';
   const LS = window.HK_LS;
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .92; speechSynthesis.speak(u); } catch (_) {} };
+  const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .92; MBSOUND.speak(u); } catch (_) {} };
   // 녹음된 목소리가 있으면 그것으로, 없거나 재생이 막히면 기기 목소리로 읽어요
   let voA = null;
   const sayVO = (k, t) => { const src = window.UI_VO && window.UI_VO[k];
     if (!src) return say(t);
     try { speechSynthesis.cancel(); } catch (_) {}
-    try { if (voA) voA.pause(); voA = new Audio(src); const p = voA.play(); if (p && p.catch) p.catch(() => say(t)); } catch (_) { say(t); } };
+    try { if (voA) voA.pause(); voA = new Audio(src); const p = MBSOUND.play(voA); if (p && p.catch) p.catch(() => say(t)); } catch (_) { say(t); } };
   const HK = window.HK || {};
   const toast = m => { const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2800); };
 
@@ -8137,7 +8190,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const day = today(), done = () => { GP.stage = Math.min(5, GP.stage + 1); GP.last = day; gpSave(); };
       if (!g) { done(); drawGarden(); return; }
       gdBusy = true; gpView = 'pour'; drawGarden(); gdTop(); $('#gdV').classList.add('pour');
-      await g.water(false, p => { const i = document.querySelector('#garden .gp-wet i'); if (i) i.style.width = Math.min(100, p / .86 * 100) + '%'; });
+      let pouring = false;
+      await g.water(false, p => {
+        if (gdOn && p > 0 && !pouring) { pouring = true; MBSOUND.started(); }
+        const i = document.querySelector('#garden .gp-wet i');
+        if (i) i.style.width = Math.min(100, p / .86 * 100) + '%';
+      });
       $('#gdV').classList.remove('pour'); const from = GP.stage; gpView = 'wait'; drawGarden(); done(); g.look('mine'); await g.grow(from, GP.stage); gdBusy = false; if (!gdOn) return; gpView = null; drawGarden(); g.look('mine');
     }
     if (k === 'harvest') { gdBusy = true; if (g) await g.lift(); gdBusy = false; GP.total = (GP.total || 0) + 1; const cr = GP.crop; GP.crop = null; GP.stage = 0; gpSave(); gpView = null; drawGarden(); gdSync(); toast(cr + ' 꽃을 한 아름 거두었어요'); }
@@ -8982,7 +9040,7 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
   const get = k => { try { return LS.getItem(k); } catch (_) { return null; } };
   const set = (k, v) => { try { LS.setItem(k, v); } catch (_) {} };
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .9; speechSynthesis.speak(u); } catch (_) {} };
+  const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .9; MBSOUND.speak(u); } catch (_) {} };
   // 학생증은 대학 쪽 저장소(HK_LS)에 있어요. 퍼즐 기록은 그대로 따로 둬요 (이미 푼 기록이 사라지지 않게)
   const hasId = () => { try { return !!(window.HK_LS || LS).getItem('uv-id') || !!localStorage.getItem('hk.uv-id'); } catch (_) { return false; } };
   const done = () => { try { return JSON.parse(get('xw-done') || '[]'); } catch (_) { return []; } };
