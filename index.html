@@ -2300,6 +2300,14 @@ window.MBTALK = (() => {
 .story-save-notice button[hidden]{display:none}
 #myPages .page:focus{outline:3px solid var(--blue);outline-offset:2px}
 </style>
+<style>
+#pane-mine .qcard #storyMicHelp{order:5;align-self:stretch;padding:14px;border-radius:16px;background:#f6f1e8}
+#storyMicHelp[hidden]{display:none}
+#storyMicHelp p{margin:0 0 12px;font-size:calc(18px*var(--s));line-height:1.5;color:var(--ink)}
+#storyMicHelp button{width:100%;min-height:52px}
+#storyMicHelp button+button{margin-top:8px}
+#pane-mine .qcard:has(#storyMicHelp:not([hidden])) :is(.mic,.wtog){display:none}
+</style>
 </head>
 <body>
 
@@ -2626,6 +2634,11 @@ window.MBTALK = (() => {
             <canvas class="tball" id="tBall" hidden role="img" aria-label="말씀하시는 동안 차오르는 이야기 물결"></canvas>
             <div class="timer" id="timer"></div>
             <div class="tfu" id="tFu" hidden></div>
+            <div id="storyMicHelp" hidden>
+              <p id="storyMicMessage" role="status" aria-atomic="true"></p>
+              <button type="button" class="primary" id="storyMicRetry" aria-describedby="storyMicMessage">마이크 다시 시도</button>
+              <button type="button" class="secondary" id="storyMicWrite">글로 적을게요</button>
+            </div>
             <div class="after-rec" id="afterRec">
               <button class="secondary" id="replay">다시 듣기</button>
               <button class="primary" id="keep">이대로 남기기</button>
@@ -3726,7 +3739,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#qListen').dataset.say = CH[ci].q[qi].replace('자식들한테(돌보신 분께)', '자식들한테, 또는 돌보신 분께') + (tip ? ' ' + tip : '');
     $('#qSteps').innerHTML = ORD.map((o, i) => `<button type="button" data-q="${i}" class="${isDone(ci, i) ? 'done' : ''}" aria-current="${i === qi}" aria-label="${o} 질문${isDone(ci, i) ? ', 남기셨어요' : ''}">${isDone(ci, i) ? '✓ ' : ''}${o}</button>`).join('');
     $$('#qSteps button').forEach(b => b.addEventListener('click', () => {
-      if (recording) return;
+      if (recording || asking) return;
+      micHelp.hidden = true; blobP = null; lastUrl = null;
       ballOff(); qi = +b.dataset.q; after.classList.remove('on'); timer.textContent = ''; renderQ();
     }));
     renderChList();
@@ -3761,16 +3775,40 @@ document.addEventListener("DOMContentLoaded", () => {
   const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ id, k, vid, a, len, when }) => ({ id, k, vid, a, len, when })) })); return true; } catch (_) { return false; } };
   const fmt = s => `${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
   let asking = false, blobP = null;
-  const afterMode = voice => { $('.qcard').classList.toggle('hasvoice', voice); $('#replay').hidden = !voice; $('#keep').textContent = voice ? '이대로 남기기' : '다음 질문으로'; $('#redo').textContent = voice ? '다시 말하기' : '마이크 다시 켜 보기'; };
+  const micHelp = $('#storyMicHelp'), micMessage = $('#storyMicMessage'), micRetry = $('#storyMicRetry');
+  const mineVisible = () => $('#library').classList.contains('on') && $('#pane-mine').classList.contains('on');
+  const showMicHelp = message => {
+    ballOff();
+    after.classList.remove('on');
+    timer.textContent = '';
+    micHelp.hidden = false;
+    micMessage.textContent = message;
+    if (mineVisible()) {
+      micRetry.focus({preventScroll: true});
+      micHelp.scrollIntoView({block: 'nearest'});
+    }
+  };
   const startRec = async () => {
     if (asking) return; asking = true; stopPlay();
+    micHelp.hidden = true;
     try { SAY.stop(); } catch (_) {}
     after.classList.remove('on'); timer.textContent = '마이크를 켜고 있어요'; blobP = null; lastUrl = null;
     let why;
-    recorder = await MBVOICE.open(name => { why = name; }); asking = false;
+    try {
+      recorder = await MBVOICE.open(name => { why = name; });
+    } catch (_) {
+      recorder = null;
+    } finally {
+      asking = false;
+    }
     if (!recorder) {
-      timer.textContent = MBVOICE.help(why) + ' 글로 적어도 좋아요.';
-      afterMode(false); after.classList.add('on'); return;
+      showMicHelp(MBVOICE.help(why));
+      return;
+    }
+    if (!mineVisible()) {
+      recorder.stop();
+      timer.textContent = '';
+      return;
     }
     recording = true; sec = 0;
     mic.classList.add('rec'); micText.textContent = '다 말했어요'; timer.textContent = '듣고 있어요';
@@ -3782,9 +3820,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const stopRec = () => {
     recording = false; clearInterval(tick); restAt = 0; tfu.hidden = true; ball.rest(); card.classList.remove('fu', 're'); card.classList.add('fin');
     mic.classList.remove('rec'); micText.textContent = '눌러서 말씀하기';
-    blobP = recorder.stop(); blobP.then(b => { lastUrl = URL.createObjectURL(b); });
-    timer.textContent = '녹음을 마쳤어요. 듣거나 자서전에 남길 수 있어요.';
-    afterMode(true); after.classList.add('on');
+    const finished = blobP = Promise.resolve().then(() => recorder.stop()).catch(() => null);
+    finished.then(blob => {
+      if (blobP !== finished) return;
+      if (!blob?.size) {
+        blobP = null;
+        showMicHelp('목소리가 녹음되지 않았어요. 다시 시도하거나 글로 남겨 주세요.');
+        return;
+      }
+      lastUrl = URL.createObjectURL(blob);
+      timer.textContent = '녹음을 마쳤어요. 듣거나 자서전에 남길 수 있어요.';
+      card.classList.add('hasvoice');
+      after.classList.add('on');
+    });
   };
   // 짧게 끝내셨으면 한 번만 더 여쭤요. 짧다는 말은 하지 않고, 그만두셔도 마무리는 똑같아요
   const askMore = () => { const list = FU[ci + '-' + qi] || [], quiet = ball.said < 1, q = quiet ? '소리가 잘 안 들렸어요. 조금 더 가까이서 말씀해 주시겠어요?' : fuN ? list[fuN - 1].replaceAll('{성함} 님', NAME()) : CH[ci].q[qi].replace(/^[^.?]*니다\. /, ''), hd = quiet ? '다시 한번 들려주세요' : fuN ? '그럼 이렇게 여쭤볼게요' : '다시 한번만 여쭤볼게요'; asked = true; if (!restAt) { recorder.pause(); restAt = Date.now(); } ball.hold(); card.classList.add('fu'); card.classList.toggle('re', !quiet);
@@ -3878,7 +3926,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     renderQ();
   });
-  $('#wTog').addEventListener('click', () => { if (recording || asking) return; writing = !writing; stopPlay(); if (writing) { ballOff(); after.classList.remove('on'); timer.textContent = ''; } drawWrite(); if (writing) $('#wText').focus(); });
+  const toggleStoryWriting = () => {
+    if (recording || asking) return;
+    writing = !writing;
+    stopPlay();
+    if (writing) {
+      micHelp.hidden = true;
+      blobP = null; lastUrl = null;
+      ballOff(); after.classList.remove('on'); timer.textContent = '';
+    }
+    drawWrite();
+    if (writing) $('#wText').focus();
+  };
+  $('#wTog').addEventListener('click', toggleStoryWriting);
+  $('#storyMicWrite').addEventListener('click', toggleStoryWriting);
+  micRetry.addEventListener('click', startRec);
   $('#wText').addEventListener('input', () => { if (ci < CH.length) putDraft(ci + '-' + qi, $('#wText').value); });
   $('#wSend').addEventListener('click', () => { const v = $('#wText').value.trim(); if (!v) { toast('한 줄이라도 적어 주세요'); $('#wText').focus(); return; } typed = v; $('#keep').click(); });
   const editPage = (p, row) => {
