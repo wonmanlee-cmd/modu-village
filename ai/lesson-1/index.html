@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preload" as="image" href="send.webp"><title>처음으로 챗GPT에 질문하기 | 모두대학교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f2;color:#243326;font:1.15rem/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:780px;margin:auto;padding:clamp(16px,4vw,36px)}header{border-bottom:1px solid #ded4c2;padding-bottom:14px}header p{font-weight:750;color:#334e43;margin:0}h1{font-size:clamp(1.65rem,5.9vw,2.6rem);line-height:1.27;margin:8px 0 0}h2{font-size:1.4rem;margin:0}section{background:#fff;border:1px solid #e0d6c6;border-radius:20px;margin-top:16px;padding:clamp(14px,3vw,24px)}.top{display:flex;align-items:baseline;gap:12px;justify-content:space-between}.count{font-weight:700;color:#495c51;white-space:nowrap}figure{margin:14px 0;background:#fafafa;border:1px solid #dcd8cf;border-radius:13px;overflow:hidden;position:relative}img{width:100%;display:block}mark{position:absolute;border:3px solid #b42718;border-radius:10px;background:transparent;box-shadow:0 0 0 2px white}figure.input mark{left:26%;top:25%;width:54%;height:43%}figure.send mark{left:84.5%;top:50%;width:10%;height:35%}figure.question mark{left:5%;top:20%;width:41%;height:25%}figure.answer-question mark{left:49.5%;top:1.5%;width:46%;height:19%}figure.answer-first mark{left:3.7%;top:26%;width:92%;height:22%}.caption{background:#f1f5ef;padding:13px 15px;border-radius:12px;font-size:clamp(1.13rem,4.7vw,1.4rem);min-height:4.4em;margin:14px 0;font-weight:650}.buttons{display:flex;gap:9px;flex-wrap:wrap}button{cursor:pointer;font:inherit;font-size:1.08rem;font-weight:750;min-height:54px;border-radius:11px;padding:9px 16px;background:white;color:#144567;border:2px solid #144567;flex:1 1 auto}button.primary{background:#0d5499;color:white;border-color:#0d5499}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #9d4d00;outline-offset:3px}.status{font-size:1rem;color:#48574d;min-height:1.55em;margin:8px 0 0}audio,[hidden]{display:none!important}.intro{margin:0 0 14px}
+</style></head><body><main>
+<header><p>모두대학교 · AI 단과대학 · 1강</p><h1>처음으로 챗GPT에 질문하기</h1></header>
+<p id="return-row" hidden><button type="button" id="leave">← AI대학으로</button></p>
+<section id="intro"><p class="intro">갤럭시 화면을 보며 챗GPT에 저녁 메뉴를 물어보는 방법을 살펴봐요.</p><button class="primary" id="start">강의 듣기</button></section>
+<section id="lesson" hidden><div class="top"><h2 id="title" tabindex="-1"></h2><span class="count" id="count"></span></div>
+<figure id="frame"><img id="image" alt=""><mark aria-hidden="true"></mark></figure>
+<p class="caption" id="caption"></p><audio id="voice" preload="none"></audio>
+<div class="buttons"><button id="back">이전</button><button id="replay">다시 듣기</button><button class="primary" id="next">다음</button></div>
+<p class="status" id="status" role="status"></p></section>
+<section id="done" hidden><h2 id="done-title" tabindex="-1">질문 보내는 방법을 살펴봤어요</h2><p>이제 챗GPT 앱을 열고 직접 해보세요. 글 쓰는 칸에 “오늘 저녁 메뉴 추천해 줘”라고 적은 다음, 파란 화살표를 누르면 됩니다.</p><button class="primary" id="restart">처음부터 다시 듣기</button></section>
+</main><script>
+const scenes = [
+  {
+    "title": "글 쓰는 칸 찾기",
+    "cues": [
+      {
+        "text": "화면 아래에 글을 쓰는 칸이 있습니다.",
+        "at": 0,
+        "image": "input",
+        "focus": "input",
+        "alt": "앱 화면 아래에 표시된 글 쓰는 칸"
+      },
+      {
+        "text": "‘ChatGPT와 함께 작업하세요’라고 적힌 곳을 누르면 글자판이 나옵니다.",
+        "at": 3.486,
+        "image": "input",
+        "focus": "input",
+        "alt": "앱 화면 아래에 표시된 글 쓰는 칸"
+      }
+    ]
+  },
+  {
+    "title": "파란 화살표 찾기",
+    "cues": [
+      {
+        "text": "질문을 적으면 오른쪽 아래에 파란 화살표가 나타납니다.",
+        "at": 0,
+        "image": "send",
+        "focus": "send",
+        "alt": "입력한 질문 오른쪽 아래의 파란 화살표"
+      },
+      {
+        "text": "빨간 테두리 안에 있는 이 버튼으로 질문을 보낼 수 있습니다.",
+        "at": 4.88,
+        "image": "send",
+        "focus": "send",
+        "alt": "빨간 테두리로 표시한 파란 화살표"
+      }
+    ]
+  },
+  {
+    "title": "질문 보내기",
+    "cues": [
+      {
+        "text": "화면에 ‘오늘 저녁 메뉴 추천해 줘’라고 적혀 있지요?",
+        "at": 0,
+        "image": "send",
+        "focus": "question",
+        "alt": "입력칸에 적힌 오늘 저녁 메뉴 추천해 줘"
+      },
+      {
+        "text": "이 질문을 보내려면 오른쪽 아래 파란 화살표를 한 번 누릅니다.",
+        "at": 4.64,
+        "image": "send",
+        "focus": "send",
+        "alt": "오른쪽 아래의 파란 화살표"
+      }
+    ]
+  },
+  {
+    "title": "답변 예시 보기",
+    "cues": [
+      {
+        "text": "질문을 보내면 그 아래에 답이 나옵니다.",
+        "at": 0,
+        "image": "answer",
+        "focus": "answer-question",
+        "alt": "위쪽 말풍선에 표시된 질문"
+      },
+      {
+        "text": "이 화면에서는 차돌된장찌개와 계란말이를 추천했네요.",
+        "at": 3.92,
+        "image": "answer",
+        "focus": "answer-first",
+        "alt": "첫 답변에 나온 차돌된장찌개와 계란말이"
+      }
+    ]
+  }
+];
+const el = id => document.getElementById(id);
+const voice = el('voice');
+voice.defaultPlaybackRate = 0.9;
+let step = 0;
+let request = 0;
+function renderCue(cue) {
+  const frame = el('frame');
+  const image = el('image');
+  const path = cue.image + '.webp';
+  if (image.getAttribute('src') !== path) image.src = path;
+  if (image.alt !== cue.alt) image.alt = cue.alt;
+  if (frame.className !== cue.focus) frame.className = cue.focus;
+  if (el('caption').textContent !== cue.text) el('caption').textContent = cue.text;
+}
+function play() {
+  const ticket = ++request;
+  el('status').textContent = '';
+  voice.playbackRate = 0.9;
+  voice.currentTime = 0;
+  renderCue(scenes[step].cues[0]);
+  voice.play().catch(() => {
+    if (ticket === request) el('status').textContent = '소리가 들리지 않으면 ‘다시 듣기’를 눌러주세요.';
+  });
+}
+function show(index) {
+  request++;
+  voice.pause();
+  step = index;
+  const scene = scenes[step];
+  el('intro').hidden = el('done').hidden = true;
+  el('lesson').hidden = false;
+  el('title').textContent = scene.title;
+  el('count').textContent = (step + 1) + ' / ' + scenes.length;
+  el('back').disabled = step === 0;
+  el('next').textContent = step === scenes.length - 1 ? '강의 마치기' : '다음';
+  voice.src = 'fresh-yul-' + (step + 1) + '.mp3';
+  el('title').focus();
+  play();
+}
+voice.addEventListener('timeupdate', () => {
+  const cues = scenes[step].cues;
+  const cue = cues[1] && voice.currentTime >= cues[1].at ? cues[1] : cues[0];
+  renderCue(cue);
+});
+voice.addEventListener('playing', () => {el('replay').textContent = '잠깐 멈춤';});
+voice.addEventListener('pause', () => {el('replay').textContent = '다시 듣기';});
+voice.addEventListener('ended', () => {
+  el('replay').textContent = '다시 듣기';
+  el('status').textContent = step === scenes.length - 1 ? '설명을 다 들으셨으면 ‘강의 마치기’를 눌러주세요.' : '설명을 다 들으셨으면 ‘다음’을 눌러주세요.';
+});
+el('start').onclick = el('restart').onclick = () => show(0);
+el('back').onclick = () => {if(step > 0) show(step - 1);};
+el('replay').onclick = () => {if (voice.paused || voice.ended) play(); else {request++; voice.pause();}};
+el('next').onclick = () => {
+  if (step + 1 < scenes.length) {show(step + 1);return;}
+  request++;
+  voice.pause();
+  el('lesson').hidden = true;
+  el('done').hidden = false;
+  el('done-title').focus();
+};
+if (window.parent !== window) {
+  const notifyParent = board => window.parent.postMessage({ board }, location.origin);
+  el('return-row').hidden = false;
+  el('leave').onclick = () => {
+    request++;
+    voice.pause();
+    notifyParent('close');
+  };
+  notifyParent('ready');
+}
+</script></body></html>
