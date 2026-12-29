@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 번 더 물어봐요 | 모두대학교 AI대학</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f2;color:#243326;font:1.15rem/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:740px;margin:auto;padding:clamp(16px,4vw,36px)}header{border-bottom:1px solid #ded4c2;padding-bottom:14px}header p{font-weight:750;color:#334e43;margin:0}h1{font-size:clamp(1.65rem,5.9vw,2.6rem);line-height:1.27;margin:8px 0 0}h2{font-size:clamp(1.25rem,4.4vw,1.55rem);margin:0}section{background:#fff;border:1px solid #e0d6c6;border-radius:20px;margin-top:16px;padding:clamp(14px,3vw,24px)}p{margin:0 0 14px}[hidden],audio{display:none!important}
+.top{display:flex;align-items:baseline;gap:10px;justify-content:space-between}.count{font-weight:700;color:#495c51;white-space:nowrap}
+figure{margin:12px 0;overflow:hidden;border:1px solid #dcd8cf;border-radius:13px;background:#fdfdfd}figure img{display:block;width:100%}figcaption{border-top:1px solid #eeeae3;padding:7px 13px;color:#4b564e;font-size:.875rem} .screen{position:relative}
+.capture-answer .screen{aspect-ratio:709/242;overflow:hidden}.capture-answer img{position:absolute;top:0}.answer-focus .screen::after{content:"";position:absolute;inset:59.1% 6.1% 6.6% 4.1%;border:3px solid #b42718;border-radius:9px;pointer-events:none}
+.input-focus .screen::after{content:"";position:absolute;inset:32% 27.4% 39.4% 27.6%;border:3px solid #b42718;border-radius:10px;pointer-events:none}
+.example{padding:clamp(10px,3vw,18px);font-size:clamp(1rem,4.35vw,1.3rem);color:#192620}
+.composer{background:#fff;border:1px solid #dbdfdc;border-radius:16px;padding:14px;box-shadow:0 2px 5px #25312b12}
+.prompt{margin:0;padding:6px;border-radius:8px}.question-focus .prompt,.send-focus .send,.final-focus .recommendation{outline:3px solid #b42718;outline-offset:2px}
+.send-row{display:flex;justify-content:flex-end;margin-top:9px}.send{display:grid;place-items:center;width:36px;height:36px;line-height:1;color:white;background:#0071a3;border-radius:50%;font-size:1.7rem;font-weight:800}
+.bubble{max-width:90%;margin:0 0 16px auto;padding:9px 13px;border-radius:16px;background:#e7f5fc}.reply{padding:9px 11px;margin:0;border-radius:9px;background:white}.recommendation{display:inline-block;padding:2px 5px;border-radius:5px;margin-bottom:7px}
+.caption{background:#f1f5ef;padding:13px 15px;border-radius:12px;font-size:clamp(1.13rem,4.7vw,1.4rem);min-height:4.8em;margin:14px 0;font-weight:650}
+.buttons{display:grid;grid-template-columns:.8fr 1.25fr .94fr;gap:8px}button{cursor:pointer;font:inherit;font-size:clamp(.95rem,3.9vw,1.08rem);font-weight:750;min-height:54px;border-radius:11px;padding:8px;background:white;color:#144567;border:2px solid #144567}button.primary{background:#0d5499;color:white;border-color:#0d5499}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #9d4d00;outline-offset:3px}.standalone{padding-inline:16px}.status{font-size:.95rem;color:#48574d;min-height:1.55em;margin:8px 0 0}
+</style>
+</head>
+<body><main>
+<header><p>모두대학교 · AI대학 · 2강</p><h1>한 번 더 물어봐요</h1></header>
+<p id="return-row" hidden style="margin-top:12px"><button type="button" class="standalone" id="leave">← AI대학으로</button></p>
+<section id="intro"><p>1강에서 물어본 저녁 메뉴를 이어서, 같은 대화에서 한 번 더 물어봐요.</p><button type="button" class="primary standalone" id="start">강의 듣기</button></section>
+<section id="lesson" hidden>
+<div class="top"><h2 id="title" tabindex="-1"></h2><span class="count" id="count"></span></div>
+<figure id="frame"><div id="visual"></div><figcaption id="visual-note"></figcaption></figure>
+<p id="caption" class="caption"></p>
+<audio id="voice" preload="none"></audio>
+<div class="buttons"><button type="button" id="back">이전</button><button type="button" id="replay">다시 듣기</button><button type="button" class="primary" id="next">다음</button></div>
+<p id="status" class="status" role="status"></p>
+</section>
+<section id="done" hidden><h2 id="done-title" tabindex="-1">같은 대화에서 한 번 더 물어봐요</h2><p>앱에서 저녁 메뉴를 물어보고, 답이 오면 집에 있는 재료를 넣어 다시 물어보세요.</p><button type="button" class="primary standalone" id="restart">처음부터 다시 듣기</button></section>
+</main>
+<script src="scenes.js?v=2"></script>
+<script>
+const el = id => document.getElementById(id);
+const voice = el('voice');
+const speed = 0.9;
+voice.defaultPlaybackRate = speed;
+let step = 0;
+let request = 0;
+let showing = null;
+const images = {
+  first: {html:'<div class="screen"><img src="answer.webp" alt="1강 저녁 메뉴 질문과 차돌된장찌개, 계란말이 추천"></div>', note:'1강 갤럭시 화면', kind:'capture-answer answer-focus'},
+  input: {html:'<div class="screen"><img src="input.webp" alt="갤럭시 앱 아래쪽 글 쓰는 칸"></div>', note:'갤럭시 화면 · 답변 아래 글 쓰는 칸',kind:'input-focus'},
+  question: {html:'<div class="example"><div class="composer"><p class="prompt">찌개 말고, 두부로 만들 수 있는 반찬 하나만 알려 줘</p><div class="send-row"><span class="send" role="img" aria-label="보내기 화살표">↑</span></div></div></div>',note:'갤럭시 화면을 바탕으로 만든 입력 예시'},
+  answer: {html:'<div class="example"><p class="bubble">찌개 말고, 두부로 만들 수 있는 반찬 하나만 알려 줘</p><p class="reply"><span class="recommendation"><b>두부부침</b> 어때요?</span><br>두부를 도톰하게 썰고 물기를 닦아 노릇하게 부쳐요.</p></div>',note:'갤럭시 화면을 바탕으로 만든 답변 예시'}
+};
+function renderCue(index) {
+  if (showing === index) return;
+  showing = index;
+  const cue = scenes[step].cues[index];
+  const visual = images[cue.image];
+  el('frame').className = [visual.kind, cue.focus].filter(Boolean).join(' ');
+  if (el('visual').dataset.image !== cue.image) {
+    el('visual').innerHTML = visual.html;
+    el('visual').dataset.image = cue.image;
+    el('visual-note').textContent = visual.note;
+  }
+  el('caption').textContent = cue.text;
+}
+function play() {
+  const ticket = ++request;
+  el('status').textContent = '';
+  voice.playbackRate = speed;
+  voice.currentTime = 0;
+  renderCue(0);
+  voice.play().catch(() => {
+    if (ticket !== request) return;
+    el('replay').textContent = '다시 듣기';
+    el('status').textContent = '소리가 들리지 않으면 ‘다시 듣기’를 눌러 주세요.';
+  });
+}
+function show(index) {
+  request++;
+  voice.pause();
+  step = index;
+  showing = null;
+  el('intro').hidden = el('done').hidden = true;
+  el('lesson').hidden = false;
+  el('title').textContent = scenes[step].title;
+  el('count').textContent = (step + 1) + ' / ' + scenes.length;
+  el('back').disabled = step === 0;
+  el('next').textContent = step === scenes.length - 1 ? '강의 마치기' : '다음';
+  voice.src = scenes[step].audio;
+  el('title').focus();
+  play();
+}
+voice.addEventListener('timeupdate', () => {
+  const cues = scenes[step].cues;
+  let index = 0;
+  while (index + 1 < cues.length && voice.currentTime >= cues[index + 1].at) index++;
+  renderCue(index);
+});
+voice.addEventListener('playing', () => { el('replay').textContent = '잠깐 멈춤'; });
+voice.addEventListener('pause', () => { el('replay').textContent = '다시 듣기'; });
+voice.addEventListener('ended', () => {
+  el('replay').textContent = '다시 듣기';
+  el('status').textContent = step === scenes.length - 1 ? '설명을 다 들으셨으면 ‘강의 마치기’를 눌러 주세요.' : '설명을 다 들으셨으면 ‘다음’을 눌러 주세요.';
+});
+el('start').onclick = el('restart').onclick = () => show(0);
+el('back').onclick = () => { if (step > 0) show(step - 1); };
+el('replay').onclick = () => {
+  if (voice.paused || voice.ended) play();
+  else { request++; voice.pause(); }
+};
+el('next').onclick = () => {
+  if (step + 1 < scenes.length) { show(step + 1); return; }
+  request++;
+  voice.pause();
+  el('lesson').hidden = true;
+  el('done').hidden = false;
+  el('done-title').focus();
+};
+if (window.parent !== window) {
+  const notifyParent = board => window.parent.postMessage({ board }, location.origin);
+  el('return-row').hidden = false;
+  el('leave').onclick = () => {
+    request++;
+    voice.pause();
+    notifyParent('close');
+  };
+  notifyParent('ready');
+}
+</script>
+</body>
+</html>
