@@ -3976,16 +3976,29 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   /* ── 방송실 ── */
   // 음성: 파일 안에 담아 둔 mp3 (id: radio-news, radio-word, radio-ai)
-  const audio = new Audio(); audio.volume = .8; document.addEventListener('mb:board', () => audio.pause());
-  // 강당으로 소리를 넘겨도 방송을 듣던 위치는 그대로 둬요.
-  let pendingNewsSeek = null;
-  function pauseRadio() {
-    if (pendingNewsSeek) {
-      audio.removeEventListener('loadedmetadata', pendingNewsSeek);
-      pendingNewsSeek = null;
+  const audio = new Audio();
+  audio.volume = .8;
+  let pendingSeek = null, playAttempt = 0, playFailed = false;
+  const cancelSeek = () => {
+    if (pendingSeek) audio.removeEventListener('loadedmetadata', pendingSeek);
+    pendingSeek = null;
+  };
+  const seekTo = position => {
+    cancelSeek();
+    if (audio.readyState >= 1) {
+      audio.currentTime = position;
+      return;
     }
+    pendingSeek = () => { pendingSeek = null; audio.currentTime = position; };
+    audio.addEventListener('loadedmetadata', pendingSeek, { once: true });
+  };
+  // 다른 공간에서 소리가 시작돼도 정상 방송의 재생 위치는 남겨요.
+  function pauseRadio() {
+    playAttempt++;
+    cancelSeek();
     audio.pause();
   }
+  document.addEventListener('mb:board', pauseRadio);
   document.addEventListener('mb:room-sound', pauseRadio);
   let nowKey = null;
   // 방송 목록: 고른 방송(PG)을 「다 같이 듣기」 자리에서 들려 드림
@@ -3999,14 +4012,36 @@ document.addEventListener("DOMContentLoaded", () => {
   const PLAY = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg>';
   const PAUSE = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   const mm = t => isFinite(t) ? `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}` : '0:00';
-  const playKey = k => {
-    if (nowKey === k) { audio.paused ? audio.play() : audio.pause(); return; }
-    const src = srcOf(k);
-    if (!src) { toast('이 방송은 아직 소리를 넣는 중이에요'); return; }
-    nowKey = k; audio.src = src; audio.play().catch(() => toast('재생을 한 번 더 눌러 주세요'));
+  const failRadio = () => {
+    if (playFailed) return;
+    playFailed = true;
+    pauseRadio();
+    refresh();
+    toast('방송을 재생하지 못했어요. 다시 누르면 새로 불러와요.');
+  };
+  const playKey = (k, offset = null) => {
+    const same = nowKey === k;
+    const retry = same && (playFailed || audio.error);
+    if (same && !retry && !audio.paused && offset === null) return pauseRadio();
+    if (!same || retry) {
+      const src = srcOf(k);
+      if (!src) { toast('이 방송은 아직 소리를 넣는 중이에요'); return; }
+      const resumeAt = retry ? audio.currentTime : 0;
+      cancelSeek();
+      nowKey = k;
+      playFailed = false;
+      if (retry) audio.load();
+      else audio.src = src;
+      if (offset === null && resumeAt > 0) seekTo(resumeAt);
+    }
+    if (offset !== null) seekTo(offset);
+    const attempt = ++playAttempt;
+    audio.play().catch(error => {
+      if (attempt === playAttempt && error.name !== 'AbortError') failRadio();
+    });
   };
   const refresh = () => {
-    const playing = !audio.paused;
+    const playing = !audio.paused && !playFailed;
     $('#allPlay').innerHTML = (nowKey === 'all' && playing) ? PAUSE : PLAY;
     $('#allPlay').setAttribute('aria-label', (nowKey === 'all' && playing) ? '멈추기' : '방송 듣기');
     const pct = audio.duration ? (audio.currentTime / audio.duration * 100) : 0;
@@ -4014,12 +4049,13 @@ document.addEventListener("DOMContentLoaded", () => {
     $$('.rnew').forEach((b, i, a) => { const t = audio.currentTime, on = PG === 'news' && nowKey === 'all' && playing && t >= +b.dataset.at && (!a[i + 1] || t < +a[i + 1].dataset.at); b.toggleAttribute('data-on', on); });
   };
   ['play','pause','timeupdate','loadedmetadata','ended'].forEach(ev => audio.addEventListener(ev, refresh));
+  audio.addEventListener('error', () => { if (audio.error) failRadio(); });
   const seek = (el, k) => el.addEventListener('click', e => { if (nowKey !== k || !audio.duration) return; const r = el.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; });
   seek($('#allTrack'), 'all');
   $('#allPlay').addEventListener('click', () => playKey('all'));
   // 방송 고르기: 누르면 바로 바뀌어 나옴. 지금 방송을 다시 누르면 멈추거나 이어 들음
   const pickPg = k => { if (k === PG) return playKey('all');
-    audio.pause(); nowKey = null; PG = k; const p = PROGS[k], two = p.host.includes('박다은');
+    pauseRadio(); nowKey = null; PG = k; const p = PROGS[k], two = p.host.includes('박다은');
     $('#rTag').textContent = p.tag; $('#rTtl').textContent = p.t; $('#rHost').textContent = '진행 ' + p.host; $('#allDur').textContent = p.dur; $('#allCur').textContent = '0:00'; $('#allTrack b').style.width = 0;
     $('#rb1').textContent = p.tag; $('#rb2').textContent = p.t; $('#rb3').textContent = '진행 ' + p.host; $('#boothN').textContent = p.host;
     $('#boothD').style.display = two ? '' : 'none'; $('#boothS').setAttribute('transform', two ? 'translate(80 120)' : 'translate(112 120)');
@@ -4029,12 +4065,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $$('.gtab').forEach(b => b.addEventListener('click', () => { $$('.gtab').forEach(x => x.setAttribute('aria-selected', x === b)); $$('.gp').forEach(p => p.hidden = p.dataset.gp !== b.dataset.g); }));
   // 소식 하나를 누르면 그 소식부터 들려 드림
   $$('.rnew').forEach(b => b.addEventListener('click', () => {
-    const t = +b.dataset.at, jump = () => { if (PG !== 'news') return; audio.currentTime = t; if (audio.paused) audio.play().catch(() => toast('재생을 한 번 더 눌러 주세요')); };
-    if (nowKey === 'all' && audio.readyState >= 1) return jump();
-    if (pendingNewsSeek) audio.removeEventListener('loadedmetadata', pendingNewsSeek);
-    pendingNewsSeek = () => { pendingNewsSeek = null; jump(); };
-    audio.addEventListener('loadedmetadata', pendingNewsSeek, { once: true });
-    if (nowKey !== 'all') playKey('all');
+    if (PG === 'news') playKey('all', +b.dataset.at);
   }));
 
   // 사랑방 그림 연결
