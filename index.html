@@ -3712,6 +3712,15 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ── 방송실 ── */
   // 음성: 파일 안에 담아 둔 mp3 (id: radio-news, radio-word, radio-ai)
   const audio = new Audio(); audio.volume = .8; document.addEventListener('mb:board', () => audio.pause());
+  // 강당으로 소리를 넘겨도 방송을 듣던 위치는 그대로 둬요.
+  let pendingNewsSeek = null;
+  function pauseRadioForHall() {
+    if (pendingNewsSeek) {
+      audio.removeEventListener('loadedmetadata', pendingNewsSeek);
+      pendingNewsSeek = null;
+    }
+    audio.pause();
+  }
   let nowKey = null;
   // 방송 목록: 고른 방송(PG)을 「다 같이 듣기」 자리에서 들려 드림
   const PROGS = {
@@ -3756,7 +3765,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $$('.rnew').forEach(b => b.addEventListener('click', () => {
     const t = +b.dataset.at, jump = () => { if (PG !== 'news') return; audio.currentTime = t; if (audio.paused) audio.play().catch(() => toast('재생을 한 번 더 눌러 주세요')); };
     if (nowKey === 'all' && audio.readyState >= 1) return jump();
-    audio.addEventListener('loadedmetadata', jump, { once: true });
+    if (pendingNewsSeek) audio.removeEventListener('loadedmetadata', pendingNewsSeek);
+    pendingNewsSeek = () => { pendingNewsSeek = null; jump(); };
+    audio.addEventListener('loadedmetadata', pendingNewsSeek, { once: true });
     if (nowKey !== 'all') playKey('all');
   }));
 
@@ -4280,7 +4291,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const done = () => { if (voice._own === own) voice.onended = null; clearInterval(h); res(); };
       voice.onended = done;
       const h = setInterval(() => { if (my !== token) { if (voice._own === own) voice.pause(); done(); } }, 200);
-      const go2 = () => voice.play().catch(() => { wait(T[id].length * 125, my).then(done); }); if (voice.readyState >= 3) go2(); else { let ok = false; const f = () => { if (ok) return; ok = true; voice.removeEventListener('canplaythrough', f); if (my === token) go2(); }; voice.addEventListener('canplaythrough', f); setTimeout(f, 4000); }
+      const go2 = async () => {
+        if (paused && !await wait(1, my)) return;
+        if (my !== token) return;
+        voice.play().catch(() => { wait(T[id].length * 125, my).then(done); });
+      }; if (voice.readyState >= 3) go2(); else { let ok = false; const f = () => { if (ok) return; ok = true; voice.removeEventListener('canplaythrough', f); if (my === token) go2(); }; voice.addEventListener('canplaythrough', f); setTimeout(f, 4000); }
     });
     const big = $('#hallBig'), num = $('#hallNum'), breathC = $('#hallBreath');
     const showNum = n => { big.className = 'bignum pop'; big.textContent = n; num.textContent = n; setTimeout(() => big.classList.remove('pop'), 150); };
@@ -4334,6 +4349,7 @@ document.addEventListener("DOMContentLoaded", () => {
       clearNum(); return true;
     }
     async function run() {
+      pauseRadioForHall();
       const my = ++token; running = true; paused = false; setPlayUI();
       const steps = PROG[prog].steps;
       try { steps.forEach(st => { const u = st.say && clip(st.say); if (u && !/^data:/.test(u)) fetch(u).catch(() => {}); }); ['cin', 'cout'].forEach(c => { const u = clip(c); if (u && !/^data:/.test(u)) fetch(u).catch(() => {}); }); } catch (_) {}
@@ -4455,7 +4471,15 @@ document.addEventListener("DOMContentLoaded", () => {
     // ── 버튼 ──
     $('#hallPlay').addEventListener('click', () => {
       if (!running) { if (idx >= PROG[prog].steps.length) reset(); run(); }
-      else { paused = !paused; if (paused) voice.pause(); else if (voice.src && !voice.ended && voice.currentTime > 0) voice.play().catch(() => {}); setPlayUI(); }
+      else {
+        paused = !paused;
+        if (paused) voice.pause();
+        else {
+          pauseRadioForHall();
+          if (voice.src && !voice.ended && voice.currentTime > 0) voice.play().catch(() => {});
+        }
+        setPlayUI();
+      }
     });
     $('#hallRestart').addEventListener('click', () => reset());
     $$('.pcard[data-prog]').forEach(c => c.addEventListener('click', () => { if (c.dataset.prog !== prog || running) reset(c.dataset.prog); }));
