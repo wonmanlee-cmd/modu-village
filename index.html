@@ -1869,6 +1869,13 @@ window.MBVOICE = (() => {
   const urls = {};
   return {
     // 저장이 되면 true. blob 대신 바이트로 넣어야 아이폰에서도 안전해요
+    readVoice: id => run('readonly', s => s.get(id)),
+    backupBatch: (rows, remove=false) => run('readwrite', s => {
+      for (const [id, value] of rows) {
+        if (remove) s.delete(id);
+        else s.add(value, id);
+      }
+    }),
     put: (id, blob) => Promise.resolve(delete urls[id]).then(() => blob.arrayBuffer()).then(buf => run('readwrite', s => s.put({ buf, type: blob.type }, id))).then(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {} return true; }).catch(() => false),
     url: id => urls[id] ? Promise.resolve(urls[id]) : run('readonly', s => s.get(id)).then(v => v ? (urls[id] = URL.createObjectURL(new Blob([v.buf], { type: v.type }))) : null).catch(() => null),
     clear: () => run('readwrite', s => s.clear()).catch(() => {}),
@@ -2040,7 +2047,7 @@ window.MBSOUND = (() => {
 
 window.MBTALK = (() => {
   const KIND = { short: [5, 0], scene: [15, 5], long: [30, 10] };
-  const store = { all() { try { const a = JSON.parse(localStorage.getItem('mb.talks') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }, add(e) { try { localStorage.setItem('mb.talks', JSON.stringify(store.all().concat(e).slice(-200))); return true; } catch (_) { return false; } } };
+  const store = { all() { try { const a = JSON.parse(localStorage.getItem('mb.talks') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }, add(e) { try { localStorage.setItem('mb.talks', JSON.stringify(store.all().concat(e))); return true; } catch (_) { return false; } } };
   const page = e => { try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: e.ch, q: e.q, a: e.a || '', id: e.id, len: e.len, vid: e.vid, when: e.when } })); } catch (_) {} };
   const say = (txt) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = .9; MBSOUND.speak(u); } catch (_) {} }, hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
   let cur = null;
@@ -2206,6 +2213,13 @@ window.MBTALK = (() => {
 <style>
 /* 내 자서전 미리보기 */
 .bkopen{width:100%;min-height:60px;margin:0 0 12px;border:0;border-radius:18px;background:#203040;color:#fff;font-family:inherit;font-size:calc(20px*var(--s));font-weight:800;cursor:pointer}
+#memoCopy{background:#f6f1e8;border-radius:18px;padding:0 16px;margin-bottom:16px;font-size:calc(18px*var(--s));line-height:1.55;word-break:keep-all}
+#memoCopy summary{padding:16px 0;color:var(--blue);cursor:pointer;font-weight:800}
+#memoCopy p{margin:0;padding:0 0 14px}
+#memoCopy button{background:var(--blue)}
+#memoCopy #memoLoad{background:white;border:2px solid #cfe0f0;color:var(--blue)}
+#memoInfo{color:#23594e;font-weight:bold}
+#memoInfo:empty{display:none}
 .bkopen[hidden]{display:none}
 #mybook .lib-body{max-width:860px;background:none}
 .bkleaf{box-sizing:border-box;min-height:min(62vh,640px);padding:clamp(26px,6vw,64px) clamp(22px,7vw,76px) clamp(26px,5vw,56px);background:#FAF6F1;border:1px solid #E4DACB;border-left:10px solid #E2D5C2;border-radius:6px 16px 16px 6px;box-shadow:0 10px 26px rgba(60,40,20,.12);color:#2A2620;word-break:keep-all;overflow-wrap:anywhere}
@@ -2589,6 +2603,16 @@ window.MBTALK = (() => {
           <div class="mine">
             <h2>내가 남긴 이야기</h2>
             <button class="bkopen" id="bkOpen" type="button" hidden>📖 내 자서전 미리보기</button>
+            <details id="memoCopy">
+              <summary>자서전 백업·복구</summary>
+              <p>저장한 글과 녹음을 한 파일에 담아요. 임시저장 글과 책 꾸미기는 포함되지 않아요.</p>
+              <button type="button" class="bkopen" id="memoSave">백업 파일 만들기</button>
+              <p>파일에 글과 목소리가 암호화 없이 들어 있어요. 나만 볼 수 있는 곳에 보관하세요.</p>
+              <button type="button" class="bkopen" id="memoLoad">백업에서 복구하기</button>
+              <input type="file" hidden id="memoFile">
+              <p role="status" id="memoInfo"></p>
+              <p>새 휴대폰으로 파일을 옮긴 뒤 여기서 선택하세요. 기존 이야기는 그대로 남아요.</p>
+            </details>
             <div id="myPages"><div class="empty">아직 남기신 이야기가 없어요.<br>말씀하시거나 글로 적어 첫 이야기를 남겨 보세요.</div></div>
           </div>
         </div>
@@ -9369,5 +9393,161 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
 
 
 
-<div id="hk"><div id="fm" class="hide" role="dialog" aria-modal="true" aria-label="장보기 기억 놀이"><div class="mc-card"><button type="button" id="fmx" aria-label="닫기">닫기</button><div id="fmbody"></div></div></div><div id="mg" class="hide" role="dialog" aria-modal="true" aria-label="짝 맞추기"><div class="mc-card"><button type="button" id="mgx" aria-label="닫기">닫기</button><div id="mgbody"></div></div></div><div id="ml" class="hide" role="dialog" aria-modal="true" aria-label="순서 놀이"><div class="mc-card"><button type="button" id="mlx" aria-label="닫기">닫기</button><div id="mlbody"></div></div></div><div id="cg" class="hide" role="dialog" aria-modal="true" aria-label="거스름돈 놀이"><div class="mc-card"><button type="button" id="cgx" aria-label="닫기">닫기</button><div id="cgbody"></div></div></div><div id="fb" class="hide" role="dialog" aria-modal="true" aria-label="꽃다발 만들기"><div class="mc-card"><button type="button" id="fbx" aria-label="닫기">닫기</button><div id="fbbody"></div></div></div><div id="tk" class="hide" role="dialog" aria-modal="true" aria-label="없어진 떡 찾기"><div class="mc-card"><button type="button" id="tkx" aria-label="닫기">닫기</button><div id="tkbody"></div></div></div><div id="sk" class="hide" role="dialog" aria-modal="true" aria-label="시장 도장판"><div class="mc-card"><button type="button" id="skx" aria-label="닫기">닫기</button><div id="skbody"></div></div></div><div id="en" class="hide" role="dialog" aria-modal="true" aria-label="영어 발음 연습"><div class="mc-card"><button type="button" id="enx" aria-label="닫기">닫기</button><div id="enbody"></div></div></div><div id="ag" class="hide" role="dialog" aria-modal="true" aria-label="작품 이야기"><div class="mc-card"><button type="button" id="agx" aria-label="닫기">닫기</button><div id="agbody"></div></div></div><div id="lec" class="hide" role="dialog" aria-modal="true" aria-label="생물학 첫걸음 1주차"><div class="lh"><b id="lect">생물학 첫걸음 · 1주차<small>생명이란 무엇인가</small></b><button type="button" class="lx" id="lecx">나가기</button></div><div class="dots" id="lecd"></div><div class="lb" id="lecb"></div><div class="lf" id="lecf"></div></div><div id="lecz" class="hide"><div class="zt">손가락으로 밀어서 구석구석 보세요</div><div class="zs"><img id="leczi" alt=""></div><div class="zf"><button type="button" id="leczb" style="background:#fff;color:#2f5a44">🔍 더 크게</button><button type="button" id="leczx" style="background:#2f5a44;color:#fff">닫기</button></div></div><div hidden><button type="button" id="fmbtn" hidden></button><button type="button" id="fmpick" hidden></button><button type="button" id="mgbtn" hidden></button><button type="button" id="mlbtn" hidden></button><button type="button" id="cgbtn" hidden></button><button type="button" id="fbbtn" hidden></button><button type="button" id="tkbtn" hidden></button><button type="button" id="skbtn" hidden></button><button type="button" id="enbtn" hidden></button><button type="button" id="agbtn" hidden></button></div></div></body>
+<div id="hk"><div id="fm" class="hide" role="dialog" aria-modal="true" aria-label="장보기 기억 놀이"><div class="mc-card"><button type="button" id="fmx" aria-label="닫기">닫기</button><div id="fmbody"></div></div></div><div id="mg" class="hide" role="dialog" aria-modal="true" aria-label="짝 맞추기"><div class="mc-card"><button type="button" id="mgx" aria-label="닫기">닫기</button><div id="mgbody"></div></div></div><div id="ml" class="hide" role="dialog" aria-modal="true" aria-label="순서 놀이"><div class="mc-card"><button type="button" id="mlx" aria-label="닫기">닫기</button><div id="mlbody"></div></div></div><div id="cg" class="hide" role="dialog" aria-modal="true" aria-label="거스름돈 놀이"><div class="mc-card"><button type="button" id="cgx" aria-label="닫기">닫기</button><div id="cgbody"></div></div></div><div id="fb" class="hide" role="dialog" aria-modal="true" aria-label="꽃다발 만들기"><div class="mc-card"><button type="button" id="fbx" aria-label="닫기">닫기</button><div id="fbbody"></div></div></div><div id="tk" class="hide" role="dialog" aria-modal="true" aria-label="없어진 떡 찾기"><div class="mc-card"><button type="button" id="tkx" aria-label="닫기">닫기</button><div id="tkbody"></div></div></div><div id="sk" class="hide" role="dialog" aria-modal="true" aria-label="시장 도장판"><div class="mc-card"><button type="button" id="skx" aria-label="닫기">닫기</button><div id="skbody"></div></div></div><div id="en" class="hide" role="dialog" aria-modal="true" aria-label="영어 발음 연습"><div class="mc-card"><button type="button" id="enx" aria-label="닫기">닫기</button><div id="enbody"></div></div></div><div id="ag" class="hide" role="dialog" aria-modal="true" aria-label="작품 이야기"><div class="mc-card"><button type="button" id="agx" aria-label="닫기">닫기</button><div id="agbody"></div></div></div><div id="lec" class="hide" role="dialog" aria-modal="true" aria-label="생물학 첫걸음 1주차"><div class="lh"><b id="lect">생물학 첫걸음 · 1주차<small>생명이란 무엇인가</small></b><button type="button" class="lx" id="lecx">나가기</button></div><div class="dots" id="lecd"></div><div class="lb" id="lecb"></div><div class="lf" id="lecf"></div></div><div id="lecz" class="hide"><div class="zt">손가락으로 밀어서 구석구석 보세요</div><div class="zs"><img id="leczi" alt=""></div><div class="zf"><button type="button" id="leczb" style="background:#fff;color:#2f5a44">🔍 더 크게</button><button type="button" id="leczx" style="background:#2f5a44;color:#fff">닫기</button></div></div><div hidden><button type="button" id="fmbtn" hidden></button><button type="button" id="fmpick" hidden></button><button type="button" id="mgbtn" hidden></button><button type="button" id="mlbtn" hidden></button><button type="button" id="cgbtn" hidden></button><button type="button" id="fbbtn" hidden></button><button type="button" id="tkbtn" hidden></button><button type="button" id="skbtn" hidden></button><button type="button" id="enbtn" hidden></button><button type="button" id="agbtn" hidden></button></div></div><script>
+// Portable autobiography v1: length, SHA-256 of manifest, UTF-8 manifest, raw recordings.
+(() => {
+  const el = id => document.getElementById('memo'+id);
+  const say = msg => el('Info').textContent = msg;
+  const enc = new TextEncoder();
+  const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), b=>b.toString(16).padStart(2,'0')).join('');
+  const check = ok => { if (!ok) throw Error('invalid backup'); };
+  const keys = ['mb.story','mb.talks','mb.dq'];
+  const snapshot = () => keys.map(k=>localStorage.getItem(k));
+  const validKey = k => typeof k==='string' && /^[0-7]-[0-2]$/.test(k);
+  const validId = s => typeof s==='string' && /^[a-zA-Z0-9_-]{1,160}$/.test(s) && !(s in Object.prototype);
+  function clean(p, mine) {
+    check(p && typeof p.when==='string' && p.when.length<=60 && !/[<>&"]/.test(p.when));
+    const {id,vid,a='',len=0,when,k,ch,q}=p;
+    check((!id || validId(id)) && (!vid || validId(vid)) && (vid || a) &&
+      typeof a==='string' && a.length<=(mine?3000:100000) && Number.isFinite(len) && len>=0 && len<1e7);
+    const r={id:id||undefined,vid:vid||'',a,len,when};
+    if (mine) { check(validKey(k)); return {...r,k}; }
+    check(Number.isInteger(ch) && ch>=1 && ch<=8 && typeof q==='string' && q.length<=10000);
+    return {...r,ch,q};
+  }
+  function normalize([story,talks,dq]) {
+    check(Array.isArray(story.done) && story.done.every(validKey) && Array.isArray(story.pages) &&
+      Array.isArray(talks) && dq && typeof dq==='object' && !Array.isArray(dq));
+    const daily={};
+    for (const [day,p] of Object.entries(dq)) {
+      check(/^\d{4}-\d\d-\d\d$/.test(day));
+      daily[day]={...clean(p,false),fam:typeof p.fam==='string'?p.fam:''};
+    }
+    return [{done:story.done,pages:story.pages.map(p=>clean(p,true))},talks.map(p=>clean(p,false)),daily];
+  }
+  const read = raw => normalize(raw.map((s,i)=>JSON.parse(s??['{"done":[],"pages":[]}','[]','{}'][i])));
+  const all = ([story,talks,daily]) => [...story.pages,...talks,...Object.values(daily)];
+  const vids = data => new Set(all(data).map(p=>p.vid).filter(Boolean));
+  const counts = data => '글 '+all(data).filter(p=>p.a).length+'개, 녹음 '+vids(data).size+'개';
+  const mime = s => typeof s==='string' && /^audio\/[\w.+-]+(?:;[\w=., "’-]+)*$/i.test(s) && s.length<160;
+  async function save() {
+    const data=read(snapshot()), audio=[], parts=[], missing=new Set();
+    if (!all(data).length) return say('아직 백업할 이야기가 없어요.');
+    for (const id of vids(data)) {
+      const v=await MBVOICE.readVoice(id);
+      if (!v?.buf?.byteLength) { missing.add(id); continue; }
+      check(mime(v.type));
+      audio.push({id,type:v.type,size:v.buf.byteLength,hash:await digest(v.buf)});
+      parts.push(new Blob([v.buf]));
+    }
+    if (missing.size) {
+      const note='이 기기에서 녹음 '+missing.size+'개를 찾지 못했어요.';
+      if (!confirm(note+' 남은 기록만 백업할까요?')) return say(note+' 백업을 취소했어요.');
+      const keep=p=>{if(missing.has(p.vid)) p.vid=''; return p.vid||p.a;};
+      data[0].pages=data[0].pages.filter(keep);
+      data[1]=data[1].filter(keep);
+      for(const [day,p] of Object.entries(data[2])) if(!keep(p)) delete data[2][day];
+      data[0].done=data[0].done.filter(k=>data[0].pages.some(p=>p.k===k));
+      if(!all(data).length) return say('남은 기록이 없어 파일을 만들지 않았어요.');
+    }
+    const head=enc.encode(JSON.stringify({format:'modu-story-1',data,audio}));
+    check(head.length<=32*1024*1024);
+    const len=new DataView(new ArrayBuffer(4));
+    len.setUint32(0,head.length);
+    const file=new Blob([len.buffer,await digest(head),head,...parts],{type:'application/octet-stream'});
+    const link=document.createElement('a');
+    link.download='모두의복지관-자서전-'+new Date().toISOString().slice(0,10)+'.mbstory';
+    link.href=URL.createObjectURL(file);
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),120000);
+    say(counts(data)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.');
+  }
+  async function restore(file) {
+    const n=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
+    check(n<=32*1024*1024 && n+68<=file.size);
+    const head=await file.slice(68,68+n).arrayBuffer();
+    check(await digest(head)===await file.slice(4,68).text());
+    const m=JSON.parse(new TextDecoder().decode(head));
+    check(m.format==='modu-story-1' && Array.isArray(m.audio) && m.data.length===3);
+    const data=normalize(m.data), wanted=vids(data);
+    check(wanted.size===m.audio.length && all(data).length);
+    if (!confirm(counts(data)+'를 확인한 뒤 복구할까요? 기존 이야기는 유지하고 같은 기록은 한 번만 담아요. 저장하지 않은 내용은 새로고침하면 사라져요.')) return say('복구를 취소했어요.');
+    const before=snapshot(), current=read(before), [story,talks,daily]=current;
+    const added=new Map(), names=new Map();
+    let pos=68+n;
+    for (const {id,size,type,hash} of m.audio) {
+      check(wanted.delete(id) && mime(type) && Number.isSafeInteger(size) && size>0 && pos+size<=file.size);
+      const buf=await file.slice(pos,pos+size).arrayBuffer(); pos+=size;
+      check(await digest(buf)===hash);
+      let key=id, old=await MBVOICE.readVoice(key);
+      if ((old && await digest(old.buf)!==hash) || (added.has(key) && await digest(added.get(key).buf)!==hash) || !/^(s[a-z0-9]+|tk-\d+|dq-\d{4}-\d\d-\d\d|copy-[a-f0-9]{64})$/.test(key)) {
+        key='copy-'+hash;
+        old=await MBVOICE.readVoice(key);
+        check(!old || await digest(old.buf)===hash);
+      }
+      names.set(id,key);
+      if (!old) added.set(key,{buf,type});
+    }
+    check(pos===file.size);
+    for (const p of all(data)) if(p.vid) p.vid=names.get(p.vid);
+    const initial=all(current).length;
+    story.done=[...new Set([...story.done,...data[0].done])];
+    for (const [day,p] of Object.entries(data[2])) {
+      if (!daily[day]) daily[day]=p;
+      else if(JSON.stringify(daily[day])!==JSON.stringify(p)) data[1].push({...p,q:'오늘의 질문 · '+p.q});
+    }
+    for(const [src,dst,mine] of [[data[0].pages,story.pages,true],[data[1],talks,false]]) {
+      const ids=new Set(dst.map(p=>p.id).filter(Boolean));
+      const seen=new Set(dst.map(p=>JSON.stringify(p)));
+      for(const row of src) {
+        const p=clean(row,mine);
+        if(seen.has(JSON.stringify(p))) continue;
+        if(p.id && ids.has(p.id)) p.id='merge-'+await digest(enc.encode(JSON.stringify(p)));
+        if(seen.has(JSON.stringify(p))) continue;
+        check(!p.id || !ids.has(p.id));
+        ids.add(p.id); seen.add(JSON.stringify(p)); dst.push(p);
+      }
+    }
+    const count=all(current).length-initial;
+    if (!count && !added.size) return say('이미 같은 기록이 있어요. 중복으로 담지 않았어요.');
+    const next=current.map(v=>JSON.stringify(v));
+    if (added.size) await MBVOICE.backupBatch(added);
+    let written=0;
+    try {
+      check(snapshot().every((v,i)=>v===before[i]));
+      for (const k of keys) { localStorage.setItem(k,next[written]); written++; }
+    } catch(e) {
+      while(written) {
+        const i=--written;
+        if(before[i]===null) localStorage.removeItem(keys[i]); else localStorage.setItem(keys[i],before[i]);
+      }
+      if(added.size) await MBVOICE.backupBatch(added,true);
+      throw e;
+    }
+    try { sessionStorage.setItem('mb.copyResult','복구했어요. 이야기 '+count+'개와 녹음 파일 '+added.size+'개를 추가했어요.'); } catch(_) {}
+    location.reload();
+  }
+  async function work(fn) {
+    el('Save').disabled=el('Load').disabled=true;
+    say('기록을 확인하고 있어요. 잠시 기다려 주세요.');
+    try { await fn(); }
+    catch(e) { say(e.name==='QuotaExceededError'?'저장 공간이 부족해요. 공간을 확보한 뒤 다시 시도하세요.':'처리하지 못했어요. 복지관 백업 파일과 기기 저장 공간을 확인해 주세요.'); }
+    finally { el('Save').disabled=el('Load').disabled=false; }
+  }
+  el('Save').onclick=()=>work(save);
+  el('Load').onclick=()=>el('File').click();
+  el('File').onchange=e=>{
+    const file=e.target.files[0]; e.target.value='';
+    if(file) work(()=>restore(file));
+  };
+  window.addEventListener('load',()=>{
+    const msg=sessionStorage.getItem('mb.copyResult');
+    if(!msg) return;
+    sessionStorage.removeItem('mb.copyResult');
+    window.go('library'); el('Copy').open=true; say(msg);
+    requestAnimationFrame(()=>el('Info').scrollIntoView({block:'center'}));
+  });
+})();
+</script>
+</body>
 </html>
