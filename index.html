@@ -2268,6 +2268,22 @@ window.MBTALK = (() => {
   #bkPrint button.bkplay{display:none}#bkPrint .bkv{background:none;border:1pt solid #CDBFAE;break-inside:avoid}#bkPrint .bkv b,#bkPrint .bkv span{font-size:13pt}#bkPrint .bktoc button{font-size:14pt;min-height:0;padding:7pt 0}#bkPrint .bktoc em{font-size:12pt}
 }
 </style>
+
+<style>
+@media (max-width: 600px) {
+  #library .lib-body { gap:12px; padding-top:12px }
+  #library .tabs .tab { min-height:48px }
+  #pane-mine .qcard { padding:14px 14px 16px }
+  #pane-mine .qcard .qsteps { margin-bottom:10px }
+  #pane-mine .qcard .k { margin-bottom:4px }
+  #pane-mine .qcard .q { margin-bottom:8px; line-height:1.35 }
+  #pane-mine .qcard .qtip { margin-bottom:8px }
+  #pane-mine .qcard .listen { margin:0 0 8px!important }
+  #pane-mine .qcard:not(.talk) .mic { width:100%;min-height:60px;height:auto;padding:8px 14px;flex-direction:row;border-radius:18px;box-shadow:none }
+  #pane-mine .qcard:not(.talk) .mic svg { flex:none;width:25px;height:25px }
+  #pane-mine .qcard .wtog { margin-top:8px;width:100%;border-radius:18px;min-height:48px }
+}
+</style>
 </head>
 <body>
 
@@ -2599,6 +2615,8 @@ window.MBTALK = (() => {
             <div class="wbox" id="wBox" hidden><label for="wText" class="wlab">떠오르는 대로 편하게 적어 주세요</label><textarea id="wText" rows="5" maxlength="3000"></textarea><p id="wDraftStatus" class="w-draft-status" role="status" aria-atomic="true"></p><button class="primary" id="wSend" type="button">이대로 남기기</button></div>
             <div class="qsteps" id="qSteps"></div>
           </div>
+
+          <button type="button" class="clubgal townin" data-go="town"><span class="e">🗺️</span><div><b>우리 동네 방</b><p>고향 지도와 그 시절 동네 이야기</p></div><em>들어가기 ›</em></button>
 
           <div class="mine">
             <h2>내가 남긴 이야기</h2>
@@ -9031,7 +9049,8 @@ document.addEventListener('DOMContentLoaded', () => {
     NPC[id] = OLD[id]; SPOTS[id] = stripSpots;
     const wrap = document.createElement('div'); wrap.className = 'r2strip';
     wrap.innerHTML = `<div class="r2strip-pic" data-hero="${id}"><svg viewBox="0 0 360 82" role="img" aria-label="지금 이 방에 계신 분"><rect width="360" height="82" fill="#FBF6EC"/><rect y="66" width="360" height="16" fill="#EFE4CF"/><g class="r2ppl"></g></svg></div><div class="r2who" data-who="${id}"></div>`;
-    head.after(wrap);
+    const anchor = id === 'library' ? sec.querySelector('#pane-shelf') : head;
+    anchor.after(wrap);
   });
   // ── 목록 보기(로비)에도 새 방들 ──
   { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const ic = d => `<svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -9045,7 +9064,6 @@ document.addEventListener('DOMContentLoaded', () => {
     rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 ${64 + ASTB.length + HISB.length}편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
     rooms.insertAdjacentHTML('beforeend', add.map(([id, e, n, d]) => `<button class="room r2room" data-go="${id}"><span class="r2e">${e}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')); } }
   // 우리 동네 방 건물은 지도에서 빼고, 자서전 도서관 안에서 들어가요
-  { const h = document.querySelector('#library .lib-head'); if (h) h.insertAdjacentHTML('afterend', `<button type="button" class="clubgal townin" data-go="town"><span class="e">🗺️</span><div><b>우리 동네 방</b><p>고향 지도와 그 시절 동네 이야기</p></div><em>들어가기 ›</em></button>`); }
   { const bk = document.querySelector('#town .lib-head .back'); if (bk) { bk.dataset.go = 'library'; bk.setAttribute('aria-label', '자서전 도서관으로'); } }
   // 옛 전시관 화면은 「전시실」로, 전시관(옛 동아리방) 안에서 들어가요
   { const h = document.querySelector('#club .lib-head'); if (h) h.insertAdjacentHTML('afterend', `<button type="button" class="clubgal" data-go="gallery"><span class="e">🖼️</span><div><b>전시실</b><p>자서전과 여러 작품이 걸려 있어요</p></div><em>둘러보기 ›</em></button>`); }
