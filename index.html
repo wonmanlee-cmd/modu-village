@@ -1866,16 +1866,34 @@ window.MBVOICE = (() => {
     put: (id, blob) => Promise.resolve(delete urls[id]).then(() => blob.arrayBuffer()).then(buf => run('readwrite', s => s.put({ buf, type: blob.type }, id))).then(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {} return true; }).catch(() => false),
     url: id => urls[id] ? Promise.resolve(urls[id]) : run('readonly', s => s.get(id)).then(v => v ? (urls[id] = URL.createObjectURL(new Blob([v.buf], { type: v.type }))) : null).catch(() => null),
     clear: () => run('readwrite', s => s.clear()).catch(() => {}),
-    // 마이크 켜기: 못 켜면 null
-    open: async () => {
+    help: name => {
+      if (name === 'NotAllowedError' || name === 'SecurityError')
+        return '마이크 사용이 막혀 있어요. 브라우저에서 이 사이트의 마이크를 「허용」으로 바꾼 뒤 다시 눌러 주세요.';
+      if (name === 'NotFoundError') return '마이크를 찾지 못했어요. 마이크가 연결되어 있는지 확인해 주세요.';
+      if (name === 'NotSupportedError') return '이 브라우저에서는 녹음할 수 없어요.';
+      return '마이크를 켜지 못했어요. 다른 앱에서 마이크를 쓰고 있다면 닫고 다시 눌러 주세요.';
+    },
+    // 실패한 경우 원인을 알려 주고 null을 돌려줘요.
+    open: async (onFailure = () => {}) => {
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        onFailure('NotSupportedError');
+        return null;
+      }
+      let stream;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        let r; try { r = new MediaRecorder(stream, { audioBitsPerSecond: 48000 }); } catch (_) { try { r = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(t => t.stop()); return null; } }
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        let r;
+        try { r = new MediaRecorder(stream, { audioBitsPerSecond: 48000 }); }
+        catch (_) { r = new MediaRecorder(stream); }
         const parts = []; r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
         const done = new Promise(ok => { r.onstop = () => { stream.getTracks().forEach(t => t.stop()); ok(new Blob(parts, { type: r.mimeType || 'audio/webm' })); }; });
         r.start();
         return { done, stream, pause: () => { try { r.pause(); } catch (_) {} }, resume: () => { try { r.resume(); } catch (_) {} }, stop: () => { if (r.state !== 'inactive') r.stop(); return done; } };
-      } catch (_) { return null; }
+      } catch (error) {
+        stream?.getTracks().forEach(t => t.stop());
+        onFailure(error.name);
+        return null;
+      }
     },
   };
 })();
@@ -2012,29 +2030,85 @@ window.MBTALK = (() => {
     const el = c => host.querySelector('.mbt-' + c), cv = el('ball'), word = el('w'), again = el('again'), mic = el('mic'), end = el('end'), play = el('play'), keep = el('keep'), idle = o.start || '말로 답하기';
     let ball = null, rec = null, tk = null, st = '', t0 = 0, held = 0, rest = 0, asked = false, len = 0, blobP = null, url = null, busy = false;
     const write = el('write'), form = el('writebox'), draft = form?.querySelector('textarea');
-    let savedText = '';
+    let savedText = '', request = 0;
     const put = t => { if (word.textContent !== t) word.textContent = t; };
-    const mode = s => { st = s; host.dataset.st = s; cv.hidden = s === 'idle' || s === 'old' || s === 'write'; if (write) { write.hidden = s !== 'idle'; form.hidden = s !== 'write'; } again.hidden = s !== 'again'; mic.hidden = s !== 'idle' && s !== 'rec'; end.hidden = s !== 'fin' && s !== 'old'; mic.innerHTML = s === 'rec' ? '다 말했어요' : `<span aria-hidden="true">🎙️</span> ${idle}`; if (o.onstate) o.onstate(s); };
+    const mode = s => { st = s; host.dataset.st = s; cv.hidden = s === 'idle' || s === 'old' || s === 'write'; if (write) { write.hidden = s !== 'idle'; form.hidden = s !== 'write'; } again.hidden = s !== 'again'; mic.hidden = s !== 'idle' && s !== 'rec'; end.hidden = s !== 'fin' && s !== 'old'; mic.innerHTML = s === 'rec' ? '다 말했어요' : `<span aria-hidden="true">🎙️</span> ${s === 'idle' && host.hasAttribute('data-mic-retry') ? '다시 말하기' : idle}`; if (o.onstate) o.onstate(s); };
     const seen = () => host.isConnected && host.getClientRects().length > 0;
-    const finish = () => { if (!rec) return; if (rest) { held += Date.now() - rest; rest = 0; } len = Math.max(1, Math.round((Date.now() - t0 - held) / 1000)); clearInterval(tk); stopRead(); const r = rec; rec = null; if (cur === me) cur = null; ball.rest(); blobP = r.stop(); url = null; const p = blobP; p.then(b => { if (p === blobP) url = URL.createObjectURL(b); }); put('들려주신 이야기를 잘 담았어요'); if (keep) { keep.disabled = false; keep.textContent = o.keep; } mode('fin'); };
+    const retry = (message, offerText = false) => {
+      host.setAttribute('data-mic-retry', '');
+      mode('idle');
+      put(message);
+      if (offerText && o.nomic) o.nomic();
+    };
+    const finish = () => {
+      if (!rec) return;
+      if (rest) { held += Date.now() - rest; rest = 0; }
+      len = Math.max(1, Math.round((Date.now() - t0 - held) / 1000));
+      clearInterval(tk);
+      stopRead();
+      const r = rec;
+      rec = null;
+      if (cur === me) cur = null;
+      ball.rest();
+      blobP = r.stop();
+      url = null;
+      const p = blobP;
+      const ready = () => {
+        put('들려주신 이야기를 잘 담았어요');
+        if (keep) { keep.disabled = false; keep.textContent = o.keep; }
+        mode('fin');
+      };
+      if (write) {
+        mode('checking');
+        put('녹음을 확인하고 있어요');
+      } else {
+        ready();
+      }
+      p.then(b => {
+        if (p !== blobP) return;
+        if (write && !b.size) {
+          blobP = null;
+          retry('소리가 녹음되지 않았어요. 다시 말하거나 글로 답해 주세요.');
+          return;
+        }
+        url = URL.createObjectURL(b);
+        if (write) ready();
+      });
+    };
     const more = () => { const q0 = ball.said < 1; asked = true; rec.pause(); rest = Date.now(); ball.hold(); put('');
-      again.innerHTML = `<small>${q0 ? '다시 한번 들려주세요' : '다시 한번만 여쭤볼게요'}</small><p></p><button type="button" class="mbt-go">이어서 말하기</button><button type="button" class="mbt-ok">이만하면 됐어요</button>`; const tx = q0 ? '소리가 잘 안 들렸어요. 조금 더 가까이서 말씀해 주시겠어요?' : Q(); again.querySelector('p').textContent = tx; mode('again'); if (q0) say(tx);
-      again.querySelector('.mbt-go').onclick = () => { if (!rec) return; stopRead(); hush(); held += Date.now() - rest; rest = 0; rec.resume(); mode('rec'); ball.go(); }; again.querySelector('.mbt-ok').onclick = () => { hush(); finish(); }; try { again.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} };
-    const start = async () => { if (busy || rec) return; busy = true; if (cur) cur.finish(); quiet(); stopRead(); hush(); put('마이크를 켜고 있어요'); const r = await MBVOICE.open(); busy = false;
-      if (!r) { put('마이크가 꺼져 있어 목소리를 담을 수 없어요. 마이크를 쓰겠냐고 물으면 「허용」을 눌러 주세요.'); if (o.nomic) o.nomic(); return; }
-      if (!seen() || st === 'write') { r.stop(); return; }
+      again.innerHTML = `<small>${q0 ? '다시 한번 들려주세요' : '다시 한번만 여쭤볼게요'}</small><p></p><button type="button" class="mbt-go">이어서 말하기</button><button type="button" class="mbt-ok">이만하면 됐어요</button>${q0 && write ? '<button type="button" class="mbt-quiet-write">글로 답하기</button>' : ''}`; const tx = q0 ? '소리가 잘 안 들렸어요. 조금 더 가까이서 말씀해 주시겠어요?' : Q(); again.querySelector('p').textContent = tx; mode('again'); if (q0) say(tx);
+      again.querySelector('.mbt-go').onclick = () => { if (!rec) return; stopRead(); hush(); held += Date.now() - rest; rest = 0; rec.resume(); mode('rec'); ball.go(); }; again.querySelector('.mbt-ok').onclick = () => { hush(); finish(); };
+      const quietWrite = again.querySelector('.mbt-quiet-write');
+      if (quietWrite) quietWrite.onclick = () => { hush(); me.reset(); write.click(); };
+      try { again.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} };
+    const start = async () => {
+      if (busy || rec) return;
+      busy = true;
+      const attempt = ++request;
+      if (cur) cur.finish();
+      quiet();
+      stopRead();
+      hush();
+      put('마이크를 켜고 있어요. 사용 여부를 물으면 「허용」을 눌러 주세요.');
+      let why;
+      const r = await MBVOICE.open(name => { why = name; });
+      busy = false;
+      if (attempt !== request || !seen() || st === 'write') { r?.stop(); return; }
+      if (!r) { retry(MBVOICE.help(why), true); return; }
+      host.removeAttribute('data-mic-retry');
+      if (cur) cur.finish();
       rec = r; cur = me; asked = false; held = rest = 0; t0 = Date.now(); blobP = null; if (!ball) ball = MBBALL(cv); mode('rec'); put('듣고 있어요'); ball.start(r.stream, goal);
       ball.onword = f => { if (st === 'rec') put(f >= 1 ? '넉넉히 담겼어요. 더 하셔도 좋아요' : f >= .3 ? '이야기가 차오르고 있어요' : '듣고 있어요'); };
       r.stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => { if (rec === r) finish(); }));
       tk = setInterval(() => { if (!seen()) { finish(); if (o.onleave) o.onleave(); me.kill(); } }, 500); try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} };
-    const me = { finish, get st() { return st; }, get answer() { return blobP ? { blobP, len } : null; }, kill: () => { finish(); if (pbtn === play) quiet(); if (ball) ball.end(); }, reset: () => { me.kill(); blobP = url = null; put(''); mode('idle'); } };
+    const me = { finish, get st() { return st; }, get answer() { return blobP ? { blobP, len } : null; }, kill: () => { finish(); if (pbtn === play) quiet(); if (ball) ball.end(); }, reset: () => { request++; me.kill(); blobP = url = null; host.removeAttribute('data-mic-retry'); put(''); mode('idle'); } };
     mic.onclick = () => st !== 'rec' ? start() : (!asked && (ball.said < 1 || ball.said < ask)) ? more() : finish();
     play.onclick = async () => { if (pbtn === play) return quiet(); quiet(); const u = url || (blobP ? URL.createObjectURL(await blobP) : o.prev ? await MBVOICE.url(o.prev) : null); if (!u) return put('이 기기에 목소리가 남아 있지 않아요'); url = u; stopRead(); pbtn = play; play.textContent = '멈추기'; player.src = u; player.play().catch(quiet); };
     el('redo').onclick = () => { me.reset(); start(); };
     if (keep) keep.onclick = () => { quiet(); if (blobP) o.onkeep(blobP, len, keep); };
     if (form) {
       const saveText = el('write-save'), message = el('write-status');
-      write.onclick = () => { stopRead(); put(''); mode('write'); draft.focus(); };
+      write.onclick = () => { request++; stopRead(); put(''); mode('write'); draft.focus(); };
       el('write-back').onclick = () => { mode('idle'); mic.focus(); };
       draft.oninput = () => {
         saveText.disabled = !draft.value.trim() || draft.value.trim() === savedText;
@@ -3228,7 +3302,7 @@ document.addEventListener('DOMContentLoaded', () => {
 .mbt .mbt-go,.mbt .mbt-keep{width:100%;min-height:62px;border:0;border-radius:18px;background:#0F559B;color:#fff;font-size:calc(21px*var(--s,1));font-weight:800;padding:8px 14px}
 .mbt .mbt-keep:disabled{background:#E3EEE8;color:#2B5A52}
 .mbt .mbt-ok,.mbt .mbt-play{width:100%;min-height:56px;border:2px solid #CFE0F0;border-radius:18px;background:#fff;color:#0F559B;font-size:calc(19px*var(--s,1));font-weight:800;padding:6px 14px}
-.mbt .mbt-write,.mbt .mbt-write-back{min-height:48px;padding:6px 12px;border:0;background:none;color:#0F559B;text-decoration:underline;text-underline-offset:4px;font-size:calc(16px*var(--s,1));font-weight:750}
+.mbt .mbt-write,.mbt .mbt-write-back,.mbt .mbt-quiet-write{min-height:48px;padding:6px 12px;border:0;background:none;color:#0F559B;text-decoration:underline;text-underline-offset:4px;font-size:calc(16px*var(--s,1));font-weight:750}
 .mbt .mbt-writebox{display:grid;gap:8px;width:min(100%,420px);text-align:left}
 .mbt-writebox label{display:grid;gap:6px;font-size:calc(18px*var(--s,1));font-weight:750}
 .mbt-writebox textarea{box-sizing:border-box;width:100%;padding:10px 12px;border:2px solid #C6D8E8;border-radius:12px;background:#fff;color:#1F2329;font:inherit;font-weight:400;resize:vertical}
@@ -3503,9 +3577,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (asking) return; asking = true; stopPlay();
     try { SAY.stop(); } catch (_) {}
     after.classList.remove('on'); timer.textContent = '마이크를 켜고 있어요'; blobP = null; lastUrl = null;
-    recorder = await MBVOICE.open(); asking = false;
+    let why;
+    recorder = await MBVOICE.open(name => { why = name; }); asking = false;
     if (!recorder) {
-      timer.textContent = '마이크가 꺼져 있어 목소리를 담을 수 없어요. 마이크를 쓰겠냐고 물으면 「허용」을 눌러 주시거나, 글로 적어 주세요.';
+      timer.textContent = MBVOICE.help(why) + ' 글로 적어도 좋아요.';
       afterMode(false); after.classList.add('on'); return;
     }
     recording = true; sec = 0;
