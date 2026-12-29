@@ -416,6 +416,8 @@
   .cpraises{display:flex;flex-wrap:wrap;gap:8px}
   .cpraise{min-height:52px;padding:0 16px;border:2px solid #EAD9BB;background:#FFF8EC;border-radius:26px;font-family:inherit;font-size:calc(17px*var(--s));font-weight:700;color:#7A4E17;cursor:pointer}
   .cpraise.on{background:#C99A5C;border-color:#C99A5C;color:#fff}
+  #cvDown{color:#8A3A22;border-color:#E3C4B8}
+  #cvDown.sure{background:#C4502A;border-color:#C4502A;color:#fff}
   .cupload{display:flex;align-items:center;justify-content:center;min-height:64px;margin-top:6px;border-radius:16px;background:var(--blue);color:#fff;font-size:calc(19px*var(--s));font-weight:900;cursor:pointer}
   .cform{display:flex;flex-direction:column;gap:8px}
   .cform img{width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#F5EBDA}
@@ -1805,6 +1807,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
 </script>
 <script>
+/* 내 작품 보관함: 전시관에 건 작품 사진을 이 기기 안(IndexedDB)에만 저장해요. 밖으로 보내지 않아요. */
+window.MBWORKS = (() => {
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((ok, no) => {
+    const q = indexedDB.open('mb-works', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('w', { keyPath: 'id' });
+    q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked'));
+  })).catch(e => { dbp = null; throw e; });
+  const run = (mode, fn) => db().then(d => new Promise((ok, no) => {
+    const t = d.transaction('w', mode), r = fn(t.objectStore('w'));
+    t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error);
+  }));
+  return {
+    put: w => run('readwrite', s => s.put(w)).then(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {} return true; }).catch(() => false),
+    all: () => run('readonly', s => s.getAll()).then(a => (a || []).sort((x, y) => y.at - x.at)).catch(() => []),
+    del: id => run('readwrite', s => s.delete(id)).then(() => true).catch(() => false),
+    clear: () => run('readwrite', s => s.clear()).catch(() => {}),
+  };
+})();
+</script>
+<script>
 /* 목소리 보관함: 남기신 녹음을 이 기기 안(IndexedDB)에만 저장해요. 밖으로 보내지 않아요. */
 window.MBVOICE = (() => {
   let dbp = null;
@@ -2796,7 +2819,7 @@ window.MBTALK = (() => {
             <label class="note" for="clubWorkTitle">작품 이름</label>
             <input id="clubWorkTitle" placeholder="예: 우리 집 마당" maxlength="20">
             <div class="crow"><button class="primary" id="clubPost">벽에 걸기</button><button class="restart" id="clubCancel">다시 고르기</button></div>
-            <div class="note">이 기기에서만 보이고, 창을 닫으면 사라져요.</div>
+            <div class="note">이 기기에만 저장되고, 다음에 오셔도 그대로 걸려 있어요.</div>
           </div>
         </div>
       </div>
@@ -4656,6 +4679,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let club = 'paint', selId = null;
     const pressed = new Set();
     const myWorks = { brush: [], paint: [], photo: [], knit: [], poem: [] };
+    const escW = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // 저장해 둔 내 작품을 벽에 걸 모양으로 바꿔요
+    const mineOf = r => { const d = new Date(r.at), y = d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '년 ';
+      return { id: r.id, img: r.img, title: r.title, note: `${y}${d.getMonth() + 1}월 ${d.getDate()}일에 건 작품이에요.`, mine: true }; };
     const worksOf = c => myWorks[c].concat(CLUBS[c].works);
     function drawWall() {
       wall.innerHTML = '';
@@ -4672,9 +4699,12 @@ document.addEventListener("DOMContentLoaded", () => {
         el('rect', { x: -4, y: -4, width: fw + 8, height: fh + 8, fill: '#F5EBDA' }, g);
         if (w.img) { el('image', { href: w.img, x: 0, y: 0, width: fw, height: fh, preserveAspectRatio: 'xMidYMid slice' }, g); }
         else { const s = el('svg', { x: 0, y: 0, width: fw, height: fh, viewBox: '0 0 100 120', preserveAspectRatio: 'xMidYMid slice' }, g); s.innerHTML = artSvg(w.art, w.id); }
-        el('rect', { x: fw / 2 - 90, y: fh + 18, width: 180, height: 46, rx: 8, fill: '#FFFDF7', stroke: '#D9C6A5', 'stroke-width': 2 }, g);
-        const t = el('text', { x: fw / 2, y: fh + 50, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: '#3A2E24' }, g); t.textContent = w.title;
-        if (w.mine) { const m = el('text', { x: fw / 2, y: -40, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#C4502A' }, g); m.textContent = '내 작품'; }
+        // 이름이 길면 이름표를 넓히고, 그래도 넘치면 뒤를 줄여요 (작품을 누르면 이름이 다 보여요)
+        const tw = v => [...v].reduce((a, ch) => a + (/[\u0000-\u00ff]/.test(ch) ? .6 : 1), 0) * 26, room = fw - 20; let nm = w.title; if (tw(nm) > room) { const c = [...nm]; while (c.length > 1 && tw(c.join('') + '…') > room) c.pop(); nm = c.join('').trim() + '…'; }
+        const pw = Math.max(180, Math.min(fw, tw(nm) + 24));
+        el('rect', { x: fw / 2 - pw / 2, y: fh + 18, width: pw, height: 46, rx: 8, fill: '#FFFDF7', stroke: '#D9C6A5', 'stroke-width': 2 }, g);
+        const t = el('text', { x: fw / 2, y: fh + 50, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: '#3A2E24' }, g); t.textContent = nm;
+        if (w.mine) { el('rect', { x: 8, y: 8, width: 96, height: 36, rx: 18, fill: '#C4502A' }, g); const m = el('text', { x: 56, y: 33, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 900, fill: '#fff' }, g); m.textContent = '내 작품'; }
       });
     }
     // 의자에 앉아 구경하는 분들
@@ -4700,19 +4730,19 @@ document.addEventListener("DOMContentLoaded", () => {
     // ── 패널 ──
     function renderClub() {
       $$('.ctab').forEach(t => t.setAttribute('aria-selected', t.dataset.club === club ? 'true' : 'false'));
-      $('#clubGrid').innerHTML = worksOf(club).map(w => `<button class="cthumb${w.id === selId ? ' on' : ''}" data-work="${w.id}"><span class="art">${w.img ? `<img src="${w.img}" alt="">` : `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">${artSvg(w.art, 't' + w.id)}</svg>`}</span><b>${w.title}</b>${w.mine ? '<i>내 작품</i>' : ''}</button>`).join('');
+      $('#clubGrid').innerHTML = worksOf(club).map(w => `<button class="cthumb${w.id === selId ? ' on' : ''}" data-work="${w.id}"><span class="art">${w.img ? `<img src="${w.img}" alt="">` : `<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">${artSvg(w.art, 't' + w.id)}</svg>`}</span><b>${escW(w.title)}</b>${w.mine ? '<i>내 작품</i>' : ''}</button>`).join('');
       drawWall();
     }
     function openWork(id) {
       selId = id; const w = worksOf(club).find(x => x.id === id); if (!w) return;
       const box = $('#clubView'); box.hidden = false;
-      $('#cvArt').innerHTML = w.img ? `<img src="${w.img}" alt="${w.title}">` : `<svg viewBox="0 0 100 120">${artSvg(w.art, 'v' + w.id)}</svg>`;
-      $('#cvTitle').textContent = w.title; $('#cvWho').textContent = (w.mine ? w.who + ' · ' : '') + CLUBS[club].name;
+      $('#cvArt').innerHTML = w.img ? `<img src="${w.img}" alt="${escW(w.title)}">` : `<svg viewBox="0 0 100 120">${artSvg(w.art, 'v' + w.id)}</svg>`;
+      $('#cvTitle').textContent = w.title; $('#cvWho').textContent = (w.mine ? '내 작품 · ' : '') + CLUBS[club].name;
       $('#cvNote').textContent = w.note;
       $('#cvPoem').innerHTML = w.poem ? w.poem.map(l => `<span>${l}</span>`).join('') : ''; $('#cvPoem').hidden = !w.poem;
       $('#cvListen').textContent = w.poem ? '🔈 시 낭송 듣기' : '🔈 설명 듣기';
       $('#cvListen').dataset.say = `${w.title}. ${w.poem ? w.poem.join('. ') : w.note}`;
-      $('#cvPraise').innerHTML = w.mine ? '' : PRAISE.map((p, i) => { const k = id + ':' + i, on = pressed.has(k); return `<button class="cpraise${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}">${p}</button>`; }).join('');
+      $('#cvPraise').innerHTML = w.mine ? '<button class="cbtn" id="cvDown">벽에서 내리기</button>' : PRAISE.map((p, i) => { const k = id + ':' + i, on = pressed.has(k); return `<button class="cpraise${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}">${p}</button>`; }).join('');
       renderClub();
       if (innerWidth < 900) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -4720,26 +4750,38 @@ document.addEventListener("DOMContentLoaded", () => {
       const t = e.target.closest('.ctab'); if (t) { club = t.dataset.club; selId = null; page = 0; $('#clubView').hidden = true; renderClub(); return; }
       const w = e.target.closest('[data-work]'); if (w) { openWork(w.dataset.work); return; }
       const p = e.target.closest('.cpraise'); if (p) { const k = p.dataset.k; pressed.has(k) ? pressed.delete(k) : pressed.add(k); openWork(selId); return; }
+      const dn = e.target.closest('#cvDown'); if (dn) {
+        if (!dn.dataset.sure) { dn.dataset.sure = '1'; dn.textContent = '한 번 더 누르시면 지워져요'; dn.classList.add('sure'); setTimeout(() => { if (dn.isConnected) { delete dn.dataset.sure; dn.textContent = '벽에서 내리기'; dn.classList.remove('sure'); } }, 5000); return; }
+        const id = selId, c = club; MBWORKS.del(id).then(ok => { if (!ok && !unsaved.has(id)) { toast('작품을 내리지 못했어요. 다시 눌러 주세요'); return; }
+          myWorks[c] = myWorks[c].filter(x => x.id !== id); if (selId === id) { selId = null; $('#clubView').hidden = true; } renderClub(); toast('벽에서 내렸어요'); }); return; }
       if (e.target.closest('#cvClose')) { $('#clubView').hidden = true; selId = null; renderClub(); }
     });
     $$('.cframe').forEach(() => {});
     $('#clubWall').addEventListener('keydown', e => { const g = e.target.closest('[data-work]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWork(g.dataset.work); } });
-    // 내 작품 올리기: 이 기기 안에서만 미리 보여 줘요
+    // 내 작품 올리기: 사진을 알맞은 크기로 줄여 이 기기 안에만 저장해요
+    const unsaved = new Set(); // 저장하지 못한 작품
+    const shrink = src => new Promise((ok, no) => { const im = new Image(); im.onerror = no; im.onload = () => { try {
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', .86)); } catch (e) { no(e); } }; im.src = src; });
+    MBWORKS.all().then(a => { if (!a.length) return; a.forEach(r => { if (myWorks[r.club] && !myWorks[r.club].some(x => x.id === r.id)) myWorks[r.club].push(mineOf(r)); }); renderClub(); });
     $('#clubFile').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       const rd = new FileReader();
-      rd.onload = () => { $('#clubPrev').src = rd.result; $('#clubUpForm').hidden = false; $('#clubPick').hidden = true; };
+      const bad = () => { $('#clubFile').value = ''; toast('이 사진은 열 수 없어요. 다른 사진으로 해 주세요'); };
+      rd.onerror = bad; rd.onload = () => shrink(rd.result).then(u => { $('#clubPrev').src = u; $('#clubUpForm').hidden = false; $('#clubPick').hidden = true; }, bad);
       rd.readAsDataURL(f);
     });
     $('#clubPost').addEventListener('click', () => {
       const title = $('#clubWorkTitle').value.trim() || '제목 없음';
-      const w = { id: 'm' + Date.now(), img: $('#clubPrev').src, title, who: MBME.label(), note: '방금 올린 작품이에요.', mine: true };
-      myWorks[club].unshift(w); $('#clubUpForm').hidden = true; $('#clubPick').hidden = false; $('#clubFile').value = ''; $('#clubWorkTitle').value = '';
-      openWork(w.id); toast('벽에 걸었어요');
+      const at = Date.now(), r = { id: 'm' + at, club, img: $('#clubPrev').src, title, at }, w = mineOf(r);
+      myWorks[club].unshift(w); page = 0; $('#clubUpForm').hidden = true; $('#clubPick').hidden = false; $('#clubFile').value = ''; $('#clubWorkTitle').value = '';
+      openWork(w.id);
+      MBWORKS.put(r).then(ok => { if (!ok) unsaved.add(r.id); toast(ok ? '벽에 걸었어요' : '이 기기에 저장하지 못했어요. 창을 닫으면 사라져요'); });
     });
     $('#clubCancel').addEventListener('click', () => { $('#clubUpForm').hidden = true; $('#clubPick').hidden = false; $('#clubFile').value = ''; });
 
-    const fitView = () => { $('#clubSvg').setAttribute('viewBox', innerWidth < 600 ? '250 0 500 520' : '0 0 1000 620'); drawWall(); };
+    const fitView = () => { $('#clubSvg').setAttribute('viewBox', innerWidth < 600 ? '250 0 500 545' : '0 0 1000 620'); $('#clubCrowd').setAttribute('transform', innerWidth < 600 ? 'translate(0 40)' : ''); // 폰에서는 앉은 분들이 이름표를 가리지 않게 조금 내려요
+      drawWall(); };
     fitView(); addEventListener('resize', fitView);
     $('#clubPrev2').addEventListener('click', () => { if (page > 0) { page--; drawWall(); } });
     $('#clubNext2').addEventListener('click', () => { page++; drawWall(); });
@@ -4748,7 +4790,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lb.innerHTML = '<div class="lbart" id="lbArt"></div><div class="lbcap" id="lbCap"></div><button class="lbclose" aria-label="닫기">✕ 닫기</button>';
     document.body.appendChild(lb);
     const openLB = () => { const w = worksOf(club).find(x => x.id === selId); if (!w) return;
-      $('#lbArt').innerHTML = w.img ? `<img src="${w.img}" alt="${w.title}">` : `<svg viewBox="0 0 100 120">${artSvg(w.art, 'L' + w.id)}</svg>`;
+      $('#lbArt').innerHTML = w.img ? `<img src="${w.img}" alt="${escW(w.title)}">` : `<svg viewBox="0 0 100 120">${artSvg(w.art, 'L' + w.id)}</svg>`;
       $('#lbCap').textContent = w.title; lb.hidden = false; };
     $('#cvArt').addEventListener('click', openLB);
     $('#cvBig').addEventListener('click', openLB);
@@ -6740,7 +6782,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261229102004' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = '20261229104417' + '|' + Math.min(2, window.devicePixelRatio || 1);
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -6850,7 +6892,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
-  const VER = '20261229102004';
+  const VER = '20261229104417';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
   if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
@@ -8261,14 +8303,14 @@ document.addEventListener('DOMContentLoaded', () => {
         : `<p class="r2p">아직 들은 수업이 없어요. 아래 과목 중 하나를 골라 첫 수업을 들어 보세요.</p>`)
       + (rest.length ? `<h2 class="r2h">들을 수 있는 과목</h2>` + rest.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>8주 과정 · 아직 시작 전이에요</span></div><em>강의실 가기</em></button>`).join('') : '')
       + `<div class="r2btns"><button type="button" class="r2main" data-metab="bdg">🏅 내 배지 모아 보기 (${total}개)</button></div>`
-      + `<div class="r2card mereset"><h2>처음부터 다시 하기</h2><p class="r2p">이 기기에 남은 성함, 들은 수업, 배지, 남기신 이야기를 모두 지우고 처음 화면으로 돌아가요. 다른 분이 이 기기를 쓰실 때 눌러 주세요.</p><div class="r2btns"><button type="button" class="r2sub" data-mereset>모두 지우고 처음부터</button></div></div>`;
+      + `<div class="r2card mereset"><h2>처음부터 다시 하기</h2><p class="r2p">이 기기에 남은 성함, 들은 수업, 배지, 남기신 이야기, 전시관에 거신 작품을 모두 지우고 처음 화면으로 돌아가요. 다른 분이 이 기기를 쓰실 때 눌러 주세요.</p><div class="r2btns"><button type="button" class="r2sub" data-mereset>모두 지우고 처음부터</button></div></div>`;
   };
   document.addEventListener('click', e => { const t = e.target.closest('[data-metab]'); if (!t) return; meTab = t.dataset.metab; drawMe(); try { document.querySelector('#myinfo .metabs').scrollIntoView({ block: 'start' }); } catch (_) {} });
   document.addEventListener('mb:screen', e => { if (e.detail === 'myinfo') { meTab = 'me'; drawMe(); } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-mereset]'); if (!b) return;
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르시면 지워져요'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '모두 지우고 처음부터'; b.classList.remove('sure'); } }, 5000); return; }
     try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(mb|hk)\./.test(k)) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch (_) {}
-    const again = () => location.reload(); Promise.race([window.MBVOICE ? MBVOICE.clear() : 0, new Promise(r => setTimeout(r, 1500))]).then(again, again); });
+    const again = () => location.reload(); Promise.race([Promise.all([window.MBVOICE ? MBVOICE.clear() : 0, window.MBWORKS ? MBWORKS.clear() : 0]), new Promise(r => setTimeout(r, 1500))]).then(again, again); });
   // ── 도서관 공부책 읽기 (목소리 없이 글과 사진으로만) ──
   const LIBREADY = new Set(['ar1']), LIBCOVER = { ar1: 'lascaux' };
   const libLoad = (bid, cb) => { const L = window.LIB_BOOKS || {}; if (L[bid]) return cb(L[bid]); const sc = document.createElement('script'); sc.src = 'lib/' + bid + '.js'; sc.onload = () => cb((window.LIB_BOOKS || {})[bid]); sc.onerror = () => cb(null); document.head.appendChild(sc); };
