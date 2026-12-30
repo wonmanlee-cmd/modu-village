@@ -7832,7 +7832,8 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
   const VER = '20261229122511';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
-  if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
+  if (new URLSearchParams(location.search).get('room')==='daily') setTimeout(()=>{window.__viewMode='list';window.go('lobby');document.querySelector('#lobby [data-go="uvdailychk"]').click()},0);
+  else if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
 });
 
 </script>
@@ -9487,7 +9488,7 @@ document.addEventListener('DOMContentLoaded', () => {
 uvdailychk:['안내문에서 날짜 찾기','“금요일에 신청을 마감하고, 다음 주 화요일에 출발합니다.” 여행을 떠나는 날은 언제일까요?',['금요일','다음 주 화요일'],1,'금요일은 신청 마감일이고, 출발일은 다음 주 화요일이에요.'],
 uvsafechk:['개인정보 지키기','문자 내용을 챗GPT에 물어보려고 해요. 먼저 무엇을 할까요?',['인증번호를 지워요','문자 전체를 그대로 보내요'],0,'인증번호와 계좌번호 등 개인정보는 지우고 질문하세요.'],
 uvartchk:['안부 카드 꾸미기','카드에 담을 인사를 골라 보세요.',['오늘도 좋은 하루 보내세요','늘 고맙고 사랑합니다'],2,'']};
-if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvdailychk'?'<div class="r2card"><h2>🍳 냉장고 재료로 요리하기</h2><p class="r2p">집에 있는 재료를 적고 챗GPT에 물어볼 질문을 만들어 보세요.</p><a href="ai-kitchen.html" style="display:block;text-align:center;color:white;background:#115794;padding:15px;border-radius:14px;font-size:21px;font-weight:800;text-decoration:none">질문 만들기 ›</a></div>':'')+'<div class="r2card"><h2>'+title+'</h2><p class="r2p">'+q+'</p><div class="sampleBtns"></div><p class="r2p" role="status"></p></div>';const out=B.querySelector('[role=status]'); opts.forEach((v,i)=>{const t=document.createElement('button');t.className='secondary';t.style='display:block;margin:10px 0;width:100%;white-space:normal';t.textContent=v;t.onclick=()=>{out.style='background:#eef5e8;padding:20px;border-radius:15px;font-weight:700;text-align:center';out.textContent=ans===2?'🌷 '+v+' 🌷':(ans===i?'맞아요! ':'다시 생각해 볼까요? ')+msg;};B.querySelector('.sampleBtns').append(t)});return}
+if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvdailychk'?'<div class="r2card"><h2>🍳 냉장고 재료로 요리하기</h2><p class="r2p">집에 있는 재료를 적고 챗GPT에 물어볼 질문을 만들어 보세요.</p><a href="ai-kitchen.html" style="display:block;text-align:center;color:white;background:#115794;padding:15px;border-radius:14px;font-size:21px;font-weight:800;text-decoration:none">질문 만들기 ›</a></div><div class="r2card"><h2>🚌 당일치기 여행 계획 짜기</h2><p class="r2p">출발지와 걷는 정도를 골라 나에게 맞는 여행 일정을 물어보세요.</p><a href="ai-daytrip.html" style="display:block;text-align:center;color:white;background:#115794;padding:15px;border-radius:14px;font-size:21px;font-weight:800;text-decoration:none">질문 만들기 ›</a></div>':'')+'<div class="r2card"><h2>'+title+'</h2><p class="r2p">'+q+'</p><div class="sampleBtns"></div><p class="r2p" role="status"></p></div>';const out=B.querySelector('[role=status]'); opts.forEach((v,i)=>{const t=document.createElement('button');t.className='secondary';t.style='display:block;margin:10px 0;width:100%;white-space:normal';t.textContent=v;t.onclick=()=>{out.style='background:#eef5e8;padding:20px;border-radius:15px;font-weight:700;text-align:center';out.textContent=ans===2?'🌷 '+v+' 🌷':(ans===i?'맞아요! ':'다시 생각해 볼까요? ')+msg;};B.querySelector('.sampleBtns').append(t)});return}
     if (id === 'uvpractice') {
       B.innerHTML = `<div class="r2card ai-welcome">
         <h2>인공지능에게 물어보세요</h2>
