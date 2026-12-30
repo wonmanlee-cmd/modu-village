@@ -2055,7 +2055,7 @@ window.MBSOUND = (() => {
 
 window.MBTALK = (() => {
   const KIND = { short: [5, 0], scene: [15, 5], long: [30, 10] };
-  const store = { all() { try { const a = JSON.parse(localStorage.getItem('mb.talks') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }, add(e) { try { localStorage.setItem('mb.talks', JSON.stringify(store.all().concat(e))); return true; } catch (_) { return false; } } };
+  const store = { all() { try { const a = JSON.parse(localStorage.getItem('mb.talks') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }, add(e) { try { localStorage.setItem('mb.talks', JSON.stringify(store.all().concat(e))); document.dispatchEvent(new Event('mb:storyChanged')); return true; } catch (_) { return false; } } };
   const page = e => { try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: e.ch, q: e.q, a: e.a || '', id: e.id, len: e.len, vid: e.vid, when: e.when } })); } catch (_) {} };
   const say = (txt) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = .9; MBSOUND.speak(u); } catch (_) {} }, hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
   let cur = null;
@@ -2227,7 +2227,12 @@ window.MBTALK = (() => {
 #memoCopy button{background:var(--blue)}
 #memoCopy #memoLoad{background:white;border:2px solid #cfe0f0;color:var(--blue)}
 #memoInfo{color:#23594e;font-weight:bold}
-#memoInfo:empty{display:none}
+#memoInfo:empty,#memoChanges:empty{display:none}
+#memoCopy .memo-history{margin:0 0 12px;padding:10px 12px;background:#fffdf7;border:1px solid #e5d8c3;border-radius:12px}
+#memoCopy .memo-history p{padding:0}
+#memoLast{font-weight:800}
+#memoChanges{color:#27594f;font-weight:700}
+#memoChanges:not(:empty){margin-top:4px}
 .bkopen[hidden]{display:none}
 #mybook .lib-body{max-width:860px;background:none}
 .bkleaf{box-sizing:border-box;min-height:min(62vh,640px);padding:clamp(26px,6vw,64px) clamp(22px,7vw,76px) clamp(26px,5vw,56px);background:#FAF6F1;border:1px solid #E4DACB;border-left:10px solid #E2D5C2;border-radius:6px 16px 16px 6px;box-shadow:0 10px 26px rgba(60,40,20,.12);color:#2A2620;word-break:keep-all;overflow-wrap:anywhere}
@@ -2664,6 +2669,10 @@ window.MBTALK = (() => {
             <button class="bkopen" id="bkOpen" type="button" hidden>📖 내 자서전 미리보기</button>
             <details id="memoCopy">
               <summary>자서전 백업·복구</summary>
+              <div class="memo-history" aria-label="백업 내역">
+                <p id="memoLast">이 기기에 남은 백업 내역이 없어요.</p>
+                <p id="memoChanges" role="status" aria-atomic="true"></p>
+              </div>
               <p>저장한 글과 녹음을 한 파일에 담아요. 임시저장 글과 책 꾸미기는 포함되지 않아요.</p>
               <button type="button" class="bkopen" id="memoSave">백업 파일 만들기</button>
               <p>파일에 글과 목소리가 암호화 없이 들어 있어요. 나만 볼 수 있는 곳에 보관하세요.</p>
@@ -3784,7 +3793,7 @@ document.addEventListener("DOMContentLoaded", () => {
     [2, 2, '11월 13일', 63, '선생님이 되고 싶었어. 칠판 앞에 서 있는 게 그렇게 멋있어 보였어.']
   ];
   const pages = (Array.isArray(story.pages) ? story.pages : []).filter(p => p && okKey(p.k) && (p.vid || p.a)).map(p => ({ mine: true, id: String(p.id || p.vid || 't' + Math.random().toString(36).slice(2, 10)), k: p.k, vid: p.vid ? String(p.vid) : '', a: String(p.a || '').slice(0, 3000), len: +p.len || 0, when: String(p.when || '').replace(/[<>&"]/g, ''), ch: +p.k[0] + 1, get q() { return CH[+p.k[0]].q[+p.k[2]]; } }));
-  const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ id, k, vid, a, len, when }) => ({ id, k, vid, a, len, when })) })); return true; } catch (_) { return false; } };
+  const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ id, k, vid, a, len, when }) => ({ id, k, vid, a, len, when })) })); document.dispatchEvent(new Event('mb:storyChanged')); return true; } catch (_) { return false; } };
   const fmt = s => `${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
   let asking = false, blobP = null;
   const micHelp = $('#storyMicHelp'), micMessage = $('#storyMicMessage'), micRetry = $('#storyMicRetry');
@@ -6806,7 +6815,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const famToday = () => { const list = famQ.all(), k = dayKey(); let it = list.find(x => x.day === k); if (!it) { if (dqStore.all()[k]) return null; it = list.find(x => !x.done && (!x.day || x.day < k)); if (it) { it.day = k; famQ.set(list); } } return it || null; };
   const todayQ0 = () => { const [ch, q] = DQ[((dayNo() % DQ.length) + DQ.length) % DQ.length]; return { ch, q: q.replaceAll('{호칭}', honor()), raw: q }; };
   const todayQ = () => { const f = famToday(); if (f) return { ch: f.ch || 8, q: f.q, fam: f }; return todayQ0(); };
-  const dqStore = { all() { return store.get('dq', {}) || {}; }, put(k, v) { const a = dqStore.all(); a[k] = v; store.set('dq', a); } };
+  const dqStore = { all() { return store.get('dq', {}) || {}; }, put(k, v) { const a = dqStore.all(); a[k] = v; if (store.set('dq', a)) document.dispatchEvent(new Event('mb:storyChanged')); } };
 
   // 가판대 그리기
   const STAND = [10, 7], STAND_FRONT = [10, 8];
@@ -9713,9 +9722,46 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   const vids = data => new Set(all(data).map(p=>p.vid).filter(Boolean));
   const counts = data => '글 '+all(data).filter(p=>p.a).length+'개, 녹음 '+vids(data).size+'개';
   const mime = s => typeof s==='string' && /^audio\/[\w.+-]+(?:;[\w=., "’-]+)*$/i.test(s) && s.length<160;
+  const historyKey = 'mb.storyBackupHistory';
+  // Compare the stories themselves. Drafts and changes to book settings are outside the backup.
+  const storySignature = ([story, talks, daily]) => digest(enc.encode(JSON.stringify([
+    story.pages, talks, Object.entries(daily).sort(([a], [b]) => a.localeCompare(b))
+  ])));
+  let historyRequest = 0;
+  async function showBackupHistory() {
+    const request = ++historyRequest;
+    let record = null;
+    try { record = JSON.parse(localStorage.getItem(historyKey)); } catch (_) {}
+    const date = new Date(record?.created);
+    if (!record?.signature || !Number.isFinite(date.getTime())) {
+      el('Last').textContent = '이 기기에 남은 백업 내역이 없어요.';
+      el('Changes').textContent = '';
+      return;
+    }
+    el('Last').textContent = '마지막 백업 파일 생성 · ' +
+      date.toLocaleDateString('ko-KR', {dateStyle:'long'}) +
+      ' · 글 ' + record.texts + '개, 녹음 ' + record.voices + '개';
+    const omitted = record.missing ? '마지막 파일에서 찾을 수 없던 녹음 ' + record.missing + '개를 뺐어요. ' : '';
+    el('Changes').textContent = omitted.trim();
+    try {
+      const current = await storySignature(read(snapshot()));
+      if (request !== historyRequest) return;
+      el('Changes').textContent = (omitted + (current !== record.signature ?
+        '백업한 뒤 바뀐 이야기가 있어요.' : '')).trim();
+    } catch (_) {
+      if (request === historyRequest) el('Changes').textContent = omitted + '현재 기록과 백업을 비교하지 못했어요.';
+    }
+  }
+  el('Copy').addEventListener('toggle', () => { if (el('Copy').open) showBackupHistory(); });
+  document.addEventListener('mb:storyChanged', () => { if (el('Copy').open) showBackupHistory(); });
+  window.addEventListener('storage', e => {
+    if (el('Copy').open && (e.key === null || keys.includes(e.key) || e.key === historyKey)) showBackupHistory();
+  });
+
   async function save() {
     const data=read(snapshot()), audio=[], parts=[], missing=new Set();
     if (!all(data).length) return say('아직 백업할 이야기가 없어요.');
+    const signature = await storySignature(data);
     for (const id of vids(data)) {
       const v=await MBVOICE.readVoice(id);
       if (!v?.buf?.byteLength) { missing.add(id); continue; }
@@ -9743,7 +9789,15 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     link.href=URL.createObjectURL(file);
     document.body.append(link); link.click(); link.remove();
     setTimeout(()=>URL.revokeObjectURL(link.href),120000);
-    say(counts(data)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.');
+    let historyNote = '';
+    try {
+      localStorage.setItem(historyKey, JSON.stringify({
+        created: Date.now(), signature, texts: all(data).filter(p => p.a).length,
+        voices: audio.length, missing: missing.size
+      }));
+      showBackupHistory();
+    } catch (_) { historyNote = ' 백업 날짜를 이 기기에 기록하지 못했어요.'; }
+    say(counts(data)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.' + historyNote);
   }
   async function restore(file) {
     const n=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
