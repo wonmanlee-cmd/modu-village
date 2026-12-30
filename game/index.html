@@ -139,7 +139,7 @@ dialog header button{color:var(--ink)}
 <p>지금까지 하신 기록은 이 기기에만 남아요.</p>
 <button id="wipe">처음부터 다시 하기</button></div></dialog>
 </div>
-<script src="three.min.js" onerror="document.getElementById('ld').textContent=document.getElementById('wait').textContent='인터넷 연결을 확인하고 다시 열어 주세요.'"></script>
+<script src="three.min.js" onerror="document.getElementById('ld').textContent=document.getElementById('wait').textContent='인터넷 연결을 확인하고 다시 열어 주세요.';if(parent!==window)parent.postMessage({gameroom:'load-error'},location.origin)"></script>
 <script>
 /* ===== 난이도 엔진 (그래픽과 무관한 순수 함수) ===== */
 const Adapt={MAX:12,A:1.1,OFF:1.26,
@@ -152,6 +152,7 @@ const Adapt={MAX:12,A:1.1,OFF:1.26,
 </script>
 <script>
 {
+if (window.THREE) {
 const $=i=>document.getElementById(i),T=THREE,rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -221,7 +222,17 @@ const josa=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b);
 const CNT=['영','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열','열하나','열둘'],GAE=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
 
 /* ===== 3D 기본 ===== */
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:true});
+let R;
+try {
+  R = new T.WebGLRenderer({ canvas: $('c'), antialias: true });
+} catch (error) {
+  $('ld').textContent = $('wait').textContent = '이 기기에서 3D 화면을 시작하지 못했어요.';
+  if (parent !== window) parent.postMessage({ gameroom: 'graphics' }, location.origin);
+  throw error;
+}
+$('c').addEventListener('webglcontextlost', () => {
+  if (parent !== window) parent.postMessage({ gameroom: 'graphics' }, location.origin);
+});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const W=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,200);
 const sky=(a,b)=>{const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,4,256);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
@@ -837,5 +848,6 @@ $('gfx').onchange=e=>{S.q=e.target.value;S.qa=0;save();quality()};$('snd').oncha
 let sure=0;$('wipe').onclick=e=>{if(!sure){sure=1;e.target.textContent='한 번 더 누르면 지워집니다';setTimeout(()=>{sure=0;e.target.textContent='처음부터 다시 하기'},3000);return}sure=0;const f=S.fs;S=fresh();S.fs=f;fill();save();size();lv0=0;game=null;$('dlg').close();$('start').hidden=EMB;dirty=1;home()};
 $('home').onclick=()=>{snd();sfx.pop();if(game&&fr)return home('',1);if(!game&&!fr){if(EMB)return tell('close');$('start').hidden=false}home()};$('hb').onclick=()=>{if(!hcb)return $('hgo').onclick();snd();sfx.pop();hcb=null;S.seen[hk]=0;save();$('how').hidden=true};$('rb').onclick=()=>$('more').onclick();$('rep').onclick=()=>{snd();sfx.pop();say(last);how(game,null)};
 starts();if(EMB)$('start').hidden=true;home();booted=1;requestAnimationFrame(frame);if(EMB)requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.classList.add('on');tell('ready')}));setTimeout(loadRA,250);
+}
 }
 </script></body></html>
