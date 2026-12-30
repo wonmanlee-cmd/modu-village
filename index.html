@@ -2372,6 +2372,17 @@ window.MBTALK = (() => {
 #myPages .story-actions .story-audio{max-width:100%}
 #myPages .story-actions .story-del{min-height:44px;padding:4px 8px;color:#85382e;background:#fbede6;border:1px solid #e9cbbf}
 </style>
+<style>
+#storyChapters{padding:0 14px;background:#f6f1e8;border:1px solid #e5d8c3;border-radius:16px}
+#storyChapters summary{min-height:48px;padding:12px 0;color:var(--blue);font-size:calc(18px*var(--s));font-weight:800;cursor:pointer}
+#storyChapters p{margin:0 0 10px;color:var(--ink2)}
+#storyChapters .chlist{padding-bottom:14px}
+#storyChapters button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 10px;text-align:left;min-height:55px;padding:8px 12px;border:1px solid #dbd2c3;border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+#storyChapters button[aria-current=true]{border-color:var(--blue);background:#e9f1fa}
+#storyChapters strong{font-size:calc(17px*var(--s));overflow-wrap:anywhere}
+#storyChapters small{grid-column:2;color:var(--ink2);font-size:calc(15px*var(--s))}
+#pane-mine #todayQ:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+</style>
 </head>
 <body>
 
@@ -2691,7 +2702,7 @@ window.MBTALK = (() => {
           </div>
           <div class="qcard">
             <div class="k" id="qKicker"></div>
-            <p class="q" id="todayQ"></p>
+            <p class="q" id="todayQ" tabindex="-1"></p>
             <p class="qtip" id="qTip" hidden></p>
             <button class="listen" style="margin:0" id="qListen" data-say="">🔈 질문 듣기</button>
             <button class="mic" id="mic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="micText">눌러서 말씀하기</span></button>
@@ -2712,6 +2723,12 @@ window.MBTALK = (() => {
             <div class="wbox" id="wBox" hidden><label for="wText" class="wlab">떠오르는 대로 편하게 적어 주세요</label><textarea id="wText" rows="5" maxlength="3000"></textarea><p id="wDraftStatus" class="w-draft-status" role="status" aria-atomic="true"></p><button class="primary" id="wSend" type="button">이대로 남기기</button></div>
             <div class="qsteps" id="qSteps"></div>
           </div>
+
+          <details id="storyChapters">
+            <summary>내 자서전 여덟 장 · 장 고르기</summary>
+            <p>원하는 장을 고르면 남은 첫 질문이 열려요.</p>
+            <div class="chlist" id="chList"></div>
+          </details>
 
           <button type="button" class="clubgal townin" data-go="town"><span class="e">🗺️</span><div><b>우리 동네 방</b><p>고향 지도와 그 시절 동네 이야기</p></div><em>들어가기 ›</em></button>
 
@@ -2753,11 +2770,6 @@ window.MBTALK = (() => {
           <div class="bookinfo">
             <b>여덟 장을 다 채우시면</b>
             남기신 이야기와 목소리를 모아 자서전 책으로 만들어 드려요. 가족이 휴대폰으로 함께 읽고 들을 수도 있어요.
-          </div>
-          <div class="share">
-            <h2>내 자서전 여덟 장</h2>
-            <div class="note">한 장에 질문 세 개씩이에요. 세 개를 다 남기시면 다음 장이 열려요.</div>
-            <div class="chlist" id="chList"></div>
           </div>
           <div class="share">
             <h2>여덟 장 다음에 이어 쓸 이야기</h2>
@@ -3803,8 +3815,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const drawWrite = () => { const end = ci >= CH.length; $('.qcard').classList.toggle('writing', writing && !end); $('#wTog').hidden = end; $('#wBox').hidden = !writing || end; $('#wTog').textContent = writing ? '🎙️ 말로 할게요' : '✏️ 글로 적을게요'; };
   const isDone = (c, q) => answered.has(c + '-' + q);
   const ORD = ['첫째', '둘째', '셋째'];
+  const unansweredIn = chapter => ORD.map((_, i) => i).filter(i => !isDone(chapter, i));
   const renderQ = () => {
-    $('#chapBar').innerHTML = CH.map((_, i) => `<i class="${i < ci ? 'done' : i === ci ? 'now' : ''}"></i>`).join('');
+    $('#chapBar').innerHTML = CH.map((_, i) => `<i class="${i === ci ? 'now' : unansweredIn(i).length === 0 ? 'done' : ''}"></i>`).join('');
     if (ci >= CH.length) {
       $('#progLabel').textContent = '여덟 장을 모두 채우셨어요';
       $('#qKicker').textContent = '수고 많으셨어요';
@@ -3814,6 +3827,8 @@ document.addEventListener("DOMContentLoaded", () => {
       renderChList();
       return;
     }
+    $('#mic').style.removeProperty('display');
+    $('#qListen').style.removeProperty('display');
     $('#progLabel').innerHTML = `<span class="pl-no">${ci + 1}장</span><span class="pl-t">${CH[ci].t}</span><span class="pl-of">${ci + 1} / ${CH.length}</span>`;
     $('#qKicker').textContent = resumed ? '지난번에 이어서 들려주세요' : '오늘의 이야기'; $('#qListen').innerHTML = '🔈 질문 듣기';
     $('#todayQ').textContent = CH[ci].q[qi];
@@ -3822,21 +3837,43 @@ document.addEventListener("DOMContentLoaded", () => {
     const tip = QTIP[ci + '-' + qi] || ''; $('#qTip').textContent = tip; $('#qTip').hidden = !tip;
     $('#qListen').dataset.say = CH[ci].q[qi].replace('자식들한테(돌보신 분께)', '자식들한테, 또는 돌보신 분께') + (tip ? ' ' + tip : '');
     $('#qSteps').innerHTML = ORD.map((o, i) => `<button type="button" data-q="${i}" class="${isDone(ci, i) ? 'done' : ''}" aria-current="${i === qi}" aria-label="${o} 질문${isDone(ci, i) ? ', 남기셨어요' : ''}">${isDone(ci, i) ? '✓ ' : ''}${o}</button>`).join('');
-    $$('#qSteps button').forEach(b => b.addEventListener('click', () => {
-      if (recording || asking) return;
-      micHelp.hidden = true; blobP = null; lastUrl = null;
-      ballOff(); qi = +b.dataset.q; after.classList.remove('on'); timer.textContent = ''; renderQ();
-    }));
+    $$('#qSteps button').forEach(b => b.addEventListener('click', () => selectStoryQuestion(ci, +b.dataset.q)));
     renderChList();
   };
   const renderChList = () => {
-    $('#chList').innerHTML = CH.map((c, i) => {
-      const n = [0, 1, 2].filter(q => isDone(i, q)).length;
-      const st = i < ci ? 'done' : i === ci ? 'now' : '';
-      const tail = i < ci ? '다 채움' : i === ci ? `쓰는 중 · ${n}/3` : '';
-      return `<div class="${st}"><span>${i + 1}장</span>${c.t}<em>${tail}</em></div>`;
+    $('#chList').innerHTML = CH.map((chapter, i) => {
+      const count = ORD.length - unansweredIn(i).length;
+      return `<button type="button" data-chapter="${i}" aria-current="${i === ci}"><span>${i + 1}장</span><strong>${chapter.t}</strong><small>${count}/${ORD.length}개 남겼어요</small></button>`;
     }).join('');
   };
+  function selectStoryQuestion(chapter, question) {
+    if (recording || asking || savingStory || blobP) {
+      toast('녹음을 먼저 마치고 저장하거나, 다시 말하기를 눌러 정리해 주세요.');
+      return false;
+    }
+    stopPlay();
+    try { SAY.stop(); } catch (_) {}
+    micHelp.hidden = true;
+    ballOff();
+    ci = chapter;
+    qi = question;
+    resumed = Boolean(drafts[ci + '-' + qi]?.trim());
+    writing = false;
+    after.classList.remove('on');
+    timer.textContent = '';
+    renderQ();
+    return true;
+  }
+  $('#chList').addEventListener('click', e => {
+    const button = e.target.closest('[data-chapter]');
+    if (!button) return;
+    const chapter = Number(button.dataset.chapter);
+    if (!selectStoryQuestion(chapter, unansweredIn(chapter)[0] ?? 0)) return;
+    $('#storyChapters').open = false;
+    const question = $('#todayQ');
+    question.focus({preventScroll: true});
+    question.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
   renderQ();
 
   // 목소리 남기기 (마이크를 쓸 수 없으면 흉내만 냄)
@@ -3929,7 +3966,15 @@ document.addEventListener("DOMContentLoaded", () => {
   $('#replay').addEventListener('click', () => {
     if (lastUrl) playUrl(lastUrl, $('#replay'), '다시 듣기'); else toast('녹음을 정리하고 있어요. 잠시 뒤에 눌러 주세요');
   });
-  $('#redo').addEventListener('click', () => { stopPlay(); ballOff(); after.classList.remove('on'); timer.textContent = ''; if (!blobP) startRec(); });
+  $('#redo').addEventListener('click', () => {
+    stopPlay();
+    const hadRecording = Boolean(blobP);
+    blobP = null;
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = null;
+    ballOff(); after.classList.remove('on'); timer.textContent = '';
+    if (!hadRecording) startRec();
+  });
   // 한 번에 하나만 들려주고, 저장한 녹음은 이 화면을 사용하는 동안 위치를 기억해요.
   const player = new Audio();
   const audioPositions = new WeakMap();
@@ -4058,13 +4103,15 @@ document.addEventListener("DOMContentLoaded", () => {
         scrollToStory($('#storySaveNotice'));
       }
     }
-    const left = [0, 1, 2].filter(q => !isDone(ci, q));
+    const left = unansweredIn(ci);
     if (left.length) qi = left.find(q => q > qi) ?? left[0];
     else {
       const completed = ci + 1;
-      do { ci++; } while (ci < CH.length && [0, 1, 2].every(q => isDone(ci, q)));
-      qi = ci < CH.length ? [0, 1, 2].find(q => !isDone(ci, q)) : 0;
-      setTimeout(() => toast(ci < CH.length ? `${completed}장을 다 채우셨어요` : '여덟 장을 모두 채우셨어요'), 2300);
+      const order = CH.map((_, i) => (ci + i + 1) % CH.length);
+      ci = order.find(i => unansweredIn(i).length) ?? CH.length;
+      qi = ci < CH.length ? unansweredIn(ci)[0] : 0;
+      const message = ci < CH.length ? `${completed}장을 다 채우셨어요` : '여덟 장을 모두 채우셨어요';
+      setTimeout(() => toast(message), 2300);
     }
     renderQ();
   });
