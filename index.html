@@ -2396,6 +2396,11 @@ window.MBTALK = (() => {
 #myPages .story-original-question{margin:4px 0;font-size:calc(16px*var(--s));line-height:1.4}
 #myPages .story-heading{overflow-wrap:anywhere}
 </style>
+<style>
+#mybook .book-output{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fffdf8}
+#mybook .book-output button{min-height:48px;padding:6px 12px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:calc(18px*var(--s));font-weight:800;cursor:pointer}
+#mybook .book-output p{margin:0;color:var(--ink2);font-size:calc(15px*var(--s));line-height:1.5;word-break:keep-all}
+</style>
 </head>
 <body>
 
@@ -2861,9 +2866,13 @@ window.MBTALK = (() => {
       <h1>내 자서전 미리보기</h1>
       <button class="listen" id="bkSay">🔈 읽어 주기</button>
     </div>
+    <div class="book-output">
+      <button id="bkPrn" type="button" aria-describedby="bkPrintHelp">PDF 저장 · 인쇄</button>
+      <p id="bkPrintHelp">기기의 인쇄 화면이 열려요. PDF에는 글과 녹음 표시가 실려요.</p>
+    </div>
     <article class="bkleaf" id="bkLeaf" aria-live="polite"></article>
     <div class="bknav"><button id="bkPrev">‹ 앞쪽</button><span id="bkNo"></span><button id="bkNext">다음 쪽 ›</button></div>
-    <div class="bktools"><button id="bkTitle">책 제목 고르기</button><button id="bkTo">누구에게 남길지 정하기</button><button id="bkHl">크게 보일 한마디 고르기</button><button id="bkOff">넣고 뺄 이야기 고르기</button><button id="bkPrn">인쇄하기</button></div>
+    <div class="bktools"><button id="bkTitle">책 제목 고르기</button><button id="bkTo">누구에게 남길지 정하기</button><button id="bkHl">크게 보일 한마디 고르기</button><button id="bkOff">넣고 뺄 이야기 고르기</button></div>
   </div>
   <div class="bkpick" id="bkPick" hidden><div class="bkpickin" id="bkPickIn" role="dialog" aria-modal="true" aria-label="고르기"></div></div>
 </section>
