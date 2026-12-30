@@ -7599,17 +7599,19 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = '20261229122511' + '|' + Math.min(2, window.devicePixelRatio || 1);
+  const BVER = 'campus-20261230-v2|' + Math.min(2, window.devicePixelRatio || 1) + '|';
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
   const cacheClean = async () => { try { const d = await db(); if (!d) return; const st = d.transaction('b', 'readwrite').objectStore('b'); const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (!String(c.key).startsWith(BVER)) c.delete(); c.continue(); }; } catch (_) {} };
-  const bakeC = (k, nodes, box, scale) => new Promise(res => {
-    cacheGet(k).then(hit => { if (hit) return res(URL.createObjectURL(hit));
-      try { const xml = `<svg xmlns="${NS}" width="${Math.ceil(box.w * scale)}" height="${Math.ceil(box.h * scale)}" viewBox="${box.x} ${box.y} ${box.w} ${box.h}">${nodes.map(n => new XMLSerializer().serializeToString(n)).join('')}</svg>`;
+  const bakeC = (k, nodes, box, scale, artwork = null) => new Promise(res => {
+    cacheGet(k).then(async hit => {
+      if (hit && hit.artwork === artwork && hit.png instanceof Blob) return res(URL.createObjectURL(hit.png));
+      if (artwork !== null) await idle();
+      try { const xml = `<svg xmlns="${NS}" width="${Math.ceil(box.w * scale)}" height="${Math.ceil(box.h * scale)}" viewBox="${box.x} ${box.y} ${box.w} ${box.h}">${artwork ?? nodes.map(n => new XMLSerializer().serializeToString(n)).join('')}</svg>`;
         const img = new Image();
         img.onload = () => { try { const cv = document.createElement('canvas'); cv.width = Math.ceil(box.w * scale); cv.height = Math.ceil(box.h * scale); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          cv.toBlob(bl => { if (bl) cachePut(k, bl); res(bl ? URL.createObjectURL(bl) : null); }, 'image/png'); } catch (_) { res(null); } };
+          cv.toBlob(bl => { if (bl) cachePut(k, { artwork, png: bl }); res(bl ? URL.createObjectURL(bl) : null); }, 'image/png'); } catch (_) { res(null); } };
         img.onerror = () => res(null); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
       } catch (_) { res(null); } });
   });
@@ -7625,15 +7627,20 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     const gus = []; for (let i = 0; i < gCols; i++) { await idle(); gus.push(await bakeC('g' + i + '/' + gCols, gNodes, gBoxes[i], gScale)); }
     if (gus.every(Boolean)) { [...$('#vGround').childNodes].forEach(n => n.remove()); gNodes.forEach(n => { if (n.parentNode === $('#vMarks')) n.remove(); }); gus.forEach((u, i) => el('image', { href: u, x: gBoxes[i].x, y: gBoxes[i].y, width: gBoxes[i].w, height: gBoxes[i].h, preserveAspectRatio: 'none' }, $('#vGround'))); }
     // 건물·나무·거리 물건 (사람은 빼고)
-    const statics = things.filter(t => !t.p).map(t => t.g); let si = 0;
-    for (const g of statics) { si++;
+    const statics = things.filter(t => !t.p).map(t => t.g);
+    const serializer = new XMLSerializer();
+    for (const g of statics) {
       const keep = [...g.querySelectorAll(':scope > .vsign, :scope > .vlab2')];
       const draw = [...g.childNodes].filter(n => !keep.includes(n));
       if (!draw.length) continue;
       let bb; try { keep.forEach(k => k.setAttribute('display', 'none')); bb = g.getBBox(); keep.forEach(k => k.removeAttribute('display')); } catch (_) { continue; }
       if (!bb || bb.width < 2 || bb.height < 2) continue;
       const box = { x: bb.x - 6, y: bb.y - 6, w: bb.width + 12, h: bb.height + 12 };
-      const hit = await cacheGet('s' + si); if (!hit) await idle(); const u = hit ? URL.createObjectURL(hit) : await bakeC('s' + si, draw, box, 2 * Math.min(1.5, dpr)); if (u) swap(g, keep, u, box);
+      // 그리기 순서는 바뀔 수 있으므로 건물 ID와 위치를 사용하고 실제 그림도 대조합니다.
+      const key = ['object', g.getAttribute('data-b') || g.getAttribute('aria-label') || '', box.x, box.y, box.w, box.h].join('|');
+      const artwork = draw.map(n => serializer.serializeToString(n)).join('');
+      const u = await bakeC(key, draw, box, 2 * Math.min(1.5, dpr), artwork);
+      if (u) swap(g, keep, u, box);
     }
   };
   let baked = false; window.__bake = () => { if (baked) return; baked = true; setTimeout(() => { bakeAll().catch(() => {}); }, 1800); };
