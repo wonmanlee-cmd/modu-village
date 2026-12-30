@@ -2321,6 +2321,11 @@ window.MBTALK = (() => {
 .story-kind{display:inline-block;margin:0 0 5px;padding:1px 8px;border-radius:999px;background:#e7eff8;color:#174879;font-weight:800}
 .story-kind.voice{background:#e7f1eb;color:#22594e}
 </style>
+<style>
+#myPages .story-audio{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;max-width:48%}
+#myPages .story-audio button{width:100%;padding:6px 10px;line-height:1.3;white-space:normal}
+#myPages .story-audio .story-clock{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
+</style>
 </head>
 <body>
 
@@ -3675,6 +3680,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $$('.tab').forEach(x => x.setAttribute('aria-selected', x === t ? 'true' : 'false'));
     $('#pane-mine').classList.toggle('on', t.dataset.tab === 'mine');
     $('#pane-shelf').classList.toggle('on', t.dataset.tab === 'shelf');
+    if (t.dataset.tab === 'shelf') stopPlay();
   }));
 
   // 질문: 「1:1 세션 질문 세트 v2.5」 1~8주차 본문항 (story_q.py)
@@ -3867,11 +3873,65 @@ document.addEventListener("DOMContentLoaded", () => {
     if (lastUrl) playUrl(lastUrl, $('#replay'), '다시 듣기'); else toast('녹음을 정리하고 있어요. 잠시 뒤에 눌러 주세요');
   });
   $('#redo').addEventListener('click', () => { stopPlay(); ballOff(); after.classList.remove('on'); timer.textContent = ''; if (!blobP) startRec(); });
-  // 녹음 듣기: 한 번에 하나만, 다시 누르면 멈춤
-  const player = new Audio(); let playBtn = null, playLab = '';
-  function stopPlay() { player.pause(); if (playBtn) { playBtn.textContent = playLab; playBtn = null; } }
-  const playUrl = (u, b, lab) => { if (playBtn === b) return stopPlay(); stopPlay(); playBtn = b; playLab = lab; b.textContent = '멈추기'; player.src = u; MBSOUND.play(player).catch(() => { stopPlay(); toast('소리를 켜지 못했어요. 한 번 더 눌러 주세요'); }); };
-  player.addEventListener('ended', stopPlay);
+  // 한 번에 하나만 들려주고, 저장한 녹음은 이 화면을 사용하는 동안 위치를 기억해요.
+  const player = new Audio();
+  const audioPositions = new WeakMap();
+  let playingStory = null, audioRequest = 0;
+  const audioTime = seconds => {
+    const whole = Math.max(0, Math.floor(seconds || 0));
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+  };
+  const updateStoryClock = (controls, position) => {
+    const total = controls.position.duration || controls.page.len;
+    controls.clock.textContent = `${audioTime(position)} / ${total > 0 ? audioTime(total) : '–:––'}`;
+  };
+  function stopPlay(finished = false) {
+    ++audioRequest;
+    const old = playingStory;
+    playingStory = null;
+    player.pause();
+    if (!old) return;
+    const { button, label, controls } = old;
+    if (!controls) { button.textContent = label; return; }
+    const state = controls.position;
+    if (finished) state.time = 0;
+    else if (!old.waiting) state.time = player.currentTime;
+    button.textContent = state.time > 0 ? '이어서 듣기' : label;
+    updateStoryClock(controls, state.time);
+  }
+  function playUrl(url, button, label, controls = null) {
+    if (playingStory?.button === button) { stopPlay(); return; }
+    stopPlay();
+    const request = ++audioRequest;
+    const target = controls?.position.time || 0;
+    const item = playingStory = { button, label, controls, waiting: true };
+    button.textContent = controls ? '잠깐 멈추기' : '멈추기';
+    if (player.getAttribute('src') !== url) player.src = url;
+    const seek = () => {
+      if (playingStory !== item) return;
+      if (Math.abs(player.currentTime - target) > 0.05) {
+        try { player.currentTime = target; } catch (_) {}
+      }
+      item.waiting = false;
+      if (controls) updatePosition();
+    };
+    if (player.readyState >= 1) seek();
+    else player.addEventListener('loadedmetadata', seek, { once: true });
+    MBSOUND.play(player).catch(() => {
+      if (request !== audioRequest) return;
+      stopPlay();
+      toast('소리를 켜지 못했어요. 한 번 더 눌러 주세요');
+    });
+  }
+  function updatePosition() {
+    const item = playingStory;
+    if (!item?.controls || item.waiting) return;
+    if (Number.isFinite(player.duration) && player.duration > 0) item.controls.position.duration = player.duration;
+    updateStoryClock(item.controls, player.currentTime);
+  }
+  player.addEventListener('timeupdate', updatePosition);
+  player.addEventListener('durationchange', updatePosition);
+  player.addEventListener('ended', () => { if (player.ended) stopPlay(true); });
   document.addEventListener('mb:screen', e => { if (e.detail === 'library') return; stopPlay(); if (recording) stopRec(); });
   let savingStory = false, lastSavedStory = null;
   const storyRows = new WeakMap();
@@ -4049,7 +4109,26 @@ document.addEventListener("DOMContentLoaded", () => {
       const pe = row.querySelector('.pedit'); if (pe) pe.addEventListener('click', () => editPage(p, row));
       const am = row.querySelector('.amore'); if (am) am.addEventListener('click', () => { const c = row.querySelector('.ans').classList.toggle('cut'); am.textContent = c ? '이어서 보기' : '접기'; });
       const pb = row.querySelector('.plis');
-      if (pb) pb.addEventListener('click', async () => { const u = p.url || (p.url = await MBVOICE.url(p.vid)); if (!pb.isConnected || !$('#library').classList.contains('on') || !$('#pane-mine').classList.contains('on')) return; if (u) playUrl(u, pb, '듣기'); else toast('이 기기에 목소리가 남아 있지 않아요'); });
+      if (pb) {
+        const group = document.createElement('div');
+        group.className = 'story-audio';
+        const clock = document.createElement('small');
+        clock.className = 'story-clock';
+        const position = audioPositions.get(p) || { time: 0, duration: 0 };
+        audioPositions.set(p, position);
+        const controls = { page: p, position, clock };
+        pb.before(group);
+        group.append(pb, clock);
+        pb.textContent = position.time > 0 ? '이어서 듣기' : '듣기';
+        updateStoryClock(controls, position.time);
+        pb.addEventListener('click', async () => {
+          const request = ++audioRequest;
+          const url = p.url || (p.url = await MBVOICE.url(p.vid));
+          if (request !== audioRequest || !pb.isConnected || !mineVisible()) return;
+          if (url) playUrl(url, pb, '듣기', controls);
+          else toast('이 기기에 목소리가 남아 있지 않아요');
+        });
+      }
       box.appendChild(row);
     });
   };
