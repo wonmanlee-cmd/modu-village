@@ -2492,6 +2492,32 @@ window.MBTALK = (() => {
   </div>
 </div>
 
+<style>
+#vFirstVisit{box-sizing:border-box;width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(14px,4vw,24px);border:2px solid #ded6c3;border-radius:24px;background:#fffdf7;color:#222b31}
+#vFirstVisit::backdrop{background:rgba(24,35,42,.55)}
+body:has(#vFirstVisit[open]){overflow:hidden}
+#vFirstVisit h2{font-size:calc(27px * var(--s,1));line-height:1.25;margin:0 0 10px;word-break:keep-all}
+#vFirstVisit p{font-size:calc(18px * var(--s,1));margin:0 0 14px;word-break:keep-all}
+.vfirst-choices{display:grid;gap:8px}
+.vfirst-choices button{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;text-align:left;padding:9px 12px;border:2px solid #d6e1e8;border-radius:16px;background:#eef5f9;color:#103f66;word-break:keep-all;cursor:pointer}
+.vfirst-choices span{flex:0 0 36px;display:grid;place-items:center;min-height:36px;font-size:22px;border-radius:10px;background:white}
+.vfirst-choices b,.vfirst-choices small{display:block}
+.vfirst-choices b{font-size:calc(19px * var(--s,1))}
+.vfirst-choices small{color:#3d505c;font-size:calc(15px * var(--s,1))}
+#vFirstExplore{margin-top:12px;width:100%;min-height:54px}
+#vFirstVisit button:focus-visible{outline:3px solid #986019;outline-offset:2px}
+</style>
+<dialog id="vFirstVisit" aria-labelledby="vFirstTitle" aria-describedby="vFirstNote">
+  <h2 id="vFirstTitle" tabindex="-1" autofocus>오늘은 무엇을 해볼까요?</h2>
+  <p id="vFirstNote">마음이 가는 곳이 있으면 눌러 보세요.</p>
+  <div class="vfirst-choices">
+    <button type="button" data-first-room="radio"><span aria-hidden="true">📻</span><div><b>라디오 듣기</b><small>듣고 싶은 방송 골라 보기</small></div></button>
+    <button type="button" data-first-room="garden"><span aria-hidden="true">🌷</span><div><b>꽃밭 둘러보기</b><small>마음에 드는 꽃 찾아보기</small></div></button>
+    <button type="button" data-first-room="uvmain"><span aria-hidden="true">🎓</span><div><b>강의 듣기</b><small>궁금한 이야기 찾아보기</small></div></button>
+  </div>
+  <button type="button" class="primary" id="vFirstExplore">자유롭게 둘러보기</button>
+</dialog>
+
 <!-- 마을 (2.5D) -->
 <section class="screen village" id="village">
   <header class="vbar">
@@ -3782,7 +3808,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 복지관 들어갈 때 인사 화면
   (() => {
     const sp = $('#splash'); let tm = [];
-    const done = () => { tm.forEach(clearTimeout); tm = []; if (sp.hidden || sp.classList.contains('out')) return; sp.classList.add('out'); setTimeout(() => { sp.hidden = true; sp.classList.remove('show', 'out'); }, 800); };
+    const done = () => { tm.forEach(clearTimeout); tm = []; if (sp.hidden || sp.classList.contains('out')) return; sp.classList.add('out'); setTimeout(() => { sp.hidden = true; sp.classList.remove('show', 'out'); document.dispatchEvent(new Event('mb:arrival')); }, 800); };
     $('#enterHall').addEventListener('click', () => {
       sp.hidden = false; sp.classList.remove('out');
       requestAnimationFrame(() => requestAnimationFrame(() => sp.classList.add('show')));
@@ -8074,12 +8100,43 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     here = e.detail;
     const ins = B.find(b => b.id === here) || null;
     if (here === 'village') setTimeout(() => { try { checkProg(); } catch (_) {} if (window.__bake) window.__bake(); }, 400);
-    if (here === 'village' && !store.get('tut1', false) && !window.__tutShown) { window.__tutShown = true; setTimeout(() => tut.start(), 700); }
     if (here === 'village') { if (lastB) { I.gx = lastB.door[0]; I.gy = lastB.door[1]; I.path = []; lastB = null; } camInit = false; start(); }
     inRoom = ins ? ins.id : (here === 'village' ? null : inRoom);
     share();
   });
   let inRoom = null;
+
+  // 첫 입장 안내는 가입을 마치고 환영 화면이 닫힌 뒤 한 번만 연다.
+  const firstVisit = $('#vFirstVisit');
+  let needsFirstVisit = !store.get('firstVisitSeen', false) && !store.get('ver', '') &&
+    !store.get('tut1', false) && !window.MBME.returning();
+  document.addEventListener('mb:arrival', () => {
+    if (!needsFirstVisit || here !== 'village') return;
+    firstVisit.showModal();
+    needsFirstVisit = false;
+    store.set('firstVisitSeen', true);
+  });
+  $('#vFirstExplore').addEventListener('click', () => {
+    firstVisit.close();
+    $('#vHow').focus({ preventScroll: true });
+  });
+  firstVisit.addEventListener('cancel', event => {
+    event.preventDefault();
+    $('#vFirstExplore').click();
+  });
+  firstVisit.addEventListener('click', event => {
+    const button = event.target.closest('[data-first-room]');
+    if (!button) return;
+    const room = button.dataset.firstRoom;
+    firstVisit.close();
+    enter(room);
+    const heading = document.querySelector('.screen.on h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  });
+
 
   // ── 함께 있기 (room) ──
   const share = () => {
@@ -9798,7 +9855,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
