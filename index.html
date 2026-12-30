@@ -1891,6 +1891,11 @@ window.MBVOICE = (() => {
     }),
     put: (id, blob) => Promise.resolve(delete urls[id]).then(() => blob.arrayBuffer()).then(buf => run('readwrite', s => s.put({ buf, type: blob.type }, id))).then(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {} return true; }).catch(() => false),
     url: id => urls[id] ? Promise.resolve(urls[id]) : run('readonly', s => s.get(id)).then(v => v ? (urls[id] = URL.createObjectURL(new Blob([v.buf], { type: v.type }))) : null).catch(() => null),
+    removeVoice: async id => {
+      await run('readwrite', s => s.delete(id));
+      if (urls[id]) URL.revokeObjectURL(urls[id]);
+      delete urls[id];
+    },
     clear: () => run('readwrite', s => s.clear()).catch(() => {}),
     help: name => {
       if (name === 'NotAllowedError' || name === 'SecurityError')
@@ -2061,7 +2066,7 @@ window.MBSOUND = (() => {
 window.MBTALK = (() => {
   const KIND = { short: [5, 0], scene: [15, 5], long: [30, 10] };
   const store = { all() { try { const a = JSON.parse(localStorage.getItem('mb.talks') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }, add(e) { try { localStorage.setItem('mb.talks', JSON.stringify(store.all().concat(e))); document.dispatchEvent(new Event('mb:storyChanged')); return true; } catch (_) { return false; } } };
-  const page = e => { try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: e.ch, q: e.q, a: e.a || '', id: e.id, len: e.len, vid: e.vid, when: e.when } })); } catch (_) {} };
+  const page = e => { try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: e.ch, q: e.q, a: e.a || '', id: e.id, len: e.len, vid: e.vid, when: e.when, source: e } })); } catch (_) {} };
   const say = (txt) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = .9; MBSOUND.speak(u); } catch (_) {} }, hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
   let cur = null;
   const player = new Audio();
@@ -2355,7 +2360,19 @@ window.MBTALK = (() => {
 #lobby .uvfeat-main b,#lobby .ai-campus-list h2{font-size:calc(20px * var(--s))}
 #lobby .uvfeat-main em{padding:6px 8px}
 }
-</style></head>
+</style><style>
+#storyDelete{box-sizing:border-box;width:min(calc(100% - 28px),420px);max-height:85dvh;padding:18px;border:2px solid #e5d8c3;border-radius:20px;background:#fffdf7;color:var(--ink);font:inherit}
+#storyDelete::backdrop{background:#1e2429a8}
+#storyDelete h2{margin:0 0 12px;font-size:calc(22px*var(--s))}
+#storyDelete p{margin:0 0 14px;overflow-wrap:anywhere}
+.story-delete-actions{display:flex;gap:8px;flex-wrap:wrap}
+.story-delete-actions button{flex:1 1 auto;min-height:50px;border-radius:14px;font:inherit;font-weight:800;cursor:pointer}
+#storyDeleteConfirm{border:2px solid #8c332a;background:#8c332a;color:white;padding:8px 12px}
+#myPages .story-actions{display:grid;gap:5px;justify-items:stretch;flex:none;max-width:48%}
+#myPages .story-actions .story-audio{max-width:100%}
+#myPages .story-actions .story-del{min-height:44px;padding:4px 8px;color:#85382e;background:#fbede6;border:1px solid #e9cbbf}
+</style>
+</head>
 <body>
 
 <!-- ① 초대 -->
@@ -2764,6 +2781,17 @@ window.MBTALK = (() => {
     </div>
   </div>
 </section>
+
+<dialog id="storyDelete" aria-labelledby="storyDeleteTitle" aria-describedby="storyDeleteNote">
+  <h2 id="storyDeleteTitle">이 이야기를 지울까요?</h2>
+  <p id="storyDeleteRecord"></p>
+  <p id="storyDeleteNote">이 기기에서 이 이야기만 지워요. 이미 내려받은 백업 파일에는 남아 있을 수 있어요.</p>
+  <p id="storyDeleteError" role="alert" hidden></p>
+  <div class="story-delete-actions">
+    <button type="button" id="storyDeleteCancel" class="secondary" autofocus>취소</button>
+    <button type="button" id="storyDeleteConfirm">이 이야기 지우기</button>
+  </div>
+</dialog>
 
 <!-- 다른 어르신 자서전 읽기 -->
 <section class="screen reader" id="reader">
@@ -4111,11 +4139,110 @@ document.addEventListener("DOMContentLoaded", () => {
     if (day) return Date.parse(day + 'T00:00:00') || 0;
     return 0;
   };
+  const deleteDialog = $('#storyDelete');
+  let pendingDeletion = null, deletingStory = false;
+  deleteDialog.addEventListener('cancel', e => { if (deletingStory) e.preventDefault(); });
+  deleteDialog.addEventListener('close', () => { pendingDeletion = null; });
+  $('#storyDeleteCancel').onclick = () => deleteDialog.close();
+
+  function removeStoryRecord(page) {
+    const mine = JSON.parse(localStorage.getItem('mb.story') || '{"done":[],"pages":[]}');
+    const talks = JSON.parse(localStorage.getItem('mb.talks') || '[]');
+    const daily = JSON.parse(localStorage.getItem('mb.dq') || '{}');
+    const sameSource = record => JSON.stringify(record) === JSON.stringify(page.source);
+    let next, key;
+    if (page.mine) {
+      const index = mine.pages.findIndex(record => (record.id ? record.id === page.id : true) &&
+        (record.vid || '') === page.vid && (record.a || '') === page.a && record.k === page.k && record.when === page.when);
+      if (index < 0) throw Error('기록이 바뀌었어요');
+      mine.pages.splice(index, 1);
+      if (!mine.pages.some(record => record.k === page.k)) mine.done = mine.done.filter(k => k !== page.k);
+      key = 'mb.story'; next = mine;
+    } else if (page.day) {
+      if (!sameSource(daily[page.day])) throw Error('기록이 바뀌었어요');
+      delete daily[page.day];
+      key = 'mb.dq'; next = daily;
+    } else {
+      const index = talks.findIndex(sameSource);
+      if (index < 0) throw Error('기록이 바뀌었어요');
+      talks.splice(index, 1);
+      key = 'mb.talks'; next = talks;
+    }
+    localStorage.setItem(key, JSON.stringify(next));
+    document.dispatchEvent(new Event('mb:storyChanged'));
+    const keepVoice = [...mine.pages, ...talks, ...Object.values(daily)].some(record => record?.vid === page.vid);
+    return { keepVoice, done: mine.done };
+  }
+
+  $('#storyDeleteConfirm').onclick = async () => {
+    if (!pendingDeletion || deletingStory) return;
+    const { page, row } = pendingDeletion;
+    const index = pages.indexOf(page);
+    if (index < 0) { deleteDialog.close(); return; }
+    deletingStory = true;
+    const buttons = Array.from(deleteDialog.querySelectorAll('button'));
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      const previous = !row.nextElementSibling;
+      const neighbor = row.nextElementSibling || row.previousElementSibling;
+      const position = captureStoryPosition(row);
+      const neighborPosition = captureStoryPosition(neighbor);
+      const visibleAnchor = pages.find(other => storyRows.get(other) === neighbor);
+      let result;
+      try { result = removeStoryRecord(page); }
+      catch (_) {
+        const error = $('#storyDeleteError');
+        error.textContent = '이 기기에서 이야기를 지우지 못했어요. 다시 눌러 주세요.';
+        error.hidden = false;
+        return;
+      }
+      stopPlay();
+      let voiceCleared = true;
+      if (page.vid && !result.keepVoice) {
+        try { await MBVOICE.removeVoice(page.vid); }
+        catch (_) { voiceCleared = false; }
+      }
+      pages.splice(pages.indexOf(page), 1);
+      if (page.mine && !result.done.includes(page.k)) answered.delete(page.k);
+      if (lastSavedStory === page) {
+        lastSavedStory = null;
+        status.textContent = '';
+        viewSaved.hidden = true;
+      }
+      if (page.mine && !recording && !asking && !blobP) {
+        if (ci >= CH.length && !answered.has(page.k)) {
+          ci = Number(page.k[0]); qi = Number(page.k[2]);
+          mic.style.removeProperty('display');
+          $('#qListen').style.removeProperty('display');
+        }
+        renderQ();
+      }
+      renderPages();
+      deleteDialog.close();
+      const target = visibleAnchor && storyRows.get(visibleAnchor);
+      const focus = target?.querySelector('.story-del') || ($('#storyBrowse').hidden ? $('#myPages .empty') : storyChapterFilter);
+      if (!target && $('#storyBrowse').hidden && focus) focus.tabIndex = -1;
+      const chapter = storyChapterFilter.value;
+      setTimeout(() => {
+        if (mineVisible() && !deleteDialog.open && chapter === storyChapterFilter.value) {
+          restoreStoryPosition(target && previous ? neighborPosition : position, target, focus);
+        }
+      }, 160);
+      toast(voiceCleared ? '이 이야기를 지웠어요.' : '목록에서 지웠지만 기기의 녹음 파일을 정리하지 못했어요.');
+    } finally {
+      deletingStory = false;
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  };
+
   const renderPages = () => {
     const box = $('#myPages');
     $('#bkOpen').hidden = $('#storyBrowse').hidden = !pages.length;
     stopPlay();
-    if (!pages.length) return;
+    if (!pages.length) {
+      box.innerHTML = '<div class="empty">아직 남기신 이야기가 없어요.<br>말씀하시거나 글로 적어 첫 이야기를 남겨 보세요.</div>';
+      return;
+    }
     const chapter = Number(storyChapterFilter.value);
     const matches = pages.filter(p => !chapter || p.ch === chapter)
       .map(p => ({p, date: storyDate(p)}))
@@ -4158,11 +4285,28 @@ document.addEventListener("DOMContentLoaded", () => {
           else toast('이 기기에 목소리가 남아 있지 않아요');
         });
       }
+      const actions = document.createElement('div');
+      actions.className = 'story-actions';
+      const existing = row.querySelector('.story-audio') || pe || pb;
+      if (existing) actions.append(existing);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'story-del';
+      remove.textContent = '지우기';
+      remove.onclick = () => {
+        pendingDeletion = { page: p, row };
+        $('#storyDeleteError').hidden = true;
+        $('#storyDeleteRecord').textContent = row.querySelector('b').textContent + ' · ' +
+          row.querySelector('div > small').textContent;
+        deleteDialog.showModal();
+      };
+      actions.append(remove);
+      row.append(actions);
       box.appendChild(row);
     });
   };
 
-  document.addEventListener('mb:addPage', e => { try { const d = e.detail || {}; const esc = v => String(v || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); pages.unshift({ id: d.id, day: d.day, ch: +d.ch || 1, q: esc(d.q), a: esc(d.a), len: +d.len || 0, url: d.url || null, vid: d.vid || null, when: esc(d.when) }); renderPages(); } catch (_) {} });
+  document.addEventListener('mb:addPage', e => { try { const d = e.detail || {}; const esc = v => String(v || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); pages.unshift({ id: d.id, day: d.day, source: d.source, ch: +d.ch || 1, q: esc(d.q), a: esc(d.a), len: +d.len || 0, url: d.url || null, vid: d.vid || null, when: esc(d.when) }); renderPages(); } catch (_) {} });
   document.addEventListener('mb:screen', e => { if (e.detail === 'library') pages.forEach(p => { if (!p.url && p.vid) MBVOICE.url(p.vid).then(u => { p.url = u; }); }); });
   // ───────── 내 자서전 미리보기 ─────────
   // 성북 1기 여덟 권과 같은 원칙: 하신 말씀은 그대로, 하지 않으신 이야기는 넣지 않음, 넣고 뺄 이야기는 어르신이 정함
@@ -7458,11 +7602,16 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     $('#vDQWriteBtn').addEventListener('click', () => { $('#vDQWrite').hidden = !$('#vDQWrite').hidden; if (!$('#vDQWrite').hidden) $('#vDQText').focus(); });
     const keep = (text, len) => {
       const t = todayQ(), d = new Date(), when = `${d.getMonth() + 1}월 ${d.getDate()}일`;
-      const vid = !text && blobP ? 'dq-' + dayKey() : ''; if (vid) blobP.then(b => MBVOICE.put(vid, b)).then(ok => { if (!ok) toast('이 기기에 목소리를 저장하지 못했어요'); });
+      const day = dayKey();
+      const vid = !text && blobP ? 'dq-' + day : '';
+      if (vid) blobP.then(b => {
+        if (dqStore.all()[day]?.vid !== vid) return;
+        return MBVOICE.put(vid, b).then(ok => { if (!ok) toast('이 기기에 목소리를 저장하지 못했어요'); });
+      });
       const entry = { ch: t.ch, q: t.q, a: text || '', len: len || 0, when, fam: t.fam ? FAM.name : '', vid }; blobP = null;
       if (t.fam) { const l = famQ.all(); const it = l.find(x => x.day === dayKey()); if (it) { it.done = true; it.a = text || ''; it.len = len || 0; famQ.set(l); } }
-      dqStore.put(dayKey(), entry);
-      try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: t.ch, q: t.fam ? `저장한 질문 · ${t.q}` : `오늘의 질문 · ${t.q}`, a: entry.a, len: entry.len, vid, when, day: dayKey() } })); } catch (_) {}
+      dqStore.put(day, entry);
+      try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: t.ch, q: t.fam ? `저장한 질문 · ${t.q}` : `오늘의 질문 · ${t.q}`, a: entry.a, len: entry.len, vid, when, day, source: entry } })); } catch (_) {}
       fill(); refreshDot();
     };
     $('#vDQKeep').addEventListener('click', () => keep('', sec));
@@ -7478,7 +7627,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // 뉴스방·공부방·마음 쉼터에서 담으신 이야기도 다시 붙여 둬요
   MBTALK.restore();
   // 지난 오늘의 질문 답을 자서전에 다시 붙여 둬요
-  Object.keys(dqStore.all()).sort().forEach(k => { const v = dqStore.all()[k]; try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: v.ch, q: `오늘의 질문 · ${v.q}`, a: v.a, len: v.len, vid: v.vid || null, when: v.when, day: k } })); } catch (_) {} });
+  Object.keys(dqStore.all()).sort().forEach(k => { const v = dqStore.all()[k]; try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: v.ch, q: `오늘의 질문 · ${v.q}`, a: v.a, len: v.len, vid: v.vid || null, when: v.when, day: k, source: v } })); } catch (_) {} });
 
 
   // ── 이번 주 프로그램 (게시판) ──
