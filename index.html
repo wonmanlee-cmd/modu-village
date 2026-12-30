@@ -6166,6 +6166,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('#s3 [data-go="s4"]').forEach(b => b.dataset.go = 's3b');
 
   // ── 계절 ──
+  const bedDX=-36, bedDY=16;
   const TODAY = new Date(), MON = TODAY.getMonth() + 1, DAY = TODAY.getDate();
   const WINTER = false; // 계절·성탄 장식은 쓰지 않음 (건물 개성이 묻혀서)
   const XMAS = false;
@@ -6178,7 +6179,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const B = [
     { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 1, gy: 9, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
-    { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '오늘의 소식, 요즘 말, AI 이야기', gx: 19, gy: -2, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
+    { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '오늘의 소식, 요즘 말, AI 이야기', gx: 3, gy: 20, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: 13, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
     { id: 'news', room: '뉴스방', sub: '쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·스트레칭·마음 쉬는 시간', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
@@ -6186,7 +6187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'gameroom', room: '게임방', sub: '여섯 가지 놀이 즐기기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
     { id: 'airport', room: '마을 공항', sub: '비행기 타고 다녀오는 세계 여행', gx: 10, gy: -6, w: 4, d: 2, h: 48, wall: '#EEF5F8', roof: '#3A78A8', key: '#3A78A8' },
     { id: 'market', room: '기억력 시장', sub: '가게 여섯 곳에서 하는 놀이와 도장판', gx: 13, gy: 23, w: 4, d: 2, h: 46, wall: '#FFF3E0', roof: '#D8703A', key: '#C25A28', awn: true },
-    { id: 'garden', room: '마을 꽃밭', sub: '꽃씨를 심고 하루 한 번 물 주기', gx: 28, gy: -3, w: 3, d: 2, h: 40, wall: '#F1F8EC', roof: '#5C9A4A', key: '#4A8A3A', glass: true },
+    { id: 'garden', room: '마을 꽃밭', sub: '꽃씨를 심고 하루 한 번 물 주기', gx: -3, gy: 17, w: 3, d: 2, h: 40, wall: '#F1F8EC', roof: '#5C9A4A', key: '#4A8A3A', glass: true },
     { id: 'welfare', room: '모두의 복지관', name: '모두의 복지관', sub: '1층 안내 데스크 · 오늘 프로그램과 가는 길', gx: 10, gy: 0, w: 5, d: 3, h: 84, wall: '#F2F1EC', roof: '#3F8E8A', key: '#3F8E8A' },
     { id: 'uvmain', room: '모두 대학교 본관', name: '대학 본관', sub: '학생증 받기 · 이번 주 시간표 · 캠퍼스 안내', gx: 38, gy: 14, w: 5, d: 4, h: 110, wall: '#EDE6DA', roof: '#1F3A5A', key: '#1F3A5A', flag: true, uv: true },
     { id: 'uvlang', room: '음악대학', sub: '클래식 음악 강의', gx: 21, gy: 9, w: 3, d: 2, h: 58, wall: '#F6F0EA', roof: '#7A3A5A', key: '#7A3A5A', em: '🎵', uv: true },
@@ -6195,7 +6196,10 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'uvhum', room: '인문대학', sub: '철학 · 한국사 강의', gx: 22, gy: 21, w: 3, d: 2, h: 62, wall: '#F6EFE2', roof: '#8A5A2E', key: '#8A5A2E', em: '📜', uv: true },
     { id: 'uvsoc', room: '사회과학대학', sub: '경제학 · 민속학 강의', gx: 27, gy: 21, w: 3, d: 2, h: 56, wall: '#F1F0F6', roof: '#5A4A8A', key: '#5A4A8A', em: '⚖️', uv: true },
     { id: 'uvlib', room: '대학 도서관', sub: '낱말 퍼즐 풀기 · 강의 노트 읽기', gx: 32, gy: 21, w: 3, d: 2, h: 56, wall: '#F4EEE6', roof: '#6A4A3A', key: '#6A4A3A', em: '📚', uv: true },
-    { id: 'uvunion', room: 'AI대학', sub: '휴대폰으로 인공지능 배우기', gx: 38, gy: 22, w: 3, d: 2, h: 56, wall: '#E9F4F3', roof: '#246568', key: '#246568', em: '📱', uv: true },
+    { id: 'uvpractice', room: 'AI 연습관', sub: '챗GPT 첫 질문과 한 번 더 물어보기', gx: 33, gy: -3, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#128C86', key: '#11645B', uv: true, newhall: true },
+    { id: 'uvdailychk', room: '생활 교실', sub: '안내문에서 날짜 찾기', gx: 27, gy: -3, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#30A39A', key: '#11645B', uv: true, newhall: true },
+    { id: 'uvsafechk', room: '안전 교실', sub: '개인정보 지키기', gx: 22, gy: -3, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#3179A2', key: '#11645B', uv: true, newhall: true },
+    { id: 'uvartchk', room: '창작 교실', sub: '안부 카드 꾸미기', gx: 29, gy: -8, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#DF8652', key: '#11645B', uv: true, newhall: true },
   ];
   B.forEach(b => { b.door = [b.gx + Math.floor(b.w / 2), b.gy + b.d]; b.name = b.name || b.room; });
   const block = new Set();
@@ -6203,13 +6207,20 @@ document.addEventListener('DOMContentLoaded', () => {
   B.forEach(b => blockRect(b.gx, b.gy, b.w, b.d));
   // 모두 대학교 울타리: x 19~44, y 3~28 (가운데 거리 y 11~20을 기준으로 남북이 같은 너비) (음악대학·예술대학 포함). 복지관 앞(x 19~22)은 한 칸 비워 y 12부터. 서쪽(광장 쪽) 큰 정문은 y 14~16, 북쪽 꽃밭 쪽 쪽문은 x 35~36
   const CAMPUS = { x0: 19, x1: 44, y0: 3, y1: 28, gate: [14, 17], back: [35, 36], notch: [19, 3] };
-  const inCampus = (x, y) => x >= CAMPUS.x0 && x <= CAMPUS.x1 && y >= CAMPUS.y0 && y <= CAMPUS.y1 && !(x <= CAMPUS.notch[0] && y < CAMPUS.notch[1]);
+  // 한 울타리 안에 본교와 AI 부설캠퍼스를 둡니다. 연못은 바깥에 남겨 둡니다.
+  const perimeter = [[19,-5],[23,-5],[23,-10],[38,-10],[38,3],[44,3],[44,28],[19,28]];
   const FENCE = [];
-  for (let x = CAMPUS.x0; x <= CAMPUS.x1; x++) for (let y = CAMPUS.y0; y <= CAMPUS.y1; y++) {
-    if (!inCampus(x, y)) continue; const edge = !inCampus(x - 1, y) || !inCampus(x + 1, y) || !inCampus(x, y - 1) || !inCampus(x, y + 1); if (!edge) continue;
-    if (x === CAMPUS.x0 && y >= CAMPUS.gate[0] && y <= CAMPUS.gate[1]) continue;
-    if (y === CAMPUS.y0 && x >= CAMPUS.back[0] && x <= CAMPUS.back[1]) continue;
-    block.add(x + ',' + y); FENCE.push([x, y]); }
+  for (let i=0; i<perimeter.length; i++) {
+    let [x,y]=perimeter[i];
+    const [ex,ey]=perimeter[(i+1)%perimeter.length];
+    const sx=Math.sign(ex-x), sy=Math.sign(ey-y);
+    while (x!==ex || y!==ey) {
+      const gate = x===19 && ((y>=14 && y<=17) || (y>=-1 && y<=0));
+      if (!gate) block.add(x+','+y);
+      if (!(x===19 && ((y>=14 && y<=18)||(y>=-1 && y<=1)))) FENCE.push([x,y,sx,sy]);
+      x+=sx; y+=sy;
+    }
+  }
   // 거리의 물건들 (막는 자리)
   const FOUNTAIN = [12, 12], PAVILION = [5, 15], POND = [24, 25], CART = [17, 18], JARS = [17, 24], BOARD = [16, 9], MAIL = [9, 10], BUS = [8, 19];
   blockRect(FOUNTAIN[0], FOUNTAIN[1], 2, 2); blockRect(POND[0], POND[1], 3, 2);
@@ -6220,7 +6231,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const CLOCK = [31, 26]; block.add(CLOCK.join(','));
   LAMPS.push([20, 32], [30, 33], [40, 32], [24, 12], [29, 12], [34, 12], [24, 19], [29, 19], [34, 19]);
   BENCH.push([29, 26, 'y'], [33, 26, 'y'], [36, 26, 'y'], [29, 6, 'y'], [37, 6, 'y'], [-1, 20, 'y'], [16, 30, 'x'], [26, 30, 'x'], [34, 31, 'x'], [42, 30, 'x']);
-  const FGARD = []; for (let y = -5; y <= -1; y++) for (let x = 32; x <= 35; x++) { FGARD.push([x, y]); block.add(x + ',' + y); }
+  const FGARD = []; for (let y = -5+bedDY; y <= -1+bedDY; y++) for (let x = 32+bedDX; x <= 35+bedDX; x++) { FGARD.push([x, y]); block.add(x + ',' + y); }
   LAMPS.forEach(([x, y]) => block.add(x + ',' + y)); BENCH.forEach(([x, y]) => block.add(x + ',' + y));
   // 자연: 뒷산, 개울과 나무다리, 연꽃 연못, 숲, 들꽃 들판 (빈 땅을 채워요 · 걷는 길은 막지 않아요)
   let seedN = 31; const rn = () => { seedN = (seedN * 16807) % 2147483647; return (seedN - 1) / 2147483646; };
@@ -6252,11 +6263,11 @@ document.addEventListener('DOMContentLoaded', () => {
   [[-2, 14], [-1, 25], [-3, 3], [6, -6], [9, -3], [24, -4], [13, -13], [-13, 14], [-12, 31], [1, 39], [17, 37]].forEach(t => NATURE_TREES.push(t));
   const TREES = [];
   for (let i = 0; i < NW; i += 3) { TREES.push([LO + i, LY], [LO, LY + i], [N - 1, LY + i], [LO + i, NY - 1]); }
-  [[26, 12], [31, 12], [36, 12], [26, 19], [31, 19], [36, 19], [22, 5], [42, 6], [25, 7], [38, 7], [42, 25], [21, 26], [9, 5], [17, 6], [7, 9], [19, 8], [7, 17], [18, 17], [9, 20], [16, 21], [2, 8], [2, 17], [24, 7], [24, 18], [10, 3], [17, 1], [4, 25 - 2], [22, 24]].forEach(t => TREES.push(t));
+  [[26, 12], [31, 12], [37, 12], [26, 19], [31, 19], [36, 19], [22, 5], [42, 6], [26, 7], [38, 7], [42, 25], [21, 26], [9, 5], [17, 6], [7, 9], [19, 8], [7, 17], [18, 17], [9, 20], [16, 21], [2, 8], [2, 17], [24, 7], [24, 18], [10, 3], [17, 1], [4, 25 - 2], [22, 24]].forEach(t => TREES.push(t));
   NATURE_TREES.forEach(t => { if (!inMeadow(t[0], t[1]) && !streamTiles.has(t.join(',')) && !inLotus(t[0], t[1]) && !inHill(t[0], t[1]) && !onRun(t[0], t[1])) TREES.push(t); });
   const BIGTREES = [[9, 9]];
   const treeOk = ([x, y]) => x >= LO && y >= LY && x < N && y < NY && !block.has(x + ',' + y) && !B.some(b => b.door[0] === x && b.door[1] === y) && !(x >= PL0 && x <= PL1 && y >= PL0 && y <= PL1 && !(x === 9 && y === 9));
-  const TR = TREES.concat(BIGTREES).filter(treeOk);
+  const TR = TREES.concat(BIGTREES).filter(([x,y])=>treeOk([x,y])&&!(x>=18&&x<=38&&y>=-11&&y<=1&&x<34)&&!(x<5&&y>=11&&y<28));
   TR.forEach(([x, y]) => block.add(x + ',' + y));
   const free = (x, y) => x >= LO && y >= LY && x < N && y < NY && !block.has(x + ',' + y);
   const findPath = (s, t) => {
@@ -6275,6 +6286,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const road = new Set();
   const CEN = [12, 16];
   B.forEach(b => (findPath(CEN, b.door) || []).forEach(p => road.add(p.join(','))));
+  const pave = (x,y)=>{ const id=x+','+y; if(!block.has(id))road.add(id); };
+  for(let x=17;x<=36;x++)pave(x,0);
+  for(let y=-1;y<=15;y++)for(const x of [25,30,35,36])pave(x,y);
+  for(let y=-5;y<=0;y++)pave(32,y);
+  for(let x=29;x<=32;x++)pave(x,-5);
   const inPlaza = (x, y) => x >= PL0 && x <= PL1 && y >= PL0 && y <= PL1;
   const ground = $('#vGround'), marks = $('#vMarks');
   el('polygon', { points: pts([P(LO, NY, 0), P(N, NY, 0), P(N, NY, -26), P(LO, NY, -26)]), fill: '#9C7A55' }, ground);
@@ -6302,8 +6318,12 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let k = 0; k < 5; k++) { q(x0 + .25, y0 + .25 + k * .33, x0 + .95, y0 + .4 + k * .33, '#FFFFFF'); q(x1 - .95, y0 + .25 + k * .33, x1 - .25, y0 + .4 + k * .33, '#FFFFFF'); }
     for (let x = x0; x <= x1; x += 1.5) for (const y of [y0 - .1, y1 + .1]) { const [cx, cy] = P(x, y); el('circle', { cx, cy: cy - 2, r: 2.6, fill: '#F6D04D' }, rg); } }
   // 모두 대학교 캠퍼스 바닥 (울타리 안)
-  el('polygon', { points: pts([P(CAMPUS.x0 + .5, CAMPUS.notch[1] + .5), P(CAMPUS.notch[0] + 1, CAMPUS.notch[1] + .5), P(CAMPUS.notch[0] + 1, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y0 + .5), P(CAMPUS.x1 + .5, CAMPUS.y1 + .5), P(CAMPUS.x0 + .5, CAMPUS.y1 + .5)]), fill: '#DCEAF5', opacity: .75 }, marks);
-  { const c = P(32, 4.7); el('ellipse', { cx: c[0], cy: c[1], rx: 330, ry: 70, fill: '#BFE0A2', opacity: .9 }, marks); el('ellipse', { cx: c[0], cy: c[1], rx: 273, ry: 56, fill: '#CDE8B2', opacity: .95 }, marks); }
+  el('polygon', { points: pts(perimeter.map(([x,y])=>P(x+.5,y+.5))), fill:'#DCEAF5',opacity:.70 },marks);
+{ const c = P(32, 4.7); el('ellipse', { cx: c[0], cy: c[1], rx: 330, ry: 70, fill: '#BFE0A2', opacity: .9 }, marks); el('ellipse', { cx: c[0], cy: c[1], rx: 273, ry: 56, fill: '#CDE8B2', opacity: .95 }, marks); }
+  // 꽃 아치와 양쪽 지름길을 잔디 위에 표시합니다.
+  for(let y=0;y<=14;y++)for(const x of [25,30,35,36]){
+    if(!block.has(x+','+y))el('polygon',{points:pts([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)]),fill:'#EDE1C9',stroke:'#DED3BD','stroke-width':.65},marks);
+  }
   { const c = P(32, 26.3); el('ellipse', { cx: c[0], cy: c[1], rx: 330, ry: 70, fill: '#BFE0A2', opacity: .9 }, marks); el('ellipse', { cx: c[0], cy: c[1], rx: 273, ry: 56, fill: '#CDE8B2', opacity: .95 }, marks);
  }
   // 새 동네: 꽃밭 앞 화단, 시장 앞 과일 상자
@@ -6312,7 +6332,7 @@ document.addEventListener('DOMContentLoaded', () => {
   [[4, 31], [10, 31], [4, 30], [10, 30]].forEach(([x, y], k) => { if (block.has(x + ',' + y) || road.has(x + ',' + y)) return; block.add(x + ',' + y); const [px, py] = P(x + .5, y + .5); el('rect', { x: px - 18, y: py - 16, width: 36, height: 18, rx: 3, fill: '#B88A56', stroke: '#7A5232' }, marks);
     ['#D83A2E', '#F08A24', '#F2D23A', '#6A3A8A'].forEach((c, i) => el('circle', { cx: px - 12 + i * 8, cy: py - 18, r: 5, fill: [c, '#E0303A', '#3F7A3A', '#F4A08A'][(i + k) % 4] }, marks)); });
   // 마을 꽃밭 옆 꽃 정원: 줄마다 다른 꽃 (뒤: 해바라기, 라벤더 / 가운데: 튤립 / 앞: 수국·데이지·코스모스)
-  { const fl = el('g', {}, marks); let par = fl;
+  { const fl = el('g', {transform:'translate('+(bedDX-bedDY)*32+' '+(bedDX+bedDY)*16+')'}, marks); let par = fl;
     const stem = (x, y, h, c = '#4E8C3A') => el('path', { d: `M${x} ${y} q1 ${-h / 2} 0 ${-h}`, stroke: c, 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, par);
     const leaf = (x, y, s) => el('ellipse', { cx: x + s * 4, cy: y, rx: 4.2, ry: 1.9, fill: '#5E9F45', transform: `rotate(${s * -30} ${x + s * 4} ${y})` }, par);
     const petals = (x, y, n, r, pr, c, rot = 0) => { for (let i = 0; i < n; i++) { const a = rot + i / n * Math.PI * 2; el('ellipse', { cx: x + Math.cos(a) * r, cy: y + Math.sin(a) * r * .8, rx: pr, ry: pr * .62, fill: c, transform: `rotate(${a * 180 / Math.PI} ${x + Math.cos(a) * r} ${y + Math.sin(a) * r * .8})` }, par); } };
@@ -6418,7 +6438,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let i = 0; i < 16; i++) { const a = rn() * Math.PI * 2, px = cx + Math.cos(a) * (rx + 4), py = cy + Math.sin(a) * (ry + 2); if (Math.sin(a) < -.2) continue;
       for (let j = 0; j < 3; j++) { el('path', { d: `M${px + j * 3 - 3} ${py} q${1 - j} -14 ${2 - j * 2} -22`, stroke: '#7E9A4E', 'stroke-width': 1.6, fill: 'none' }, marks); } el('ellipse', { cx: px + 1, cy: py - 22, rx: 1.8, ry: 5, fill: '#8C6243' }, marks); }
   }
-  ROCKS.forEach(([x, y]) => { const [px, py] = P(x + .5, y + .5); el('ellipse', { cx: px, cy: py + 3, rx: 22, ry: 8, fill: 'rgba(40,60,30,.18)' }, marks);
+  ROCKS.forEach(([x, y]) => { if(x<LO||y>=NY||y<LY||x>=N)return; const [px, py] = P(x + .5, y + .5); el('ellipse', { cx: px, cy: py + 3, rx: 22, ry: 8, fill: 'rgba(40,60,30,.18)' }, marks);
     el('path', { d: `M${px - 20} ${py + 2} q2 -18 16 -20 q14 -2 22 14 q2 8 -8 8 z`, fill: '#B9B3A7' }, marks); el('path', { d: `M${px - 12} ${py - 10} q8 -8 18 -4`, stroke: '#D6D1C6', 'stroke-width': 3, fill: 'none' }, marks);
     el('path', { d: `M${px + 10} ${py + 4} q4 -10 12 -8 q8 2 6 10 z`, fill: '#A59F93' }, marks); });
 
@@ -6486,7 +6506,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el('polygon', { points: pts([P(dx + .18, gy + d, h * .62), P(dx + .82, gy + d, h * .62), P(dx + .82, gy + d + .3, h * .5), P(dx + .18, gy + d + .3, h * .5)]), fill: b.roof }, g);
     el('polygon', { points: pts([P(dx + .2, gy + d + .02), P(dx + .8, gy + d + .02), P(dx + .8, gy + d + .35), P(dx + .2, gy + d + .35)]), fill: '#D8C7A5' }, g);
     // 지붕: 방마다 모양을 달리 (박공·평지붕·돔·뾰족·톱니)
-    const RT = { welfare: 'flat', library: 'gable', radio: 'flat', hall: 'barrel', mind: 'hip', news: 'flat', town: 'gable', club: 'saw', gameroom: 'gable', airport: 'flat', market: 'flat', garden: 'glass', gallery: 'flat', uvmain: 'tower', uvlang: 'barrel', uvart: 'saw', uvsci: 'dome', uvhum: 'gable', uvsoc: 'hip', uvlib: 'gable', uvunion: 'flat' }[b.id] || 'gable';
+    const RT = { uvdailychk:'barrel', uvpractice:'dome',uvsafechk:'hip',uvartchk:'saw', welfare: 'flat', library: 'gable', radio: 'flat', hall: 'barrel', mind: 'hip', news: 'flat', town: 'gable', club: 'saw', gameroom: 'gable', airport: 'flat', market: 'flat', garden: 'glass', gallery: 'flat', uvmain: 'tower', uvlang: 'barrel', uvart: 'saw', uvsci: 'dome', uvhum: 'gable', uvsoc: 'hip', uvlib: 'gable' }[b.id] || 'gable';
     const rz = RT === 'flat' || RT === 'dome' || RT === 'glass' ? h + 6 : h + 26, R1 = P(gx, gy + d / 2, rz), R2 = P(gx + w, gy + d / 2, rz);
     const lerp2 = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t];
     if (RT === 'gable' || RT === 'tower') {
@@ -6631,7 +6651,7 @@ document.addEventListener('DOMContentLoaded', () => {
           for (let k = 0; k < 4; k++) R(S, 8 + k * (SW - 16) / 3.4, -h * .82, 8, h * .82, '#F7F3EA', { stroke: '#C8BEB0' }); Pth(S, `M2 ${-h * .82} L${SW / 2} ${-h * 1.02} L${SW - 2} ${-h * .82}z`, { fill: '#E8DFD0', stroke: '#B8AE9A' });
           for (let k = 0; k < 5; k++) R(F, FW * .06 + k * 7, -h * .55, 5, h * .3, ['#C4502A', '#0D5499', '#E0A33A', '#2F7A5B', '#8C7BB0'][k]);
           break;
-        case 'uvunion': // AI대학 · 말풍선 간판
+        case 'uvpractice': // AI대학 · 말풍선 간판
           R(S, SW * .18, -h * .84, SW * .64, h * .55, '#246568', { rx: 6 });
           T(S, SW * .5, -h * .45, 'AI', 18, '#FFFFFF', 900);
           Pth(S, `M${SW * .32} ${-h * .31} v8 l10 -8z`, { fill: '#246568' });
@@ -6651,13 +6671,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (XMAS) { const LC = ['#E5483B', '#F6C54E', '#3FA36B', '#4C8FD6'];
       for (let i = 0; i <= w * 4; i++) { const t = i / (w * 4); const q = [D[0] + (C[0] - D[0]) * t, D[1] + (C[1] - D[1]) * t + 5 + Math.sin(t * Math.PI * w * 2) * 3]; el('circle', { cx: q[0], cy: q[1], r: 3.4, fill: LC[i % 4], class: 'vbulb', style: `animation-delay:${(i % 4) * .35}s` }, g); }
       const [wx, wy] = P(dx + .5, gy + d, h * .78); el('circle', { cx: wx, cy: wy, r: 9, fill: 'none', stroke: '#3F7D4E', 'stroke-width': 5 }, g); el('circle', { cx: wx, cy: wy + 9, r: 3, fill: '#E5483B' }, g); }
+if(b.id==='uvpractice'){
+const [u,v]=P(gx+1.5,gy+1,h+7)
+el('path',{d:'M'+(u-43)+' '+v+' a43 43 0 0 1 86 0 q-43 17 -86 0',fill:'#128D83',stroke:'#086357','stroke-width':3},g)
+el('rect',{x:u-28,y:v-29,width:56,height:31,rx:15,fill:'#FFFEF4'},g)
+for(let i of [-10,10]) el('circle',{cx:u+i,cy:v-17,r:3.5,fill:'#134941'},g)
+el('path',{d:'M'+(u-6)+' '+(v-10)+' q6 6 12 0',stroke:'#134941','stroke-width':2.8,fill:'none'},g)
+}
     // 간판
-    const mid = P(gx + w / 2, gy + d / 2, rz + 14);
+    const mid = P(gx + w / 2, gy + d / 2, rz + (b.id==="uvpractice"?72:b.newhall?38:b.live?38:14));
     const sg = el('g', { transform: `translate(${mid[0]} ${mid[1]})`, class: 'vsign' }, g);
     b.sign = sg;
     const tw = b.name.length * 17 + 26;
     const UVs = b.uv; const tw2 = UVs ? tw + 22 : tw;
-    el('rect', { x: -tw2 / 2, y: -20, width: tw2, height: 32, rx: 9, fill: UVs ? '#1F3A5A' : '#fff', stroke: UVs ? '#F6D36A' : b.key, 'stroke-width': 2.5 }, sg);
+    el('rect', { x: -tw2 / 2, y: -20, width: tw2, height: 32, rx: 9, fill: b.newhall?'#075F58':UVs ? '#1F3A5A' : '#fff', stroke: UVs ? '#F6D36A' : b.key, 'stroke-width': 2.5 }, sg);
     const t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: UVs ? '#FFF7E0' : b.key }, sg); t.textContent = (UVs ? '🎓 ' : '') + b.name;
     if (b.live) { const lv = el('g', { transform: `translate(${tw / 2 - 4} -26)` }, sg); el('rect', { x: -38, y: -8, width: 46, height: 20, rx: 10, fill: '#C4502A' }, lv); const lt = el('text', { x: -15, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, lv); lt.textContent = '방송 중'; }
     b.badge = el('g', { transform: `translate(${-tw / 2 + 4} -26)`, visibility: 'hidden' }, sg);
@@ -6679,11 +6706,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // 겨울 장식
   // 울타리: 하얀 말뚝에 파스텔 동그란 머리, 칸마다 하나
   { const CAP = ['#F2A9BE', '#9BC9F0', '#F6D36A', '#B9E0A5', '#D7B8F0'];
-    FENCE.forEach(([x, y], k) => { const g = el('g', {}, obj); const horiz = !inCampus(x, y - 1) || !inCampus(x, y + 1);
-      const a = horiz ? P(x, y + .5) : P(x + .5, y), c = horiz ? P(x + 1, y + .5) : P(x + .5, y + 1);
+    FENCE.forEach(([x,y,sx,sy],k)=>{const g=el('g',{},obj);
+      const a=P(x+.5,y+.5),c=P(x+.5+sx,y+.5+sy);
       el('path', { d: `M${a[0]} ${a[1] - 10} L${c[0]} ${c[1] - 10} M${a[0]} ${a[1] - 20} L${c[0]} ${c[1] - 20}`, stroke: '#FFFFFF', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
       [[a, 0], [[(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], 1]].forEach(([p, m]) => { el('rect', { x: p[0] - 3, y: p[1] - 28, width: 6, height: 28, rx: 2, fill: '#FFFFFF', stroke: '#D9CFE0' }, g); el('circle', { cx: p[0], cy: p[1] - 30, r: 4.5, fill: CAP[(k + m) % 5] }, g); });
-      if (x === CAMPUS.notch[0] + 1 && y === CAMPUS.y0) { const u = P(x, y + .5), v = P(x, y + 1.5); el('path', { d: `M${u[0]} ${u[1] - 10} L${v[0]} ${v[1] - 10} M${u[0]} ${u[1] - 20} L${v[0]} ${v[1] - 20}`, stroke: '#FFFFFF', 'stroke-width': 4, 'stroke-linecap': 'round' }, g); }
+
       addThing(g, x + y + .5); }); }
   // 정문: 광장 쪽 큰 아치
   { const g = el('g', {}, obj); const pA = P(CAMPUS.x0 + .5, CAMPUS.gate[0] - .1), pB = P(CAMPUS.x0 + .5, CAMPUS.gate[1] + 1.1);
@@ -6818,7 +6845,15 @@ document.addEventListener('DOMContentLoaded', () => {
     el('rect', { x: cx - 11, y: cy - 50, width: 22, height: 4, rx: 2, fill: '#4A1C12' }, g);
     el('rect', { x: cx - 10, y: cy - 40, width: 20, height: 13, rx: 2, fill: '#FFF8EC' }, g); el('path', { d: `M${cx - 10} ${cy - 40} l10 7 l10 -7`, stroke: '#D8432E', 'stroke-width': 1.5, fill: 'none' }, g);
     const ml = el('g', { class: 'vlab2' }, g); el('rect', { x: cx - 52, y: cy - 100, width: 104, height: 28, rx: 14, fill: '#FFFFFF', stroke: '#D8432E', 'stroke-width': 2 }, ml); const mt = el('text', { x: cx, y: cy - 80, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#A8331F' }, ml); mt.textContent = '💌 가족 우체통'; window.__mailDot = el('circle', { cx: cx + 50, cy: cy - 98, r: 8, fill: '#E5483B', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }, ml);
-    addThing(g, x + y + .9); }
+  addThing(g, x + y + .9); }
+
+  {
+const g=el('g',{'pointer-events':'none'},top);
+const [u,v]=P(19.5,0);
+for(let x of [u-43,u+43])el('rect',{x:x-4,y:v-46,width:8,height:50,fill:'#875C39'},g)
+el('rect',{x:u-86,y:v-76,width:172,height:44,rx:12,fill:'#075F58',stroke:'#ffdd80','stroke-width':4},g)
+el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor':'middle'},g).textContent='AI 부설캠퍼스'
+}
   // ── 오늘의 질문 (길거리 질문 가판대 · 아이들이 물어봐요) ──
   // 자서전 질문 세트와는 따로 둔 질문 모음. 답은 자서전 그 장 뒤에 더해져요.
   // ch: 더해질 자서전 장 (1~8). 어르신 모습에 맞춰 {호칭}이 할머니/할아버지로 바뀌어요.
@@ -7236,7 +7271,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vAskGo').addEventListener('click', () => guide.go($('#vAskGo').dataset.b));
   $('#vAskOther').addEventListener('click', () => guide.pick());
   $('#vAskNo').addEventListener('click', () => { $('#vAsk').hidden = true; sayBubble(guide.p, '네, 편하게 둘러보세요'); setTimeout(() => { guide.p.hidden = true; }, 3500); });
-  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'club', 'gameroom']], ['마을', ['airport', 'market', 'garden']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion']]];
+  const GRP = [['복지관 안', ['welfare', 'library', 'radio', 'hall', 'mind', 'news', 'club', 'gameroom']], ['마을', ['airport', 'market', 'garden']], ['모두 대학교', ['uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib']],['AI 부설캠퍼스',['uvpractice','uvdailychk','uvsafechk','uvartchk']]];
   $('#vAskList').innerHTML = '<button data-ask="__tour" class="tour">🚶 마을 한 바퀴 같이 돌기</button>' + GRP.map(([t, ids]) => `<p class="vask-h">${t}</p>` + ids.map(id => B.find(b => b.id === id)).filter(Boolean).map(b => `<button data-ask="${b.id}"><i style="background:${b.key}"></i>${b.name}</button>`).join('')).join('') + '<button data-ask="" class="no">괜찮아요</button>';
   $('#vAskList').addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b) return; if (!b.dataset.ask) { $('#vAskNo').click(); return; } if (b.dataset.ask === '__tour') { guide.tour(); return; } guide.go(b.dataset.ask); });
   $('#vGuideBtn').addEventListener('click', () => guide.pick());
@@ -8476,7 +8511,7 @@ document.addEventListener('DOMContentLoaded', () => {
     univ: ROW,
   };
   // 방마다 어울리는 자세: 서기 · 앉기 · 책 읽기 · 신문 · 팔 들기 · 물뿌리개 · 장바구니 · 찻잔
-  const POSE = { library: 'read', radio: 'sit', mind: 'sit', news: 'paper', hall: 'arms', gameroom: 'sit', airport: 'sit', club: 'read', market: 'basket', garden: 'water', uvsci: 'sit', uvhum: 'sit', uvsoc: 'sit', uvlang: 'sit', uvlib: 'read', uvunion: 'sit' };
+  const POSE = { library: 'read', radio: 'sit', mind: 'sit', news: 'paper', hall: 'arms', gameroom: 'sit', airport: 'sit', club: 'read', market: 'basket', garden: 'water', uvsci: 'sit', uvhum: 'sit', uvsoc: 'sit', uvlang: 'sit', uvlib: 'read', uvpractice: 'sit' };
   const SKIN = '#F1CFAE';
   const avatar = (x, y, look, name, kind, pose = 'stand') => {
     const L = (window.__mbLooks || [])[look] || { top: '#7FA36A', hair: '#9C968E' };
@@ -8763,7 +8798,8 @@ document.addEventListener('DOMContentLoaded', () => {
     uvhum: { t: '인문대학', c: '#8A5A2E', e: '📜', say: '인문대학이에요. 철학 첫걸음과 한국사 첫걸음 수업을 들으실 수 있어요.' },
     uvsoc: { t: '사회과학대학', c: '#5A4A8A', e: '⚖️', say: '사회과학대학이에요. 경제학 첫걸음과 문화인류학·민속학 첫걸음 수업을 들으실 수 있어요.' },
     uvlib: { t: '대학 도서관', c: '#6A4A3A', e: '📚', say: '대학 도서관입니다. 낱말 퍼즐을 풀거나, 마친 수업의 강의 노트를 읽을 수 있어요.' },
-    uvunion: { t: 'AI대학', c: '#246568', e: '📱', say: '에이아이 대학입니다. 챗지피티에 첫 질문을 보내고, 같은 대화에서 한 번 더 물어보는 법을 배워요. 아래에서 강의를 골라 보세요.' },
+    uvdailychk:{t:'생활 교실',c:'#246568',e:'🥘'}, uvsafechk:{t:'안전 교실',c:'#3179A2',e:'🛡️'}, uvartchk:{t:'창작 교실',c:'#b65831',e:'🎨'},
+    uvpractice: { t: 'AI 연습관', c: '#246568', e: '📱', say: '에이아이 대학입니다. 챗지피티에 첫 질문을 보내고, 같은 대화에서 한 번 더 물어보는 법을 배워요. 아래에서 강의를 골라 보세요.' },
   };
   const uvHero = (id, U) => {
     const floor = `<rect width="360" height="170" fill="#F3EFE8"/><rect y="118" width="360" height="52" fill="#D9CBB0"/>`;
@@ -8785,7 +8821,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <path d="M300 112 v-60 M276 60 h48" stroke="#5A4A8A" stroke-width="3"/>${[-24, 24].map(o => `<path d="M${290 + o} 78 q10 10 20 0z M${300 + o} 60 v18" fill="#D9CCEB" stroke="#5A4A8A" stroke-width="1.5"/>`).join('')}${desk(120)}${desk(190)}`;
       case 'uvlib': return `<rect width="360" height="170" fill="#F4EEE6"/><rect y="122" width="360" height="48" fill="#C9B89C"/>${[0, 1, 2, 3, 4].map(k => `<rect x="${8 + k * 72}" y="12" width="60" height="104" fill="#6A4A3A"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4, 5].map(c => `<rect x="${12 + k * 72 + c * 9}" y="${16 + r * 25}" width="7" height="21" fill="${['#C4502A', '#0D5499', '#E0A33A', '#2F7A5B', '#8C7BB0', '#F3E7D3'][(c * 3 + r + k) % 6]}"/>`).join('')).join('')}`).join('')}
         <rect x="120" y="112" width="120" height="12" rx="3" fill="#8A6544"/><circle cx="150" cy="104" r="6" fill="#F6C54E"/><path d="M150 110 v-6" stroke="#5B5450" stroke-width="2"/>`;
-      case 'uvunion': return floor + win(20) + win(300) + `
+      case 'uvdailychk': case 'uvsafechk': case 'uvartchk': case 'uvpractice': return floor + win(20) + win(300) + `
         <rect x="79" y="9" width="202" height="91" rx="6" fill="#996D45"/>
         <rect x="84" y="14" width="192" height="81" rx="3" fill="#215659"/>
         <g fill="#FEF9E8" text-anchor="middle" font-weight="800">
@@ -9249,7 +9285,7 @@ document.addEventListener('DOMContentLoaded', () => {
       B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${!done() && (phDone(1) || ecDone(1) || stDone(1) || sbDone(1) || hsDone(1) || hbDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${sbDone(1) ? `<span>수료 🌞 별과 하늘 심화: 태양계 구석구석 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${hbDone(1) ? `<span>수료 👑 한국사 심화: 삼국 통일 이야기 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div></div>`
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + `<h2 class="r2h">칠판 특강</h2><p class="r2p">궁금한 것 하나를 그림으로 그려 가며 풀어 드려요.</p>${BOARD.map(x => boardCard(x)).join('')}`
-        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvunion'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '낱말 퍼즐과 강의 노트' : k === 'uvunion' ? '1강과 2강을 들을 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
+        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvpractice', 'uvdailychk', 'uvsafechk', 'uvartchk'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '낱말 퍼즐과 강의 노트' : k === 'uvpractice' ? '1강과 2강을 들을 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
           return `<h2 class="r2h">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
         + (uvId ? (() => {
@@ -9326,7 +9362,12 @@ document.addEventListener('DOMContentLoaded', () => {
         + BOARD.filter(x => x[4] === 'uvart').map(x => boardCard(x, true)).join('');
       return;
     }
-    if (id === 'uvunion') {
+    const sample={
+uvdailychk:['안내문에서 날짜 찾기','“금요일에 신청을 마감하고, 다음 주 화요일에 출발합니다.” 여행을 떠나는 날은 언제일까요?',['금요일','다음 주 화요일'],1,'금요일은 신청 마감일이고, 출발일은 다음 주 화요일이에요.'],
+uvsafechk:['개인정보 지키기','문자 내용을 챗GPT에 물어보려고 해요. 먼저 무엇을 할까요?',['인증번호를 지워요','문자 전체를 그대로 보내요'],0,'인증번호와 계좌번호 등 개인정보는 지우고 질문하세요.'],
+uvartchk:['안부 카드 꾸미기','카드에 담을 인사를 골라 보세요.',['오늘도 좋은 하루 보내세요','늘 고맙고 사랑합니다'],2,'']};
+if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML='<div class="r2card"><h2>'+title+'</h2><p class="r2p">'+q+'</p><div class="sampleBtns"></div><p class="r2p" role="status"></p></div>';const out=B.querySelector('[role=status]'); opts.forEach((v,i)=>{const t=document.createElement('button');t.className='secondary';t.style='display:block;margin:10px 0;width:100%;white-space:normal';t.textContent=v;t.onclick=()=>{out.style='background:#eef5e8;padding:20px;border-radius:15px;font-weight:700;text-align:center';out.textContent=ans===2?'🌷 '+v+' 🌷':(ans===i?'맞아요! ':'다시 생각해 볼까요? ')+msg;};B.querySelector('.sampleBtns').append(t)});return}
+    if (id === 'uvpractice') {
       B.innerHTML = `<div class="r2card ai-welcome">
         <h2>인공지능에게 물어보세요</h2>
         <p class="r2p">평소에 궁금했던 일을 휴대폰으로 물어보는 법을 배워요.</p>
@@ -9414,7 +9455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 우리 동네 방은 이제 자서전 도서관 안에서 들어가요
     { const t = rooms.querySelector('[data-room="우리 동네 방"]'); if (t) t.remove(); }
     // 모두 대학교는 목록 맨 위에 크게: 본관과 단과대학으로 바로 가는 단추를 함께 둬요
-    rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 ${64 + ASTB.length + HISB.length}편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvunion', '📱', 'AI대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
+    rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 ${64 + ASTB.length + HISB.length}편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvpractice', '📱', 'AI 연습관'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>`);
     rooms.insertAdjacentHTML('beforeend', add.map(([id, e, n, d]) => `<button class="room r2room" data-go="${id}"><span class="r2e">${e}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')); } }
   // 우리 동네 방 건물은 지도에서 빼고, 자서전 도서관 안에서 들어가요
   { const bk = document.querySelector('#town .lib-head .back'); if (bk) { bk.dataset.go = 'library'; bk.setAttribute('aria-label', '자서전 도서관으로'); } }
@@ -9447,7 +9488,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // 넓은 화면 두 칸: 방 그림과 「지금 함께」 줄(복지관은 환영 띠까지)을 한 덩어리로 묶어요.
 // 좁은 화면에서는 이 덩어리가 display:contents라 지금과 똑같이 보여요.
 (() => {
-  const SIDE = new Set(['welfare', 'market', 'uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlib', 'uvunion', 'uvlang', 'uvart']);
+  const SIDE = new Set(['welfare', 'market', 'uvmain', 'uvsci', 'uvhum', 'uvsoc', 'uvlib', 'uvpractice', 'uvdailychk', 'uvsafechk', 'uvartchk', 'uvlang', 'uvart']);
   const wrap = () => document.querySelectorAll('section.r2').forEach(sec => {
     if (!SIDE.has(sec.id)) return;
     const body = sec.querySelector(':scope > .lib-body'); if (!body || body.querySelector(':scope > .r2side')) return;
