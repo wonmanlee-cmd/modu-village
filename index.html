@@ -3647,7 +3647,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   const backSelector = '.back[data-go], #air-back, #fBack';
-  let welfareRoom = '';
+  let welfareRoom = '', welfareTop = 0;
   let relabeledBack = null, previousLabel = null;
   const backTarget = (screen, button) => {
     const fallback = button?.dataset.go;
@@ -3665,19 +3665,65 @@ document.addEventListener("DOMContentLoaded", () => {
     previousLabel = button.getAttribute('aria-label');
     button.setAttribute('aria-label', '복지관 1층 안내로 돌아가기');
   };
-  const go = id => {
+  const go = (id, returnTop) => {
     if (id === 'lobby' && window.__viewMode !== 'list') id = 'village';
     const from = $('.screen.on')?.id;
-    if (id === 'lobby' || id === 'village' || id === 'welfare') welfareRoom = '';
-    else if (from === 'welfare' && document.getElementById(id)?.classList.contains('screen')) welfareRoom = id;
+    const restoreTop = id === 'welfare' && welfareRoom ? welfareTop : 0;
+    if (id === 'lobby' || id === 'village' || id === 'welfare') {
+      welfareRoom = '';
+      welfareTop = 0;
+    } else if (Number.isFinite(returnTop) || (from === 'welfare' && document.getElementById(id)?.classList.contains('screen'))) {
+      welfareRoom = id;
+      welfareTop = Number.isFinite(returnTop) ? returnTop : window.scrollY;
+    }
     try { if (typeof SAY !== 'undefined') SAY.stop(); } catch (_) {}
     $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
     labelBack();
     window.scrollTo(0, 0);
     document.dispatchEvent(new CustomEvent('mb:screen', { detail: id }));
+    if (restoreTop > 0) {
+      window.scrollTo(0, restoreTop);
+      requestAnimationFrame(() => {
+        if ($('#welfare.screen.on')) window.scrollTo(0, restoreTop);
+      });
+    }
+  };
+  const activityReturnKey = 'mb.welfareActivityReturn';
+  const activityRooms = { daily: 'uvdailychk', creative: 'uvartchk' };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('#uvdailychk a[href], #uvartchk a[href]');
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || !/^ai-[a-z-]+\.html$/.test(url.pathname.split('/').pop())) return;
+    const room = link.closest('.screen')?.id;
+    try {
+      sessionStorage.removeItem(activityReturnKey);
+      if (room === welfareRoom) {
+        sessionStorage.setItem(activityReturnKey, JSON.stringify({ room, path: url.pathname, top: welfareTop }));
+      }
+    } catch (_) {}
+  });
+  const openActivityRoom = key => {
+    const room = Object.hasOwn(activityRooms, key) ? activityRooms[key] : null;
+    let previous = null;
+    try {
+      previous = JSON.parse(sessionStorage.getItem(activityReturnKey));
+      sessionStorage.removeItem(activityReturnKey);
+    } catch (_) {}
+    if (!room) return false;
+    const referrer = document.referrer ? new URL(document.referrer) : null;
+    if (previous?.room === room && referrer?.origin === location.origin &&
+        referrer.pathname === previous.path && Number.isFinite(previous.top) && previous.top >= 0) {
+      go(room, previous.top);
+    } else {
+      window.__viewMode = 'list';
+      go('lobby');
+      go(room);
+    }
+    return true;
   };
   window.go = go;
-  window.MBNAV = { backSelector, backTarget, labelBack };
+  window.MBNAV = { backSelector, backTarget, labelBack, openActivityRoom };
   const toast = msg => { const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); };
 
   // 소리로 읽기: 한 번 누르면 읽고, 다시 누르면 멈춰요
@@ -8217,9 +8263,11 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
   const VER = '20261229122511';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
-  if (new URLSearchParams(location.search).get('room')==='daily') setTimeout(()=>{window.__viewMode='list';window.go('lobby');document.querySelector('#lobby [data-go="uvdailychk"]').click()},0);
-  else if (new URLSearchParams(location.search).get('room')==='creative') setTimeout(()=>{window.__viewMode='list';window.go('lobby');document.querySelector('#lobby [data-go="uvartchk"]').click()},0);
-  else if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) setTimeout(() => window.go('village'), 0);
+  setTimeout(() => {
+    const requested = new URLSearchParams(location.search).get('room');
+    if (window.MBNAV.openActivityRoom(requested)) return;
+    if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) window.go('village');
+  }, 0);
 });
 
 </script>
