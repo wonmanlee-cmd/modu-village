@@ -10426,6 +10426,10 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
         <span class="e" aria-hidden="true">🖼️</span>
         <div><small>6강</small><b>사진첩에 있는 사진으로 물어봐요</b><p>사진첩에서 일본어 메뉴판을 골라 우리말로 번역하고 맵지 않은 음식을 추천받아요.</p></div>
       </button>
+      <button type="button" class="r2cls" data-uv="ai-lesson-7">
+        <span class="e" aria-hidden="true">📋</span>
+        <div><small>7강</small><b>긴 글을 복사해서 물어봐요</b><p>봄나들이 안내문을 복사해 챗GPT에 붙여넣고 신청 정보를 확인해요.</p></div>
+      </button>
       <h2 class="r2h">어떻게 물어볼까요?</h2>
       <p class="r2p">궁금한 주제를 누르면 질문 예시가 나와요.</p>
       <div class="ai-examples">
@@ -10461,6 +10465,9 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
     }
     if (b.dataset.uv === 'ai-lesson-6') {
       return boardOpen('ai-lesson-6', b, 'AI대학 6강', 'ai/lesson-6/index.html');
+    }
+    if (b.dataset.uv === 'ai-lesson-7') {
+      return boardOpen('ai-lesson-7', b, 'AI대학 7강', 'ai/lesson-7/index.html');
     }
     if (b.dataset.uv === 'ai-lesson-3') {
       return boardOpen('ai-lesson-3', b, 'AI대학 3강', 'ai/lesson-3/index.html');
