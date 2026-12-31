@@ -810,6 +810,7 @@
   .vdq-head b{font-size:calc(18px*var(--s));font-weight:900;color:#C4502A}
   .vdq-head small{font-size:calc(14px*var(--s));color:var(--ink3)}
   .vdq-x{min-height:44px;padding:0 10px;border:0;background:none;color:var(--ink3);font-size:calc(15px*var(--s));text-decoration:underline;cursor:pointer}
+  .vdq-example{margin:0;font-size:calc(16px * var(--s));line-height:1.45;color:var(--ink2);word-break:keep-all}
   .vdq-q{margin:0;font-size:calc(24px*var(--s));font-weight:900;line-height:1.45;color:var(--ink);word-break:keep-all}
   .vdq .vtut-say{align-self:flex-start;min-height:48px;border-radius:14px;font-size:calc(17px*var(--s));font-weight:700;cursor:pointer}
   #vDQAsk{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -2537,7 +2538,8 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <div class="vtl"><button class="vhow" id="vHow">다니는 법</button><button class="vhow vgbtn" id="vGuideBtn">길 안내 받기</button><button class="vhow vmebtn" id="vMeBtn" data-go="myinfo">👤 내 정보</button></div>
       <div class="vprog" id="vProg" hidden><span id="vProgText"></span><button class="vprog-go" id="vProgGo">같이 가기</button><button class="vprog-x" id="vProgX" aria-label="닫기">닫기</button></div>
       <div class="vdq" id="vDQ" role="dialog" aria-label="오늘의 질문" hidden>
-        <div class="vdq-head"><svg width="44" height="40" viewBox="-30 -60 64 62" aria-hidden="true"><g transform="translate(-10 0) scale(.8)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#4C8FD6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><path d="M-10 -42 Q-10 -52 0 -52 Q10 -52 10 -42 Z" fill="#F6C54E"/></g><g transform="translate(14 2) scale(.72)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#E58BA6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><circle cx="0" cy="-53" r="4.5" fill="#2F2A27"/><path d="M-10 -40 Q-10 -51 0 -51 Q10 -51 10 -40 Q5 -45 0 -45 Q-5 -45 -10 -40 Z" fill="#2F2A27"/></g></svg><div><b id="vDQWho">준서가 물어봐요</b><small id="vDQDate"></small></div><button class="vdq-x" id="vDQX">닫기</button></div>
+        <div class="vdq-head"><svg width="44" height="40" viewBox="-30 -60 64 62" aria-hidden="true"><g transform="translate(-10 0) scale(.8)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#4C8FD6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><path d="M-10 -42 Q-10 -52 0 -52 Q10 -52 10 -42 Z" fill="#F6C54E"/></g><g transform="translate(14 2) scale(.72)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#E58BA6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><circle cx="0" cy="-53" r="4.5" fill="#2F2A27"/><path d="M-10 -40 Q-10 -51 0 -51 Q10 -51 10 -40 Q5 -45 0 -45 Q-5 -45 -10 -40 Z" fill="#2F2A27"/></g></svg><div><b id="vDQWho">예시 질문</b><small id="vDQDate"></small></div><button class="vdq-x" id="vDQX">닫기</button></div>
+        <p class="vdq-example" id="vDQExample">복지관에서 준비한 가족 질문 예시예요.</p>
         <p class="vdq-q" id="vDQQ"></p>
         <button class="vtut-say" id="vDQSay" data-say="">🔈 듣기</button>
         <div id="vDQAsk">
@@ -7537,7 +7539,6 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     [7, '{호칭}가 요즘 자주 보는 텔레비전 프로그램은 뭐예요?'],
     [8, '{호칭}는 요즘 무슨 생각을 제일 많이 해요?'],
   ];
-  const KIDS = ['준서', '하린'];
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const dayNo = (d = new Date()) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5);
   const honor = () => me.look < 3 ? '할머니' : '할아버지';
@@ -7947,10 +7948,12 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     const fmt = n => `${Math.floor(n / 60)}분 ${String(n % 60).padStart(2, '0')}초`;
     const mode = m => { $('#vDQAsk').hidden = m !== 'ask'; $('#vDQAfter').hidden = m !== 'after'; $('#vDQDone').hidden = m !== 'done'; };
     const fill = () => {
-      const t = todayQ(), d = new Date(), kid = KIDS[dayNo() % 2];
-      $('#vDQWho').textContent = t.fam ? '이 브라우저에 저장한 질문이에요' : `${kid === '하린' ? '하린이가' : kid + '가'} 물어봐요`;
+      const t = todayQ(), d = new Date(), example = $('#vDQExample');
+      $('#vDQWho').textContent = t.fam ? '이 브라우저에 저장한 질문이에요' : '예시 질문';
+      example.hidden = !!t.fam;
       $('#vDQDate').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 오늘의 질문`;
-      $('#vDQQ').textContent = t.q; $('#vDQSay').dataset.say = t.q;
+      $('#vDQQ').textContent = t.q;
+      $('#vDQSay').dataset.say = t.fam ? t.q : `${example.textContent} ${t.q}`;
       const done = dqStore.all()[dayKey()];
       if (done) { $('#vDQThanks').textContent = `고마워요, ${honor()}! 들려주신 이야기는 자서전에 담았어요. 내일 또 새 질문 갖고 올게요.`; $('#vDQMine').textContent = done.a ? `“${done.a}”` : `${fmt(done.len || 0)} 동안 말씀해 주셨어요`; mode('done'); }
       else { talk.reset(); mode('ask'); $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = ''; $('#vDQText').value = ''; $('#vDQWrite').hidden = true; }
