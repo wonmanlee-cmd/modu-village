@@ -7599,7 +7599,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // 간판
     const mid = P(gx + w / 2, gy + d / 2, b.newhall ? h+(b.id==="uvartchk"?111:100) : rz+(b.live?38:14));
-    if(b.id==='uvpractice'){mid[0]+=120;mid[1]+=59;linePost();function linePost(){el('path',{d:'M'+(mid[0]-43)+' '+(mid[1]+6)+' v27',stroke:'#876241','stroke-width':5},g)}}
+    if(b.id==='uvpractice'){mid[0]+=152;mid[1]+=71;linePost();function linePost(){el('path',{d:'M'+(mid[0]-43)+' '+(mid[1]+6)+' v27',stroke:'#876241','stroke-width':5},g)}}
+    if(b.id==='uvdailychk')mid[0]+=24;
+    if(b.id==='uvartchk')mid[1]-=8;
     if(b.newhall)b.decorSign=mid;
     const sg = el('g', { transform: `translate(${mid[0]} ${mid[1]})`, class: 'vsign' }, g);
     b.sign = sg;
@@ -7607,8 +7609,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const UVs = b.uv; const tw2 = UVs && !b.newhall ? tw + 22 : tw;
     el('rect', { x: -tw2 / 2, y: -20, width: tw2, height: 32, rx: 9, fill: b.newhall?'#075F58':UVs ? '#1F3A5A' : '#fff', stroke: UVs ? '#F6D36A' : b.key, 'stroke-width': 2.5 }, sg);
     const t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: UVs ? '#FFF7E0' : b.key }, sg); t.textContent = (UVs && !b.newhall ? '🎓 ' : '') + b.name;
-    if (b.live) { const lv = el('g', { transform: `translate(${tw / 2 - 4} -26)` }, sg); el('rect', { x: -38, y: -8, width: 46, height: 20, rx: 10, fill: '#C4502A' }, lv); const lt = el('text', { x: -15, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, lv); lv.setAttribute('id', 'radioMapState'); lv.setAttribute('visibility', 'hidden'); lt.textContent = '듣는 중'; }
-    b.badge = el('g', { transform: `translate(${-tw / 2 + 4} -26)`, visibility: 'hidden' }, sg);
+    if (b.live) { const lv = el('g', { transform: `translate(${tw / 2 - 4} -35)` }, sg); el('rect', { x: -38, y: -8, width: 46, height: 20, rx: 10, fill: '#C4502A' }, lv); const lt = el('text', { x: -15, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, lv); lv.setAttribute('id', 'radioMapState'); lv.setAttribute('visibility', 'hidden'); lt.textContent = '듣는 중'; }
+    b.badge = el('g', { transform: `translate(${-tw / 2 + 4} -35)`, visibility: 'hidden' }, sg);
     el('rect', { x: -8, y: -8, width: 58, height: 20, rx: 10, fill: '#1E7B4F' }, b.badge);
     b.badgeT = el('text', { x: 21, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, b.badge);
     addThing(g, gx + gy + w + d - 2);
@@ -8024,7 +8026,9 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     else { const a = 1 - Math.exp(-dt * 2.2), z = 1 - Math.exp(-dt * 8); if (dragging) { cx = c.tx; cy = c.ty; } else { cx += (c.tx - cx) * a; cy += (c.ty - cy) * a; } k += (c.kk - k) * z; }
     const tr = `translate(${(c.W / 2).toFixed(1)} ${(c.H / 2).toFixed(1)}) scale(${k.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`; if (tr !== cam._tr) { cam._tr = tr; cam.setAttribute('transform', tr); }
     const ls = Math.min(1.45, Math.max(.9, (W0 < 600 ? .9 : .85) / k));
-    if (Math.abs(ls - lastLabK) > .01) { lastLabK = ls; document.querySelectorAll('#vMap .vlab, #vMap .vbub').forEach(n => n.setAttribute('transform', `scale(${ls})`)); B.forEach(b => { const m = b.decorSign || P(b.gx + b.w / 2, b.gy + b.d / 2, b.h + 40); const x = m[0] - (b.id === 'library' ? 10 : 0); b.sign.setAttribute('transform', `translate(${x} ${m[1]}) scale(${ls})`); }); }
+    if (Math.abs(ls - lastLabK) > .01) { lastLabK = ls; document.querySelectorAll('#vMap .vlab, #vMap .vbub').forEach(n => n.setAttribute('transform', `scale(${ls})`)); B.forEach(b => { const m = b.decorSign || P(b.gx + b.w / 2, b.gy + b.d / 2, b.h + 40); const x = m[0];
+      b.plate = {x, y:m[1], half:b.sign.querySelector('rect').width.baseVal.value * ls / 2};
+      b.sign.setAttribute('transform', `translate(${x} ${m[1]}) scale(${ls})`); }); }
   };
   // 확대·축소, 끌어서 둘러보기
   const ZMIN = .55, ZMAX = 2.8;
@@ -8248,7 +8252,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   let progShown = '';
   const checkProg = () => {
     const pg = progNow(), box = $('#vProg');
-    B.forEach(b => { if (!b.progT) { b.progT = el('g', { transform: 'translate(0 -52)', visibility: 'hidden' }, b.sign); el('rect', { x: -44, y: -12, width: 88, height: 24, rx: 12, fill: '#F6C54E' }, b.progT); b.progTx = el('text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 900, fill: '#3A2E24' }, b.progT); }
+    B.forEach(b => { if (!b.progT) { b.progT = el('g', { transform: 'translate(0 -58)', visibility: 'hidden' }, b.sign); el('rect', { x: -44, y: -12, width: 88, height: 24, rx: 12, fill: '#F6C54E' }, b.progT); b.progTx = el('text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 900, fill: '#3A2E24' }, b.progT); }
       const on = pg && pg.b === b.id; b.progT.setAttribute('visibility', on ? 'visible' : 'hidden'); if (on) b.progTx.textContent = pg.phase === 'now' ? `${pg.name} 중` : `${pg.left}분 뒤 시작`; });
     if (!pg) { box.hidden = true; return; }
     const key = pg.name + pg.phase; if (progShown === key + ':closed') return;
@@ -8630,6 +8634,51 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
         img.onerror = () => res(null); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
       } catch (_) { res(null); } });
   });
+  // Map units: width, offsets from plot base, sign offsets from roof.
+  // The logical plot, entrance and walking paths remain fixed.
+  const villageFacades = {
+    welfare: [228, 0, 0, 0, -24],
+    library: [151, 6, -6, -30, -24],
+    mind: [121, -38, -25, -24, -24],
+    radio: [128, 22, 8, -41, -24],
+    news: [113, -16, 0, 7, -24],
+    hall: [164, 15, 0, 0, -24],
+    uvlang: [149, -4, 0, 0, -24],
+    uvart: [149, 0, 0, 20, -24],
+    uvsci: [149, 5, 0, 45, -24],
+    uvhum: [149, -4, 0, 0, -24],
+    uvsoc: [149, 0, 0, 44, -24],
+    uvlib: [149, 5, 0, 44, -24],
+    market: [160, 8, 1, 62, -24],
+    garden: [133, -20, -40, 0, -24],
+    airport: [161, 9, 0, 0, -24],
+    gameroom: [124, -46, 7, -83, -24],
+    club: [131, 18, 12, 66, -24],
+    uvmain: [231, 8, 0, 112, -24],
+  };
+  // Keep each vector fallback until its replacement is ready.
+  for (const b of B) {
+    const spec = villageFacades[b.id];
+    if (!spec) continue;
+    const art = new Image();
+    art.onload = () => {
+      const [size, dx, dy, labelX, labelY] = spec;
+      const [cx] = P(b.gx + b.w/2, b.gy + b.d/2);
+      const [,bottom] = P(b.gx + b.w, b.gy + b.d);
+      const x = cx + dx - size/2, y = bottom + dy - size;
+      const frame = el('image', {x, y, width:size, height:size, href:art.src,
+        'pointer-events':'none', class:'vFacade'});
+      // Keep transparent corners free for taps on the road.
+      const outline = [[.03,.42],[.22,.27],[.31,.03],[.72,.03],[.84,.29],[.97,.42],
+        [.97,.79],[.55,.98],[.03,.79]].map(([u,v])=>[x+u*size,y+v*size]);
+      b.hull = hull(outline);
+      const hit = el('polygon', {points:pts(outline), fill:'transparent'});
+      b.el.replaceChildren(frame, hit);
+      b.decorSign = [cx+dx+labelX, y+labelY];
+      lastLabK = 0;
+    };
+    art.src = 'village-facades/' + b.id + '.webp';
+  }
   const bakeAll = async () => { cacheClean();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     // 땅·꽃·눈 (가장 많음)
@@ -8645,6 +8694,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     const statics = things.filter(t => !t.p).map(t => t.g);
     const serializer = new XMLSerializer();
     for (const g of statics) {
+      if (villageFacades[g.dataset.b]) continue;
       const keep = [...g.querySelectorAll(':scope > .vsign, :scope > .vlab2')];
       const draw = [...g.childNodes].filter(n => !keep.includes(n));
       if (!draw.length) continue;
@@ -8693,7 +8743,20 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       setT(p.r.body, `translate(0 ${bob})`);
       if (moving && !reduce) { p.r.fl.setAttribute('cy', -2 + Math.sin(p.ph) * 2); p.r.fr.setAttribute('cy', -2 - Math.sin(p.ph) * 2); }
       if (p.bubble && now > p.bubbleT) { p.bubble.remove(); p.bubble = null; }
-      if (p.kind === 'npc') { const show = Math.hypot(p.gx - I.gx, p.gy - I.gy) < 3.2 || !!p.bubble; if (p.lab._on !== show) { p.lab._on = show; p.lab.setAttribute('visibility', show ? 'inherit' : 'hidden'); } }
+      if (p.kind === 'npc') {
+        // Decorative neighbour chatter yields to building names.
+        const scale = lastLabK || 1;
+        const crosses = (half, upper, lower) => B.some(({plate:a}) => a &&
+          Math.abs(x-a.x) < a.half + (half+4)*scale &&
+          y - upper*scale < a.y + 16*scale && y - lower*scale > a.y - 24*scale);
+        if (p.bubble) {
+          const hide = crosses(p.bubble.textContent.length*8+24, 122, 73);
+          if (p.bubble._hide !== hide) {
+            p.bubble._hide = hide;
+            p.bubble.setAttribute('visibility', hide ? 'hidden' : 'inherit');
+          }
+        }
+        const show = !crosses(p.nick.length*7.5+11,82,56) && (Math.hypot(p.gx - I.gx, p.gy - I.gy) < 3.2 || !!p.bubble); if (p.lab._on !== show) { p.lab._on = show; p.lab.setAttribute('visibility', show ? 'inherit' : 'hidden'); } }
     });
     // 깊이 순서
     things.sort((a, b) => a.depth() - b.depth());
