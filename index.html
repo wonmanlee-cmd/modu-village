@@ -2429,6 +2429,74 @@ window.MBTALK = (() => {
 #mybook .book-output button{min-height:48px;padding:6px 12px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:calc(18px*var(--s));font-weight:800;cursor:pointer}
 #mybook .book-output p{margin:0;color:var(--ink2);font-size:calc(15px*var(--s));line-height:1.5;word-break:keep-all}
 </style>
+<style>
+  #lobby #bigger{display:block}
+  @media(max-width:560px){
+    #lobby .bar .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #lobby .bar .tools button{min-height:48px}
+    #lobby .uvfeat-chips{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(92px * var(--s) + 42px)),1fr))}
+    #lobby .uvfeat-chips button{min-height:48px;overflow-wrap:anywhere}
+  }
+  /* 작은 화면에서 제목과 설명에 한 줄씩 온전히 배정해요. */
+  @media(max-width:520px){
+    .lib-head:has(> .listen){display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+    .lib-head > .listen{grid-column:1/-1;width:100%;justify-content:center;min-height:52px;height:auto;white-space:normal;padding:8px 12px}
+    .lib-head h1{line-height:1.3;overflow-wrap:anywhere}
+    .vbar{flex-direction:column;gap:6px;padding:8px 12px}
+    .vbar .tools{width:100%}
+    .vbar .tools button{flex:1;min-height:48px;white-space:nowrap}
+    #vProg:not([hidden]){display:grid;grid-template-columns:1fr auto;padding:10px 12px}
+    #vProgText{grid-column:1/-1;word-break:keep-all;overflow-wrap:anywhere}
+    #vProgX{min-width:72px}
+    .nsrc a,.rsrc a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;max-width:100%;overflow-wrap:anywhere}
+    #vGoList button{flex-wrap:wrap;overflow-wrap:anywhere;column-gap:6px;row-gap:2px}
+    #vGoList button em:empty{display:none}
+    #vPeek,#lobby .bar .tools button{min-height:48px}
+  }
+  @media(max-width:365px){#vGoList{grid-template-columns:1fr}}
+  /* 짧은 세로 화면에서도 자서전 첫 질문과 녹음 버튼을 함께 보여 줍니다. */
+  @media (max-width:520px) and (max-height:760px) and (orientation:portrait) {
+    #library .lib-body{padding:8px 10px 28px;gap:8px}
+    #library .lib-head{row-gap:5px}
+    #library .tabs{padding:4px;gap:4px}
+    #library .tabs .tab{padding:0 2px}
+    #library #pane-mine .progress{gap:5px}
+    #library #pane-mine .twocol > :first-child{gap:10px!important}
+    #library #pane-mine .qcard{padding:8px 8px 14px}
+    #library #pane-mine .qcard .qsteps{margin-bottom:4px}
+    #library #pane-mine .qcard .k{margin-bottom:2px}
+    #library #pane-mine .qcard .q{line-height:1.3;margin-bottom:6px;text-wrap:balance}
+    #library #pane-mine .qcard .listen{margin-bottom:6px!important;min-height:48px}
+  }
+  @media (max-width:520px) and (max-height:635px) and (orientation:portrait) {
+    #library .lib-body{gap:6px;padding-top:6px}
+    #library #pane-mine .twocol > :first-child{gap:6px!important}
+    #library #pane-mine .qcard .qsteps{order:8;margin:12px 0 0}
+  }
+  @media(max-width:520px){
+    :is(#library,#radio,#news) .lib-head h1{font-size:calc(22px * var(--s));line-height:1.35}
+    :is(#library,#radio,#news) .lib-head .listen{font-size:calc(16px * var(--s));min-height:50px}
+    #library .lib-body{padding-inline:14px;gap:10px}
+    #library .tabs .tab{font-size:calc(16px * var(--s));padding:4px;line-height:1.35}
+    #library #pane-mine .progress .label{font-size:calc(16px * var(--s))}
+    #library #pane-mine .qcard{padding:12px 14px 16px}
+    #library #pane-mine .qcard .q{font-size:calc(20px * var(--s));line-height:1.44;margin:4px 0 12px;text-wrap:balance;overflow-wrap:anywhere}
+    #library #pane-mine .qsteps button{font-size:calc(15px * var(--s));padding-inline:4px}
+    #library #pane-mine .qcard .mic{font-size:calc(17px * var(--s));gap:8px}
+    #library #pane-mine .qcard .listen{font-size:calc(15px * var(--s));margin-bottom:10px!important}
+    #lobby .uvfeat-main b,#lobby .ai-campus-list h2{font-size:calc(17px * var(--s));line-height:1.35}
+    #lobby .uvfeat-main em{font-size:calc(14px * var(--s));padding:8px 10px}
+    #lobby .bar .tools button,#lobby .uvfeat-chips button{font-size:calc(14.5px * var(--s));padding:8px 10px;line-height:1.4}
+    #vProgText{font-size:calc(16px * var(--s));line-height:1.5;text-wrap:balance}
+    #vProg:not([hidden]){padding:14px;gap:12px}
+    #vProgGo,.vbar .tools button{font-size:calc(15px * var(--s))}
+    :is(#radio,#news) .r2who{font-size:calc(15px * var(--s));text-wrap:pretty;word-break:keep-all}
+    #radio .rpg b{font-size:calc(18px * var(--s))}
+    #radio .rpg span{font-size:calc(15px * var(--s))}
+    #news .nmast h2{font-size:calc(26px * var(--s))}
+    #news .nmast-top{font-size:calc(14px * var(--s))}
+  }
+</style>
 </head>
 <body>
 
@@ -3912,15 +3980,25 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // 글자 크기
-  const setScale = v => document.documentElement.style.setProperty('--su', v);
-  $$('.size-opt').forEach(b => b.addEventListener('click', () => {
-    $$('.size-opt').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    setScale(b.dataset.scale);
-  }));
+  const scaleKey = 'mb.textScale';
+  const setScale = value => {
+    const v = ['0.85','1','1.2'].includes(String(value)) ? String(value) : '1';
+    document.documentElement.style.setProperty('--su', v);
+    $$('.size-opt').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.scale === v)));
+    $('#bigger').textContent = v === '1.2' ? '글자 보통으로' : v === '1' ? '글자 더 크게' : '글자 크게';
+  };
+  const chooseScale = value => {
+    setScale(value);
+    try { localStorage.setItem(scaleKey, String(value)); } catch {}
+  };
+  let savedScale;
+  try { savedScale = localStorage.getItem(scaleKey); } catch {}
+  setScale(savedScale);
+  $$('.size-opt').forEach(b => b.addEventListener('click', () => chooseScale(b.dataset.scale)));
   $('#bigger').addEventListener('click', () => {
     const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--su')) || 1;
     const next = cur >= 1.2 ? 0.85 : (cur >= 1 ? 1.2 : 1);
-    setScale(next); toast(next >= 1.2 ? '글자를 아주 크게 했어요' : next >= 1 ? '글자를 크게 했어요' : '글자를 보통으로 했어요');
+    chooseScale(next); toast(next >= 1.2 ? '글자를 아주 크게 했어요' : next >= 1 ? '글자를 크게 했어요' : '글자를 보통으로 했어요');
   });
 
   // 이 브라우저의 월요일~일요일 출석 기록
