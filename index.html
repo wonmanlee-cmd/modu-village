@@ -7740,7 +7740,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lg = el('g', { class: 'vlab2' }, g); el('rect', { x: cx - 30, y: cy - 88, width: 60, height: 22, rx: 11, fill: 'rgba(255,255,255,.92)' }, lg); const lt = el('text', { x: cx, y: cy - 72, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#7A4E17' }, lg); lt.textContent = '붕어빵';
     addThing(g, x + y + .9); }
   // 장독대
-  { const g = el('g', {}, obj); const [x, y] = JARS; const [cx, cy] = P(x + .5, y + .5);
+  { const g = el('g', { 'pointer-events':'none' }, obj); const [x, y] = JARS; const [cx, cy] = P(x + .5, y + .5);
     el('polygon', { points: pts([P(x, y, 6), P(x + 1, y, 6), P(x + 1, y + 1, 6), P(x, y + 1, 6)]), fill: '#BDB2A2' }, g);
     [[-12, -8, 1], [10, -10, .85], [0, 2, 1.1], [-16, 6, .7], [16, 4, .75]].forEach(([o, p, s]) => { el('ellipse', { cx: cx + o, cy: cy + p - 14 * s, rx: 10 * s, ry: 14 * s, fill: '#6B4A33' }, g); el('ellipse', { cx: cx + o, cy: cy + p - 26 * s, rx: 7 * s, ry: 3 * s, fill: '#4F3626' }, g); el('ellipse', { cx: cx + o - 3 * s, cy: cy + p - 16 * s, rx: 2.5 * s, ry: 6 * s, fill: 'rgba(255,255,255,.18)' }, g); });
     addThing(g, x + y + .9); }
@@ -8647,12 +8647,12 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     radio: [128, -6, 8],
     news: [113, -25, 0],
     hall: [164, 35, 0],
-    uvlang: [149, -46, -74],
-    uvart: [149, 6, -48],
-    uvsci: [149, 58, -22],
-    uvhum: [149, -105, 25],
-    uvsoc: [149, -53, 51],
-    uvlib: [149, -1, 77],
+    uvlang: [149, 0, 0],
+    uvart: [149, 0, 0],
+    uvsci: [149, 0, 0],
+    uvhum: [149, 0, 0],
+    uvsoc: [149, 0, 0],
+    uvlib: [149, 0, 0],
     market: [160, 22, 15],
     garden: [133, -30, -75],
     airport: [161, 78, 0],
@@ -8667,10 +8667,11 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     const art = new Image();
     art.onload = () => {
       const [baseSize, dx, dy] = spec;
-      const size = baseSize * 1.3;
+      const onCampusRow = b.uv && !b.newhall && b.id !== 'uvmain';
+      const size = onCampusRow ? 194 : baseSize * 1.3;
       const [cx] = P(b.gx + b.w/2, b.gy + b.d/2);
       const [,bottom] = P(b.gx + b.w, b.gy + b.d);
-      const x = cx + dx - size/2, y = bottom + dy - size;
+      const x = cx + dx - size/2, y = bottom + dy - size + (onCampusRow ? size * .03 : 0);
       const frame = el('image', {x, y, width:size, height:size, href:art.src,
         'pointer-events':'none', class:'vFacade'});
       // Keep transparent corners free for taps on the road.
