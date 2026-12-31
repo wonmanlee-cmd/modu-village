@@ -125,6 +125,8 @@
   .prog{align-items:center}
   .prog span{width:70px;flex:none;font-weight:700;color:var(--blue)}
   .where{margin-left:auto;flex:none;min-height:44px;padding:0 14px;font-size:calc(16px*var(--s));font-weight:700;color:var(--blue);background:var(--blue-soft);border:0;border-radius:22px;cursor:pointer}
+  #week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+  #week i{width:min(100%,48px);height:auto;aspect-ratio:1;font-size:clamp(12px,3.5vw,15px);white-space:nowrap}
   .week{display:flex;justify-content:space-between}
   .week div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:calc(17px*var(--s));color:var(--ink2)}
   .week i{width:48px;height:48px;border-radius:24px;border:2px dashed #B9BEC5;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:900;color:var(--red)}
@@ -2933,7 +2935,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 <section class="screen sample" id="sample">
   <div class="sbar"><button class="back" data-go="library" aria-label="책장으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><b style="flex:1">윤정자 님의 이야기</b><button class="tool plain" id="sampleFull" style="display:block">크게 보기</button></div>
   <div id="sampleMsg" class="note" style="padding:16px 18px" hidden>자서전을 펼치고 있어요. 잠시만 기다려 주세요.</div>
-  <iframe id="sampleFrame" title="윤정자 님 웹 자서전"></iframe>
+  <iframe id="sampleFrame" referrerpolicy="no-referrer" title="윤정자 님 웹 자서전"></iframe>
 </section>
 
 <!-- 내 자서전 미리보기 -->
@@ -3882,6 +3884,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else {
         const target = backTarget(screen, g);
         go(target);
+        if (target === 'hall' && g.dataset.hallProgram) HALL.reset(g.dataset.hallProgram);
         if (target === 'uvmain' && g.hasAttribute('data-uv-schedule')) {
           const schedule = $('#uvSchedule');
           if (schedule) {
@@ -3910,24 +3913,44 @@ document.addEventListener("DOMContentLoaded", () => {
     setScale(next); toast(next >= 1.2 ? '글자를 아주 크게 했어요' : next >= 1 ? '글자를 크게 했어요' : '글자를 보통으로 했어요');
   });
 
-  // 출석 도장 + 이번 주 출석 (예시: 이번 주 앞선 날 일부 출석)
-  let stamped = false;
-  const renderWeek = () => {
-    const w = $('#week'); w.innerHTML = '';
-    const today = now.getDay(); // 0=일
-    for (let d = 1; d <= 5; d++) {
-      const isToday = d === today;
-      const past = d < today;
-      const on = isToday ? stamped : false;
+  // 이 브라우저의 월요일~일요일 출석 기록
+  const weekKey = 'mb.attendance.v1';
+  const dateKey = d => [d.getFullYear(), d.getMonth()+1, d.getDate()].join('-');
+  const recentStamps = new Set();
+  function renderWeek() {
+    const w = $('#week'), today = new Date();
+    const offset = (today.getDay()+6)%7;
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()-offset, 12);
+    const key = dateKey(start);
+    let saved = [];
+    try {
+      const data = JSON.parse(localStorage.getItem(weekKey));
+      if (data?.week === key && Array.isArray(data.dates)) saved = data.dates;
+    } catch {}
+    const dates = [];
+    w.replaceChildren();
+    for (let i=0; i<7; i++) {
+      const day = new Date(start);
+      day.setDate(start.getDate()+i);
+      const id = dateKey(day);
+      const on = recentStamps.has(id) || saved.includes(id);
+      if (on) dates.push(id);
       const cell = document.createElement('div');
-      if (isToday) cell.className = 'today';
-      cell.innerHTML = `<i class="${on ? 'on' : ''}">${on ? '출석' : ''}</i>${isToday ? '오늘' : days[d]}`;
+      if (i === offset) cell.className = 'today';
+      cell.innerHTML = `<i class="${on ? 'on' : ''}">${on ? '출석' : ''}</i>${i === offset ? '오늘' : days[day.getDay()]}`;
       w.appendChild(cell);
     }
-  };
+    return {week:key, dates};
+  }
+  function markAttendance() {
+    recentStamps.add(dateKey(new Date()));
+    const data = renderWeek();
+    try { localStorage.setItem(weekKey, JSON.stringify(data)); } catch {}
+  }
+  document.addEventListener('mb:screen', e => { if (e.detail === 'lobby') renderWeek(); });
+  window.addEventListener('storage', e => { if (e.key === weekKey) renderWeek(); });
   $('#firstStamp').addEventListener('click', () => {
-    if (stamped) return;
-    stamped = true;
+    markAttendance();
     $('#firstStamp').classList.add('done');
     $('#firstStamp .t').textContent = '출석';
     $('#s4-before').hidden = true; $('#s4-after').hidden = false; $('#s4-go').hidden = false;
@@ -4847,34 +4870,32 @@ document.addEventListener("DOMContentLoaded", () => {
   renderPages();
   $('#cheer').addEventListener('click', () => toast('박수를 보냈어요'));
 
-  // 윤정자 님 웹 자서전: 파일 안에 담아 둔 원본을 풀어서 보여 줌
-  // blob 주소는 앱 미리보기 같은 곳에서 막혀서, 글자로 풀어 srcdoc으로 넣음
-  let sampleHtml = null;
-  const needYoon = () => new Promise((ok, no) => { if (window.__YOON) return ok(); const sc = document.createElement('script'); sc.src = 'a/yoon_80507d7b05.js'; sc.onload = () => window.__YOON ? ok() : no(); sc.onerror = no; document.head.appendChild(sc); });
-  const loadSample = () => {
-    if (sampleHtml) return sampleHtml;
-    const bin = atob(window.__YOON);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    sampleHtml = new TextDecoder('utf-8').decode(bytes);
-    return sampleHtml;
-  };
+  // 팸플릿에 공개된 공식 샘플을 연결한다. 책장을 떠나면 재생도 종료한다.
+  const publicBook = 'https://www.remind-ai.app/sample/yun-jeongja/';
+  let bookTimer;
   function openSample() {
-    const fr = $('#sampleFrame');
     go('sample');
-    if (!fr.dataset.loaded) {
-      $('#sampleMsg').hidden = false;
-      setTimeout(() => {
-        needYoon().then(() => { fr.srcdoc = loadSample(); fr.dataset.loaded = '1'; })
-        .catch(() => { toast('자서전을 여는 중에 문제가 생겼어요'); });
-      }, 50);
-      fr.onload = () => { $('#sampleMsg').hidden = true; };
-    }
+    const fr = $('#sampleFrame'), msg = $('#sampleMsg');
+    msg.textContent = '자서전을 펼치고 있어요. 잠시만 기다려 주세요.';
+    msg.hidden = false;
+    clearTimeout(bookTimer);
+    bookTimer = setTimeout(() => {
+      msg.textContent = '책이 열리지 않으면 인터넷 연결을 확인하고 위의 ‘크게 보기’를 눌러 주세요.';
+    }, 12000);
+    fr.onload = () => { clearTimeout(bookTimer); msg.hidden = true; };
+    fr.src = publicBook;
   }
-  // 이 화면에서 안 보이면: 이 창 전체를 자서전으로 바꿔서 엶 (돌아오려면 새로고침)
+  document.addEventListener('mb:screen', e => {
+    const fr = $('#sampleFrame');
+    if (e.detail !== 'sample' && fr.hasAttribute('src')) {
+      clearTimeout(bookTimer);
+      fr.onload = null;
+      fr.removeAttribute('src');
+    }
+  });
   $('#sampleFull').addEventListener('click', () => {
-    needYoon().then(() => { const html = loadSample();
-    document.open(); document.write(html); document.close(); }).catch(() => { toast('자서전을 여는 중에 문제가 생겼어요'); });
+    go('library');
+    window.open(publicBook, '_blank', 'noopener,noreferrer');
   });
   /* ── 방송실 ── */
   // 음성: 파일 안에 담아 둔 mp3 (id: radio-news, radio-word, radio-ai)
@@ -5612,7 +5633,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('#hallTip').textContent = prog === 'gym' ? '수고 많으셨어요. 박수 한번 쳐 주세요.' : prog === 'eve' ? '오늘 하루도 수고 많으셨어요. 편안한 밤 보내세요.' : prog === 'hand' ? '두 손도 수고 많았어요. 좋은 아침 보내세요.' : prog === 'face' ? '환한 얼굴로 좋은 오후 보내세요.' : prog === 'sleep' ? '편안한 밤 보내세요. 안녕히 주무세요.' : '편안한 하루 보내세요.';
       $('#hallDoneText').textContent = prog === 'gym' ? '오늘 아침 체조를 함께했어요' : prog === 'eve' ? '오늘 하루 마무리 스트레칭을 함께했어요' : prog === 'hand' ? '오늘 손가락 체조를 함께했어요' : prog === 'face' ? '오늘 얼굴 체조를 함께했어요' : prog === 'sleep' ? '오늘 잠들기 전 마음 쉬기를 함께했어요' : '오늘 마음 쉬는 시간을 함께했어요';
       $('#hallDone').hidden = false;
-      if (typeof stamped !== 'undefined' && !stamped) { try { stamped = true; renderWeek(); } catch (e) {} }
+      markAttendance();
       toast(`${PROG[prog].name} 참여 도장을 찍었어요`);
     }
 
@@ -6240,7 +6261,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const tb = t.closest('[data-tobook]'); if (tb) { tb.disabled = true; tb.textContent = '✓ 자서전에 담았어요'; return toast('자서전 「나의 이야기」에 담아 두었어요'); }
       const tr = t.closest('[data-toradio]'); if (tr) { tr.disabled = true; tr.textContent = '✓ 사연함에 넣었어요'; return toast('라디오 사랑방 사연함에 넣었어요'); }
       if (t.closest('#qFinish')) { stampedToday = true; drawDays(); render(); $('#qDone').hidden = false; nod();
-        if (typeof stamped !== 'undefined' && !stamped) { try { stamped = true; renderWeek(); } catch (er) {} }
+        markAttendance();
         toast('오늘 공부 도장을 찍었어요'); }
     });
     $('#qPrev').addEventListener('click', () => go(st.step - 1));
@@ -6250,9 +6271,9 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   // ───────── 마을 공항 (들어올 때 lib/air.js를 불러와요) ─────────
-  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=6'; s.onload = MBNAV.labelBack; s.onerror = () => { on = 0; s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
+  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=7'; s.onload = MBNAV.labelBack; s.onerror = () => { on = 0; s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
     document.addEventListener('mb:screen', e => { if (e.detail === 'airport') load(); });
-    document.addEventListener('mb:airstamp', () => { if (!stamped) { try { stamped = true; renderWeek(); } catch (_) {} } }); })();
+    document.addEventListener('mb:airstamp', markAttendance); })();
 
   // ───────── 뉴스방 ─────────
   const NEWS = (() => {
@@ -7673,12 +7694,12 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   const npcs = NPC.map(([n, l], i) => { const p = mk('npc', l, n); const s = near(2 + (i * 5) % 22, 2 + (i * 7) % 22); p.gx = s[0]; p.gy = s[1]; p.speed = 1.2 + Math.random() * .5; p.wait = performance.now() + 1500 + Math.random() * 6000; return p; });
   // 주간 편성표: 매일 하는 것 + 요일마다 하나씩
   const DAILY = [
-    { h: 9, m: 30, dur: 20, b: 'hall', name: '손가락 체조', go: '손가락 체조하러 가요', who: '한지영 선생님 (녹음)' },
-    { h: 10, m: 0, dur: 30, b: 'hall', name: '아침 체조', go: '체조하러 가요', who: '한지영 선생님 (녹음)' },
-    { h: 11, m: 0, dur: 30, b: 'hall', name: '마음 쉬는 시간', go: '마음 쉬는 시간에 가요', who: '윤소리 선생님 (녹음)' },
-    { h: 13, m: 30, dur: 20, b: 'hall', name: '얼굴 체조', go: '얼굴 체조하러 가요', who: '한지영 선생님 (녹음)' },
-    { h: 19, m: 0, dur: 20, b: 'hall', name: '하루 마무리 스트레칭', go: '스트레칭하러 가요', who: '한지영 선생님 (녹음)' },
-    { h: 20, m: 30, dur: 20, b: 'hall', name: '잠들기 전 마음 쉬기', go: '마음 쉬러 가요', who: '윤소리 선생님 (녹음)' },
+    { h: 9, m: 30, dur: 20, b: 'hall', program: 'hand', name: '손가락 체조', go: '손가락 체조하러 가요', who: '한지영 선생님 (녹음)' },
+    { h: 10, m: 0, dur: 30, b: 'hall', program: 'gym', name: '아침 체조', go: '체조하러 가요', who: '한지영 선생님 (녹음)' },
+    { h: 11, m: 0, dur: 30, b: 'hall', program: 'calm', name: '마음 쉬는 시간', go: '마음 쉬는 시간에 가요', who: '윤소리 선생님 (녹음)' },
+    { h: 13, m: 30, dur: 20, b: 'hall', program: 'face', name: '얼굴 체조', go: '얼굴 체조하러 가요', who: '한지영 선생님 (녹음)' },
+    { h: 19, m: 0, dur: 20, b: 'hall', program: 'eve', name: '하루 마무리 스트레칭', go: '스트레칭하러 가요', who: '한지영 선생님 (녹음)' },
+    { h: 20, m: 30, dur: 20, b: 'hall', program: 'sleep', name: '잠들기 전 마음 쉬기', go: '마음 쉬러 가요', who: '윤소리 선생님 (녹음)' },
     { h: 9, m: 0, dur: 30, b: 'garden', name: '꽃밭 물 주는 시간', go: '꽃밭에 물 주러 가요', who: '마을 이웃들', note: '하루 한 번, 내 꽃에 물을 주세요' },
   ];
   const WEEK = [ // 0=일 … 6=토
@@ -9457,14 +9478,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
       todayHtml = `<h2 class="r2h">오늘 프로그램</h2><div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
         const available = past ? S.availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
-        return `<button type="button" data-go="${p.b}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div>`; }
+        return `<button type="button" data-go="${p.b}" data-hall-program="${p.program || ''}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div>`; }
     // 오늘 소식: 지금·곧·다음 프로그램 + 나에게 온 소식
     let live = '';
     if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
       const tm = p => `${p.h}:${String(p.m).padStart(2, '0')}`, at = p => S.names[p.b] || '';
       const now = list.find(p => t >= p.h * 60 + p.m && t < p.h * 60 + p.m + p.dur), soon = list.find(p => t >= p.h * 60 + p.m - 10 && t < p.h * 60 + p.m), next = list.find(p => p.h * 60 + p.m > t);
       const tomorrow = S.DAILY.concat(S.WEEK[(wd + 1) % 7]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m))[0];
-      const card = (tag, cls, title, sub, p) => `<div class="wflive ${cls}"><span class="wftag">${tag}</span><b>${title}</b><small>${sub}</small>${p ? `<button type="button" class="r2main" data-go="${p.b}">▶ ${esc(at(p))}${jong(at(p)) ? '으로' : '로'} 가기</button>` : ''}</div>`;
+      const card = (tag, cls, title, sub, p) => `<div class="wflive ${cls}"><span class="wftag">${tag}</span><b>${title}</b><small>${sub}</small>${p ? `<button type="button" class="r2main" data-go="${p.b}" data-hall-program="${p.program || ''}">▶ ${esc(at(p))}${jong(at(p)) ? '으로' : '로'} 가기</button>` : ''}</div>`;
       if (now) live = card('● 지금 하는 중', 'now', `${esc(at(now))}에서 「${esc(now.name)}」`, `${tm(now)}부터 ${now.dur}분 · ${esc(now.who || '')}${now.note ? ' · ' + esc(now.note) : ''}`, now);
       else if (soon) live = card(`${soon.h * 60 + soon.m - t}분 뒤 시작`, 'soon', `${esc(at(soon))}에서 「${esc(soon.name)}」`, `${tm(soon)} 시작 · ${esc(soon.who || '')}`, soon);
       else if (next) live = card('다음 프로그램', 'next', `${tm(next)} · ${esc(at(next))} 「${esc(next.name)}」`, esc(next.note || next.who || ''), next);
@@ -10298,7 +10319,7 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
     const opened=box.querySelector('details')?.open ?? false;
     box.innerHTML = `<details ${opened?'open':''}><summary><b>${head}</b><span class="expand">펼치기 ⌄</span><span class="collapse">접기 ⌃</span></summary>${t < 0 ? '<p class="wfnote">오늘 일정 시간이 지났어요. 체조나 꽃밭은 지금도 이용할 수 있어요.</p>' : ''}<div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
         const available = past ? S.availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
-      return `<button type="button" data-go="${p.b}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div></details>`;
+      return `<button type="button" data-go="${p.b}" data-hall-program="${p.program || ''}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div></details>`;
   } catch (err) { console.error(err); } };
   drawLobbyToday(); setInterval(() => { if (cur === 'lobby') drawLobbyToday(); }, 30000);
   document.addEventListener('mb:screen', e => { if (e.detail === 'lobby') drawLobbyToday(); });
