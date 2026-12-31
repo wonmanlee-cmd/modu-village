@@ -5012,7 +5012,7 @@ document.addEventListener("DOMContentLoaded", () => {
       badge.classList.toggle('live', listening);
     }
     const visibility = listening ? 'visible' : 'hidden';
-    if (map && map.getAttribute('visibility') !== visibility) map.setAttribute('visibility', visibility);
+    if (map && map.getAttribute?.('visibility') !== visibility) map.setAttribute('visibility', visibility);
     if (visible && miniRadioTitle.textContent !== program.t) miniRadioTitle.textContent = program.t;
     miniRadio.hidden = !visible;
   };
