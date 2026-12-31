@@ -7191,7 +7191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 꽃 심기: 뒤에서 앞으로
     for (let y = -5; y <= -1; y++) for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) { const [px, py] = P(32.4 + i * .72 + (j ? .34 : 0), y + .38 + j * .3); const q = i + j * 3 + y;
       par = el('g', { transform: `translate(${px} ${py}) scale(${y === -5 ? 1.5 : 1.75})` }, fl); const x0 = 0, y0 = 0;
-      if (y === -5) F.sun(x0, y0); else if (y === -4) F.lav(x0, y0); else if (y === -3 || y === -2) F.tul(x0, y0, TUL[(i + j * 2 + y) % TUL.length]);
+      if (y === -5) F.sun(x0, y0); else if (y === -4) F.lav(x0, y0); else if (y === -3 || y === -2) F.tul(x0, y0, TUL[(i + j * 2 + y + TUL.length) % TUL.length]);
       else if (j === 0) { i % 3 === 0 ? F.hyd(x0, y0, '#8DB3E8', '#B7A6E6') : i % 3 === 1 ? F.hyd(x0, y0, '#F4A9C6', '#F7C8DA') : F.dai(x0, y0); }
       else F[q % 2 ? 'cos' : 'dai'](x0, y0, ['#F49AC1', '#E05C8E', '#FFFFFF'][q % 3]); }
     par = fl;
@@ -8622,7 +8622,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = 'campus-20261230-v2|' + Math.min(2, window.devicePixelRatio || 1) + '|';
+  const BVER = 'garden-20270101-v2|' + Math.min(2, window.devicePixelRatio || 1) + '|';
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -8642,9 +8642,9 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // The logical plot, entrance and walking paths remain fixed.
   const villageFacades = {
     welfare: [228, 10, -59],
-    library: [151, -52, -1],
-    mind: [121, -133, -91],
-    radio: [128, -6, 8],
+    library: [126, 0, 0],
+    mind: [110, 0, 0],
+    radio: [118, 0, 0],
     news: [113, -25, 0],
     hall: [164, 35, 0],
     uvlang: [149, 0, 0],
@@ -8654,7 +8654,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     uvsoc: [149, 0, 0],
     uvlib: [149, 0, 0],
     market: [160, 22, 15],
-    garden: [133, -30, -75],
+    garden: [106, 0, 0],
     airport: [161, 78, 0],
     gameroom: [124, -114, 2],
     club: [131, 1, 80],
@@ -8678,6 +8678,9 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     const x = cx + dx - size/2, y = bottom + dy - size + (onCampusRow ? size * .03 : 0);
     // 그림이 도착하는 순서와 관계없이 간판 위치를 유지합니다.
     b.decorSign = [x + size / 2, y - 24];
+    if (b.id === 'garden') b.decorSign = [cx - 32, bottom + 16];
+    if (b.id === 'radio') b.decorSign = [cx + 38, y - 34];
+    if (b.id === 'gameroom') b.decorSign[1] += 14;
     const src = 'village-facades/' + b.id + '.webp';
     let attempt = 0, timer;
     const load = () => {
