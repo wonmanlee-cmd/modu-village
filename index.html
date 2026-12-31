@@ -2452,7 +2452,7 @@ window.MBTALK = (() => {
     .nsrc a,.rsrc a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;max-width:100%;overflow-wrap:anywhere}
     #vGoList button{flex-wrap:wrap;overflow-wrap:anywhere;column-gap:6px;row-gap:2px}
     #vGoList button em:empty{display:none}
-    #vPeek,#lobby .bar .tools button{min-height:48px}
+    #lobby .bar .tools button{min-height:48px}
   }
   @media(max-width:365px){#vGoList{grid-template-columns:1fr}}
   /* 짧은 세로 화면에서도 자서전 첫 질문과 녹음 버튼을 함께 보여 줍니다. */
@@ -2646,7 +2646,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 <section class="screen village" id="village">
   <header class="vbar">
     <div class="name"><svg width="30" height="30" viewBox="0 0 44 44" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 20 L22 7 L38 20"/><path d="M10 18 V37 H34 V18"/><path d="M18 37 V27 H26 V37"/></svg>모두의 복지관<span class="byline">by <span class="rm-logo" role="img" aria-label="리마인드"></span></span></div>
-    <div class="vtl"><button class="vhow" id="vHow">다니는 법</button><button class="vhow vgbtn" id="vGuideBtn">길 안내 받기</button><button class="vhow vmebtn" id="vMeBtn" data-go="myinfo"><span aria-hidden="true">👤</span> 내 정보</button></div>
+    <div class="vtl"><button class="vhow vmebtn" id="vMeBtn" data-go="myinfo"><span aria-hidden="true">👤</span> 내 정보</button></div>
     <div class="tools">
       <button class="vtool" id="vList">목록 보기</button>
       <button class="vtool help" data-help>도와주세요</button>
@@ -2704,7 +2704,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <div class="vtut-row"><button class="vtut-say" id="vTutSay" data-say="">🔈 듣기</button><button class="vtut-skip" id="vTutSkip">건너뛰기</button><button class="vtut-next" id="vTutNext">다음</button></div>
       </div>
       <div class="vhi"><button id="vHiBtn" aria-expanded="false">인사하기</button><div class="vhipop" id="vHiPop" hidden></div></div>
-      <div class="vzoom"><button id="vZin" aria-label="크게 보기">＋<span> 크게</span></button><button id="vZout" aria-label="작게 보기">－<span> 작게</span></button><button id="vFit" aria-pressed="false">마을 전체 보기</button></div>
+      <div class="vzoom"><button id="vZin" aria-label="크게 보기">＋<span> 크게</span></button><button id="vZout" aria-label="작게 보기">－<span> 작게</span></button><button id="vLocate" type="button"><svg aria-hidden="true" width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>내 위치</button></div>
       <div class="venter" id="vEnter" hidden>
         <b id="vEnterName">자서전 도서관</b>
         <p id="vEnterSub">내 인생 이야기를 남기고 읽어요</p>
@@ -2712,11 +2712,9 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       </div>
     </div>
     <div class="vbottom">
-      <button class="vpeek" id="vPeek" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="vDrawer">바로 들어가기</button>
-      <dialog id="vDrawer" aria-labelledby="vDrawerTitle"><div class="vdHead"><b id="vDrawerTitle">바로 들어가기</b><button type="button" class="vtool" id="vDrawerClose" autofocus>닫기</button></div></dialog>
       <div class="vwho" id="vWho"><span class="dot"></span><span id="vWhoText">마을에 들어오는 중이에요</span></div>
       <div class="vsay" id="vSay" aria-label="인사하기"></div>
-      <div class="vgo"><h2>바로 들어가기</h2><div class="grid" id="vGoList"></div></div>
+      <div class="vgo"><div class="grid" id="vGoList"></div></div>
       <button class="vfamprev" id="vFamPrev">가족 화면 미리 보기</button>
     </div>
   </div>
@@ -3599,11 +3597,8 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 
 <div class="helpov" id="helpOv" hidden><div class="helpbox" role="dialog" aria-modal="true" aria-labelledby="helpT">
   <h2 id="helpT" tabindex="-1">무엇을 도와드릴까요?</h2>
-  <button class="helpgo" id="helpHow"><b>화면 쓰는 법이 어려워요</b><span>마을 다니는 법을 처음부터 보여 드려요</span></button>
-  <p>몸이 불편하시거나 급한 일이 생기면 곁에 계신 분을 부르시고, 아래 번호로 바로 전화하세요.</p>
-  <a class="helptel red" href="tel:119"><b>119</b><span>갑자기 아프거나 위급할 때</span></a>
-  <a class="helptel" href="tel:1577-0199"><b>1577-0199</b><span>마음이 답답하고 힘들 때 · 24시간</span></a>
-  <a class="helptel" href="tel:109"><b>109</b><span>삶이 너무 힘들게 느껴질 때 · 24시간</span></a>
+  <button class="helpgo" id="vHow"><b>다니는 법</b><span>걷는 법과 건물에 들어가는 법을 배워요.</span></button>
+  <button class="helpgo" id="vGuideBtn"><b>길 안내 받기</b><span>가고 싶은 곳을 고르면 해님이가 안내해요.</span></button>
   <button class="helpx" id="helpX">닫기</button>
 </div></div>
 <style>
@@ -3624,12 +3619,19 @@ a.mbtn{text-decoration:none;display:inline-flex;align-items:center;justify-conte
 document.addEventListener('DOMContentLoaded', () => {
   const ov = document.getElementById('helpOv'); let from = null;
   const close = () => { ov.hidden = true; if (from) from.focus({ preventScroll: true }); };
+  ov.addEventListener('click',e=>{
+    if(!e.target.closest('#vHow,#vGuideBtn'))return;
+    close();
+    if(!document.querySelector('#village.on'))window.go('village');
+    if(!document.getElementById('vTut').hidden)document.getElementById('vTutSkip').click();
+    document.getElementById('vAsk').hidden=true;
+  },true);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-help]');
     if (b) { from = b; ov.hidden = false; ov.firstElementChild.scrollTop = 0; document.getElementById('helpT').focus({ preventScroll: true }); return; }
     if (ov.hidden) return;
     if (e.target === ov || e.target.closest('#helpX')) return close();
-    if (e.target.closest('#helpHow')) { close(); window.go('village'); setTimeout(() => document.getElementById('vHow').click(), 300); }
+
   });
   document.addEventListener('keydown', e => { if (!ov.hidden && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
 });
@@ -3819,42 +3821,26 @@ html.gameon .screen{visibility:hidden}
 #vRadioPause:focus-visible{outline:3px solid #986019;outline-offset:2px}
 body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:calc(30px + 3.8em + env(safe-area-inset-bottom))}
 
-/* 마을 바로 들어가기: 지도와 버튼이 보이는 화면을 나눠 씁니다. */
-#vDrawer:not([open]){display:none}
+/* 마을 하단 메뉴 */
 @media(max-width:999px){
   #village.on{height:100vh;height:100dvh;min-height:0;overflow:hidden}
   #village .vbar{flex:none;justify-content:center}
-  #village .vbottom .tools{display:grid;grid-template-columns:1fr 1.46fr 1.12fr;gap:6px}
+  #village .vbottom .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   #village .vbottom .tools button{min-width:0;min-height:54px;padding:0 2px;font-size:min(calc(17px * var(--s)),4.95vw);white-space:nowrap;border-radius:13px;gap:6px}
-  #village .vbottom #vPeek::after{width:7px;height:7px;border-width:2px 2px 0 0}
-  @media(max-width:360px){#village .vbottom #vPeek::after{display:none}}
   #village .vbody{flex:1;min-height:0}
   #village #vWrap{flex:1;min-height:0;height:auto}
   #village .vbottom{flex:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom));width:100%}
-  #village .vbottom>:not(.tools):not(#vPeek):not(#vDrawer){display:none}
-  #vPeek{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;border:0;border-radius:15px;background:var(--blue);color:white;font-weight:800;font-size:calc(19px * var(--s));touch-action:none}
-  #vPeek::after{content:"";width:10px;height:10px;border:solid currentColor;border-width:3px 3px 0 0;transform:translateY(3px) rotate(-45deg)}
-  #vDrawer{position:fixed;inset:auto 0 0;width:min(100%,720px);max-width:100%;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:none;border-radius:22px 22px 0 0;color:var(--ink);background:#fff;overflow:auto;overscroll-behavior:contain}
-  #vDrawer::backdrop{background:#14253966}
-  #vDrawer .vdHead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:white;border-bottom:1px solid var(--line);font-size:calc(21px * var(--s));color:var(--blue)}
-  #vDrawer .vgo h2{display:none}
-  #vDrawer .vgo{padding:14px 12px}
-  #vDrawer #vGoList{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #vDrawer #vGoList button{padding:9px 8px;gap:5px;font-size:clamp(16px,calc(17px * var(--s)),20px);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;display:grid;grid-template-columns:10px 1fr;min-width:0}
-  #vDrawer #vGoList i{width:10px;height:10px}
-  #vDrawer #vGoList em{grid-column:2;margin-left:0}
-  #vDrawer #vGoList em:empty{display:none}
-  #vDrawer #vWho{padding:12px 16px;border-top:1px solid var(--line)}
-  #vDrawer #vFamPrev{display:block;margin:0 auto calc(18px + env(safe-area-inset-bottom))}
+  #village .vbottom>:not(.tools){display:none}
+
   #village :is(.vtut,.venter,.vhipop){max-height:calc(100% - 24px);overflow:auto}
   body:has(#vRadioControl:not([hidden])) #village.on{margin-bottom:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 }
-@media(min-width:700px) and (max-width:999px){#vDrawer #vGoList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 @media(max-width:999px) and (max-height:520px){
   #village .vzoom{flex-direction:row;gap:5px;bottom:7px;right:7px}
   #village .vzoom button,#vHiBtn{min-height:44px;padding:0 8px;font-size:16px}
   #village .vhi{left:7px;bottom:7px}
-  #village .vzoom button:not(#vFit){position:absolute;right:0;bottom:49px;white-space:nowrap;width:max-content}
+  #village .vzoom button:not(#vLocate){position:absolute;right:0;bottom:49px;white-space:nowrap;width:max-content}
   #village .vzoom button#vZin{right:80px}
   #village .vbar{padding:5px 8px}
   #village .vbottom{padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
@@ -3865,7 +3851,7 @@ body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:
   #village .vbar{display:none}
 }
 @media(min-width:440px) and (max-width:999px) and (max-height:420px){
-  #village .vzoom button:not(#vFit){position:static}
+  #village .vzoom button:not(#vLocate){position:static}
 }
 
 /* 마을 상단 버튼은 지도 밖에서 한 줄로 유지 */
@@ -3886,8 +3872,26 @@ body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:
   #village .vbar .byline{display:none}
 }
 
-#village #vMap{height:calc(100% - 56px);overflow:hidden}
-#village #vWrap::before{content:"";position:absolute;inset:auto 0 0;height:56px;background:#f6f8ef}
+#village #vWrap #vLocate{display:inline-flex;gap:4px;align-items:center;justify-content:center;color:#0D5499;border-color:#99B8DA}
+#village #vMap{height:100%;overflow:hidden}
+#village .vbar{flex-direction:row;justify-content:space-between}
+#village .vbar .name{display:flex;flex-wrap:nowrap;white-space:nowrap;font-size:min(5.4vw,calc(20px * var(--s)))}
+#village .vbar .vtl{width:auto}
+#village #vMeBtn{padding-inline:12px}
+#village #vList{background:var(--blue);color:white;border-color:var(--blue)}
+#lobby .rooms>.vgo,#lobby #vFamPrev{grid-column:1/-1}
+#lobby .rooms #vGoList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
+#helpOv .helpgo{padding:16px;gap:6px;flex-shrink:0}
+#helpOv .helpgo b{font-size:21px;color:#0D5499}
+#helpOv #vGuideBtn{background:#FFF6E0;border-color:#EBC373}
+#helpOv #vGuideBtn b{color:#784E17}
+#lobby .rooms>.vgo{order:2}
+#lobby #vFamPrev{order:3}
+
+@media(max-width:999px){#village .vbar{padding:5px 10px}#village .vbar .name .byline{display:none}}
+@media(max-height:420px){#village .vbar{padding-block:2px}}
+
+
 #village #vWrap .vzoom{flex-direction:row;gap:6px;right:8px;bottom:5px}
 #village #vWrap .vhi{left:8px;bottom:5px}
 #village #vWrap .vzoom button,#village #vHiBtn{position:static;min-height:46px;padding:0 10px;white-space:nowrap;font-size:min(4.75vw,calc(17px * var(--s)))}
@@ -3895,7 +3899,7 @@ body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:
   #village #vWrap .vzoom{gap:4px;right:6px}
   #village #vWrap .vhi{left:6px}
   #village #vWrap .vzoom button,#village #vHiBtn{padding:0 6px}
-  #village #vWrap .vzoom button:not(#vFit){width:clamp(44px,13vw,56px);min-width:44px;padding:0;font-size:24px}
+  #village #vWrap .vzoom button:not(#vLocate){width:clamp(44px,13vw,56px);min-width:44px;padding:0;font-size:24px}
   #village #vWrap .vzoom button span{display:none}
 }
 </style>
@@ -8000,7 +8004,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   const setTod = () => { if (wrap.dataset.tod !== tod()) wrap.dataset.tod = tod(); };
   setTod(); setInterval(setTod, 60000);
   const WORLD = { x: (LO - NY) * TW / 2 - 24, y: (LO + LY) * TH / 2 - 120, w: NW * TW + 48, h: NW * TH + 150 };
-  let fit = false, uz = 1, manual = null, dragging = false, cx = 0, cy = 0, k = 1, lastLabK = 0, firstCam = true;
+  let followMe = false, uz = 1, manual = null, dragging = false, cx = 0, cy = 0, k = 1, lastLabK = 0, firstCam = true;
   const clampV = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
   // 화면 크기는 바뀔 때만 다시 재요 (매 프레임 레이아웃 계산을 막아요)
   let wrapW = 0, wrapH = 0;
@@ -8008,14 +8012,18 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   const camTarget = () => {
     const W = wrapW || wrap.clientWidth || 360, H = wrapH || svg.clientHeight || 400;
     const fitK = Math.min(W / WORLD.w, H / WORLD.h);
-    const base = fit ? fitK : W >= 1000 ? Math.max(fitK, .74) : Math.max(fitK, W < 600 ? .66 : .9, Math.min(H / WORLD.h, 1.45));
-    const kk = clampV(base * (fit ? 1 : uz), fitK * .9, 2.4);
+    const base = W >= 1000 ? Math.max(fitK, .74) : Math.max(fitK, W < 600 ? .66 : .9, Math.min(H / WORLD.h, 1.45));
+    const kk = clampV(base * uz, fitK * .9, 2.4);
+    if (followMe && !manual) {
+      const [px, py] = P(I.gx + .5, I.gy + .5);
+      return { W, H, kk, tx:px, ty:py - 30 };
+    }
     const hw = W / kk / 2, hh = H / kk / 2;
     let tx, ty;
     if (kk <= fitK * 1.001) { tx = WORLD.x + WORLD.w / 2; ty = WORLD.y + WORLD.h / 2; }
     else {
       // 휴대폰 세로 화면 첫 시점: 광장의 나와 대학교 정문·가운데 거리가 함께 보이게, 내 자리와 정문 사이를 가운데로 (걷기 시작하면 다시 나를 따라가요)
-      if (firstCam && wrapW) { firstCam = false; if (W < 700 && H > W && !fit && Math.hypot(I.gx - 12, I.gy - 16) < 6) { const [a, b] = P((I.gx + 23) / 2 + .5, (I.gy + 15) / 2 + .5); manual = [a, b - 40]; } }
+      if (firstCam && wrapW) { firstCam = false; if (W < 700 && H > W && Math.hypot(I.gx - 12, I.gy - 16) < 6) { const [a, b] = P((I.gx + 23) / 2 + .5, (I.gy + 15) / 2 + .5); manual = [a, b - 40]; } }
       if (manual) [tx, ty] = manual; else { const [px, py] = P(I.gx + .5, I.gy + .5); tx = px; ty = py - 30; }
       tx = clampV(tx, WORLD.x + hw, WORLD.x + WORLD.w - hw); ty = clampV(ty, WORLD.y + hh, WORLD.y + WORLD.h - hh);
       if (manual) manual = [tx, ty];
@@ -8036,18 +8044,18 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   };
   // 확대·축소, 끌어서 둘러보기
   const ZMIN = .55, ZMAX = 2.8;
-  const zoomBy = f => { if (fit) { fit = false; uz = 1; } uz = clampV(uz * f, ZMIN, ZMAX); $('#vFit').setAttribute('aria-pressed', 'false'); $('#vFit').textContent = '마을 전체 보기'; };
+  const zoomBy = f => { uz = clampV(uz * f, ZMIN, ZMAX); };
   const ptrs = new Map(); let drag = null, pinch = null, moved = false;
   svg.addEventListener('pointerdown', e => {
     ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()]; pinch = { d: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) || 1, uz: fit ? 1 : uz }; if (fit) { fit = false; uz = 1; } drag = null; moved = true; }
+    if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()]; pinch = { d: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) || 1, uz }; drag = null; moved = true; }
     else if (ptrs.size === 1) { drag = { x: e.clientX, y: e.clientY, cx, cy }; moved = false; }
   });
   addEventListener('pointermove', e => {
     if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (pinch && ptrs.size >= 2) { const [p1, p2] = [...ptrs.values()]; uz = clampV(pinch.uz * Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) / pinch.d, ZMIN, ZMAX); return; }
     if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!moved && Math.hypot(dx, dy) > 10) moved = true;
-      if (moved) { dragging = true; manual = [drag.cx - dx / k, drag.cy - dy / k]; } }
+      if (moved) { dragging = true; followMe = false; manual = [drag.cx - dx / k, drag.cy - dy / k]; } }
   });
   const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) { drag = null; dragging = false; } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -8118,44 +8126,19 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     }
   });
   $('#vStay').addEventListener('click', () => { $('#vEnter').hidden = true; });
-  $('#vFit').addEventListener('click', () => { fit = !fit; uz = 1; manual = null; $('#vFit').setAttribute('aria-pressed', fit); $('#vFit').textContent = fit ? '내 자리로 보기' : '마을 전체 보기'; });
+  $('#vLocate').addEventListener('click', () => {
+    firstCam = false;
+    manual = null;
+    followMe = true;
+    camInit = false;
+  });
 
-  const peek=$('#vPeek'),drawer=$('#vDrawer'),dock=peek.parentElement,links=$('#vGoList').parentElement;
-  const closeDrawer=()=>{
-    if(!drawer.open)return;
-    drawer.close();
-    dock.insertBefore($('#vWho'),$('#vSay'));
-    dock.append(links,$('#vFamPrev'));
-    peek.setAttribute('aria-expanded','false');
-  };
-  const openDrawer=()=>{
-    if(drawer.open||wide())return;
-    drawer.append(links,$('#vWho'),$('#vFamPrev'));
-    peek.setAttribute('aria-expanded','true');
-    drawer.showModal();drawer.scrollTop=0;
-  };
-  peek.addEventListener('click',openDrawer);
-  let pull=null;
-  peek.addEventListener('pointerdown',e=>{if(e.isPrimary){pull=e.clientY;peek.setPointerCapture(e.pointerId)}});
-  peek.addEventListener('pointerup',e=>{if(e.isPrimary&&pull!==null&&pull-e.clientY>20)openDrawer();pull=null});
-  peek.addEventListener('pointercancel',()=>{pull=null});
-  $('#vDrawerClose').addEventListener('click',closeDrawer);
-  drawer.addEventListener('cancel',e=>{e.preventDefault();closeDrawer()});
-  drawer.addEventListener('click',e=>{
-    if(e.target.closest('[data-vgo],#vFamPrev')||e.target===drawer&&e.clientY<drawer.getBoundingClientRect().top)closeDrawer();
-  },true);
-  const desktop=matchMedia('(min-width:1000px)'),bar=$('#village .vbar'),tools=bar.querySelector('.tools');
-  const placeTools=()=>{
-    closeDrawer();
-    if(desktop.matches){bar.append(tools);dock.prepend(peek)}
-    else{dock.prepend(tools);$('#vList').after(peek)}
-  };
-  desktop.addEventListener('change',placeTools);
-  placeTools();
-  document.addEventListener('mb:screen',()=>{if(!$('#village.on'))closeDrawer()});
-
-  $('#vGoList').innerHTML = `<button data-vgo="mail" class="mlgo"><i style="background:#C4402A"></i>가족 우체통<em id="mailGoDot"></em></button><button data-vgo="week" class="wkgo"><i style="background:#8A5C38"></i>이번 주 프로그램</button><button data-vgo="dq" class="dqgo"><i style="background:#E08A1E"></i>오늘의 질문<em id="dqGoDot"></em></button>` + B.map(b => `<button data-vgo="${b.id}"><i style="background:${b.key}"></i>${b.name}<em data-cnt="${b.id}"></em></button>`).join('');
-  $('#vGoList').addEventListener('click', e => { const b = e.target.closest('[data-vgo]'); if (!b) return; if (['dq', 'week', 'mail'].includes(b.dataset.vgo)) window.scrollTo({ top: 0, behavior: 'auto' }); if (b.dataset.vgo === 'dq') dq.open(); else if (b.dataset.vgo === 'week') week.open(); else if (b.dataset.vgo === 'mail') mail.open(); else enter(b.dataset.vgo); });
+  const desktop=matchMedia('(min-width:1000px)'),bar=$('#village .vbar'),tools=bar.querySelector('.tools'),dock=$('#village .vbottom');
+  const placeTools=()=>{if(desktop.matches)bar.append(tools);else dock.prepend(tools)};
+  desktop.addEventListener('change',placeTools);placeTools();
+  $('#lobby .rooms').append($('#vGoList').parentElement,$('#vFamPrev'));
+  $('#vGoList').innerHTML = `<button data-vgo="mail" class="mlgo"><i style="background:#C4402A"></i>가족 우체통<em id="mailGoDot"></em></button><button data-vgo="week" class="wkgo"><i style="background:#8A5C38"></i>이번 주 프로그램</button><button data-vgo="dq" class="dqgo"><i style="background:#E08A1E"></i>오늘의 질문<em id="dqGoDot"></em></button>`;
+  $('#vGoList').addEventListener('click', e => { const b = e.target.closest('[data-vgo]'); if (!b) return; window.go('village'); if (['dq', 'week', 'mail'].includes(b.dataset.vgo)) window.scrollTo({ top: 0, behavior: 'auto' }); if (b.dataset.vgo === 'dq') dq.open(); else if (b.dataset.vgo === 'week') week.open(); else if (b.dataset.vgo === 'mail') mail.open(); else enter(b.dataset.vgo); });
 
 
   // ── 다니는 법 (처음 오신 분께) ──
@@ -8165,8 +8148,8 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     { t: '반가워요! <em>빨간 이름표</em>가 붙은 분이 바로 어르신이에요.', say: '반가워요! 빨간 이름표가 붙은 분이 바로 어르신이에요.', me: true },
     { t: '가고 싶은 땅을 손가락으로 <em>한 번 톡</em> 눌러 보세요. 그쪽으로 걸어가요.', say: '가고 싶은 땅을 손가락으로 한 번 톡 눌러 보세요. 그쪽으로 걸어가요.', wait: true, done: '<span class="ok">잘하셨어요!</span> 이렇게 걸어 다니시면 돼요.', doneSay: '잘하셨어요! 이렇게 걸어 다니시면 돼요.' },
     { t: '<em>건물</em>을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', say: '건물을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', b: 'gameroom' },
-    { t: '잘 안 보이시면 <em>＋ 크게</em>, 너무 크면 <em>－ 작게</em>를 누르세요. 손가락으로 밀면 마을 다른 곳도 볼 수 있어요.', say: '잘 안 보이시면 크게, 너무 크면 작게를 누르세요. 손가락으로 밀면 마을 다른 곳도 볼 수 있어요.', hl: () => [$('.vzoom')] },
-    { t: () => `어디로 갈지 모르겠으면 ${wide() ? '오른쪽' : '아래'} <em>바로 들어가기</em>를 누르거나, 광장 앞 <em>모두의 복지관 1층 안내 데스크</em>에 가 보세요. 이 안내는 <em>다니는 법</em>을 누르면 다시 볼 수 있어요.`, say: () => `어디로 갈지 모르겠으면 ${wide() ? '오른쪽' : '아래'} 바로 들어가기를 누르거나, 광장 앞 모두의 복지관 1층 안내 데스크에 가 보세요. 이 안내는 다니는 법을 누르면 다시 볼 수 있어요.`, hl: () => [wide() ? $('.vgo') : $('#vPeek'), $('#vHow')], last: true },
+    { t: '잘 안 보이시면 <em>＋ 크게</em>, 너무 크면 <em>－ 작게</em>를 누르세요. 지도를 밀어 둘러본 뒤 <em>내 위치</em>를 누르면 내 모습이 다시 보여요.', say: '잘 안 보이시면 크게, 너무 크면 작게를 누르세요. 지도를 밀어 둘러본 뒤 내 위치를 누르면 내 모습이 다시 보여요.', hl: () => [$('.vzoom')] },
+    { t: '<em>목록 보기</em>에서 원하는 곳으로 바로 들어갈 수 있어요. 안내를 다시 보려면 <em>도와주세요</em>에서 <em>다니는 법</em>을 누르세요.', say: '목록 보기에서 원하는 곳으로 바로 들어갈 수 있어요. 안내를 다시 보려면 도와주세요에서 다니는 법을 누르세요.', hl: () => [$('#vList'), $('#village [data-help]')], last: true },
   ];
   const tut = (() => {
     let i = -1, waiting = false, hl = [];
@@ -8180,12 +8163,12 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       if (s.b) { const b = B.find(x => x.id === s.b); document.querySelector(`#vMap [data-b="${b.id}"]`).classList.add('vhl-b'); const [mx, my] = P(b.gx + b.w / 2, b.gy + b.d / 2, 40); manual = [mx, my - (wide() ? 40 : 70)]; }
       if (s.hl) { hl = s.hl().filter(Boolean); hl.forEach(n => n.classList.add('vhl')); }
     };
-    const end = () => { clear(); $('#vTut').hidden = true; $('#vHow').hidden = false; i = -1; waiting = false; manual = null; const first = !store.get('tut1', false); store.set('tut1', true); if (first) setTimeout(() => guide.hello(), 900); };
+    const end = () => { clear(); $('#vTut').hidden = true; i = -1; waiting = false; manual = null; const first = !store.get('tut1', false); store.set('tut1', true); if (first) setTimeout(() => guide.hello(), 900); };
     $('#vTutNext').addEventListener('click', () => { if (i >= STEPS.length - 1) end(); else { i++; show(); } });
     $('#vTutSkip').addEventListener('click', end);
     $('#vHow').addEventListener('click', () => api.start());
     const api = {
-      start() { $('#vEnter').hidden = true; $('#vTut').hidden = false; $('#vHow').hidden = true; i = 0; show(); },
+      start() { $('#vEnter').hidden = true; $('#vTut').hidden = false; i = 0; show(); },
       tapped() { if (!waiting) return; waiting = false; const s = STEPS[i]; $('#vTutText').innerHTML = s.done; $('#vTutSay').dataset.say = s.doneSay; $('#vTutNext').hidden = false; },
     };
     return api;
@@ -8539,7 +8522,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   });
   $('#vFirstExplore').addEventListener('click', () => {
     firstVisit.close();
-    $('#vHow').focus({ preventScroll: true });
+    $('#village [data-help]').focus({ preventScroll: true });
   });
   firstVisit.addEventListener('cancel', event => {
     event.preventDefault();
@@ -10406,7 +10389,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
