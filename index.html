@@ -2645,6 +2645,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 <section class="screen village" id="village">
   <header class="vbar">
     <div class="name"><svg width="30" height="30" viewBox="0 0 44 44" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 20 L22 7 L38 20"/><path d="M10 18 V37 H34 V18"/><path d="M18 37 V27 H26 V37"/></svg>모두의 복지관<span class="byline">by <span class="rm-logo" role="img" aria-label="리마인드"></span></span></div>
+    <div class="vtl"><button class="vhow" id="vHow">다니는 법</button><button class="vhow vgbtn" id="vGuideBtn">길 안내 받기</button><button class="vhow vmebtn" id="vMeBtn" data-go="myinfo"><span aria-hidden="true">👤</span> 내 정보</button></div>
     <div class="tools">
       <button class="vtool" id="vList">목록 보기</button>
       <button class="vtool help" data-help>도와주세요</button>
@@ -2656,7 +2657,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <g id="vCam"><g id="vGround"></g><g id="vMarks"></g><g id="vLive" pointer-events="none" aria-hidden="true"></g><g id="vObj"></g><g id="vTintG" pointer-events="none"></g><g id="vNight" pointer-events="none"></g><g id="vTop"></g></g>
       </svg>
       <div class="vguide" id="vGuide" hidden></div>
-      <div class="vtl"><button class="vhow" id="vHow">다니는 법</button><button class="vhow vgbtn" id="vGuideBtn">길 안내 받기</button><button class="vhow vmebtn" id="vMeBtn" data-go="myinfo">👤 내 정보</button></div>
       <div class="vprog" id="vProg" hidden><span id="vProgText"></span><button class="vprog-go" id="vProgGo">같이 가기</button><button class="vprog-x" id="vProgX" aria-label="닫기">닫기</button></div>
       <div class="vdq" id="vDQ" role="dialog" aria-label="오늘의 질문" hidden>
         <div class="vdq-head"><svg width="44" height="40" viewBox="-30 -60 64 62" aria-hidden="true"><g transform="translate(-10 0) scale(.8)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#4C8FD6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><path d="M-10 -42 Q-10 -52 0 -52 Q10 -52 10 -42 Z" fill="#F6C54E"/></g><g transform="translate(14 2) scale(.72)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#E58BA6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><circle cx="0" cy="-53" r="4.5" fill="#2F2A27"/><path d="M-10 -40 Q-10 -51 0 -51 Q10 -51 10 -40 Q5 -45 0 -45 Q-5 -45 -10 -40 Z" fill="#2F2A27"/></g></svg><div><b id="vDQWho">예시 질문</b><small id="vDQDate"></small></div><button class="vdq-x" id="vDQX">닫기</button></div>
@@ -2703,7 +2703,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <div class="vtut-row"><button class="vtut-say" id="vTutSay" data-say="">🔈 듣기</button><button class="vtut-skip" id="vTutSkip">건너뛰기</button><button class="vtut-next" id="vTutNext">다음</button></div>
       </div>
       <div class="vhi"><button id="vHiBtn" aria-expanded="false">인사하기</button><div class="vhipop" id="vHiPop" hidden></div></div>
-      <div class="vzoom"><button id="vZin" aria-label="크게 보기">＋ 크게</button><button id="vZout" aria-label="작게 보기">－ 작게</button><button id="vFit" aria-pressed="false">마을 전체 보기</button></div>
+      <div class="vzoom"><button id="vZin" aria-label="크게 보기">＋<span> 크게</span></button><button id="vZout" aria-label="작게 보기">－<span> 작게</span></button><button id="vFit" aria-pressed="false">마을 전체 보기</button></div>
       <div class="venter" id="vEnter" hidden>
         <b id="vEnterName">자서전 도서관</b>
         <p id="vEnterSub">내 인생 이야기를 남기고 읽어요</p>
@@ -3865,6 +3865,37 @@ body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:
 }
 @media(min-width:440px) and (max-width:999px) and (max-height:420px){
   #village .vzoom button:not(#vFit){position:static}
+}
+
+/* 마을 상단 버튼은 지도 밖에서 한 줄로 유지 */
+#village .vtl{position:static;flex-wrap:nowrap;justify-content:center;gap:6px}
+#village .vtl button{white-space:nowrap;min-width:0;padding:0 10px}
+@media(max-width:999px){
+  #village .vbar{display:flex;flex-direction:column;padding:3px 8px 6px;gap:4px;border-bottom-width:3px}
+  #village .vbar .name{line-height:1.3}
+  #village .vtl{width:min(100%,510px)}
+  #village .vtl button{flex:1;min-height:46px;padding:0 2px;font-size:min(calc(17px * var(--s)),5.05vw)}
+  #village #vGuideBtn{flex:1.24}
+  #village .vprog,#village .vguide{top:8px}
+}
+@media(max-width:359px){#vMeBtn span{display:none}}
+@media(max-height:420px) and (max-width:999px){#village .vbar .name{display:none}}
+@media(min-width:1000px) and (max-width:1199px){
+  #village .vbar{padding-inline:10px}
+  #village .vbar .byline{display:none}
+}
+
+#village #vMap{height:calc(100% - 56px);overflow:hidden}
+#village #vWrap::before{content:"";position:absolute;inset:auto 0 0;height:56px;background:#f6f8ef}
+#village #vWrap .vzoom{flex-direction:row;gap:6px;right:8px;bottom:5px}
+#village #vWrap .vhi{left:8px;bottom:5px}
+#village #vWrap .vzoom button,#village #vHiBtn{position:static;min-height:46px;padding:0 10px;white-space:nowrap;font-size:min(4.75vw,calc(17px * var(--s)))}
+@media(max-width:500px){
+  #village #vWrap .vzoom{gap:4px;right:6px}
+  #village #vWrap .vhi{left:6px}
+  #village #vWrap .vzoom button,#village #vHiBtn{padding:0 6px}
+  #village #vWrap .vzoom button:not(#vFit){width:clamp(44px,13vw,56px);min-width:44px;padding:0;font-size:24px}
+  #village #vWrap .vzoom button span{display:none}
 }
 </style>
 <aside id="vRadioControl" aria-label="라디오 재생 조작" hidden>
@@ -7967,9 +7998,9 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   const clampV = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
   // 화면 크기는 바뀔 때만 다시 재요 (매 프레임 레이아웃 계산을 막아요)
   let wrapW = 0, wrapH = 0;
-  try { new ResizeObserver(es => { const r = es[es.length - 1].contentRect; wrapW = Math.round(r.width); wrapH = Math.round(r.height); }).observe(wrap); } catch (_) {}
+  try { new ResizeObserver(es => { const r = es[es.length - 1].contentRect; wrapW = Math.round(r.width); wrapH = svg.clientHeight; }).observe(wrap); } catch (_) {}
   const camTarget = () => {
-    const W = wrapW || wrap.clientWidth || 360, H = wrapH || wrap.clientHeight || 400;
+    const W = wrapW || wrap.clientWidth || 360, H = wrapH || svg.clientHeight || 400;
     const fitK = Math.min(W / WORLD.w, H / WORLD.h);
     const base = fit ? fitK : W >= 1000 ? Math.max(fitK, .74) : Math.max(fitK, W < 600 ? .66 : .9, Math.min(H / WORLD.h, 1.45));
     const kk = clampV(base * (fit ? 1 : uz), fitK * .9, 2.4);
@@ -7993,7 +8024,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     else { const a = 1 - Math.exp(-dt * 2.2), z = 1 - Math.exp(-dt * 8); if (dragging) { cx = c.tx; cy = c.ty; } else { cx += (c.tx - cx) * a; cy += (c.ty - cy) * a; } k += (c.kk - k) * z; }
     const tr = `translate(${(c.W / 2).toFixed(1)} ${(c.H / 2).toFixed(1)}) scale(${k.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`; if (tr !== cam._tr) { cam._tr = tr; cam.setAttribute('transform', tr); }
     const ls = Math.min(1.45, Math.max(.9, (W0 < 600 ? .9 : .85) / k));
-    if (Math.abs(ls - lastLabK) > .01) { lastLabK = ls; document.querySelectorAll('#vMap .vlab, #vMap .vbub').forEach(n => n.setAttribute('transform', `scale(${ls})`)); B.forEach(b => { const m = b.decorSign || P(b.gx + b.w / 2, b.gy + b.d / 2, b.h + 40); b.sign.setAttribute('transform', `translate(${m[0]} ${m[1]}) scale(${ls})`); }); }
+    if (Math.abs(ls - lastLabK) > .01) { lastLabK = ls; document.querySelectorAll('#vMap .vlab, #vMap .vbub').forEach(n => n.setAttribute('transform', `scale(${ls})`)); B.forEach(b => { const m = b.decorSign || P(b.gx + b.w / 2, b.gy + b.d / 2, b.h + 40); const x = m[0] - (b.id === 'library' ? 10 : 0); b.sign.setAttribute('transform', `translate(${x} ${m[1]}) scale(${ls})`); }); }
   };
   // 확대·축소, 끌어서 둘러보기
   const ZMIN = .55, ZMAX = 2.8;
