@@ -4022,6 +4022,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const go = (id, returnTop) => {
     if (id === 'lobby' && window.__viewMode !== 'list') id = 'village';
+    // 마을에서 새로 들어간 방은 뒤로 갈 때 현재 보던 마을로 돌아옵니다.
+    if (id === 'village') window.__viewMode = 'village';
     const from = $('.screen.on')?.id;
     const restoreTop = id === 'welfare' && welfareRoom ? welfareTop : 0;
     if (id === 'lobby' || id === 'village' || id === 'welfare') {
