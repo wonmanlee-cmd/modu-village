@@ -117,6 +117,8 @@
   .room b{font-size:calc(21px*var(--s));font-weight:900}
   .room p{display:none;margin:4px 0 0;font-size:calc(19px*var(--s));color:var(--ink3)}
   .badge{padding:3px 10px;border-radius:10px;font-size:calc(15px*var(--s));font-weight:700}
+  .room[data-room="방송실"] .row{flex-wrap:wrap;gap:4px}
+  .badge.radio-state{color:var(--blue);background:var(--blue-soft);white-space:nowrap;padding-inline:8px}
   .badge.live{background:var(--red);color:#fff}.room.mind{background:#E9F5EE;border-color:#9FD0B5}.room.mind b{color:#1F5C43}.badge.mindb{background:#2F7A5B;color:#fff}.badge.today{background:var(--amber-soft);color:var(--amber-text)}
   .side{flex:1 1 320px;display:flex;flex-direction:column;gap:16px}
   .panel{padding:20px 22px;background:#fff;border:2px solid var(--line);border-radius:20px;display:flex;flex-direction:column;gap:12px}
@@ -2714,7 +2716,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="main">
       <div class="rooms">
         <button class="room" data-room="자서전 도서관"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 12 H22 a6 6 0 0 1 6 6 V46 a5 5 0 0 0 -5 -5 H8 Z"/><path d="M48 12 H34 a6 6 0 0 0 -6 6 V46 a5 5 0 0 1 5 -5 H48 Z"/></svg><div><b>자서전 도서관</b><p>내 인생 이야기를 남기고 읽어요</p></div></button>
-        <button class="room" data-room="방송실"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="40" height="28" rx="5"/><circle cx="20" cy="34" r="7"/><path d="M34 30 H42 M34 38 H42"/><path d="M16 20 L38 8"/></svg><span class="badge live">방송 중</span></div><div><b>라디오 사랑방</b><p>오늘의 소식, 요즘 말, AI 이야기</p></div></button>
+        <button class="room" data-room="방송실"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="40" height="28" rx="5"/><circle cx="20" cy="34" r="7"/><path d="M34 30 H42 M34 38 H42"/><path d="M16 20 L38 8"/></svg><span class="badge radio-state" id="radioState">다시 듣기</span></div><div><b>라디오 사랑방</b><p>12월 26일 소식, 요즘 말, AI 이야기</p></div></button>
         <button class="room" data-room="게임방"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="30" width="18" height="18" rx="3"/><rect x="13" y="12" width="18" height="18" rx="3"/><circle cx="40" cy="39" r="9"/></svg><div><b>게임방</b><p>여섯 가지 놀이 즐기기</p></div></button>
         <button class="room" data-room="마을 공항"><div class="row"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M49 10c-3-3-7-2-10 1l-8 8-20-6-4 4 16 10-8 8-7-1-3 3 9 5 5 9 3-3-1-7 8-8 10 16 4-4-6-20 8-8c3-3 7-4 4-7z"/></svg></div><div><b>마을 공항</b><p>비행기 타고 세계 여행하기</p></div></button>
         <button class="room" data-room="강당"><svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 48 H50"/><path d="M10 48 V22 L28 10 L46 22 V48"/><path d="M22 48 V34 H34 V48"/></svg><div><b>강당</b><p>체조·스트레칭·마음 쉬는 시간</p></div></button>
@@ -2730,7 +2732,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
           <div class="prog"><span>10:00</span>아침 체조<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>11:00</span>마음 쉬는 시간<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>13:30</span>얼굴 체조<button class="where" data-room="강당">강당</button></div>
-          <div class="prog"><span>16:00</span>라디오 「오늘의 소식」<button class="where" data-room="방송실">방송실</button></div>
+          <div class="prog"><span>16:00</span>라디오 소식 다시 듣기<button class="where" data-room="방송실">방송실</button></div>
           <div class="prog"><span>19:00</span>하루 마무리 스트레칭<button class="where" data-room="강당">강당</button></div>
           <div class="prog"><span>20:30</span>잠들기 전 마음 쉬기<button class="where" data-room="강당">강당</button></div>
         </section>
@@ -2968,12 +2970,12 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>라디오 사랑방</h1>
-      <button class="listen" data-say="라디오 사랑방입니다. 오늘의 소식, 요즘 말 한마디, 에이아이가 뭐길래 가운데 듣고 싶은 방송을 누르시면 바로 나와요.">🔈 소리로 듣기</button>
+      <button class="listen" data-say="라디오 사랑방입니다. 12월 26일 소식, 요즘 말 한마디, 에이아이가 뭐길래 가운데 듣고 싶은 방송을 누르시면 바로 나와요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="pane on" id="rpane-all">
       <div class="rpick" role="group" aria-label="방송 고르기">
-        <button type="button" class="rpg" data-pg="news" aria-pressed="true"><b>오늘의 소식</b><span>12월 26일 토요일 · 3분 5초</span></button>
+        <button type="button" class="rpg" data-pg="news" aria-pressed="true"><b>12월 26일 소식</b><span>2026년 녹음 방송 · 3분 5초</span></button>
         <button type="button" class="rpg" data-pg="word" aria-pressed="false"><b>요즘 말 한마디</b><span>「내돈내산」이 무슨 뜻일까요? · 1분 36초</span></button>
         <button type="button" class="rpg" data-pg="ai" aria-pressed="false"><b>AI가 뭐길래</b><span>챗GPT, 들어보셨어요? · 1분 59초</span></button>
       </div>
@@ -3002,8 +3004,8 @@ body:has(#vFirstVisit[open]){overflow:hidden}
   <g class="hot" id="hotBoard" role="button" tabindex="0" aria-label="방송 안내 듣기" transform="translate(372 56)">
     <rect x="0" y="-44" width="240" height="176" fill="transparent" data-board-hit=""/>
     <rect width="240" height="132" rx="8" fill="#355543" stroke="#9C7552" stroke-width="8"/>
-    <text x="120" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#E8E3D2" id="rb1">12월 26일 토요일</text>
-    <text x="120" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="#FFFFFF" id="rb2">오늘의 소식</text>
+    <text x="120" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#E8E3D2" id="rb1">2026. 12. 26. 녹음</text>
+    <text x="120" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="#FFFFFF" id="rb2">12월 26일 소식</text>
     <text x="120" y="112" text-anchor="middle" font-size="22" font-weight="700" fill="#F6E2A8" id="rb3">진행 최상호</text>
   </g>
   <!-- 진행자 부스 -->
@@ -3035,8 +3037,8 @@ body:has(#vFirstVisit[open]){overflow:hidden}
             <div class="tap-hint" id="tapHint">라디오를 누르면 방송이 나와요</div>
           </div>
           <div class="onair">
-            <div class="live" id="liveBadge"><i></i><span id="rTag">12월 26일 토요일</span></div>
-            <h2 id="rTtl">오늘의 소식</h2>
+            <div class="live" id="liveBadge"><i></i><span id="rTag">2026. 12. 26. 녹음</span></div>
+            <h2 id="rTtl">12월 26일 소식</h2>
             <div class="hosts" id="rHost">진행 최상호</div>
             <div class="player">
               <button class="playbtn" id="allPlay" aria-label="방송 듣기"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg></button>
@@ -3064,7 +3066,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 <div class="gp" data-gp="p" hidden><div class="gs"><svg viewBox="0 0 1080 1060" role="img" aria-label="챗GPT 앱 첫 화면. 왼쪽 아래 더하기에 1번 표시"><image href="a/gpt-app-home.webp" x="0" y="0" width="1080" height="1060"/><circle cx="101" cy="823" r="66" fill="none" stroke="#D6401F" stroke-width="12"/><circle cx="101" cy="720" r="44" fill="#D6401F" stroke="#fff" stroke-width="8"/><text x="101" y="739" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">1</text></svg></div><ol start="1"><li><i>1</i><span>왼쪽 아래 더하기를 누르세요.</span></li></ol><div class="gs"><svg viewBox="0 0 1080 1368" role="img" aria-label="더하기를 누른 화면. 카메라와 사진에 2번 표시"><image href="a/gpt-app-menu.webp" x="0" y="0" width="1080" height="1368"/><rect x="58" y="324" width="340" height="348" rx="60" fill="none" stroke="#D6401F" stroke-width="12"/><circle cx="398" cy="340" r="44" fill="#D6401F" stroke="#fff" stroke-width="8"/><text x="398" y="359" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">2</text></svg></div><ol start="2"><li><i>2</i><span>바로 찍으시려면 「카메라」, 찍어 둔 사진이 있으면 「사진」을 누르세요.</span></li></ol><div class="gs"><svg viewBox="0 0 1080 280" role="img" aria-label="쉬운 말로 풀어 줘라고 쓴 화면. 글에 3번, 파란 화살표에 4번 표시"><image href="a/gpt-app-ask.webp" x="0" y="0" width="1080" height="280"/><rect x="148" y="122" width="570" height="114" rx="46" fill="none" stroke="#D6401F" stroke-width="12"/><circle cx="160" cy="112" r="44" fill="#D6401F" stroke="#fff" stroke-width="8"/><text x="160" y="131" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">3</text><circle cx="972" cy="179" r="66" fill="none" stroke="#D6401F" stroke-width="12"/><circle cx="972" cy="78" r="44" fill="#D6401F" stroke="#fff" stroke-width="8"/><text x="972" y="97" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">4</text></svg></div><ol start="3"><li><i>3</i><span>사진을 고른 뒤, 궁금한 것을 쓰세요.</span></li><li><i>4</i><span>파란 화살표를 누르세요. 잠시 뒤 대답이 나와요.</span></li></ol></div>
 <p class="gnote">2026년 12월에 찍은 챗GPT 앱 화면이에요. 보기 쉽게 일부를 지웠어요. 휴대폰에 따라 바탕이 검은색일 수도 있어요. 화면 출처: 오픈AI 챗GPT. 목소리는 AI로 만들었어요.</p>
           </section>
-          <section class="rlist" id="rlistNews" aria-label="오늘의 소식 차례">
+          <section class="rlist" id="rlistNews" aria-label="12월 26일 소식 차례">
             <h2>이런 소식을 전해 드려요</h2>
             <ol><li><button type="button" class="rnew" data-at="7.3"><i>0:07</i><b>대법원장 탄핵 재판, 29일에 시작</b></button></li><li><button type="button" class="rnew" data-at="46.6"><i>0:47</i><b>이 대통령 「원자력 잠수함 만드는 절차 시작」</b></button></li><li><button type="button" class="rnew" data-at="68.0"><i>1:08</i><b>기초연금법, 국회 마지막 투표 남아</b></button></li><li><button type="button" class="rnew" data-at="104.1"><i>1:44</i><b>우크라이나 수도에 미사일, 물 끊겨</b></button></li><li><button type="button" class="rnew" data-at="129.6"><i>2:10</i><b>10년째 이름 없이 보낸 성금</b></button></li><li><button type="button" class="rnew" data-at="159.7"><i>2:40</i><b>27일 날씨, 서울 아침 영하 12도</b></button></li></ol>
             <details class="rsrc"><summary>어디서 확인했나요</summary><ul><li>대법원장 탄핵 재판, 29일에 시작<br><a href="https://news.nate.com/view/20261225n04900" target="_blank" rel="noopener">네이트 뉴스 25일</a> · <a href="https://news.nate.com/view/20261226n01069" target="_blank" rel="noopener">네이트 뉴스 26일</a></li><li>이 대통령 「원자력 잠수함 만드는 절차 시작」<br><a href="https://www.khan.co.kr/article/202612261339001/" target="_blank" rel="noopener">경향신문</a> · <a href="https://www.fnnews.com/news/202612261136440404" target="_blank" rel="noopener">파이낸셜뉴스</a></li><li>기초연금법, 국회 마지막 투표 남아<br><a href="https://elderlypress.co.kr/news/articleView.html?idxno=57261" target="_blank" rel="noopener">고령자주택신문</a> · <a href="https://www.careyounews.org/news/articleView.html?idxno=12709" target="_blank" rel="noopener">캐어유 뉴스</a></li><li>우크라이나 수도에 미사일, 물 끊겨<br><a href="https://www.npr.org/sections/world/" target="_blank" rel="noopener">NPR</a> · <a href="https://aa.com.tr/en/world/morning-briefing-dec-26-2026/4171471" target="_blank" rel="noopener">아나돌루 통신</a></li><li>10년째 이름 없이 보낸 성금<br><a href="https://www.seoul.co.kr/news/peoples/2026/12/22/20261222024001" target="_blank" rel="noopener">서울신문</a> · <a href="https://www.fnnews.com/news/202612211100229689" target="_blank" rel="noopener">파이낸셜뉴스</a></li><li>27일 날씨, 서울 아침 영하 12도<br><a href="https://khan.co.kr/article/202612262100001" target="_blank" rel="noopener">경향신문</a> · <a href="https://www.dailian.co.kr/news/view/1732180/" target="_blank" rel="noopener">데일리안</a></li></ul><p>여러 기사에서 사실만 확인해 새로 쓴 글이에요. 목소리는 AI로 만들었어요.</p></details>
@@ -3873,11 +3875,15 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   // 오늘 날짜
-  const now = new Date();
   const days = ['일','월','화','수','목','금','토'];
-  const dateText = `${now.getMonth()+1}월 ${now.getDate()}일 ${days[now.getDay()]}요일`;
-  $('#dateWide').textContent = dateText; $('#dateNarrow').textContent = dateText;
-  $('#stampDate').textContent = `${now.getMonth()+1}월 ${now.getDate()}일`;
+  function renderDates(now, stamping = false) {
+    const dateText = `${now.getMonth()+1}월 ${now.getDate()}일 ${days[now.getDay()]}요일`;
+    $('#dateWide').textContent = dateText; $('#dateNarrow').textContent = dateText;
+    if (stamping || !$('#firstStamp').classList.contains('done')) {
+      $('#stampDate').textContent = `${now.getMonth()+1}월 ${now.getDate()}일`;
+    }
+  }
+  renderDates(new Date());
 
   // 이동
   document.addEventListener('click', e => {
@@ -3946,7 +3952,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return {week:key, dates};
   }
+  // 자정에 화면을 갱신하고, 절전 모드에서 돌아올 때도 기기의 날짜를 확인해요.
+  let displayedDay = dateKey(new Date()), midnightTimer;
+  function syncLocalDay() {
+    const now = new Date(), key = dateKey(now);
+    if (displayedDay === key) return;
+    displayedDay = key;
+    renderDates(now);
+    renderWeek();
+    document.dispatchEvent(new Event('mb:new-day'));
+  }
+  function scheduleMidnight() {
+    clearTimeout(midnightTimer);
+    syncLocalDay();
+    const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    midnightTimer = setTimeout(scheduleMidnight, next - now + 100);
+  }
+  window.addEventListener('pageshow', scheduleMidnight);
+  window.addEventListener('focus', scheduleMidnight);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleMidnight(); });
+  document.addEventListener('mb:screen', syncLocalDay);
+  scheduleMidnight();
   function markAttendance() {
+    syncLocalDay();
     recentStamps.add(dateKey(new Date()));
     const data = renderWeek();
     try { localStorage.setItem(weekKey, JSON.stringify(data)); } catch {}
@@ -3955,6 +3983,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener('storage', e => { if (e.key === weekKey) renderWeek(); });
   $('#firstStamp').addEventListener('click', () => {
     markAttendance();
+    renderDates(new Date(), true);
     $('#firstStamp').classList.add('done');
     $('#firstStamp .t').textContent = '출석';
     $('#s4-before').hidden = true; $('#s4-after').hidden = false; $('#s4-go').hidden = false;
@@ -4930,7 +4959,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let nowKey = null;
   // 방송 목록: 고른 방송(PG)을 「다 같이 듣기」 자리에서 들려 드림
   const PROGS = {
-    news: { tag: '12월 26일 토요일', t: '오늘의 소식', host: '최상호', dur: '3:05', say: '12월 26일 토요일, 오늘의 소식입니다.' },
+    news: { tag: '2026. 12. 26. 녹음', t: '12월 26일 소식', host: '최상호', dur: '3:05', say: '2026년 12월 26일에 녹음한 소식입니다.' },
     word: { tag: '첫 번째 말', t: '요즘 말 한마디', host: '최상호 · 박다은', dur: '1:36', say: '요즘 말 한마디입니다. 오늘의 말은 내돈내산이에요.' },
     ai: { tag: '첫 번째 이야기', t: 'AI가 뭐길래', host: '최상호 · 박다은', dur: '1:59', say: '에이아이가 뭐길래, 첫 번째 이야기는 챗지피티입니다.' },
   };
@@ -4969,10 +4998,21 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const miniRadio = $('#vRadioControl');
   const miniRadioTitle = $('#vRadioTitle');
+  let radioPlaying = false;
   const syncMiniRadio = () => {
     const program = PROGS[nowKey === 'all' ? PG : nowKey];
     const inVillage = !!$('#village.on, #lobby.on');
     const visible = !!program && inVillage && !audio.paused && !audio.ended && !playFailed;
+    const listening = radioPlaying && !audio.paused && !audio.ended && !playFailed;
+    const state = playFailed ? '재생 오류' : listening ? '듣는 중' : !audio.paused && !audio.ended ? '준비 중'
+      : !audio.ended && audio.currentTime > 0 ? '멈춤' : '다시 듣기';
+    const badge = $('#radioState'), map = $('#radioMapState');
+    if (badge.textContent !== state) {
+      badge.textContent = state;
+      badge.classList.toggle('live', listening);
+    }
+    const visibility = listening ? 'visible' : 'hidden';
+    if (map && map.getAttribute('visibility') !== visibility) map.setAttribute('visibility', visibility);
     if (visible && miniRadioTitle.textContent !== program.t) miniRadioTitle.textContent = program.t;
     miniRadio.hidden = !visible;
   };
@@ -4993,7 +5033,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (nowKey === 'all') { $('#allTrack b').style.width = pct + '%'; $('#allCur').textContent = mm(audio.currentTime); $('#allDur').textContent = audio.duration ? mm(audio.duration) : PROGS[PG].dur; }
     $$('.rnew').forEach((b, i, a) => { const t = audio.currentTime, on = PG === 'news' && nowKey === 'all' && playing && t >= +b.dataset.at && (!a[i + 1] || t < +a[i + 1].dataset.at); b.toggleAttribute('data-on', on); });
   };
-  ['play','pause','timeupdate','loadedmetadata','ended'].forEach(ev => audio.addEventListener(ev, refresh));
+  ['playing','waiting','pause','ended','emptied','error'].forEach(ev => audio.addEventListener(ev, () => {
+    radioPlaying = ev === 'playing';
+    refresh();
+    syncScene();
+  }));
+  ['play','timeupdate','loadedmetadata'].forEach(ev => audio.addEventListener(ev, refresh));
   audio.addEventListener('error', () => { if (audio.error) failRadio(); });
   const seek = (el, k) => el.addEventListener('click', e => { if (nowKey !== k || !audio.duration) return; const r = el.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; });
   seek($('#allTrack'), 'all');
@@ -5015,8 +5060,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 사랑방 그림 연결
   const scene = $('.scene');
-  const syncScene = () => { const on = nowKey === 'all' && !audio.paused; scene.classList.toggle('playing', on); $('.onair').classList.toggle('on', on); if (on) $('#tapHint').classList.add('off'); };
-  ['play','pause','ended'].forEach(ev => audio.addEventListener(ev, syncScene));
+  const syncScene = () => { const on = nowKey === 'all' && radioPlaying && !audio.paused && !audio.ended && !playFailed; scene.classList.toggle('playing', on); $('.onair').classList.toggle('on', on); if (on) $('#tapHint').classList.add('off'); };
   const hot = (id, fn) => { const el = $(id); el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
   hot('#hotRadio', () => playKey('all'));
   hot('#hotBoard', () => { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(PROGS[PG].say + ' 라디오를 누르시면 들으실 수 있어요.'); u.lang = 'ko-KR'; u.rate = 0.85; MBSOUND.speak(u); } toast(PROGS[PG].tag + ' · ' + PROGS[PG].t); });
@@ -6781,7 +6825,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const B = [
     { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 1, gy: 9, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
-    { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '오늘의 소식, 요즘 말, AI 이야기', gx: 3, gy: 20, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
+    { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '12월 26일 소식, 요즘 말, AI 이야기', gx: 3, gy: 20, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: 13, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
     { id: 'news', room: '뉴스방', sub: '쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·스트레칭·마음 쉬는 시간', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
@@ -7373,7 +7417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const UVs = b.uv; const tw2 = UVs && !b.newhall ? tw + 22 : tw;
     el('rect', { x: -tw2 / 2, y: -20, width: tw2, height: 32, rx: 9, fill: b.newhall?'#075F58':UVs ? '#1F3A5A' : '#fff', stroke: UVs ? '#F6D36A' : b.key, 'stroke-width': 2.5 }, sg);
     const t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: UVs ? '#FFF7E0' : b.key }, sg); t.textContent = (UVs && !b.newhall ? '🎓 ' : '') + b.name;
-    if (b.live) { const lv = el('g', { transform: `translate(${tw / 2 - 4} -26)` }, sg); el('rect', { x: -38, y: -8, width: 46, height: 20, rx: 10, fill: '#C4502A' }, lv); const lt = el('text', { x: -15, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, lv); lt.textContent = '방송 중'; }
+    if (b.live) { const lv = el('g', { transform: `translate(${tw / 2 - 4} -26)` }, sg); el('rect', { x: -38, y: -8, width: 46, height: 20, rx: 10, fill: '#C4502A' }, lv); const lt = el('text', { x: -15, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, lv); lv.setAttribute('id', 'radioMapState'); lv.setAttribute('visibility', 'hidden'); lt.textContent = '듣는 중'; }
     b.badge = el('g', { transform: `translate(${-tw / 2 + 4} -26)`, visibility: 'hidden' }, sg);
     el('rect', { x: -8, y: -8, width: 58, height: 20, rx: 10, fill: '#1E7B4F' }, b.badge);
     b.badgeT = el('text', { x: 21, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, b.badge);
@@ -7707,11 +7751,11 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     { h: 9, m: 0, dur: 30, b: 'garden', name: '꽃밭 물 주는 시간', go: '꽃밭에 물 주러 가요', who: '마을 이웃들', note: '하루 한 번, 내 꽃에 물을 주세요' },
   ];
   const WEEK = [ // 0=일 … 6=토
-    [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 둘러보기', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품과 자서전을 천천히 구경해요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
+    [{ h: 14, m: 0, dur: 40, b: 'club', name: '작품 둘러보기', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품과 자서전을 천천히 구경해요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 소식 다시 듣기', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
     [{ h: 14, m: 0, dur: 40, b: 'library', name: '그 시절 우리 동네', go: '자서전 도서관 가요', who: '편한 때 들러 보세요', note: '고향 지도에서 동네를 고르고, 그 시절 이야기를 읽어 봐요' }, { h: 15, m: 30, dur: 30, b: 'market', name: '시장 장보기 놀이', go: '시장 가요', who: '편한 때 들러 보세요', note: '가게 여섯 곳을 돌며 도장을 모아요' }],
     [/* 노래 교실(14:00, 강당)은 문을 열 때 다시 넣어요 */ { h: 15, m: 30, dur: 40, b: 'uvsci', name: '생물학 첫걸음 듣기', go: '대학 수업 들으러 가요', who: '모두 대학교', note: '자연과학대학 강의실에서 1주차 「생명이란 무엇인가」' }],
     [{ h: 14, m: 0, dur: 40, b: 'gameroom', name: '게임방 놀이', go: '게임방 가요', who: '편한 때 들러 보세요', note: '탁자마다 놀이가 하나씩 있어요. 마음 가는 것부터 즐겨 보세요' }],
-    [{ h: 14, m: 0, dur: 40, b: 'airport', name: '비행기 타고 떠나는 여행', go: '공항 가요', who: '편한 때 들러 보세요', note: '마을 공항에서 비행기를 타고 세계 여러 도시에 다녀와요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 「오늘의 소식」', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
+    [{ h: 14, m: 0, dur: 40, b: 'airport', name: '비행기 타고 떠나는 여행', go: '공항 가요', who: '편한 때 들러 보세요', note: '마을 공항에서 비행기를 타고 세계 여러 도시에 다녀와요' }, { h: 16, m: 0, dur: 30, b: 'radio', name: '라디오 소식 다시 듣기', go: '라디오 들으러 가요', who: '최상호 (녹음)', note: '라디오를 누르시면 소식을 들으실 수 있어요' }],
     [{ h: 14, m: 0, dur: 40, b: 'club', name: '전시관 작품 구경', go: '전시관 가요', who: '편한 때 들러 보세요', note: '걸려 있는 작품을 천천히 구경해요' }],
     [{ h: 11, m: 30, dur: 30, b: 'library', name: '자서전 읽어 보기', go: '도서관 가요', who: '편한 때 들러 보세요', note: '책장에 꽂힌 자서전을 천천히 펼쳐 봐요' }],
   ];
@@ -8114,7 +8158,12 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
         const title = example ? `${m.from} 님 · 예시 편지` : '이 브라우저에 저장한 편지';
         return `<div class="mrow${!example && !m.read ? ' new' : ''}"><div class="mfrom">${esc(title)} · ${esc(m.at)}</div><p>${esc(m.text)}</p><button class="vtut-say" data-say="${esc(title + '예요. ' + m.text)}">🔈 읽어 주세요</button></div>`;
       }).join('') : '<p class="mempty">아직 저장한 편지가 없어요.</p>';
-      l.forEach(m => m.read = true); famMail.set(l); refreshMail(); };
+      const openedDay = dayKey();
+      l.forEach(m => {
+        if (!m.read && !isExampleMail(m)) m.readDay = openedDay;
+        m.read = true;
+      });
+      famMail.set(l); refreshMail(); };
     const panel = villagePanel(box, () => {});
     $('#vMailX').addEventListener('click', panel.close);
     return { open(fromDesk = false) { panel.place(fromDesk); ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vWkly'].forEach(q => $(q).hidden = true); render(); box.hidden = false; } };
@@ -8146,8 +8195,8 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       let gp = {}; try { gp = JSON.parse(hk('garden2') || '{}') || {}; } catch (_) {}
       const garden = !gp.crop ? '' : gp.stage >= 5 ? `${gp.crop}${jong(gp.crop) ? '이' : '가'} 활짝 피었어요` : `${gp.crop}${jong(gp.crop) ? '을' : '를'} 정성껏 키우고 계세요`;
       const lec = !!hk('lec-bio1-w1'), lec2 = !!hk('lec-bio1-w2'), lec3 = !!hk('lec-bio1-w3'), lec4 = !!hk('lec-bio1-w4'), lec5 = !!hk('lec-bio1-w5'), lec6 = !!hk('lec-bio1-w6'), lec7 = !!hk('lec-bio1-w7'), lec8 = !!hk('lec-bio1-w8');
-      const y = now.getFullYear(); const inWeek = at => { const m = /(\d+)월\s*(\d+)일/.exec(at || ''); if (!m) return false; const d = new Date(y, +m[1] - 1, +m[2]); return d >= mon && d <= now; };
-      const read = famMail.all().filter(m => !isExampleMail(m) && m.read && inWeek(m.at)).length;
+      // 연도가 없는 옛 편지는 읽은 주를 임의로 추정하지 않아요.
+      const read = famMail.all().filter(m => !isExampleMail(m) && m.read && keys.includes(m.readDay)).length;
       return { from: md(mon), to: md(now), days, places, told, garden, lec, lec2, lec3, lec4, lec5, lec6, lec7, lec8, read };
     };
     const jong = n => { const c = String(n).charCodeAt(String(n).length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? 1 : 0; };
@@ -8173,6 +8222,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       if (navigator.share) { try { await navigator.share({ title: '이번 주 소식', text: t }); toast('가족에게 보냈어요'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(t); toast('소식을 복사했어요. 카카오톡이나 문자에 붙여 넣어 주세요'); return; } catch (_) {}
       ta.value = t; ta.hidden = false; ta.focus(); ta.select(); toast('글을 길게 눌러 복사해 주세요'); };
+    document.addEventListener('mb:new-day', () => { if (!box.hidden && ta.hidden && $('#village').classList.contains('on')) open(); });
     $('#vWklyOpen').addEventListener('click', open);
     $('#vWklyX').addEventListener('click', () => { box.hidden = true; });
     $('#vWklySend').addEventListener('click', send);
@@ -10321,7 +10371,7 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
     if (b.dataset.uv === 'xw-resume') { if (window.__xwResume) window.__xwResume(+b.dataset.xwIndex); return; }
     if (b.dataset.uv === 'xw-today' || b.dataset.uv === 'xw-other') { if (window.__xwOpen) window.__xwOpen(b.dataset.uv === 'xw-other' ? 'other' : 'today'); return; }
     { const m = /^board-(\w+)$/.exec(b.dataset.uv || ''); if (m) return boardOpen(m[1], b); }
-    if (b.dataset.uv === 'getid') { const d = new Date(); uvId = { no: '2026-' + String(1000 + Math.floor(Math.random() * 9000)), d: `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}` }; try { LS.setItem('uv-id', JSON.stringify(uvId)); } catch (_) {} drawUV('uvmain'); sayVO('uvid', '모두 대학교 입학을 축하드려요. 학생증을 만들어 드렸어요.'); }
+    if (b.dataset.uv === 'getid') { const d = new Date(); uvId = { no: d.getFullYear() + '-' + String(1000 + Math.floor(Math.random() * 9000)), d: `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}` }; try { LS.setItem('uv-id', JSON.stringify(uvId)); } catch (_) {} drawUV('uvmain'); sayVO('uvid', '모두 대학교 입학을 축하드려요. 학생증을 만들어 드렸어요.'); }
     if (b.dataset.uv === 'bio' && HK.lecOpen) HK.lecOpen(1);
     if (b.dataset.uv === 'bio2' && HK.lecOpen) HK.lecOpen(2);
     if (b.dataset.uv === 'bio3' && HK.lecOpen) HK.lecOpen(3);
@@ -10396,6 +10446,11 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
         const available = past ? S.availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
       return `<button type="button" data-go="${p.b}" data-hall-program="${p.program || ''}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div></details>`;
   } catch (err) { console.error(err); } };
+  document.addEventListener('mb:new-day', () => {
+    if (cur === 'garden' && !gdBusy && !gpView) { drawGarden(); gdSync(); }
+    if (cur === 'welfare') drawWelfare();
+    if (cur === 'lobby') drawLobbyToday();
+  });
   drawLobbyToday(); setInterval(() => { if (cur === 'lobby') drawLobbyToday(); }, 30000);
   document.addEventListener('mb:screen', e => { if (e.detail === 'lobby') drawLobbyToday(); });
   document.addEventListener('mb:screen', e => { cur = e.detail; if (ROOMS.includes(cur)) { gpView = null; refresh(cur); } });
