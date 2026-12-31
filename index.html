@@ -2250,6 +2250,10 @@ window.MBTALK = (() => {
 #memoCopy #memoLoad{background:white;border:2px solid #cfe0f0;color:var(--blue)}
 #memoInfo{color:#23594e;font-weight:bold}
 #memoInfo:empty,#memoChanges:empty{display:none}
+#memoCopy .memo-scope{margin:0 0 14px;padding:12px;border:1px solid #d8e0e6;border-radius:12px;background:#fffdf7}
+#memoCopy .memo-scope dt{font-weight:800;color:var(--blue)}
+#memoCopy .memo-scope dd{margin:2px 0 0}
+#memoCopy .memo-scope dd+dt{margin-top:10px;padding-top:10px;border-top:1px solid #d8e0e6}
 #memoCopy .memo-history{margin:0 0 12px;padding:10px 12px;background:#fffdf7;border:1px solid #e5d8c3;border-radius:12px}
 #memoCopy .memo-history p{padding:0}
 #memoLast{font-weight:800}
@@ -2811,7 +2815,12 @@ body:has(#vFirstVisit[open]){overflow:hidden}
                 <p id="memoLast">이 기기에 남은 백업 내역이 없어요.</p>
                 <p id="memoChanges" role="status" aria-atomic="true"></p>
               </div>
-              <p>저장한 글, 녹음, 쓰다 만 글을 한 파일에 담아요. 책 꾸미기는 포함되지 않아요.</p>
+              <dl class="memo-scope">
+                <dt>백업에 들어가요</dt>
+                <dd>저장한 글, 이 기기에 저장된 녹음, 쓰다 만 글을 새 휴대폰으로 옮길 수 있어요.</dd>
+                <dt>백업에 들어가지 않아요</dt>
+                <dd>책 제목, 표지, 글씨 크기 같은 꾸미기 설정은 이 기기에만 남아요.</dd>
+              </dl>
               <button type="button" class="bkopen" id="memoSave">백업 파일 만들기</button>
               <p>파일에 글과 목소리가 암호화 없이 들어 있어요. 나만 볼 수 있는 곳에 보관하세요.</p>
               <button type="button" class="bkopen" id="memoLoad">백업에서 복구하기</button>
