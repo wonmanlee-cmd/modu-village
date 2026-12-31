@@ -2711,7 +2711,8 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       </div>
     </div>
     <div class="vbottom">
-      <button class="vpeek" id="vPeek">바로 들어가기 ▾</button>
+      <button class="vpeek" id="vPeek" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="vDrawer">바로 들어가기</button>
+      <dialog id="vDrawer" aria-labelledby="vDrawerTitle"><div class="vdHead"><b id="vDrawerTitle">바로 들어가기</b><button type="button" class="vtool" id="vDrawerClose" autofocus>닫기</button></div></dialog>
       <div class="vwho" id="vWho"><span class="dot"></span><span id="vWhoText">마을에 들어오는 중이에요</span></div>
       <div class="vsay" id="vSay" aria-label="인사하기"></div>
       <div class="vgo"><h2>바로 들어가기</h2><div class="grid" id="vGoList"></div></div>
@@ -3816,6 +3817,55 @@ html.gameon .screen{visibility:hidden}
 #vRadioPause{flex:none;min-width:94px;min-height:48px;padding:6px 12px;border:0;border-radius:12px;background:#14568a;color:white;font-size:calc(17px * var(--s,1));font-weight:750;cursor:pointer}
 #vRadioPause:focus-visible{outline:3px solid #986019;outline-offset:2px}
 body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:calc(30px + 3.8em + env(safe-area-inset-bottom))}
+
+/* 마을 바로 들어가기: 지도와 버튼이 보이는 화면을 나눠 씁니다. */
+#vDrawer:not([open]){display:none}
+@media(max-width:999px){
+  #village.on{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  #village .vbar{flex:none;justify-content:center}
+  #village .vbottom .tools{display:grid;grid-template-columns:1fr 1.46fr 1.12fr;gap:6px}
+  #village .vbottom .tools button{min-width:0;min-height:54px;padding:0 2px;font-size:min(calc(17px * var(--s)),4.95vw);white-space:nowrap;border-radius:13px;gap:6px}
+  #village .vbottom #vPeek::after{width:7px;height:7px;border-width:2px 2px 0 0}
+  @media(max-width:360px){#village .vbottom #vPeek::after{display:none}}
+  #village .vbody{flex:1;min-height:0}
+  #village #vWrap{flex:1;min-height:0;height:auto}
+  #village .vbottom{flex:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom));width:100%}
+  #village .vbottom>:not(.tools):not(#vPeek):not(#vDrawer){display:none}
+  #vPeek{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;border:0;border-radius:15px;background:var(--blue);color:white;font-weight:800;font-size:calc(19px * var(--s));touch-action:none}
+  #vPeek::after{content:"";width:10px;height:10px;border:solid currentColor;border-width:3px 3px 0 0;transform:translateY(3px) rotate(-45deg)}
+  #vDrawer{position:fixed;inset:auto 0 0;width:min(100%,720px);max-width:100%;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:none;border-radius:22px 22px 0 0;color:var(--ink);background:#fff;overflow:auto;overscroll-behavior:contain}
+  #vDrawer::backdrop{background:#14253966}
+  #vDrawer .vdHead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:white;border-bottom:1px solid var(--line);font-size:calc(21px * var(--s));color:var(--blue)}
+  #vDrawer .vgo h2{display:none}
+  #vDrawer .vgo{padding:14px 12px}
+  #vDrawer #vGoList{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #vDrawer #vGoList button{padding:9px 8px;gap:5px;font-size:clamp(16px,calc(17px * var(--s)),20px);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;display:grid;grid-template-columns:10px 1fr;min-width:0}
+  #vDrawer #vGoList i{width:10px;height:10px}
+  #vDrawer #vGoList em{grid-column:2;margin-left:0}
+  #vDrawer #vGoList em:empty{display:none}
+  #vDrawer #vWho{padding:12px 16px;border-top:1px solid var(--line)}
+  #vDrawer #vFamPrev{display:block;margin:0 auto calc(18px + env(safe-area-inset-bottom))}
+  #village :is(.vtut,.venter,.vhipop){max-height:calc(100% - 24px);overflow:auto}
+  body:has(#vRadioControl:not([hidden])) #village.on{margin-bottom:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+@media(min-width:700px) and (max-width:999px){#vDrawer #vGoList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:999px) and (max-height:520px){
+  #village .vzoom{flex-direction:row;gap:5px;bottom:7px;right:7px}
+  #village .vzoom button,#vHiBtn{min-height:44px;padding:0 8px;font-size:16px}
+  #village .vhi{left:7px;bottom:7px}
+  #village .vzoom button:not(#vFit){position:absolute;right:0;bottom:49px;white-space:nowrap;width:max-content}
+  #village .vzoom button#vZin{right:80px}
+  #village .vbar{padding:5px 8px}
+  #village .vbottom{padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+  #village .vbottom .tools button{min-height:48px}
+  #village .vprog{max-height:calc(100% - 66px);overflow:auto}
+}
+@media(max-width:999px) and (max-height:420px){
+  #village .vbar{display:none}
+}
+@media(min-width:440px) and (max-width:999px) and (max-height:420px){
+  #village .vzoom button:not(#vFit){position:static}
+}
 </style>
 <aside id="vRadioControl" aria-label="라디오 재생 조작" hidden>
   <div id="vRadioInfo"><small>📻 라디오 재생 중</small><b id="vRadioTitle"></b></div>
@@ -8030,7 +8080,41 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   });
   $('#vStay').addEventListener('click', () => { $('#vEnter').hidden = true; });
   $('#vFit').addEventListener('click', () => { fit = !fit; uz = 1; manual = null; $('#vFit').setAttribute('aria-pressed', fit); $('#vFit').textContent = fit ? '내 자리로 보기' : '마을 전체 보기'; });
-  $('#vPeek').addEventListener('click', () => $('#vGoList').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }));
+
+  const peek=$('#vPeek'),drawer=$('#vDrawer'),dock=peek.parentElement,links=$('#vGoList').parentElement;
+  const closeDrawer=()=>{
+    if(!drawer.open)return;
+    drawer.close();
+    dock.insertBefore($('#vWho'),$('#vSay'));
+    dock.append(links,$('#vFamPrev'));
+    peek.setAttribute('aria-expanded','false');
+  };
+  const openDrawer=()=>{
+    if(drawer.open||wide())return;
+    drawer.append(links,$('#vWho'),$('#vFamPrev'));
+    peek.setAttribute('aria-expanded','true');
+    drawer.showModal();drawer.scrollTop=0;
+  };
+  peek.addEventListener('click',openDrawer);
+  let pull=null;
+  peek.addEventListener('pointerdown',e=>{if(e.isPrimary){pull=e.clientY;peek.setPointerCapture(e.pointerId)}});
+  peek.addEventListener('pointerup',e=>{if(e.isPrimary&&pull!==null&&pull-e.clientY>20)openDrawer();pull=null});
+  peek.addEventListener('pointercancel',()=>{pull=null});
+  $('#vDrawerClose').addEventListener('click',closeDrawer);
+  drawer.addEventListener('cancel',e=>{e.preventDefault();closeDrawer()});
+  drawer.addEventListener('click',e=>{
+    if(e.target.closest('[data-vgo],#vFamPrev')||e.target===drawer&&e.clientY<drawer.getBoundingClientRect().top)closeDrawer();
+  },true);
+  const desktop=matchMedia('(min-width:1000px)'),bar=$('#village .vbar'),tools=bar.querySelector('.tools');
+  const placeTools=()=>{
+    closeDrawer();
+    if(desktop.matches){bar.append(tools);dock.prepend(peek)}
+    else{dock.prepend(tools);$('#vList').after(peek)}
+  };
+  desktop.addEventListener('change',placeTools);
+  placeTools();
+  document.addEventListener('mb:screen',()=>{if(!$('#village.on'))closeDrawer()});
+
   $('#vGoList').innerHTML = `<button data-vgo="mail" class="mlgo"><i style="background:#C4402A"></i>가족 우체통<em id="mailGoDot"></em></button><button data-vgo="week" class="wkgo"><i style="background:#8A5C38"></i>이번 주 프로그램</button><button data-vgo="dq" class="dqgo"><i style="background:#E08A1E"></i>오늘의 질문<em id="dqGoDot"></em></button>` + B.map(b => `<button data-vgo="${b.id}"><i style="background:${b.key}"></i>${b.name}<em data-cnt="${b.id}"></em></button>`).join('');
   $('#vGoList').addEventListener('click', e => { const b = e.target.closest('[data-vgo]'); if (!b) return; if (['dq', 'week', 'mail'].includes(b.dataset.vgo)) window.scrollTo({ top: 0, behavior: 'auto' }); if (b.dataset.vgo === 'dq') dq.open(); else if (b.dataset.vgo === 'week') week.open(); else if (b.dataset.vgo === 'mail') mail.open(); else enter(b.dataset.vgo); });
 
@@ -10205,7 +10289,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
