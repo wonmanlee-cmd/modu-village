@@ -9848,36 +9848,25 @@ document.addEventListener('DOMContentLoaded', () => {
     uvdailychk:{t:'생활 교실',c:'#246568',e:'🥘'}, uvsafechk:{t:'안전 교실',c:'#3179A2',e:'🛡️'}, uvartchk:{t:'창작 교실',c:'#b65831',e:'🎨'},
     uvpractice: { t: 'AI 연습관', c: '#246568', e: '📱', say: '에이아이 대학입니다. 챗지피티에 첫 질문을 보내고, 같은 대화에서 한 번 더 물어보는 법을 배워요. 아래에서 강의를 골라 보세요.' },
   };
-  const campusInterior = (x, y) =>
+  const campusInterior = (x, y, sheet = 'classrooms') =>
     `<svg width="360" height="170" viewBox="${x} ${y} 876 414" overflow="hidden" preserveAspectRatio="xMidYMid slice">
-       <image href="classrooms.webp" width="1774" height="887"/>
+       <image href="${sheet}.webp" width="1774" height="887"/>
      </svg>`;
-  const uvHero = (id, U) => {
-    const floor = `<rect width="360" height="170" fill="#F3EFE8"/><rect y="118" width="360" height="52" fill="#D9CBB0"/>`;
-    const win = x => `<rect x="${x}" y="24" width="40" height="56" rx="3" fill="#CFE3F0" stroke="#fff" stroke-width="4"/><path d="M${x + 20} 24 v56 M${x} 52 h40" stroke="#fff" stroke-width="2"/>`;
-    const desk = (x, c = '#B88A56') => `<rect x="${x}" y="108" width="52" height="10" rx="2" fill="${c}"/><rect x="${x + 4}" y="118" width="4" height="14" fill="#7A5232"/><rect x="${x + 44}" y="118" width="4" height="14" fill="#7A5232"/>`;
+  const uvHero = id => {
     switch (id) {
-      case 'uvmain': return floor + win(20) + win(300) + `<rect x="120" y="18" width="120" height="70" rx="4" fill="#8A6544"/><rect x="126" y="24" width="108" height="58" fill="#F7F1E3"/><text x="180" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#1F3A5A">모두 대학교 알림판</text>
-        ${[0, 1, 2].map(k => `<rect x="${134 + k * 34}" y="48" width="26" height="28" fill="${['#FBE7A8', '#CFE3F0', '#F2D3DC'][k]}" transform="rotate(${k - 1} ${147 + k * 34} 62)"/>`).join('')}<circle cx="180" cy="104" r="12" fill="#fff" stroke="#1F3A5A" stroke-width="3"/><path d="M180 104 v-7 M180 104 l5 3" stroke="#1F3A5A" stroke-width="2"/><rect x="150" y="140" width="60" height="16" rx="3" fill="#1F3A5A"/><text x="180" y="152" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">안내 데스크</text>`;
-      case 'uvlang': return floor + `<path d="M20 30 h190 M20 38 h190 M20 46 h190 M20 54 h190 M20 62 h190" stroke="#B8A89A" stroke-width="1"/>${[['♩', 48, 58], ['♪', 92, 46], ['♫', 140, 40], ['♪', 184, 52]].map(([t, x, y]) => `<text x="${x}" y="${y}" font-size="22" fill="#7A3A5A" text-anchor="middle">${t}</text>`).join('')}
-        <path d="M232 80 Q232 50 272 50 L320 50 Q346 50 346 66 L346 80 Z" fill="#2A1E24"/><rect x="236" y="76" width="106" height="9" fill="#FFFFFF" stroke="#2A1E24"/>${[0, 1, 3, 4, 5, 7, 8, 10, 11].map(k => `<rect x="${239 + k * 8.5}" y="76" width="5" height="5" fill="#2A1E24"/>`).join('')}<path d="M244 85 v30 M334 85 v30 M290 85 v30" stroke="#2A1E24" stroke-width="4"/><rect x="270" y="98" width="40" height="8" rx="2" fill="#7A5232"/>`;
-      case 'uvart': { const A = HK.ART || []; return `<rect width="360" height="170" fill="#F7F5F0"/><rect y="122" width="360" height="48" fill="#CDBFA6"/>${A.slice(0, 4).map((a, k) => `<rect x="${18 + k * 86}" y="22" width="72" height="58" fill="#B8963A"/><image href="${a.src}" x="${22 + k * 86}" y="26" width="64" height="50" preserveAspectRatio="xMidYMid slice"/><path d="M${54 + k * 86} 0 L${54 + k * 86} 22" stroke="#9A8A6A"/>`).join('')}
-        <rect x="130" y="104" width="100" height="12" rx="3" fill="#8A6544"/><path d="M300 120 l14 -40 l14 40 M314 80 v-10" stroke="#7A5232" stroke-width="3" fill="none"/><rect x="296" y="62" width="36" height="26" fill="#fff" stroke="#7A5232" stroke-width="2"/>`; }
-      case 'uvsci': return floor + `<rect x="96" y="18" width="168" height="80" rx="4" fill="#8A6544"/><rect x="102" y="24" width="156" height="68" fill="#2F5A44"/><text x="180" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#F7F1E3">생명이란 무엇인가</text><text x="180" y="70" text-anchor="middle" font-size="10" fill="#CFE3D6">세포 · 물질대사 · 항상성 · 생식 …</text>
-        <rect x="10" y="98" width="70" height="12" fill="#E8E2D4"/><path d="M34 98 v-26 l12 -6 l4 8 l-8 4 v20" stroke="#3A3A40" stroke-width="4" fill="none"/><circle cx="50" cy="66" r="4" fill="#3A3A40"/>
-        <rect x="290" y="98" width="62" height="12" fill="#E8E2D4"/><path d="M306 98 v-18 h8 v18 M322 98 q0 -20 10 -20 q10 0 10 20" fill="#BFE0F2" stroke="#2E6A7A" stroke-width="2"/>${[0, 1, 2, 3, 4].map(k => `<path d="M${312 + (k % 2) * 6} ${30 + k * 8} q8 4 16 0" stroke="${k % 2 ? '#C4502A' : '#2E6A7A'}" stroke-width="2.5" fill="none"/>`).join('')}`;
-      case 'uvhum': return floor + `${[0, 1].map(k => `<rect x="${12 + k * 288}" y="16" width="48" height="100" fill="#7A5232"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${16 + k * 288 + c * 8}" y="${20 + r * 24}" width="6" height="20" fill="${['#C4502A', '#0D5499', '#E0A33A', '#2F7A5B', '#8C7BB0'][(c + r + k) % 5]}"/>`).join('')).join('')}`).join('')}
-        <path d="M100 30 q80 -14 160 0 v56 q-80 -14 -160 0z" fill="#F7F1E3" stroke="#8A5A2E" stroke-width="2"/><text x="180" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#8A5A2E">인문대학</text><text x="180" y="76" text-anchor="middle" font-size="10" fill="#8A5A2E">철학 · 한국사</text>${desk(120)}${desk(190)}`;
-      case 'uvsoc': return floor + win(20) + `<rect x="110" y="18" width="150" height="80" rx="4" fill="#fff" stroke="#5A4A8A" stroke-width="3"/>${[.35, .6, .45, .8, .7].map((v, k) => `<rect x="${126 + k * 26}" y="${88 - v * 60}" width="16" height="${v * 60}" fill="${['#5A4A8A', '#E0A33A', '#2F7A5B', '#C4502A', '#3A86C8'][k]}"/>`).join('')}
-        <path d="M300 112 v-60 M276 60 h48" stroke="#5A4A8A" stroke-width="3"/>${[-24, 24].map(o => `<path d="M${290 + o} 78 q10 10 20 0z M${300 + o} 60 v18" fill="#D9CCEB" stroke="#5A4A8A" stroke-width="1.5"/>`).join('')}${desk(120)}${desk(190)}`;
-      case 'uvlib': return `<rect width="360" height="170" fill="#F4EEE6"/><rect y="122" width="360" height="48" fill="#C9B89C"/>${[0, 1, 2, 3, 4].map(k => `<rect x="${8 + k * 72}" y="12" width="60" height="104" fill="#6A4A3A"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4, 5].map(c => `<rect x="${12 + k * 72 + c * 9}" y="${16 + r * 25}" width="7" height="21" fill="${['#C4502A', '#0D5499', '#E0A33A', '#2F7A5B', '#8C7BB0', '#F3E7D3'][(c * 3 + r + k) % 6]}"/>`).join('')).join('')}`).join('')}
-        <rect x="120" y="112" width="120" height="12" rx="3" fill="#8A6544"/><circle cx="150" cy="104" r="6" fill="#F6C54E"/><path d="M150 110 v-6" stroke="#5B5450" stroke-width="2"/>`;
+      case 'uvlang': return campusInterior(5, 22, 'faculties');
+      case 'uvart': return campusInterior(891, 7, 'faculties');
+      case 'uvsci': return campusInterior(5, 445, 'faculties');
+      case 'uvhum': return campusInterior(891, 452, 'faculties');
+      case 'uvmain': return campusInterior(891, 8, 'halls');
+      case 'uvlib': return campusInterior(5, 448, 'halls');
+      case 'uvsoc': return campusInterior(891, 446, 'halls');
       case 'uvpractice': return campusInterior(5, 10);
       case 'uvdailychk': return campusInterior(892, 10);
       case 'uvsafechk': return campusInterior(5, 452);
       case 'uvartchk': return campusInterior(892, 452);
     }
-    return floor;
+    return '';
   };
   const uvSpots = ROW;
   Object.keys(UV).forEach((id, k) => { SPOTS[id] = uvSpots; NPC[id] = [[['봄날', 2], ['성북천', 4]], [['아우라지', 1], ['청춘', 3]], [['낙산', 4]], [['동백', 0], ['무심천', 5], ['봄날', 2]]][k % 4]; });
