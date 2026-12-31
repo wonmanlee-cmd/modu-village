@@ -3666,6 +3666,21 @@ document.addEventListener('DOMContentLoaded', () => {
 html.boardon,html.boardon body,html.gameon,html.gameon body{overflow:hidden}
 html.gameon .screen{visibility:hidden}
 </style>
+<style>
+#vRadioControl{position:fixed;z-index:60;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(540px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;border:2px solid #d6e1e8;border-radius:16px;background:#fffdf7;color:#213440;box-shadow:0 4px 16px #18273526}
+#vRadioControl[hidden]{display:none}
+#vRadioInfo{flex:1;min-width:0}
+#vRadioInfo small,#vRadioTitle{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vRadioInfo small{font-size:calc(14px * var(--s,1));color:#465966}
+#vRadioTitle{font-size:calc(17px * var(--s,1))}
+#vRadioPause{flex:none;min-width:94px;min-height:48px;padding:6px 12px;border:0;border-radius:12px;background:#14568a;color:white;font-size:calc(17px * var(--s,1));font-weight:750;cursor:pointer}
+#vRadioPause:focus-visible{outline:3px solid #986019;outline-offset:2px}
+body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:calc(30px + 3.8em + env(safe-area-inset-bottom))}
+</style>
+<aside id="vRadioControl" aria-label="라디오 재생 조작" hidden>
+  <div id="vRadioInfo"><small>📻 라디오 재생 중</small><b id="vRadioTitle"></b></div>
+  <button id="vRadioPause" type="button" aria-label="라디오 멈추기">멈추기</button>
+</aside>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -4871,7 +4886,25 @@ document.addEventListener("DOMContentLoaded", () => {
       if (attempt === playAttempt && error.name !== 'AbortError') failRadio();
     });
   };
+  const miniRadio = $('#vRadioControl');
+  const miniRadioTitle = $('#vRadioTitle');
+  const syncMiniRadio = () => {
+    const program = PROGS[nowKey === 'all' ? PG : nowKey];
+    const inVillage = !!$('#village.on, #lobby.on');
+    const visible = !!program && inVillage && !audio.paused && !audio.ended && !playFailed;
+    if (visible && miniRadioTitle.textContent !== program.t) miniRadioTitle.textContent = program.t;
+    miniRadio.hidden = !visible;
+  };
+  document.addEventListener('mb:screen', syncMiniRadio);
+  $('#vRadioPause').addEventListener('click', () => {
+    pauseRadio();
+    syncMiniRadio();
+    toast('라디오를 멈췄어요');
+    const nextFocus = $('#village.on #vList, #lobby.on .lobby-mode');
+    if (nextFocus) nextFocus.focus({ preventScroll: true });
+  });
   const refresh = () => {
+    syncMiniRadio();
     const playing = !audio.paused && !playFailed;
     $('#allPlay').innerHTML = (nowKey === 'all' && playing) ? PAUSE : PLAY;
     $('#allPlay').setAttribute('aria-label', (nowKey === 'all' && playing) ? '멈추기' : '방송 듣기');
