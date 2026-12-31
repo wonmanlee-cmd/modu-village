@@ -952,6 +952,7 @@
 #pane-mine .qsteps button::after{content:none}
 #pane-mine .qcard .mic{width:min(calc(118px*var(--s)),188px);height:min(calc(118px*var(--s)),188px);line-height:1.25}
 #vMap .vb{transition:opacity .35s}
+#vMap .vp, #vMap .vpin, #village .vguide { pointer-events: none; }
 #vMap .vb.vsee{opacity:.42}
 #vMap .vb.vsee .vsign{opacity:1}
 
@@ -7064,8 +7065,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const LAMPS = [[PL0, PL0], [PL1, PL0], [PL0, PL1], [PL1, PL1], [PL0, 12], [PL1, 13]];
   const BENCH = [[11, 10, 'x'], [14, 10, 'x'], [10, 12, 'y'], [15, 13, 'y'], [11, 15, 'x'], [14, 15, 'x']];
   // 모두 대학교 안: 시계탑, 잔디밭 벤치, 가로등
-  const CLOCK = [31, 26]; block.add(CLOCK.join(','));
-  LAMPS.push([20, 32], [30, 33], [40, 32], [24, 12], [29, 12], [34, 12], [24, 19], [29, 19], [34, 19]);
+  const CLOCK = [29, 27]; block.add(CLOCK.join(','));
+  LAMPS.push([20, 32], [30, 33], [40, 32], [22, 15], [27, 16], [31, 15], [36, 7], [38, 22], [42, 26]);
   BENCH.push([29, 26, 'y'], [33, 26, 'y'], [36, 26, 'y'], [29, 6, 'y'], [37, 6, 'y'], [-1, 20, 'y'], [16, 30, 'x'], [26, 30, 'x'], [34, 31, 'x'], [42, 30, 'x']);
   const FGARD = []; for (let y = -5+bedDY; y <= -1+bedDY; y++) for (let x = 32+bedDX; x <= 35+bedDX; x++) { FGARD.push([x, y]); block.add(x + ',' + y); }
   LAMPS.forEach(([x, y]) => block.add(x + ',' + y)); BENCH.forEach(([x, y]) => block.add(x + ',' + y));
@@ -7992,8 +7993,8 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       el('ellipse', { cx: cx + 8, cy: cy - 2, rx: 46, ry: 17, fill: 'url(#vGlow)', opacity: .9 }, ng);
       el('circle', { cx: cx + 10, cy: cy - 62, r: 30, fill: 'url(#vGlow)' }, ng); el('ellipse', { cx: cx + 10, cy: cy - 62, rx: 5, ry: 3, fill: '#FFF3C4' }, ng); });
     B.forEach(b => { const [dx, dy] = b.door; const [fx, fy] = P(dx + .5, b.gy + b.d);
-      el('ellipse', { cx: fx, cy: fy + 8, rx: 40, ry: 15, fill: 'url(#vGlow)', opacity: 1 }, ng);
-      const [wx, wy] = P(dx + .5, b.gy + b.d, Math.min(b.h * .42, 34)); el('ellipse', { cx: wx, cy: wy, rx: 28, ry: 22, fill: 'url(#vGlow)', opacity: .6 }, ng); }); }
+      b.doorGlow = el('ellipse', { cx: fx, cy: fy + 8, rx: 40, ry: 15, fill: 'url(#vGlow)', opacity: 1 }, ng);
+      const [wx, wy] = P(dx + .5, b.gy + b.d, Math.min(b.h * .42, 34)); b.windowGlow = el('ellipse', { cx: wx, cy: wy, rx: 28, ry: 22, fill: 'url(#vGlow)', opacity: .6 }, ng); }); }
   // 마을 시간: 아침(5~9시) · 낮 · 저녁(17~19시) · 밤(19~5시)
   const tod = () => { const h = new Date().getHours(); return h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'evening' : 'night'; };
   const setTod = () => { if (wrap.dataset.tod !== tod()) wrap.dataset.tod = tod(); };
@@ -8617,7 +8618,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
     } catch (_) { res(null); }
   });
-  const swap = (parent, keep, url, box) => { [...parent.childNodes].forEach(n => { if (!keep.includes(n)) n.remove(); }); const im = el('image', { href: url, x: box.x, y: box.y, width: box.w, height: box.h, preserveAspectRatio: 'none' }); parent.insertBefore(im, parent.firstChild); };
+  const swap = (parent, keep, url, box) => { [...parent.childNodes].forEach(n => { if (!keep.includes(n)) n.remove(); }); const im = el('image', { href: url, x: box.x, y: box.y, width: box.w, height: box.h, preserveAspectRatio: 'none' }); if (!parent.closest('[role="button"]')) im.setAttribute('pointer-events', 'none'); parent.insertBefore(im, parent.firstChild); };
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
@@ -8637,27 +8638,27 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
         img.onerror = () => res(null); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
       } catch (_) { res(null); } });
   });
-  // Map units: original width, offsets from plot base, sign offsets from roof.
+  // Map units: original width and offsets from plot base.
   // The logical plot, entrance and walking paths remain fixed.
   const villageFacades = {
-    welfare: [228, 10, 0, 0, -24],
-    library: [151, -42, -1, -13, -24],
-    mind: [121, -114, -78, -26, -24],
-    radio: [128, -6, 22, -8, -24],
-    news: [113, -23, 0, 3, -24],
-    hall: [164, 36, 0, 0, -24],
-    uvlang: [149, -43, 0, 0, -24],
-    uvart: [149, -2, 0, 9, -24],
-    uvsci: [149, 40, -66, 13, -24],
-    uvhum: [149, -57, 29, -61, -24],
-    uvsoc: [149, -15, 0, 19, -24],
-    uvlib: [149, 26, 0, 19, -24],
-    market: [160, 22, 15, 35, -24],
-    garden: [133, -30, -62, 0, -24],
-    airport: [161, 79, 0, 0, -24],
-    gameroom: [124, -114, 2, -36, -24],
-    club: [131, 1, 40, 76, -24],
-    uvmain: [231, -37, 37, 37, -24],
+    welfare: [228, 10, 0],
+    library: [151, -52, -1],
+    mind: [121, -133, -91],
+    radio: [128, -6, 8],
+    news: [113, -25, 0],
+    hall: [164, 35, 0],
+    uvlang: [149, -47, 0],
+    uvart: [149, -6, -32],
+    uvsci: [149, 48, -67],
+    uvhum: [149, -105, 25],
+    uvsoc: [149, -19, 0],
+    uvlib: [149, 34, 0],
+    market: [160, 22, 15],
+    garden: [133, -30, -75],
+    airport: [161, 78, 0],
+    gameroom: [124, -114, 2],
+    club: [131, 1, 80],
+    uvmain: [231, -37, 38],
   };
   // Keep each vector fallback until its replacement is ready.
   for (const b of B) {
@@ -8665,7 +8666,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     if (!spec) continue;
     const art = new Image();
     art.onload = () => {
-      const [baseSize, dx, dy, labelX, labelY] = spec;
+      const [baseSize, dx, dy] = spec;
       const size = baseSize * 1.3;
       const [cx] = P(b.gx + b.w/2, b.gy + b.d/2);
       const [,bottom] = P(b.gx + b.w, b.gy + b.d);
@@ -8678,7 +8679,12 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       b.hull = hull(outline);
       const hit = el('polygon', {points:pts(outline), fill:'transparent'});
       b.el.replaceChildren(frame, hit);
-      b.decorSign = [cx+dx+labelX, y+labelY];
+      b.decorSign = [x + size / 2, y - 24];
+      // Keep night lighting on the artwork when a facade moves.
+      for (const glow of [b.doorGlow, b.windowGlow]) {
+        glow.setAttribute('cx', x + size * .47);
+        glow.setAttribute('cy', y + size * (glow === b.doorGlow ? .89 : .72));
+      }
       lastLabK = 0;
     };
     art.src = 'village-facades/' + b.id + '.webp';
