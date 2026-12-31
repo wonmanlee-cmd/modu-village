@@ -7065,7 +7065,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const LAMPS = [[PL0, PL0], [PL1, PL0], [PL0, PL1], [PL1, PL1], [PL0, 12], [PL1, 13]];
   const BENCH = [[11, 10, 'x'], [14, 10, 'x'], [10, 12, 'y'], [15, 13, 'y'], [11, 15, 'x'], [14, 15, 'x']];
   // 모두 대학교 안: 시계탑, 잔디밭 벤치, 가로등
-  const CLOCK = [29, 27]; block.add(CLOCK.join(','));
+  const CLOCK = [29, 28]; block.add(CLOCK.join(','));
   LAMPS.push([20, 32], [30, 33], [40, 32], [22, 15], [27, 16], [31, 15], [36, 7], [38, 22], [42, 26]);
   BENCH.push([29, 26, 'y'], [33, 26, 'y'], [36, 26, 'y'], [29, 6, 'y'], [37, 6, 'y'], [-1, 20, 'y'], [16, 30, 'x'], [26, 30, 'x'], [34, 31, 'x'], [42, 30, 'x']);
   const FGARD = []; for (let y = -5+bedDY; y <= -1+bedDY; y++) for (let x = 32+bedDX; x <= 35+bedDX; x++) { FGARD.push([x, y]); block.add(x + ',' + y); }
@@ -8641,24 +8641,24 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // Map units: original width and offsets from plot base.
   // The logical plot, entrance and walking paths remain fixed.
   const villageFacades = {
-    welfare: [228, 10, 0],
+    welfare: [228, 10, -59],
     library: [151, -52, -1],
     mind: [121, -133, -91],
     radio: [128, -6, 8],
     news: [113, -25, 0],
     hall: [164, 35, 0],
-    uvlang: [149, -47, 0],
-    uvart: [149, -6, -32],
-    uvsci: [149, 48, -67],
+    uvlang: [149, -46, -74],
+    uvart: [149, 6, -48],
+    uvsci: [149, 58, -22],
     uvhum: [149, -105, 25],
-    uvsoc: [149, -19, 0],
-    uvlib: [149, 34, 0],
+    uvsoc: [149, -53, 51],
+    uvlib: [149, -1, 77],
     market: [160, 22, 15],
     garden: [133, -30, -75],
     airport: [161, 78, 0],
     gameroom: [124, -114, 2],
     club: [131, 1, 80],
-    uvmain: [231, -37, 38],
+    uvmain: [231, -85, 83],
   };
   // Keep each vector fallback until its replacement is ready.
   for (const b of B) {
