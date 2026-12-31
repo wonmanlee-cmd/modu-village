@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사진을 찍어서 물어봐요 | 모두대학교 AI대학</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f2;color:#243326;font:1.15rem/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:740px;margin:auto;padding:clamp(16px,4vw,36px)}header{border-bottom:1px solid #ded4c2;padding-bottom:14px}header p{font-weight:750;color:#334e43;margin:0}h1{font-size:clamp(1.65rem,5.9vw,2.6rem);line-height:1.27;margin:8px 0 0}h2{font-size:clamp(1.25rem,4.4vw,1.55rem);margin:0}section{background:#fff;border:1px solid #e0d6c6;border-radius:20px;margin-top:16px;padding:clamp(14px,3vw,24px)}p{margin:0 0 14px}[hidden],audio{display:none!important}
+.top{display:flex;align-items:baseline;gap:10px;justify-content:space-between}.count{font-weight:700;color:#495c51;white-space:nowrap}
+figure{margin:12px 0;overflow:hidden;border:1px solid #dcd8cf;border-radius:13px;background:#fdfdfd}figure img{display:block;width:100%}figcaption{border-top:1px solid #eeeae3;padding:7px 13px;color:#4b564e;font-size:.875rem} .screen{position:relative}
+.caption{background:#f1f5ef;padding:13px 15px;border-radius:12px;font-size:clamp(1.13rem,4.7vw,1.4rem);min-height:4.8em;margin:14px 0;font-weight:650}
+.buttons{display:grid;grid-template-columns:.8fr 1.25fr .94fr;gap:8px}button{cursor:pointer;font:inherit;font-size:clamp(.95rem,3.9vw,1.08rem);font-weight:750;min-height:54px;border-radius:11px;padding:8px;background:white;color:#144567;border:2px solid #144567}button.primary{background:#0d5499;color:white;border-color:#0d5499}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #9d4d00;outline-offset:3px}.standalone{padding-inline:16px}.status{font-size:.95rem;color:#48574d;min-height:1.55em;margin:8px 0 0}
+#visual{position:relative;color:#151515;font:17px/1.55 sans-serif}.hit{outline:3px solid #ce301b;outline-offset:2px;border-radius:7px}.p2,.p3{position:absolute;inset:21% 85% 21% 5%}.p3{inset:7% 40% 54% 6%}.cam{text-align:center;background:#151515;color:white;padding:8px 0}.cam img{margin-top:7px}.row{display:flex;align-items:center;justify-content:space-between;padding:15px 8% 9px}.snap{border:3px double #111;background:white;width:45px;height:45px;border-radius:50%;margin:auto}.box,.chat{padding:15px;display:grid;gap:15px}.box{border-radius:24px;margin:9px;box-shadow:0 1px 9px #0002}.pic{width:42%}.pic img{border-radius:6px}.send{background:#019ee1;color:white;border-radius:50%;width:36px;text-align:center;font:28px/36px sans-serif}.box .row{padding:0;font-size:27px}.ask,.chat .pic{justify-self:end}.ask{background:#e7f6ff;border-radius:22px;padding:9px 12px}.buttons{grid-template-columns:1fr 1.35fr 1.5fr;gap:6px}.buttons button{padding:6px 2px}@media(max-width:370px){main,section{padding:10px}.buttons button{font-size:14px}}.chat .pic{width:27%}.chat{gap:10px}.chat>div:last-child{font-size:clamp(15px,4.2vw,19px);line-height:1.85;word-break:keep-all}.chat>div:last-child div:first-child{letter-spacing:-.6px}.cam img{max-height:38vh;object-fit:contain}#visual>img[src="care.png"]{max-height:42vh;object-fit:contain}</style>
+</head>
+<body><main>
+<header><p>모두대학교 · AI대학 · 5강</p><h1>사진을 찍어서 물어봐요</h1></header>
+<p id="return-row" hidden style="margin-top:12px"><button type="button" class="standalone" id="leave">← AI대학으로</button></p>
+<section id="intro"><p>옷 라벨에 글씨가 너무 많지요? 사진 한 장으로 세탁 방법만 세 줄로 줄여 볼게요. 예시 화면으로 함께 살펴봐요. 실제 카메라는 켜지지 않아요.</p><button type="button" class="primary standalone" id="start">강의 듣기</button></section>
+<section id="lesson" hidden>
+<div class="top"><h2 id="title" tabindex="-1"></h2><span class="count" id="count"></span></div>
+<figure id="frame"><div id="visual"></div><figcaption id="visual-note"></figcaption></figure>
+<p id="caption" class="caption"></p>
+<audio id="voice" preload="none"></audio>
+<div class="buttons"><button type="button" id="back">이전</button><button type="button" id="replay">다시 듣기</button><button type="button" class="primary" id="next">다음</button></div>
+<p id="status" class="status" role="status"></p>
+</section>
+<section id="done" hidden><h2 id="done-title" tabindex="-1">이제 내 옷으로 해 볼까요?</h2><p>챗GPT에서 더하기를 누르고 라벨 전체를 찍어 보세요. 사진이 붙으면 “빨래할 때 꼭 필요한 내용만 세 줄로 정리해 줘.”라고 부탁해 보세요.</p><button type="button" class="primary standalone" id="restart">처음부터 다시 듣기</button></section>
+</main>
+<script src="care.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const voice = el('voice');
+const speed = 0.9;
+voice.defaultPlaybackRate = speed;
+let step = 0;
+let request = 0;
+let showing = null;
+const images={"s0": {"html": "<img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\">", "note": "옷 안쪽 세탁 표시 예시"}, "s1": {"html": "<img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\">", "note": "옷 안쪽 세탁 표시 예시"}, "s2": {"html": "<img src=\"0.jpg\" alt=\"더하기\"><i class=\"hit p2\"></i>", "note": "갤럭시 화면 · 화면 맨 아래"}, "s3": {"html": "<img src=\"1.jpg\" alt=\"카메라\"><i class=\"hit p3\"></i>", "note": "갤럭시 화면 · 더하기를 누른 뒤"}, "s4": {"html": "<div class=\"cam\">사진　 ·　 1×<img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"><div class=\"row\"><b class=\"snap \"></b></div></div>", "note": "갤럭시 예시 · 기종에 따라 화면이 달라요."}, "s5": {"html": "<div class=\"cam\">사진　 ·　 1×<img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"><div class=\"row\"><b class=\"snap hit\"></b></div></div>", "note": "갤럭시 예시 · 기종에 따라 화면이 달라요."}, "s6": {"html": "<div class=\"cam\">사진 확인<img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"><div class=\"row\"><b class=\"hit\">다시 찍기</b><b class=\"\">확인</b></div></div>", "note": "갤럭시 예시 · 기종에 따라 화면이 달라요."}, "s7": {"html": "<div class=\"cam\">사진 확인<img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"><div class=\"row\"><b class=\"\">다시 찍기</b><b class=\"hit\">확인</b></div></div>", "note": "갤럭시 예시 · 기종에 따라 화면이 달라요."}, "s8": {"html": "<div class=\"box\"><div class=\"pic hit\"><img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"></div><div class=\"\">무엇이든 물어보세요</div><div class=\"row\">＋ <span class=\"send \">↑</span></div></div>", "note": "챗GPT 질문 예시"}, "s9": {"html": "<div class=\"box\"><div class=\"pic \"><img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"></div><div class=\"hit\">빨래할 때 꼭 필요한 내용만 세 줄로 정리해 줘.</div><div class=\"row\">＋ <span class=\"send \">↑</span></div></div>", "note": "챗GPT 질문 예시"}, "s10": {"html": "<div class=\"box\"><div class=\"pic \"><img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"></div><div class=\"\">빨래할 때 꼭 필요한 내용만 세 줄로 정리해 줘.</div><div class=\"row\">＋ <span class=\"send hit\">↑</span></div></div>", "note": "챗GPT 질문 예시"}, "s11": {"html": "<div class=\"chat\"><div class=\"pic \"><img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"></div><div class=\"ask\">빨래할 때 꼭 필요한 내용만 세 줄로 정리해 줘.</div><div class=\"hit\"><div>① 30℃ 이하 · 중성세제 · 단독 세탁</div><div>② 표백제·건조기 사용 금지</div><div>③ 그늘에서 말리기</div></div></div>", "note": "챗GPT 답변 예시"}, "s12": {"html": "<div class=\"chat\"><div class=\"pic hit\"><img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"></div><div class=\"ask\">빨래할 때 꼭 필요한 내용만 세 줄로 정리해 줘.</div><div class=\"\"><div>① 30℃ 이하 · 중성세제 · 단독 세탁</div><div>② 표백제·건조기 사용 금지</div><div>③ 그늘에서 말리기</div></div></div>", "note": "챗GPT 답변 예시"}, "s13": {"html": "<div class=\"chat\"><div class=\"pic \"><img src=\"care.png\" alt=\"혼용률과 세탁 주의사항이 빼곡한 옷 라벨\"></div><div class=\"ask\">빨래할 때 꼭 필요한 내용만 세 줄로 정리해 줘.</div><div class=\"hit\"><div>① 30℃ 이하 · 중성세제 · 단독 세탁</div><div>② 표백제·건조기 사용 금지</div><div>③ 그늘에서 말리기</div></div></div>", "note": "챗GPT 답변 예시"}};function renderCue(index) {
+  if (showing === index) return;
+  showing = index;
+  const cue = scenes[step].cues[index];
+  const visual = images[cue.image];
+  el('frame').className = [visual.kind, cue.focus].filter(Boolean).join(' ');
+  if (el('visual').dataset.image !== cue.image) {
+    el('visual').innerHTML = visual.html;
+    el('visual').dataset.image = cue.image;
+    el('visual-note').textContent = visual.note;
+  }
+  el('caption').textContent = cue.text;
+}
+function play() {
+  const ticket = ++request;
+  el('status').textContent = '';
+  voice.playbackRate = speed;
+  voice.currentTime = 0;
+  renderCue(0);
+  voice.play().catch(() => {
+    if (ticket !== request) return;
+    el('replay').textContent = '다시 듣기';
+    el('status').textContent = '소리가 들리지 않으면 ‘다시 듣기’를 눌러 주세요.';
+  });
+}
+function show(index) {
+  request++;
+  voice.pause();
+  step = index;
+  showing = null;
+  el('intro').hidden = el('done').hidden = true;
+  el('lesson').hidden = false;
+  el('title').textContent = scenes[step].title;
+  el('count').textContent = (step + 1) + ' / ' + scenes.length;
+  el('back').disabled = step === 0;
+  el('next').textContent = step === scenes.length - 1 ? '강의 마치기' : '다음';
+  voice.src = scenes[step].audio;
+  el('title').focus();
+  play();
+}
+voice.addEventListener('timeupdate', () => {
+  const cues = scenes[step].cues;
+  let index = 0;
+  while (index + 1 < cues.length && voice.currentTime >= cues[index + 1].at) index++;
+  renderCue(index);
+});
+voice.addEventListener('playing', () => { el('replay').textContent = '잠깐 멈춤'; });
+voice.addEventListener('pause', () => { el('replay').textContent = '다시 듣기'; });
+voice.addEventListener('ended', () => {
+  el('replay').textContent = '다시 듣기';
+  el('status').textContent = step === scenes.length - 1 ? '설명을 다 들으셨으면 ‘강의 마치기’를 눌러 주세요.' : '설명을 다 들으셨으면 ‘다음’을 눌러 주세요.';
+});
+el('start').onclick = el('restart').onclick = () => show(0);
+el('back').onclick = () => { if (step > 0) show(step - 1); };
+el('replay').onclick = () => {
+  if (voice.paused || voice.ended) play();
+  else { request++; voice.pause(); }
+};
+el('next').onclick = () => {
+  if (step + 1 < scenes.length) { show(step + 1); return; }
+  request++;
+  voice.pause();
+  el('lesson').hidden = true;
+  el('done').hidden = false;
+  el('done-title').focus();
+};
+if (window.parent !== window && location.hostname.endsWith("github.io")) {
+  const notifyParent = board => window.parent.postMessage({ board }, location.origin);
+  el('return-row').hidden = false;
+  el('leave').onclick = () => {
+    request++;
+    voice.pause();
+    notifyParent('close');
+  };
+  notifyParent('ready');
+}
+</script>
+</body>
+</html>
+
