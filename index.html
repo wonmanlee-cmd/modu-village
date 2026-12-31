@@ -2232,6 +2232,18 @@ window.MBTALK = (() => {
 /* 내 자서전 미리보기 */
 .bkopen{width:100%;min-height:60px;margin:0 0 12px;border:0;border-radius:18px;background:#203040;color:#fff;font-family:inherit;font-size:calc(20px*var(--s));font-weight:800;cursor:pointer}
 #memoCopy{background:#f6f1e8;border-radius:18px;padding:0 16px;margin-bottom:16px;font-size:calc(18px*var(--s));line-height:1.55;word-break:keep-all}
+#memoDraftDialog{box-sizing:border-box;width:min(740px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:clamp(14px,4vw,24px);border:2px solid #ded6c3;border-radius:20px;background:#fffdf7;color:var(--ink);overflow:auto}
+#memoDraftDialog::backdrop{background:#18273599}
+#memoDraftDialog h2,#memoDraftDialog h3{margin:0 0 8px;word-break:keep-all}
+#memoDraftDialog h2{font-size:calc(26px * var(--s))}
+#memoDraftDialog h3{font-size:calc(19px * var(--s))}
+#memoDraftDialog p{margin:0 0 12px;font-size:calc(18px * var(--s));line-height:1.55;overflow-wrap:anywhere}
+.memo-draft-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.memo-draft-choices section{min-width:0;border:1px solid #ded6c3;border-radius:14px;padding:12px;background:#fff;display:flex;flex-direction:column}
+.memo-draft-choices p{white-space:pre-wrap;flex:1}
+#memoDraftDialog button{white-space:normal;word-break:keep-all;font-size:calc(18px * var(--s));padding:9px}
+#memoContinueDraft[hidden]{display:none}
+@media(max-width:540px){.memo-draft-choices{grid-template-columns:1fr}}
 #memoCopy summary{padding:16px 0;color:var(--blue);cursor:pointer;font-weight:800}
 #memoCopy p{margin:0;padding:0 0 14px}
 #memoCopy button{background:var(--blue)}
@@ -2784,18 +2796,28 @@ body:has(#vFirstVisit[open]){overflow:hidden}
           <div class="mine">
             <h2>내가 남긴 이야기</h2>
             <button class="bkopen" id="bkOpen" type="button" hidden>📖 내 자서전 미리보기</button>
+            <dialog id="memoDraftDialog" aria-labelledby="memoDraftHeading" aria-describedby="memoDraftQuestion">
+  <h2 id="memoDraftHeading" tabindex="-1">어느 글을 남길까요?</h2>
+  <p id="memoDraftQuestion"></p>
+  <div class="memo-draft-choices">
+    <section><h3>이 기기의 글</h3><p id="memoDraftLocal"></p><button type="button" class="primary" id="memoKeepLocal">이 기기의 글 유지</button></section>
+    <section><h3>백업 파일의 글</h3><p id="memoDraftBackup"></p><button type="button" class="primary" id="memoUseBackup">백업의 글 가져오기</button></section>
+  </div>
+  <button type="button" class="secondary" id="memoCancelRestore">복구 취소</button>
+</dialog>
             <details id="memoCopy">
               <summary>자서전 백업·복구</summary>
               <div class="memo-history" aria-label="백업 내역">
                 <p id="memoLast">이 기기에 남은 백업 내역이 없어요.</p>
                 <p id="memoChanges" role="status" aria-atomic="true"></p>
               </div>
-              <p>저장한 글과 녹음을 한 파일에 담아요. 임시저장 글과 책 꾸미기는 포함되지 않아요.</p>
+              <p>저장한 글, 녹음, 쓰다 만 글을 한 파일에 담아요. 책 꾸미기는 포함되지 않아요.</p>
               <button type="button" class="bkopen" id="memoSave">백업 파일 만들기</button>
               <p>파일에 글과 목소리가 암호화 없이 들어 있어요. 나만 볼 수 있는 곳에 보관하세요.</p>
               <button type="button" class="bkopen" id="memoLoad">백업에서 복구하기</button>
               <input type="file" hidden id="memoFile">
               <p role="status" id="memoInfo"></p>
+              <button type="button" class="bkopen" id="memoContinueDraft" hidden>글 이어 쓰기</button>
               <p>새 휴대폰으로 파일을 옮긴 뒤 여기서 선택하세요. 기존 이야기는 그대로 남아요.</p>
             </details>
             <div id="storyBrowse" hidden>
@@ -3927,6 +3949,10 @@ document.addEventListener("DOMContentLoaded", () => {
     { t: "지금의 하루, 그리고 남기는 말", q: ["그동안 옛날 이야기를 많이 들려주셨는데, 오늘은 요즘 이야기를 여쭙겠습니다. 요즘은 하루를 어떻게 보내세요?", "여태 살아오시면서 제일 잘했다 싶은 게 뭐예요?", "이 책이 다 만들어지면 누가 읽었으면 좋겠습니까? 그 사람한테 남기고 싶은 말이 있으세요?"] },
   ].map(c => ({ t: c.t, get q() { return c.q.map(x => x.replaceAll('{성함} 님', NAME())); } }));
   document.addEventListener('mb:screen', e => { if (e.detail === 'library' && !recording && !after.classList.contains('on')) renderQ(); });
+  window.MBSTORYQuestion = key => {
+    const [chapter, question] = key.split('-').map(Number);
+    return CH[chapter]?.q[question] || '';
+  };
   const MORE = [
     { g: '뿌리와 솜씨', t: ['우리 집안 이야기', '부모님', '처음 사회에 나가던 때', '배우자', '제일 자신 있던 것', '좋아서 하던 것', '세상이 바뀌던 때', '손주에게 가르쳐 줄 것'] },
     { g: '나와 곁의 사람', t: ['사람들이 보는 나', '은인', '제일 오래된 친구', '우리 동네 사람들', '인생이 바뀐 날', '자식이 집을 떠나던 날', '마음이 복잡할 때', '내년 이맘때'] },
@@ -3967,6 +3993,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       localStorage.setItem('mb.storydraft', JSON.stringify(drafts));
       unsavedDrafts.clear();
+      document.dispatchEvent(new Event('mb:storyDraftChanged'));
     } catch (_) {
       unsavedDrafts.add(k);
     }
@@ -4025,6 +4052,14 @@ document.addEventListener("DOMContentLoaded", () => {
     renderQ();
     return true;
   }
+  window.MBSTORYResumeDraft = key => {
+    if (!okKey(key) || !drafts[key]?.trim()) return;
+    const [chapter, question] = key.split('-').map(Number);
+    if (!selectStoryQuestion(chapter, question)) return;
+    const field = $('#wText');
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: 'center' });
+  };
   $('#chList').addEventListener('click', e => {
     const button = e.target.closest('[data-chapter]');
     if (!button) return;
@@ -10592,7 +10627,8 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   const enc = new TextEncoder();
   const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), b=>b.toString(16).padStart(2,'0')).join('');
   const check = ok => { if (!ok) throw Error('invalid backup'); };
-  const keys = ['mb.story','mb.talks','mb.dq'];
+  const draftsKey = 'mb.storydraft';
+  const keys = ['mb.story','mb.talks','mb.dq',draftsKey];
   const snapshot = () => keys.map(k=>localStorage.getItem(k));
   const validKey = k => typeof k==='string' && /^[0-7]-[0-2]$/.test(k);
   const validId = s => typeof s==='string' && /^[a-zA-Z0-9_-]{1,160}$/.test(s) && !(s in Object.prototype);
@@ -10617,15 +10653,48 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     }
     return [{done:story.done,pages:story.pages.map(p=>clean(p,true))},talks.map(p=>clean(p,false)),daily];
   }
-  const read = raw => normalize(raw.map((s,i)=>JSON.parse(s??['{"done":[],"pages":[]}','[]','{}'][i])));
+  const read = raw => normalize(raw.slice(0, 3).map((s,i)=>JSON.parse(s??['{"done":[],"pages":[]}','[]','{}'][i])));
+  const validDraft = ([key, text]) => validKey(key) && typeof text === 'string' && text.length <= 3000 && !!text.trim();
+  const readDrafts = raw => {
+    const value = JSON.parse(raw ?? '{}');
+    check(value && typeof value === 'object' && !Array.isArray(value));
+    return new Map(Object.entries(value).filter(validDraft));
+  };
+  const fileDrafts = rows => {
+    if (rows === undefined) return new Map();
+    check(Array.isArray(rows) && rows.length <= 24);
+    check(rows.every(row => Array.isArray(row) && row.length === 2 && validDraft(row)));
+    const drafts = new Map(rows);
+    check(drafts.size === rows.length);
+    return drafts;
+  };
+  const draftCount = n => n ? ', 임시저장 ' + n + '개' : '';
+  function chooseDraft(key, local, backup) {
+    const dialog = el('DraftDialog');
+    const [chapter, question] = key.split('-').map(Number);
+    const questionText = window.MBSTORYQuestion?.(key);
+    el('DraftQuestion').textContent = `${chapter + 1}장 · ${question + 1}번째 질문` + (questionText ? ' · ' + questionText : '');
+    el('DraftLocal').textContent = local;
+    el('DraftBackup').textContent = backup;
+    dialog.scrollTop = 0;
+    return new Promise(resolve => {
+      dialog.addEventListener('close', () => resolve(dialog.returnValue), { once: true });
+      el('KeepLocal').onclick = () => dialog.close('local');
+      el('UseBackup').onclick = () => dialog.close('backup');
+      el('CancelRestore').onclick = () => dialog.close('cancel');
+      dialog.returnValue = 'cancel';
+      dialog.showModal();
+      el('DraftHeading').focus();
+    });
+  }
   const all = ([story,talks,daily]) => [...story.pages,...talks,...Object.values(daily)];
   const vids = data => new Set(all(data).map(p=>p.vid).filter(Boolean));
   const counts = data => '글 '+all(data).filter(p=>p.a).length+'개, 녹음 '+vids(data).size+'개';
   const mime = s => typeof s==='string' && /^audio\/[\w.+-]+(?:;[\w=., "’-]+)*$/i.test(s) && s.length<160;
   const historyKey = 'mb.storyBackupHistory';
-  // Compare the stories themselves. Drafts and changes to book settings are outside the backup.
-  const storySignature = ([story, talks, daily]) => digest(enc.encode(JSON.stringify([
-    story.pages, talks, Object.entries(daily).sort(([a], [b]) => a.localeCompare(b))
+  const storySignature = ([story, talks, daily], drafts) => digest(enc.encode(JSON.stringify([
+    story.pages, talks, Object.entries(daily).sort(([a], [b]) => a.localeCompare(b)),
+    ...(drafts ? [[...drafts]] : [])
   ])));
   let historyRequest = 0;
   async function showBackupHistory() {
@@ -10640,11 +10709,12 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     }
     el('Last').textContent = '마지막 백업 파일 생성 · ' +
       date.toLocaleDateString('ko-KR', {dateStyle:'long'}) +
-      ' · 글 ' + record.texts + '개, 녹음 ' + record.voices + '개';
+      ' · 글 ' + record.texts + '개, 녹음 ' + record.voices + '개' + draftCount(record.drafts);
     const omitted = record.missing ? '마지막 파일에서 찾을 수 없던 녹음 ' + record.missing + '개를 뺐어요. ' : '';
     el('Changes').textContent = omitted.trim();
     try {
-      const current = await storySignature(read(snapshot()));
+      const raw = snapshot();
+      const current = await storySignature(read(raw), Number.isInteger(record.drafts) ? readDrafts(raw[3]) : null);
       if (request !== historyRequest) return;
       el('Changes').textContent = (omitted + (current !== record.signature ?
         '백업한 뒤 바뀐 이야기가 있어요.' : '')).trim();
@@ -10654,14 +10724,16 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   }
   el('Copy').addEventListener('toggle', () => { if (el('Copy').open) showBackupHistory(); });
   document.addEventListener('mb:storyChanged', () => { if (el('Copy').open) showBackupHistory(); });
+  document.addEventListener('mb:storyDraftChanged', () => { if (el('Copy').open) showBackupHistory(); });
   window.addEventListener('storage', e => {
     if (el('Copy').open && (e.key === null || keys.includes(e.key) || e.key === historyKey)) showBackupHistory();
   });
 
   async function save() {
-    const data=read(snapshot()), audio=[], parts=[], missing=new Set();
-    if (!all(data).length) return say('아직 백업할 이야기가 없어요.');
-    const signature = await storySignature(data);
+    const raw = snapshot(), drafts = readDrafts(raw[3]);
+    const data=read(raw), audio=[], parts=[], missing=new Set();
+    if (!all(data).length && !drafts.size) return say('아직 백업할 이야기가 없어요.');
+    const signature = await storySignature(data, drafts);
     for (const id of vids(data)) {
       const v=await MBVOICE.readVoice(id);
       if (!v?.buf?.byteLength) { missing.add(id); continue; }
@@ -10677,9 +10749,9 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       data[1]=data[1].filter(keep);
       for(const [day,p] of Object.entries(data[2])) if(!keep(p)) delete data[2][day];
       data[0].done=data[0].done.filter(k=>data[0].pages.some(p=>p.k===k));
-      if(!all(data).length) return say('남은 기록이 없어 파일을 만들지 않았어요.');
+      if(!all(data).length && !drafts.size) return say('남은 기록이 없어 파일을 만들지 않았어요.');
     }
-    const head=enc.encode(JSON.stringify({format:'modu-story-1',data,audio}));
+    const head=enc.encode(JSON.stringify({format:'modu-story-1',data,audio,drafts:[...drafts]}));
     check(head.length<=32*1024*1024);
     const len=new DataView(new ArrayBuffer(4));
     len.setUint32(0,head.length);
@@ -10693,11 +10765,11 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     try {
       localStorage.setItem(historyKey, JSON.stringify({
         created: Date.now(), signature, texts: all(data).filter(p => p.a).length,
-        voices: audio.length, missing: missing.size
+        voices: audio.length, drafts: drafts.size, missing: missing.size
       }));
       showBackupHistory();
     } catch (_) { historyNote = ' 백업 날짜를 이 기기에 기록하지 못했어요.'; }
-    say(counts(data)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.' + historyNote);
+    say(counts(data)+draftCount(drafts.size)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.' + historyNote);
   }
   async function restore(file) {
     const n=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
@@ -10706,10 +10778,25 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     check(await digest(head)===await file.slice(4,68).text());
     const m=JSON.parse(new TextDecoder().decode(head));
     check(m.format==='modu-story-1' && Array.isArray(m.audio) && m.data.length===3);
-    const data=normalize(m.data), wanted=vids(data);
-    check(wanted.size===m.audio.length && all(data).length);
-    if (!confirm(counts(data)+'를 확인한 뒤 복구할까요? 기존 이야기는 유지하고 같은 기록은 한 번만 담아요. 저장하지 않은 내용은 새로고침하면 사라져요.')) return say('복구를 취소했어요.');
+    const data=normalize(m.data), wanted=vids(data), incomingDrafts=fileDrafts(m.drafts);
+    check(wanted.size===m.audio.length && (all(data).length || incomingDrafts.size));
+    if (!confirm(counts(data)+draftCount(incomingDrafts.size)+'를 복구할까요? 같은 질문에 다른 임시저장 글이 있으면 남길 글을 고를 수 있어요.')) return say('복구를 취소했어요.');
     const before=snapshot(), current=read(before), [story,talks,daily]=current;
+    const drafts = readDrafts(before[3]);
+    const resumeKey = [...incomingDrafts.keys()].at(-1);
+    let draftsImported = 0;
+    for (const [key, text] of incomingDrafts) {
+      const local = drafts.get(key);
+      if (local === text) continue;
+      if (local !== undefined) {
+        const choice = await chooseDraft(key, local, text);
+        if (choice === 'local') continue;
+        if (choice !== 'backup') return say('복구를 취소했어요. 이 기기의 기록은 그대로예요.');
+      }
+      drafts.delete(key);
+      drafts.set(key, text);
+      draftsImported++;
+    }
     const added=new Map(), names=new Map();
     let pos=68+n;
     for (const {id,size,type,hash} of m.audio) {
@@ -10746,22 +10833,32 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       }
     }
     const count=all(current).length-initial;
-    if (!count && !added.size) return say('이미 같은 기록이 있어요. 중복으로 담지 않았어요.');
-    const next=current.map(v=>JSON.stringify(v));
+    if (!count && !added.size && !draftsImported) {
+      showDraftLink(resumeKey);
+      return say('새로 가져올 기록이 없어요. 이 기기의 기록은 그대로예요.');
+    }
+    const next = [...current.map(v=>JSON.stringify(v)), draftsImported ? JSON.stringify(Object.fromEntries(drafts)) : before[3]];
+    const changed = keys.flatMap((key,i) => next[i] === before[i] ? [] : [{ key, i }]);
     if (added.size) await MBVOICE.backupBatch(added);
-    let written=0;
+    const written = [];
     try {
       check(snapshot().every((v,i)=>v===before[i]));
-      for (const k of keys) { localStorage.setItem(k,next[written]); written++; }
+      for (const { key, i } of changed) {
+        localStorage.setItem(key, next[i]);
+        written.push(i);
+      }
     } catch(e) {
-      while(written) {
-        const i=--written;
+      for (const i of written.reverse()) {
         if(before[i]===null) localStorage.removeItem(keys[i]); else localStorage.setItem(keys[i],before[i]);
       }
       if(added.size) await MBVOICE.backupBatch(added,true);
       throw e;
     }
-    try { sessionStorage.setItem('mb.copyResult','복구했어요. 이야기 '+count+'개와 녹음 파일 '+added.size+'개를 추가했어요.'); } catch(_) {}
+    try {
+      sessionStorage.setItem('mb.copyResult','복구했어요. 이야기 '+count+'개, 녹음 '+added.size+'개'+draftCount(draftsImported)+'를 가져왔어요.');
+      if (resumeKey) sessionStorage.setItem('mb.copyDraftResume', resumeKey);
+      else sessionStorage.removeItem('mb.copyDraftResume');
+    } catch (_) {}
     location.reload();
   }
   async function work(fn) {
@@ -10770,6 +10867,11 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     try { await fn(); }
     catch(e) { say(e.name==='QuotaExceededError'?'저장 공간이 부족해요. 공간을 확보한 뒤 다시 시도하세요.':'처리하지 못했어요. 복지관 백업 파일과 기기 저장 공간을 확인해 주세요.'); }
     finally { el('Save').disabled=el('Load').disabled=false; }
+  }
+  function showDraftLink(key) {
+    const button = el('ContinueDraft');
+    button.hidden = !validKey(key);
+    button.onclick = () => window.MBSTORYResumeDraft?.(key);
   }
   el('Save').onclick=()=>work(save);
   el('Load').onclick=()=>el('File').click();
@@ -10780,8 +10882,11 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   window.addEventListener('load',()=>{
     const msg=sessionStorage.getItem('mb.copyResult');
     if(!msg) return;
+    const resumeKey = sessionStorage.getItem('mb.copyDraftResume');
     sessionStorage.removeItem('mb.copyResult');
+    sessionStorage.removeItem('mb.copyDraftResume');
     window.go('library'); el('Copy').open=true; say(msg);
+    showDraftLink(resumeKey);
     requestAnimationFrame(()=>el('Info').scrollIntoView({block:'center'}));
   });
 })();
