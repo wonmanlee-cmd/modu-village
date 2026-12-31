@@ -3847,7 +3847,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (g) {
       const screen = g.closest('.screen');
       if (screen?.id === 'welfare' && g.dataset.go === 'gameroom') window.gameOpen();
-      else go(backTarget(screen, g));
+      else {
+        const target = backTarget(screen, g);
+        go(target);
+        if (target === 'uvmain' && g.hasAttribute('data-uv-schedule')) {
+          const schedule = $('#uvSchedule');
+          if (schedule) {
+            schedule.focus({ preventScroll: true });
+            schedule.scrollIntoView({ block: 'start' });
+          }
+        }
+      }
     }
     const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
     const r = e.target.closest('[data-room]');
@@ -10031,7 +10041,7 @@ document.addEventListener('DOMContentLoaded', () => {
         + `<h2 class="r2h">칠판 특강</h2><p class="r2p">궁금한 것 하나를 그림으로 그려 가며 풀어 드려요.</p>${BOARD.map(x => boardCard(x)).join('')}`
         + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvpractice', 'uvdailychk', 'uvsafechk', 'uvartchk'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '낱말 퍼즐과 강의 노트' : k === 'uvpractice' ? '1강과 2강을 들을 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
-          return `<h2 class="r2h">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
+          return `<h2 class="r2h" id="uvSchedule" tabindex="-1">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
         + (uvId ? (() => {
           // 듣기 시작한 과목(한 주라도 마쳤거나 생각 질문에 답을 남긴 과목)은 위로 올려 펼쳐 두고, 아직 안 들은 과목은 접어 둬요
           const ks = ['bio', 'phil', 'econ', 'astro', 'astb', 'hist', 'hisb', 'anth', 'arth'].filter(k => BCOURSE[k]);
@@ -10097,7 +10107,7 @@ document.addEventListener('DOMContentLoaded', () => {
       B.innerHTML = `<div class="r2card xwcard"><div class="xwcard-h"><span class="e">🧩</span><div><h2>낱말 퍼즐</h2><p class="r2p">풀이를 읽고, 아래 보기 글자를 눌러 칸을 채워요. 날마다 새 퍼즐이 한 판씩 나와요.</p></div></div><div class="r2btns"><button type="button" class="r2main" data-uv="xw-today">${td ? '오늘의 퍼즐 다시 풀기' : '오늘의 퍼즐 풀기'}</button><button type="button" class="r2sub" data-uv="xw-other">다른 퍼즐 풀기</button></div>${n ? `<p class="xwcnt">지금까지 ${n}판을 채우셨어요 🏅</p>` : ''}</div>`
         + `<div class="r2card libintro"><b>📝 강의 노트</b><span>강의를 마치면 그 강의의 노트가 열려요. 오늘의 한 줄, 강의에서 정리한 내용, 퀴즈와 생각 질문을 한 장에 모아 두었어요. 언제든 다시 펼쳐 보세요.</span></div>`
         + `<div class="libcss">${sec}</div>`
-        + `<div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 본관 시간표 보기</button></div>`;
+        + `<div class="r2btns"><button type="button" class="r2main" data-go="uvmain" data-uv-schedule>🏛️ 본관 시간표 보기</button></div>`;
       return;
     }
     if (id === 'uvart') {
@@ -10136,7 +10146,7 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvdail
         <button type="button" class="r2sub" data-go="uvmain">🏛️ 대학 본관으로</button></div>`;
       return;
     }
-    B.innerHTML = `<div class="r2card"><h2>${U.e} ${U.t}은 곧 문을 열어요</h2><p class="r2p">이런 수업을 준비하고 있어요.</p><ul class="uvsoonlist">${U.soon.map(x => `<li>${x}</li>`).join('')}</ul><div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 본관 시간표 보기</button></div></div>`;
+    B.innerHTML = `<div class="r2card"><h2>${U.e} ${U.t}은 곧 문을 열어요</h2><p class="r2p">이런 수업을 준비하고 있어요.</p><ul class="uvsoonlist">${U.soon.map(x => `<li>${x}</li>`).join('')}</ul><div class="r2btns"><button type="button" class="r2main" data-go="uvmain" data-uv-schedule>🏛️ 본관 시간표 보기</button></div></div>`;
   };
   window.__xwRefresh = () => {
     const library = document.getElementById('uvlibBody');
