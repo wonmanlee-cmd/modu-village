@@ -3765,7 +3765,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   const activityReturnKey = 'mb.welfareActivityReturn';
-  const activityRooms = { daily: 'uvdailychk', creative: 'uvartchk', safety: 'uvsafechk' };
+  const activityRooms = { daily: 'uvdailychk', creative: 'uvartchk', safety: 'uvsafechk', practice: 'uvpractice' };
   document.addEventListener('click', event => {
     const link = event.target.closest('#uvdailychk a[href], #uvartchk a[href], #uvsafechk a[href]');
     if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -6794,7 +6794,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'uvhum', room: '인문대학', sub: '철학 · 한국사 강의', gx: 22, gy: 21, w: 3, d: 2, h: 62, wall: '#F6EFE2', roof: '#8A5A2E', key: '#8A5A2E', em: '📜', uv: true },
     { id: 'uvsoc', room: '사회과학대학', sub: '경제학 · 민속학 강의', gx: 27, gy: 21, w: 3, d: 2, h: 56, wall: '#F1F0F6', roof: '#5A4A8A', key: '#5A4A8A', em: '⚖️', uv: true },
     { id: 'uvlib', room: '대학 도서관', sub: '낱말 퍼즐 풀기 · 강의 노트 읽기', gx: 32, gy: 21, w: 3, d: 2, h: 56, wall: '#F4EEE6', roof: '#6A4A3A', key: '#6A4A3A', em: '📚', uv: true },
-    { id: 'uvpractice', room: 'AI 연습관', sub: '챗GPT 첫 질문과 한 번 더 물어보기', gx: 33, gy: -3, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#128C86', key: '#11645B', uv: true, newhall: true },
+    { id: 'uvpractice', room: 'AI 연습관', sub: '글자와 목소리로 챗GPT에 물어보기', gx: 33, gy: -3, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#128C86', key: '#11645B', uv: true, newhall: true },
     { id: 'uvdailychk', room: '생활 교실', sub: '냉장고 재료로 요리하기', gx: 27, gy: -3, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#30A39A', key: '#11645B', uv: true, newhall: true },
     { id: 'uvsafechk', room: '안전 교실', sub: '개인정보 지키기', gx: 22, gy: -3, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#3179A2', key: '#11645B', uv: true, newhall: true },
     { id: 'uvartchk', room: '창작 교실', sub: '안부 카드 꾸미기', gx: 29, gy: -8, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#DF8652', key: '#11645B', uv: true, newhall: true },
@@ -10118,7 +10118,7 @@ document.addEventListener('DOMContentLoaded', () => {
       B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${!done() && (phDone(1) || ecDone(1) || stDone(1) || sbDone(1) || hsDone(1) || hbDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${sbDone(1) ? `<span>수료 🌞 별과 하늘 심화: 태양계 구석구석 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${hbDone(1) ? `<span>수료 👑 한국사 심화: 삼국 통일 이야기 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div></div>`
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + `<h2 class="r2h">칠판 특강</h2><p class="r2p">궁금한 것 하나를 그림으로 그려 가며 풀어 드려요.</p>${BOARD.map(x => boardCard(x)).join('')}`
-        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvpractice', 'uvdailychk', 'uvsafechk', 'uvartchk'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '낱말 퍼즐과 강의 노트' : k === 'uvpractice' ? '1강과 2강을 들을 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
+        + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvpractice', 'uvdailychk', 'uvsafechk', 'uvartchk'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '낱말 퍼즐과 강의 노트' : k === 'uvpractice' ? '1강부터 3강까지 들을 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
         + (() => { const S = window.__mbSched ? window.__mbSched() : null; if (!S) return ''; const rows = []; ['일', '월', '화', '수', '목', '금', '토'].forEach((dn, wd) => S.WEEK[wd].filter(p => /^uv/.test(p.b)).forEach(p => rows.push(`<tr class="${new Date().getDay() === wd ? 'now' : ''}"><th>${dn}</th><td>${p.h}:${String(p.m).padStart(2, '0')}</td><td>${esc(p.name)}<br><small>${esc(S.names[p.b] || '')}</small></td></tr>`)));
           return `<h2 class="r2h" id="uvSchedule" tabindex="-1">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
         + (uvId ? (() => {
@@ -10214,6 +10214,10 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
         <span class="e" aria-hidden="true">📱</span>
         <div><small>2강</small><b>한 번 더 물어봐요</b><p>같은 대화에서 원하는 조건을 더해 다시 물어봐요.</p></div>
       </button>
+      <button type="button" class="r2cls" data-uv="ai-lesson-3">
+        <span class="e" aria-hidden="true">📱</span>
+        <div><small>3강</small><b>글자 대신 말로 물어봐요</b><p>마이크에 대고 말한 뒤 글자로 바뀐 질문을 확인하고 보내요.</p></div>
+      </button>
       <h2 class="r2h">어떻게 물어볼까요?</h2>
       <p class="r2p">궁금한 주제를 누르면 질문 예시가 나와요.</p>
       <div class="ai-examples">
@@ -10240,6 +10244,9 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
     { const m = /^jump-(\w+)$/.exec(b.dataset.uv || ''); if (m) { const t = document.getElementById(m[1]); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
     if (b.dataset.uv === 'ai-lesson-1') {
       return boardOpen('ai-lesson-1', b, 'AI대학 1강', 'ai/lesson-1/index.html');
+    }
+    if (b.dataset.uv === 'ai-lesson-3') {
+      return boardOpen('ai-lesson-3', b, 'AI대학 3강', 'ai/lesson-3/index.html');
     }
     if (b.dataset.uv === 'ai-lesson-2') {
       return boardOpen('ai-lesson-2', b, 'AI대학 2강', 'ai/lesson-2/index.html');
