@@ -52,8 +52,23 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - name: Check that main still points to the tested version
+        id: revision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ ! "$latest" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Unable to verify the latest commit on main."
+            exit 1
+          fi
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped publishing $GITHUB_SHA because main is now at $latest." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - id: publish
+        if: steps.revision.outputs.current == 'true'
         uses: actions/deploy-pages@v4
