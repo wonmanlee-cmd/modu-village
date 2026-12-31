@@ -1,0 +1,60 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>수상한 문자 구별하기 · 모두의 복지관</title>
+<style>
+*{box-sizing:border-box}body{background:#faf8f0;color:#203831;margin:0;font:18px/1.48 system-ui,sans-serif;letter-spacing:-.035em;word-break:keep-all}header{background:white;border-bottom:3px solid #cda060}main,header div{max-width:510px;margin:auto;padding:14px 16px}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header b{color:#115794}button{font:inherit;letter-spacing:inherit;cursor:pointer;font-weight:700;background:white;color:#13476a;border:1.5px solid #839ba8;border-radius:15px;padding:12px;width:100%;min-height:52px}button:active{background:#dbedfe}button:focus-visible{outline:4px solid orange}header button,.nav{width:auto;font-size:16px;min-height:44px;padding:7px 12px}small{font-size:16px;color:#316354;font-weight:750}h1{font-size:27px;line-height:1.3;margin:5px 0 13px}h2{font-size:21px;margin:15px 0 10px}p{margin:7px 0 13px}.phone{background:white;color:#15191c;border-radius:23px;border:1px solid #d4d6d4;box-shadow:0 4px 13px #27343f0c;overflow:hidden}.top{padding:13px 15px;border-bottom:1px solid #eee}.top strong{flex:1;font-size:19px}.avatar{background:#d9e8fe;color:#25508e;width:35px;height:35px;border-radius:100%;display:grid;place-items:center}svg{width:23px;height:23px;vertical-align:middle}.date{text-align:center;font-size:15px;color:#56606a;margin:13px 0 10px}.bubble{margin:0 14px;padding:13px 16px;background:#eff1f4;width:fit-content;max-width:88%;border-radius:20px 20px 20px 4px;white-space:pre-line;line-height:1.5}.bubble button{background:none;color:#1257ae;text-decoration:underline;border:none;text-align:left;padding:2px 0;min-height:40px;font-weight:500}.stamp{font-size:14px;color:#63666a;margin:4px 17px 13px}.tag{background:#ffedbf;color:#714511;border-radius:8px;padding:4px 9px;font-size:15px;font-weight:bold}.option{display:flex;align-items:center;gap:12px;margin-bottom:9px;text-align:left;padding:13px}.num{flex:none;color:#235776;background:#e6f0f9;border-radius:50%;width:29px;height:29px;text-align:center}.hint{font-size:16px;color:#52645e;text-align:center}.main{background:#115794;color:white;border:none;margin:7px 0}.result{background:white;border:1px solid #d9d8ce;border-radius:18px;padding:16px;margin:12px 0}.screen{padding:18px 15px;background:#f1f5fa;border-radius:14px}.screen h2{margin:5px 0}.screen small{color:#415877}.explain{background:#fff0cd;border-radius:14px;padding:14px;margin:14px 0}.ok{background:#e4f3e8}.explain b{display:block;margin-bottom:5px}.bar{display:flex;gap:6px;margin:9px 0 15px}.bar i{height:6px;flex:1;background:#deded4;border-radius:8px}.bar .on{background:#367964}main{padding-bottom:40px}li{margin-bottom:12px}
+
+.verdict{display:flex;align-items:center;gap:14px;color:white;padding:19px 16px;border-radius:20px;margin:0 0 14px;background:var(--accent)}
+.verdict svg{width:clamp(54px,17vw,76px);height:auto;flex:none;color:var(--accent)}
+.verdict h1{font-size:clamp(28px,8.6vw,36px);margin:0 0 3px;line-height:1.2}
+.verdict b{display:block;font-size:17px}
+body:has(.good){--accent:#116045;background:#eaf6ef}
+body:has(.bad){--accent:#a22e27;background:#fff0e9}
+.verdict~.result{border-color:var(--accent)}
+.verdict~.result .explain:not(.ok){background:#ffebe6;color:#762018}
+.picked{margin:3px 0 15px;font-size:21px;line-height:1.4}
+.verdict~small{color:var(--accent)}
+@media(max-width:350px){.verdict{gap:10px;padding:15px 12px}.verdict b{font-size:16px}}
+</style>
+<header><div><a href="./?room=safety" style="color:#115794;text-decoration:none;font-weight:800;padding:10px 0">← 안전 교실로</a><button onclick="menu()">연습 목록</button></div></header><main id="app"></main>
+<script>
+const data=[
+['택배','1588-••••','[택배 안내]\n주소가 맞지 않아 배송이 멈췄습니다. 오늘 안에 주소를 수정해 주세요.','배송 주소 수정하기','오전 10:24',[
+['주소 수정하기를 누른다','배송 주소 확인','새 화면에서 이름과 집 주소, 카드번호까지 적으라고 해요.','주소를 고치는데 카드번호까지 필요할까요? 아무것도 입력하지 말고 창을 닫으세요.'],
+['주문한 쇼핑몰 앱을 직접 연다','주문 내역  ·  배송 중','주문한 물건이 내일 도착할 예정이에요. 주소를 고치라는 안내는 없어요.','문자와 별개로 주문 내역을 확인하셨어요. 그래도 궁금하면 쇼핑몰 앱에서 고객센터를 찾아 문의하세요.',1],
+['문자가 온 번호로 전화한다','상담원이라고 하는 사람이 받아요','“다시 보내 드리려면 비용이 들어요. 카드번호를 불러 주세요.”','문자를 보낸 사람이 전화를 받을 수 있어요. 전화를 끊고 주문한 쇼핑몰 앱에서 배송 상황을 확인하세요.']]],
+['청첩장','010-••••-••72','저 영숙이에요. 우리 딸이 다음 달에 결혼해요. 꼭 와 주실 거죠? 예식장 약도도 같이 보내요.','모바일 청첩장 보기','오후 2:15',[
+['문자에 답장해 영숙 씨가 맞는지 묻는다','답장이 왔어요','“네, 저 맞아요. 번호가 바뀌었어요. 청첩장 한번 열어 보세요.”','답장을 쓴 사람도 처음 문자를 보낸 사람이에요. 원래 저장해 둔 영숙 씨 번호로 전화해 보세요.'],
+['청첩장을 열어 예식장을 확인한다','청첩장 보기 앱 설치','약도를 보려면 새 앱을 설치하고 연락처 접근을 허용하라고 해요.','설치하지 말고 창을 닫으세요. 영숙 씨의 평소 연락처로 직접 물어보세요.'],
+['내 연락처에 저장된 영숙 씨에게 전화한다','영숙 씨와 통화 중','“어머, 나는 청첩장 보낸 적 없는데? 내 번호도 그대로야.”','평소 알고 있던 번호로 연락해서 사칭임을 알아냈어요. 아는 이름이 나와도 이렇게 확인하세요.',1]]],
+['건강검진','02-••••-••35','[건강검진 안내]\n검진 결과가 나왔습니다. 오늘까지만 조회할 수 있으니 서둘러 확인해 주세요.','검진 결과 확인하기','오전 9:08',[
+['검진 예약증에 적힌 병원 번호로 전화한다','검진센터와 통화 중','“결과는 이번 주에 우편으로 보내 드려요. 오늘까지 확인하실 필요는 없어요.”','예약증에 적힌 번호로 확인하셨어요. 기한이 촉박해 보여도 이렇게 병원에 직접 물어보세요.',1],
+['문자에서 검진 결과를 열어 본다','본인 확인','결과를 보려면 신분증 앞면을 찍어 올리라고 해요.','신분증을 찍어 보내지 마세요. 창을 닫고 검진받은 병원에 직접 확인하세요.'],
+['가족에게 문자를 보내 대신 열어 달라고 한다','가족에게서 답장이 왔어요','“제가 눌러도 괜찮을까요?”','가족도 같은 위험에 노출될 수 있어요. 링크를 전달하지 말고 함께 예약증에서 병원 번호를 찾아보세요.']]]]
+data[0][5].push(['답장으로 집 주소를 알려 준다','답장이 또 왔어요','“동과 호수도 적어 주세요. 받는 분 성함은요?”','링크를 누르지 않아도 답장으로 집 주소가 상대에게 전달돼요. 주소를 바꿔야 한다면 주문한 앱에서 직접 수정하세요.'])
+data[1][5].push(['문자가 온 새 번호로 전화한다','낯선 목소리가 들려요','“영숙이 지금 바빠요. 제가 대신 보냈으니 열어 보세요.”','방금 받은 번호로 걸면 문자를 보낸 사람과 연결돼요. 예전부터 연락하던 영숙 씨 번호로 다시 확인하세요.'])
+data[2][5].unshift(['답장으로 생년월일을 보내 확인한다','추가 정보를 요구해요','“본인 확인을 위해 주민등록번호 뒷자리도 보내 주세요.”','문자를 받은 것만으로는 병원에서 보냈는지 알 수 없어요. 개인정보를 더 보내지 말고 예약증에 적힌 번호로 확인하세요.'])
+data[2][5].push(data[2][5].splice(1,1)[0])
+const tips=[
+['오늘 안에 주소를 수정해 주세요.','택배를 기다리는 중이라면 내 이야기처럼 들리죠. 그런데 이 문자에는 어떤 물건을 어디서 주문했는지 나오지 않아요.','휴대폰 첫 화면에서 쇼핑몰 앱을 열고 ‘주문 내역’에서 물건을 찾은 다음 ‘배송 조회’를 눌러 보세요.'],
+['저 영숙이에요.','친구 이름이 보이면 반갑죠. 하지만 여기서 ‘영숙’은 문자를 쓴 사람이 직접 적은 이름이에요.','연락처에서 평소 통화하던 영숙 씨를 찾아 전화하세요. “영숙아, 나한테 청첩장 보냈니?” 한마디면 돼요.'],
+['오늘까지만 조회할 수 있으니 서둘러 확인해 주세요.','검진 결과를 못 볼까 봐 마음이 급해지죠. 이런 문구로 서둘러 누르게 할 수 있어요.','예약증에서 검진센터 번호를 찾아 “결과를 어디서 확인하나요? 오늘까지 봐야 하나요?”라고 물어보세요.']]
+let n=0,done=new Set(),correct=new Set(),app=document.getElementById('app')
+function draw(html){app.innerHTML=html;scrollTo(0,0);app.querySelector('h1').tabIndex=-1;app.querySelector('h1').focus({preventScroll:true})}
+function menu(){draw('<small>AI 안전 교실</small><h1>수상한 문자 구별하기</h1><p>어떤 문자부터 연습해 볼까요?</p>'+data.map((d,i)=>'<button class=option onclick="start('+i+')"><span class=num>'+(i+1)+'</span>'+d[0]+' 문자 '+(correct.has(i)?'✓ 정답':done.has(i)?'다시 연습':'')+'</button>').join('')+'<button class=main onclick="start('+n+')">보던 문제로 돌아가기</button><p class=hint>실제 전화나 문자 발송은 없어요.</p>')}
+function start(i){n=i;let [title,num,msg,link,time,opts]=data[i];draw('<div class=row><small>안전 교실 · '+title+' 문자　'+(i+1)+' / 3</small><span class=tag>연습용 문자</span></div><h1>수상한 문자 구별하기</h1><div class=phone><div class="row top"><span class=avatar><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3q0-5 8-5t8 5v3Z"/></svg></span><strong>'+num+'</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5q0 14 16 16l2-5-5-2-2 2-6-6 2-2-2-5Z"/></svg>⋮</div><div class=date>오늘</div><div class=bubble>'+msg+'<br><button onclick="choose('+(i?1:0)+')">'+link+'</button></div><div class=stamp>'+time+'</div></div><h2>이럴 때 어떻게 하시겠어요?</h2>'+opts.map((a,k)=>'<button class=option onclick="choose('+k+')"><span class=num>'+(k+1)+'</span>'+a[0]+'</button>').join('')+'<p class=hint>무엇을 눌러도 실제로 연결되지 않아요.</p>')}
+function verdict(ok){
+let icon=ok?'<circle cx="40" cy="40" r="39" fill="white"/><path d="M20 41l14 14 26-30"/>':'<path fill="white" stroke="none" d="M24 1H56L79 24V56L56 79H24L1 56V24Z"/><path d="M25 25L55 55M55 25L25 55"/>'
+return '<div class="verdict '+(ok?'good':'bad')+'"><svg aria-hidden="true" viewBox="0 0 80 80" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="8" fill="none">'+icon+'</svg><div><h1>'+(ok?'정답이에요!':'오답이에요')+'</h1><b>'+(ok?'안전하게 확인하셨어요.':'여기서 잠깐 멈추세요.')+'</b></div></div>'}
+function advance(){return '<button class=main onclick="next()">'+(done.size===3?'연습 결과 보기':'다음 문제 ›')+'</button>'}
+function choose(k){
+done.add(n)
+if(data[n][5][k][4])correct.add(n);else correct.delete(n)
+
+let [choice,title,body,why,ok]=data[n][5][k]
+draw(verdict(ok)+'<small>'+data[n][0]+' 문자 · 내가 고른 답</small><h2 class=picked>'+choice+'</h2><div class=result><div class=screen><small>이어서 벌어진 일</small><h2>'+title+'</h2>'+body+'</div>'+advance()+'<div class=row><button onclick="explain('+k+')">해설 보기</button><button onclick="start(n)">다시 풀기</button></div></div><p class=hint>연습 화면이에요. 실제로 연결되거나 전송된 내용은 없어요.</p>')}
+function explain(k){
+let [choice,,,why,ok]=data[n][5][k], [quote,clue,how]=tips[n]
+
+draw(verdict(ok)+'<small>'+data[n][0]+' 문자 · 해설</small><h2 class=picked>'+(ok?'왜 안전한 선택일까요?':'어떤 점이 위험할까요?')+'</h2><div class=result><b>내가 고른 답</b><p>'+choice+'</p><div class="explain '+(ok?'ok':'')+'">'+why+'</div><h2>문자를 다시 살펴볼까요?</h2><div class=screen>“'+quote+'”</div><p>'+clue+'</p><div class="explain ok"><b>이렇게 확인하세요</b>'+how+'</div>'+advance()+'<button onclick="start(n)">다시 풀기</button><button onclick="choose('+k+')">← 선택 결과 다시 보기</button></div>')}
+function next(){if(done.size<3){let i=(n+1)%3;while(done.has(i))i=(i+1)%3;return start(i)}draw('<small>안전 교실 · 3 / 3 완료</small><h1>세 가지 문자를 모두 확인했어요!</h1>'+data.map((d,i)=>'<button class=option onclick="start('+i+')">'+d[0]+' 문자 · '+(correct.has(i)?'✓ 정답':'다시 풀기 ›')+'</button>').join('')+'<div class=result><b>다음에도 이렇게 확인하세요.</b><ul><li>택배는 주문한 쇼핑몰 앱에서</li><li>청첩장은 평소 알고 있던 번호로</li><li>검진 결과는 예약증에 적힌 병원으로</li></ul>문자 속 주소나 번호를 누르기 전에, 내가 알고 있는 방법으로 확인하세요.</div><button class=main onclick="done.clear();correct.clear();start(0)">처음부터 다시 연습하기</button>')}
+start(0)
+</script></html>
