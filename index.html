@@ -8660,27 +8660,53 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     club: [131, 1, 80],
     uvmain: [231, -85, 83],
   };
-  // Keep each vector fallback until its replacement is ready.
+  // 원래 건물을 유지한 채 실패한 그림만 다시 불러옵니다.
+  const missingFacades = new Set();
+  const retryFacades = () => {
+    if (!navigator.onLine) return;
+    for (const load of [...missingFacades]) load();
+  };
+  window.addEventListener('online', retryFacades);
   for (const b of B) {
     const spec = villageFacades[b.id];
     if (!spec) continue;
-    const art = new Image();
-    art.onload = () => {
-      const [baseSize, dx, dy] = spec;
-      const onCampusRow = b.uv && !b.newhall && b.id !== 'uvmain';
-      const size = onCampusRow ? 194 : baseSize * 1.3;
-      const [cx] = P(b.gx + b.w/2, b.gy + b.d/2);
-      const [,bottom] = P(b.gx + b.w, b.gy + b.d);
-      const x = cx + dx - size/2, y = bottom + dy - size + (onCampusRow ? size * .03 : 0);
-      const frame = el('image', {x, y, width:size, height:size, href:art.src,
-        'pointer-events':'none', class:'vFacade'});
+    const [baseSize, dx, dy] = spec;
+    const onCampusRow = b.uv && !b.newhall && b.id !== 'uvmain';
+    const size = onCampusRow ? 194 : baseSize * 1.3;
+    const [cx] = P(b.gx + b.w/2, b.gy + b.d/2);
+    const [,bottom] = P(b.gx + b.w, b.gy + b.d);
+    const x = cx + dx - size/2, y = bottom + dy - size + (onCampusRow ? size * .03 : 0);
+    // 그림이 도착하는 순서와 관계없이 간판 위치를 유지합니다.
+    b.decorSign = [x + size / 2, y - 24];
+    const src = 'village-facades/' + b.id + '.webp';
+    let attempt = 0, timer;
+    const load = () => {
+      missingFacades.delete(load);
+      clearTimeout(timer);
+      const frame = el('image', { visibility:'hidden', 'pointer-events':'none' });
+      frame.onerror = () => {
+        frame.remove();
+        missingFacades.add(load);
+        if (attempt === 1 && navigator.onLine) timer = setTimeout(load, 2000);
+      };
+      frame.onload = () => {
+        frame.onload = frame.onerror = null;
+        show(frame);
+      };
+      svg.appendChild(frame);
+      frame.setAttribute('href', ++attempt === 1 ? src : src + '?retry=' + (attempt - 1));
+    };
+    const show = frame => {
+      for (const [name, value] of Object.entries({x, y, width:size, height:size, class:'vFacade'})) {
+        frame.setAttribute(name, value);
+      }
+      frame.removeAttribute('visibility');
       // Keep transparent corners free for taps on the road.
       const outline = [[.03,.42],[.22,.27],[.31,.03],[.72,.03],[.84,.29],[.97,.42],
         [.97,.79],[.55,.98],[.03,.79]].map(([u,v])=>[x+u*size,y+v*size]);
       b.hull = hull(outline);
       const hit = el('polygon', {points:pts(outline), fill:'transparent'});
       b.el.replaceChildren(frame, hit);
-      b.decorSign = [x + size / 2, y - 24];
       // Keep night lighting on the artwork when a facade moves.
       for (const glow of [b.doorGlow, b.windowGlow]) {
         glow.setAttribute('cx', x + size * .47);
@@ -8688,7 +8714,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       }
       lastLabK = 0;
     };
-    art.src = 'village-facades/' + b.id + '.webp';
+    load();
   }
   const bakeAll = async () => { cacheClean();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
