@@ -9958,8 +9958,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const gdSync = () => { const g = G3(); if (!g) return; g.set(GP.crop && GP.stage ? GP.crop : null, GP.stage, GP.crop && GP.last === today()); gdLook(); };
   const gdLook = () => { const g = G3(); if (!g) return; if (gpView === 'card' && gpPick) g.look('near', gpPick); else if (gpView === 'seeds' || !GP.crop || !GP.stage) g.look('home'); else g.look('mine'); };
   const gdFall = () => { gdOK = false; const h = document.querySelector('[data-hero="garden"]'), l = $('#gdL'); if (h) h.hidden = false; if (l) l.remove(); const c = document.querySelector('#gdV canvas'); if (c) c.remove(); drawBed(); };
-  const gdOpen = async () => { gdOn = true; if (gdOK) { gdSync(); GDN.jump(); GDN.start(); return; } if (window.GDN && GDN.lost) return gdFall();
-    try { if (!window.GDN) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/garden.js?v=2'; s.onload = ok; s.onerror = no; document.head.append(s); }); await GDN.mount($('#gdV')); gdOK = true; GDN.onlost = () => { gdBusy = false; gdFall(); drawGarden(); }; const l = $('#gdL'); if (l) l.remove(); gdSync(); if (!gpView) drawGarden(); GDN.jump(); if (gdOn) GDN.start(); } catch (_) { gdFall(); } };
+  // 준비 중 다시 들어와도 같은 자료와 캔버스를 사용해요.
+  let gdPending = null;
+  const gdPrepare = async () => {
+    if (!window.GDN) await new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'lib/garden.js?v=3'; s.onload = ok; s.onerror = no;
+      document.head.append(s);
+    });
+    if (!gdOn) return;
+    if (await GDN.mount($('#gdV'), () => gdOn) === false) return;
+    GDN.onlost = () => { gdBusy = false; gdFall(); drawGarden(); };
+    gdOK = true;
+    $('#gdL')?.remove();
+  };
+  const gdOpen = async () => {
+    gdOn = true;
+    if (window.GDN && GDN.lost) return gdFall();
+    if (gdPending) return;
+    try {
+      if (!gdOK) {
+        gdPending = gdPrepare();
+        await gdPending;
+        if (!gdOn || !gdOK) return;
+        if (!gpView) drawGarden();
+      }
+      gdSync(); GDN.jump(); GDN.start();
+    } catch (_) { gdFall(); }
+    finally { gdPending = null; }
+  };
   const gdClose = () => { if (!gdOn) return; gdOn = false; if (window.GDN) { GDN.cancel(); GDN.stop(); } gdBusy = false; $('#gdV').classList.remove('pour'); gpView = null; };
   document.addEventListener('mb:screen', e => { if (e.detail === 'garden') gdOpen(); else gdClose(); });
   // 안내: 목소리 대신 큰 글씨로. 지금 하실 일 한 가지만 보여요
