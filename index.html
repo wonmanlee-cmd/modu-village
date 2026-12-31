@@ -7597,7 +7597,14 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   ];
   const dayProg = (wd = new Date().getDay()) => DAILY.concat(WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
   const PROG = dayProg();
-  window.__mbSched = () => ({ DAILY, WEEK, names: Object.fromEntries(B.map(b => [b.id, b.name])) });
+  const availableAfter = p => {
+    if (p.b === 'hall') return /체조|스트레칭/.test(p.name) ? '지금도 따라 할 수 있어요' : '지금도 이용할 수 있어요';
+    if (p.b === 'radio' || p.b === 'uvsci') return '지금도 들을 수 있어요';
+    if (p.b === 'garden') return '지금도 꽃밭에 갈 수 있어요';
+    if (['gameroom', 'market', 'airport', 'club', 'library'].includes(p.b)) return '언제든 즐겨요';
+    return '';
+  };
+  window.__mbSched = () => ({ DAILY, WEEK, availableAfter, names: Object.fromEntries(B.map(b => [b.id, b.name])) });
   const jong = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return c >= 0 && c < 11172 ? c % 28 : 0; };
   const eul = n => n + (jong(n) ? '을' : '를');
   const progNow = () => { const d = new Date(), t = d.getHours() * 60 + d.getMinutes();
@@ -7946,7 +7953,9 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       const today = new Date().getDay(), pg = progNow();
       $('#vWeekDays').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button data-wd="${d}" aria-pressed="${d === sel}" class="${d === today ? 'today' : ''}">${DN[d]}${d === today ? '<small>오늘</small>' : ''}</button>`).join('');
       $('#vWeekList').innerHTML = dayProg(sel).map((p, i) => { const b = B.find(x => x.id === p.b); const on = sel === today && pg && pg.name === p.name;
-        return `<div class="wrow${on ? ' on' : ''}"><div class="wt">${tm(p)}</div><div class="wb"><b>${p.name}</b><span><i style="background:${b.key}"></i>${b.name} · ${p.who}</span>${p.note ? `<small>${p.note}</small>` : ''}${on ? `<em>${pg.phase === 'now' ? '지금 하는 중' : pg.left + '분 뒤 시작'}</em>` : ''}</div>${sel === today ? (nowMin() >= p.h * 60 + p.m + p.dur ? '<span class="wdone">끝났어요</span>' : `<button data-wgo="${p.b}">같이 가기</button>`) : ''}</div>`; }).join('');
+        const past = sel === today && nowMin() >= p.h * 60 + p.m + p.dur;
+        const available = past ? availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
+        return `<div class="wrow${on ? ' on' : ''}"><div class="wt">${tm(p)}</div><div class="wb"><b>${p.name}</b><span><i style="background:${b.key}"></i>${b.name} · ${p.who}</span>${p.note ? `<small>${p.note}</small>` : ''}${on ? `<em>${pg.phase === 'now' ? '지금 하는 중' : pg.left + '분 뒤 시작'}</em>` : ''}${available ? `<small>${available}</small>` : ''}</div>${sel === today ? (past && !available ? '<span class="wdone">끝났어요</span>' : `<button type="button" data-wgo="${p.b}">같이 가기</button>`) : ''}</div>`; }).join('');
       $('#vWeekSay').dataset.say = `${DN[sel]}요일 프로그램이에요. ` + dayProg(sel).map(p => `${tm(p)} ${p.name}`).join(', ');
     };
     $('#vWeekDays').addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (!b) return; sel = +b.dataset.wd; render(); });
@@ -9350,7 +9359,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const S = window.__mbSched ? window.__mbSched() : null; let todayHtml = '';
     if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
       todayHtml = `<h2 class="r2h">오늘 프로그램</h2><div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
-        return `<button type="button" data-go="${p.b}" class="${now ? 'now' : soon ? 'soon' : past ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div>`; }
+        const available = past ? S.availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
+        return `<button type="button" data-go="${p.b}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div>`; }
     // 오늘 소식: 지금·곧·다음 프로그램 + 나에게 온 소식
     let live = '';
     if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
@@ -9361,7 +9371,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (now) live = card('● 지금 하는 중', 'now', `${esc(at(now))}에서 「${esc(now.name)}」`, `${tm(now)}부터 ${now.dur}분 · ${esc(now.who || '')}${now.note ? ' · ' + esc(now.note) : ''}`, now);
       else if (soon) live = card(`${soon.h * 60 + soon.m - t}분 뒤 시작`, 'soon', `${esc(at(soon))}에서 「${esc(soon.name)}」`, `${tm(soon)} 시작 · ${esc(soon.who || '')}`, soon);
       else if (next) live = card('다음 프로그램', 'next', `${tm(next)} · ${esc(at(next))} 「${esc(next.name)}」`, esc(next.note || next.who || ''), next);
-      else live = card('오늘 프로그램은 끝났어요', 'done', '푹 쉬세요', tomorrow ? `내일은 ${tm(tomorrow)} 「${esc(tomorrow.name)}」부터 시작해요` : '', null); }
+      else live = card('오늘 일정 시간 종료', 'done', '지금도 즐길 수 있는 활동이 있어요', tomorrow ? `내일은 ${tm(tomorrow)} 「${esc(tomorrow.name)}」부터 시작해요` : '', null); }
     const N = window.__mbNews ? window.__mbNews() : null, stp = stamps().length, lec = !!uvLS('lec-bio1-w1'), lec2 = !!uvLS('lec-bio1-w2'), lec3 = !!uvLS('lec-bio1-w3'), lec4 = !!uvLS('lec-bio1-w4'), lec5 = !!uvLS('lec-bio1-w5'), lec6 = !!uvLS('lec-bio1-w6'), lec7 = !!uvLS('lec-bio1-w7'), lec8 = !!uvLS('lec-bio1-w8');
     let gp = {}; try { gp = JSON.parse(LS.getItem('garden2') || '{}'); } catch (_) {}
     const wet = gp.crop && gp.last === today();
@@ -10177,8 +10187,9 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvdail
     // 오늘 프로그램이 모두 끝났으면 내일 프로그램을 보여 드려요
     if (list.length && list.every(p => t >= p.h * 60 + p.m + p.dur)) { list = srt(S.DAILY.concat(S.WEEK[(wd + 1) % 7])); head = '내일의 프로그램'; t = -1; }
     const opened=box.querySelector('details')?.open ?? false;
-    box.innerHTML = `<details ${opened?'open':''}><summary><b>${head}</b><span class="expand">펼치기 ⌄</span><span class="collapse">접기 ⌃</span></summary>${t < 0 ? '<p class="wfnote">오늘 프로그램은 모두 끝났어요. 내일 만나요.</p>' : ''}<div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
-      return `<button type="button" data-go="${p.b}" class="${now ? 'now' : soon ? 'soon' : past ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div></details>`;
+    box.innerHTML = `<details ${opened?'open':''}><summary><b>${head}</b><span class="expand">펼치기 ⌄</span><span class="collapse">접기 ⌃</span></summary>${t < 0 ? '<p class="wfnote">오늘 일정 시간이 지났어요. 체조나 꽃밭은 지금도 이용할 수 있어요.</p>' : ''}<div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
+        const available = past ? S.availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
+      return `<button type="button" data-go="${p.b}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div></details>`;
   } catch (err) { console.error(err); } };
   drawLobbyToday(); setInterval(() => { if (cur === 'lobby') drawLobbyToday(); }, 30000);
   document.addEventListener('mb:screen', e => { if (e.detail === 'lobby') drawLobbyToday(); });
