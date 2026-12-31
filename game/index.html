@@ -114,7 +114,7 @@ html.emb #start{display:none!important}#wait{display:none}html.emb #wait{positio
 @keyframes rise{0%{transform:scale(.4)}25%{transform:scale(1.2)}100%{transform:translateY(-46px);opacity:0}}
 </style>
 <div id="hand" hidden aria-hidden="true"><svg viewBox="0 0 48 60"><path d="M13 7a5 5 0 0110 0v19l3-1a4 4 0 014 1 4.500 4.500 0 016 1 4.500 4.500 0 017 4v11c0 9-6 15-14 15h-3c-5 0-9-2-12-7L5 37c-2-4 3-7 6-4l2 3z" fill="#fff" stroke="#12324a" stroke-width="3" stroke-linejoin="round"/><path d="M26 27v8M33 28v8" stroke="#12324a" stroke-width="2.500" stroke-linecap="round"/></svg></div>
-<section id="start"><h1>게임방</h1><p>게임방에 잘 오셨어요. 탁자마다 놀이가 하나씩 있으니 마음 가는 것부터 천천히 즐겨 보세요.</p><div class="row" id="ages"><span id="ld">게임방을 준비하고 있어요…</span></div><div class="fs">글자 크기 <button data-fs="1">보통</button><button data-fs="1.15">크게</button><button data-fs="1.3">아주 크게</button></div></section>
+<section id="start"><h1>게임방</h1><p>게임방에 잘 오셨어요. 탁자마다 놀이가 하나씩 있으니 마음 가는 것부터 천천히 즐겨 보세요.</p><div class="row" id="ages"><span id="ld">게임방을 준비하고 있어요…</span></div><div class="fs"><span>글자 크기</span> <button data-fs="1">보통</button><button data-fs="1.15">크게</button><button data-fs="1.3">아주 크게</button></div></section>
 <section id="rest" hidden><button class="toy back" id="rb"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>뒤로</button><h1>잠깐 쉬었다 하셔도 좋아요</h1><p>20분 동안 즐기셨어요. 눈과 손목을 잠깐 쉬어 주세요.</p><button class="toy go" id="more">계속 하기</button><button class="toy" id="stop">오늘은 그만하기</button></section>
 <section id="how" hidden aria-label="놀이 방법"><header><button class="toy back" id="hb"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>뒤로</button></header><div><h2 id="ht"></h2><p id="hp"></p><ol id="hl"></ol></div><footer><button class="toy go" id="hgo">시작하기</button></footer></section>
 <style>
@@ -129,9 +129,52 @@ dialog header button{color:var(--ink)}
 #pb select{font:inherit;font-weight:700;padding:10px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:inherit;min-height:54px}
 #pb label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
 #wipe{background:#fff;border:2px solid var(--coral);color:#b52e19;border-radius:12px;min-height:54px;padding:0 18px;font-weight:700}
+/* 좁은 화면에서 단계와 별 개수, 방법 버튼 사이의 간격 확보 */
+@media (max-width:374px){
+  #top{inset:10px 7px auto;gap:5px}
+  #top button{padding-inline:7px}
+  #top #home{padding-inline:6px 9px!important}
+  #top #home svg{width:20px}
+  #top #prog{padding-inline:5px}
+  #top #prog svg{width:18px}
+  #top #par{min-width:48px}
+  #pb{padding-inline:14px}
+  #pb .fs{display:grid;grid-template-columns:1fr 1fr 1.55fr;font-size:20px}
+  #pb .fs button{grid-row:2;padding-inline:3px;font-size:18px}
+  #pb .fs span{grid-column:1/-1}
+  #pb label{display:grid;gap:5px}
+  #pb select{width:100%;font-size:20px}
+  #pb .dom button{word-break:keep-all;font-size:18px}
+}
+@media (max-width:480px){
+  #app:not(.side) #tray .row:has(.ark){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:6px}
+  #app:not(.side) #tray .ark{min-width:0;min-height:56px!important;padding:4px 1px;font-size:min(calc(17px * var(--s)),5.7vw);white-space:nowrap}
+  #app:not(.side) #seq em{font-size:min(calc(18px * var(--s)),5.6vw);line-height:1.3}
+  #app:not(.side) #tray .fit .plank{font-size:clamp(16px,5.3vw,19px)}
+}
+/* Each label sits under its own live 3D sample. */
+#app.samples #top{inset:7px 8px auto}
+#app.samples #top button{min-height:46px}
+#app.samples #say{inset:6px 72px auto 88px;width:auto;max-width:none;max-height:none;transform:none;background:#fffdf6ed;border-radius:16px;box-shadow:none;padding:0;font-size:clamp(16px,calc(16px * var(--s)),5.2vw);line-height:1.3;min-height:48px;display:grid;align-items:center;word-break:keep-all;text-align:center}
+#app.samples #tray{inset:auto 0 0;width:auto;padding:5px 8px 10px;justify-items:center}
+#app.samples #tray .toy.go{min-height:48px!important;font-size:clamp(18px,calc(19px * var(--s)),22px)!important;padding:0 20px;flex:none}
+#app.samples #hits:has(.zone){position:absolute;inset:0;display:block;transform:none;width:auto;pointer-events:none}
+#app.samples #hits .zone{position:absolute;pointer-events:auto;top:var(--y);left:var(--x);transform:translate(-50%,-50%)!important;translate:none!important;min-height:46px;padding:5px 10px;white-space:nowrap;font-size:min(calc(19px * var(--s)),5.95vw,22px);line-height:1.15}
+#app.samples #hits .zone::before{position:absolute;content:"";inset:calc(-1 * var(--model)) 0 0}
+@media(orientation:landscape){
+  #app.samples #say{right:202px;left:98px;font-size:17px}
+  #app.samples #tray{inset:6px 69px auto auto;width:auto;padding:0}
+  #app.samples #tray .toy.go{padding:0 10px;font-size:17px!important}
+  #app.samples #hits .zone{font-size:min(calc(18px * var(--s)),3.6vw,21px)}
+}
+@media (min-width:375px) and (orientation:portrait){
+  #app.samples #say{left:100px}
+}
+.low.side #tray .row:has(.ark){gap:4px}
+.low.side #tray .ark{white-space:nowrap;padding-inline:0;letter-spacing:-.5px;font-size:15px!important}
 </style>
 <dialog id="dlg" aria-label="설정"><header><button class="toy back" id="shut"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>뒤로</button><h2>설정</h2></header><div id="pb">
-<div class="fs">글자 크기 <button data-fs="1">보통</button><button data-fs="1.15">크게</button><button data-fs="1.3">아주 크게</button></div>
+<div class="fs"><span>글자 크기</span> <button data-fs="1">보통</button><button data-fs="1.15">크게</button><button data-fs="1.3">아주 크게</button></div>
 <label>소리 <select id="snd"><option value="1">켜기</option><option value="0">끄기</option></select></label>
 <label>화면 움직임이 느릴 때 <select id="gfx"><option value="auto">저절로 맞추기</option><option value="hi">선명하게</option><option value="lo">가볍게</option></select></label>
 <h3 style="margin-top:22px">놀이 단계</h3><p style="margin:4px 0 6px">하시는 대로 알맞은 단계로 저절로 맞춰져요. 직접 바꾸셔도 돼요.</p>
@@ -347,7 +390,12 @@ const colL=()=>vh<480?Math.max(196,vw*.25):Math.min(500,Math.max(230,vw*.25)),co
 const better=(w,h,S)=>vw>vh*1.1&&Math.min((vw-colL()-colR()-24)/w,(vh-24)/h)>Math.min((vw-24)/w,Math.max(60,vh-S)/h);
 const place=()=>{const a=$('app').classList,o=!!game&&'teb'.includes(game),n=better(view.w,view.h,o?340:260);a.toggle('wide',vw>vh*1.1);a.toggle('low',vh<480);a.toggle('side',n);sideOn=n;$('app').style.setProperty('--u',big().toFixed(3));$('app').style.setProperty('--s',(S.fs*big()).toFixed(3));$('app').style.setProperty('--cl',colL()+'px');$('app').style.setProperty('--cr',colR()+'px');dirty=1};
 let dirty=1;const mo=new ResizeObserver(()=>{dirty=1});for(const i of['start','say','tray','app'])mo.observe($(i));
-const measure=()=>{if(!dirty)return;dirty=0;const st=!$('start').hidden;if(st&&vw>vh*1.1){insT=insB=20;insL=$('start').offsetWidth;insR=0;return}if(!st&&sideOn){insT=12;insB=12+vh*({b:.11,m:.05}[game]||0);insL=colL();insR=colR();return}insL=insR=0;insT=st?20:82+($('say').hidden?0:$('say').offsetHeight)+8;insB=st?$('start').offsetHeight:Math.max(16,$('tray').offsetHeight)};
+const measure=()=>{if(!dirty)return;dirty=0;const st=!$('start').hidden;
+ const samples=!st&&!game&&stage?.samples&&vw<=960&&vh<=1100;
+ $('app').classList.toggle('samples',!!samples);
+ if(samples){insL=insR=insT=insB=0;snap=true;stage.layout=true;return}
+ if(stage?.samples){stage.layout=false;stage.wall.position.z=0;stage.seats.visible=true;for(const [k,g] of Object.entries(stage.samples)){g.scale.setScalar(1);g.position.set(SPOT[k][0],0,SPOT[k][1])}}
+ if(st&&vw>vh*1.1){insT=insB=20;insL=$('start').offsetWidth;insR=0;return}if(!st&&sideOn){insT=12;insB=12+vh*({b:.11,m:.05}[game]||0);insL=colL();insR=colR();return}insL=insR=0;insT=st?20:82+($('say').hidden?0:$('say').offsetHeight)+8;insB=st?$('start').offsetHeight:Math.max(16,$('tray').offsetHeight)};
 var booted=0;const hits=[];
 const tapper=(o,label,fn,size=1,cls='',off=V(0,.35,0))=>{const b=document.createElement('button');b.className=cls;b.setAttribute('aria-label',label);$('hits').append(b);const h={o,b,size,off};b.onclick=()=>{if(h.skip){h.skip=0;return}fn()};hits.push(h);h.off3=()=>{b.remove();hits.splice(hits.indexOf(h),1)};return h};
 const px=(v)=>{const q=v.clone().project(cam);return[(q.x+1)/2*vw,(1-q.y)/2*vh]};
@@ -405,7 +453,7 @@ const tipShow=(l,k,o,dt)=>{const g=S.gr[k]||0;if(o.drag&&!$('hand').hidden)handO
 
 /* ===== 장면 ===== */
 let stage,upd=()=>{},run=0,game=null,kong,cur=null,streak=0,idle=0,t0=0,played=0;
-const newStage=()=>{dirty=1;run++;topY=6;handOff();document.querySelectorAll('.num').forEach(e=>e.remove());endWorld();if(stage)W.remove(stage);for(const g of tmpG.splice(0))g.dispose();bits.splice(0).forEach(b=>W.remove(b.m));tws.clear();clearHits();stage=grp(W);upd=()=>{};return stage};
+const newStage=()=>{$('app').classList.remove('samples');dirty=1;run++;topY=6;handOff();document.querySelectorAll('.num').forEach(e=>e.remove());endWorld();if(stage)W.remove(stage);for(const g of tmpG.splice(0))g.dispose();bits.splice(0).forEach(b=>W.remove(b.m));tws.clear();clearHits();stage=grp(W);upd=()=>{};return stage};
 const ground=(p0,c,hill)=>bk('ground'+c+hill,p0,p=>{const g=mesh(p,geo('gr',()=>new T.CylinderGeometry(40,40,.4,64)),c,0,-.2,0,{roughness:.95});g.castShadow=false;for(const[x,z,r]of[[-11,-17,6],[3,-22,8],[13,-17,6.500]])ball(p,r,hill,x,-1.500,z,1.4,.72,1,{roughness:1}).castShadow=false;for(const[x,z,s]of[[-4.6,-4,1.3],[-6.2,-6.500,1.8],[4.9,-4.500,1.5],[6.500,-7,2],[-9,-3,1.6],[9,-3,1.500]])treeRaw(p,x,0,z,s)});
 const showProg=()=>{const l=S.d[game].lv;$('prog').classList.remove('up');$('prog').innerHTML=`<b>${l}단계</b><span>`+P.svg(24,P.star(12,30,1)).replace('0 0 24 60','0 16 24 28')+`${streak}/5</span>`;$('prog').setAttribute('role','img');$('prog').setAttribute('aria-label',`${l}단계, 별 다섯 개 가운데 ${streak}개`)};
 /* ===== 게임방: 마루, 벽, 큰 창 ===== */
@@ -440,23 +488,47 @@ const stool=(p,x,z,fy,c)=>{const g=grp(p,x,fy,z);cyl(g,.46,.46,.16,c,0,.66,0,{ro
 const desk=(p,w,d,top,fy,z=0,cloth)=>{const g=grp(p,0,top,z);box(g,w,.36,d,'#e8b981',0,-.18,0,.14,{roughness:.55});box(g,w-.8,.5,d-.8,'#c98d57',0,-.55,0,.05,{roughness:.7});const h=top-fy-.7;for(const x of[-1,1])for(const q of[-1,1])box(g,.45,h,.45,'#b57a47',x*(w/2-.8),-.7-h/2,q*(d/2-.7),.08);if(cloth)box(g,w-1.1,.03,d-1,cloth,0,.012,0,.01,{roughness:1});fuse(g)};
 const SPOT={s:[-2.2,-2.5],t:[2.2,-2.5],e:[-2.2,1.9],m:[2.2,1.9],b:[0,-.3]};
 let Z=1;
+// Unproject each cell's centre to tabletop height. Keep the model above its label.
+function alignSamples(p){
+ const wide=vw>vh,cols=wide?3:2,rows=6/cols;
+ const top=wide?61:Math.max(64,$('say').offsetHeight+12),bottom=wide?11:73;
+ const row=(vh-top-bottom)/rows,space=row-51,cell=vw/cols;
+ const ray=new T.Raycaster(),plane=new T.Plane(V(0,1,0),0);
+ const at=(x,y)=>{ray.setFromCamera(new T.Vector2(x/vw*2-1,1-y/vh*2),cam);return ray.ray.intersectPlane(plane,V(0,0,0))};
+ p.seats.visible=false;
+ plane.constant=1.25;
+ p.wall.position.z=at(vw/2,top-9).z-p.wallZ;
+ plane.constant=0;
+ for(const [i,key] of [...'srtmeb'].entries()){
+  const x=(i%cols+.5)*cell,y=top+Math.floor(i/cols)*row+space*(key==="m"?.61:.54);
+  const group=p.samples[key],pos=at(x,y),unit=pos.distanceTo(at(x+1,y));
+  group.position.copy(pos);group.scale.setScalar(unit*Math.min(space/(key==="m"?3.85:3.42),cell/4.4));
+  const button=p.labels[key];if(!button)continue;
+  button.style.setProperty('--x',x+'px');button.style.setProperty('--y',(top+(Math.floor(i/cols)+1)*row-27)+'px');
+  button.style.setProperty('--model',Math.max(0,space-6)+'px');
+ }
+}
 function home(msg,f){
  fr=f?1:0;newStage();Z=vw<vh*.8?1.5:1;const XX=Z>1?1:1.35;[...'srtmeb'].forEach((k,i)=>{SPOT[k]=Z>1?[(i%2?1:-1)*(vh<720?2.8:2.2),[-4,-.05,3.9][i>>1]]:[(i%3-1)*(better(13.8,11.6,260)?4.1:3.6),i<3?-2:2]});game=null;cur=null;$('tray').textContent='';$('card').textContent='';for(const i of['rep','prog'])$(i).hidden=true;$('home').hidden=!$('start').hidden;$('home').setAttribute('aria-label',f?'뒤로, 게임방으로':document.documentElement.classList.contains('emb')?'뒤로, 마을로':'뒤로, 처음 화면으로');
- const p=stage,q=grp(p);q.scale.set(XX,1,Z);const FY=-1.25,WZ=Z>1?-7.1:-4.7,WIN=Z>1?[0,.75,7.4,3.5]:[0,.75,10.4,3.3];
- room(p,FY,WZ,WIN,g=>{if(Z>1)return;clock(g,-7.6,2.7,WZ+.1,1.15);frameP(g,7.7,2.6,WZ+.1,1.7,1.3,1)});
+ const p=stage,q=grp(p);p.samples={};p.labels={};
+ const sample=k=>p.samples[k]||(p.samples[k]=grp(p));
+ q.scale.set(XX,1,Z);const FY=-1.25,WZ=Z>1?-7.1:-4.7,WIN=Z>1?[0,.75,7.4,3.5]:[0,.75,10.4,3.3];
+ const wall=p.wall=grp(p),seats=p.seats=grp(p);p.wallZ=WZ;room(wall,FY,WZ,WIN,g=>{if(Z>1)return;clock(g,-7.6,2.7,WZ+.1,1.15);frameP(g,7.7,2.6,WZ+.1,1.7,1.3,1)});
  {const g=grp(q);const u=cyl(g,5,5,.05,'#f2c9a0',0,FY+.03,0,{roughness:1});u.scale.set(1.04,1,Z>1?.96:1.02);const w=cyl(g,5,5,.05,'#f7dcba',0,FY+.04,0,{roughness:1});w.scale.set(.98,1,Z>1?.91:.96);u.castShadow=w.castShadow=false}
- for(const[k,c]of[['s','#bfe9ee'],['t','#ffd9c4'],['e','#ffe9ad'],['m','#d3efb0'],['b','#c9e6f7'],['r','#ffe0b3']]){const[x,z]=SPOT[k],o=Math.sign(x);table(p,x,z,FY,c);if(Z>1){stool(p,x+o*2.15,z+.1,FY,'#f0a35e');stool(p,x+o*.95,z-1.85,FY,'#5fb3c4')}else{stool(p,x-1.25,z-1.6,FY,'#f0a35e');stool(p,x+1.25,z-1.6,FY,'#5fb3c4')}}
- {const g=grp(p,SPOT.s[0],.08,SPOT.s[1]);cyl(g,1.15,1.2,.3,'#ffffff',0,.15,0);cyl(g,1.02,1.02,.06,'#1fb2c9',0,.3,0,{roughness:.08});const d=grp(g,-.1,.27,.1);bk(ITEMS[0].n,d,ITEMS[0].b);d.scale.setScalar(1.35);const b=grp(g,.7,.2,-.35);bk(ITEMS[3].n,b,ITEMS[3].b);p.d=d;p.bb=b}
- {const g=grp(p,SPOT.t[0],.08,SPOT.t[1]);for(let x=0;x<3;x++)for(let z=0;z<2;z++)box(g,.72,.16,.72,(x+z)%2?'#0f9fb8':'#fffaf0',(x-1)*.77,.08,z*.77-.2,.05);const r=grp(g,-.77,.16,-.2);robot(r);r.scale.setScalar(1.15);p.r=r;const s=mesh(g,starGeo(),'#ffc928',.77,.7,.57,{roughness:.2});p.st=s}
- {const g=grp(p,SPOT.e[0],.08,SPOT.e[1]);box(g,2.4,.05,.9,'#1fb2c9',0,.03,.05,.02,{roughness:.1});for(const k of[-1,1])box(g,.55,.6,1.1,'#d79a5b',k*1.1,.3,0,.1,{roughness:.9});for(let i=0;i<3;i++)box(g,.55,.13,.8,['#ffc928','#f4573f','#0f9fb8'][i],(i-1)*.56,.62,0,.04);cyl(g,.09,.11,.6,'#fffaf0',-.28,.3,0);cyl(g,.09,.11,.6,'#fffaf0',.28,.3,0);const c=car(g);c.position.y=.69;p.c=c}
- {const g=grp(p,SPOT.m[0],.08,SPOT.m[1]);tree(g,-.2,0,-.3,1.35);for(const[x,y,z]of[[-.75,1.55,.42],[.1,1.95,.55],[-.2,1.4,.62],[.42,1.55,.35]]){const a=apple(g);a.position.set(x,y,z);a.scale.setScalar(.85)}const q=grp(g,.72,0,.5);cyl(q,.38,.3,.35,'#d79a5b',0,.18,0,{roughness:.9});for(const[x,z]of[[-.13,.05],[.13,-.05],[0,.15]]){const a=apple(q,'#ffc928');a.position.set(x,.4,z);a.scale.setScalar(.75)}}
- {const g=grp(p,SPOT.b[0],.08,SPOT.b[1]);BL.slab(g,-.02,.12,0,.6);BL.cube(g,-.3,.51,0,.6);BL.cyl(g,.27,.48,0,.6);BL.slab(g,0,.9,0,.6);BL.roof(g,.02,1.23,0,.6);BL.cube(g,.85,.27,.35,.5);BL.ball(g,-.85,.24,.4,.55)}
- {const g=grp(p,SPOT.r[0],.08,SPOT.r[1]);const h=hillMesh(g,1.5,.35,1.05,.9,'#6fd6e2');h.position.set(-1.05,0,-.1);bucket(g,.55,.9,0,.45);p.rb=ball(g,.19,'#f4573f',-.6,1,-.1)}
- fuse(p,[p.d,p.bb,p.r,p.st,p.c,p.rb]);
- kong=null;sill(p,WIN,WZ,Z>1?.95:1.05,msg);
+ for(const[k,c]of[['s','#bfe9ee'],['t','#ffd9c4'],['e','#ffe9ad'],['m','#d3efb0'],['b','#c9e6f7'],['r','#ffe0b3']]){const[x,z]=SPOT[k],o=Math.sign(x);table(sample(k),0,0,FY,c);if(Z>1){stool(seats,x+o*2.15,z+.1,FY,'#f0a35e');stool(seats,x+o*.95,z-1.85,FY,'#5fb3c4')}else{stool(seats,x-1.25,z-1.6,FY,'#f0a35e');stool(seats,x+1.25,z-1.6,FY,'#5fb3c4')}}
+ {const g=grp(sample("s"),0,.08,0);cyl(g,1.15,1.2,.3,'#ffffff',0,.15,0);cyl(g,1.02,1.02,.06,'#1fb2c9',0,.3,0,{roughness:.08});const d=grp(g,-.1,.27,.1);bk(ITEMS[0].n,d,ITEMS[0].b);d.scale.setScalar(1.35);const b=grp(g,.7,.2,-.35);bk(ITEMS[3].n,b,ITEMS[3].b);p.d=d;p.bb=b}
+ {const g=grp(sample("t"),0,.08,0);for(let x=0;x<3;x++)for(let z=0;z<2;z++)box(g,.72,.16,.72,(x+z)%2?'#0f9fb8':'#fffaf0',(x-1)*.77,.08,z*.77-.2,.05);const r=grp(g,-.77,.16,-.2);robot(r);r.scale.setScalar(1.15);p.r=r;const s=mesh(g,starGeo(),'#ffc928',.77,.7,.57,{roughness:.2});p.st=s}
+ {const g=grp(sample("e"),0,.08,0);box(g,2.4,.05,.9,'#1fb2c9',0,.03,.05,.02,{roughness:.1});for(const k of[-1,1])box(g,.55,.6,1.1,'#d79a5b',k*1.1,.3,0,.1,{roughness:.9});for(let i=0;i<3;i++)box(g,.55,.13,.8,['#ffc928','#f4573f','#0f9fb8'][i],(i-1)*.56,.62,0,.04);cyl(g,.09,.11,.6,'#fffaf0',-.28,.3,0);cyl(g,.09,.11,.6,'#fffaf0',.28,.3,0);const c=car(g);c.position.y=.69;p.c=c}
+ {const g=grp(sample("m"),0,.08,0);tree(g,-.2,0,-.3,1.35);for(const[x,y,z]of[[-.75,1.55,.42],[.1,1.95,.55],[-.2,1.4,.62],[.42,1.55,.35]]){const a=apple(g);a.position.set(x,y,z);a.scale.setScalar(.85)}const q=grp(g,.72,0,.5);cyl(q,.38,.3,.35,'#d79a5b',0,.18,0,{roughness:.9});for(const[x,z]of[[-.13,.05],[.13,-.05],[0,.15]]){const a=apple(q,'#ffc928');a.position.set(x,.4,z);a.scale.setScalar(.75)}}
+ {const g=grp(sample("b"),0,.08,0);BL.slab(g,-.02,.12,0,.6);BL.cube(g,-.3,.51,0,.6);BL.cyl(g,.27,.48,0,.6);BL.slab(g,0,.9,0,.6);BL.roof(g,.02,1.23,0,.6);BL.cube(g,.85,.27,.35,.5);BL.ball(g,-.85,.24,.4,.55)}
+ {const g=grp(sample("r"),0,.08,0);const h=hillMesh(g,1.5,.35,1.05,.9,'#6fd6e2');h.position.set(-1.05,0,-.1);bucket(g,.55,.9,0,.45);p.rb=ball(g,.19,'#f4573f',-.6,1,-.1)}
+ const moving=[p.d,p.bb,p.r,p.st,p.c,p.rb];
+ for(const [k,g] of Object.entries(p.samples)){g.position.set(SPOT[k][0],0,SPOT[k][1]);fuse(g,moving)}
+ fuse(wall,[]);fuse(seats,[]);fuse(p,[wall,seats,...Object.values(p.samples)]);
+ kong=null;sill(wall,WIN,WZ,Z>1?.95:1.05,msg);
  look3(Z>1?V(0,.1,-1.1):V(0,.4,-.7),V(0,Z>1?1.2:1.05,1),Z>1?(vh<720?12.4:11.2):better(13.8,11.6,260)?13.8:15.6,Z>1?16:11.6,!msg);
  upd=(dt,t)=>{p.d.position.y=.27+Math.sin(t*2)*.04;p.d.rotation.y=Math.sin(t*.6)*.6+.5;p.bb.rotation.y=t*.3;p.st.rotation.y=t*1.4;p.r.rotation.y=.35+Math.sin(t)*.25;p.c.position.x=Math.sin(t*.8)*.85;{const u=(t*.35)%1,w=Math.min(1,u*2);p.rb.position.set(-.92+w*1.2,.35+1.05*(1-w)*(1-w)+.2+(u>.5?-(u-.5)*(u-.5)*2:0)+(u>.5?.0:0),-.1);p.rb.visible=u<.8}};
- if($('start').hidden){if(!RF&&!f)row(btn('자유롭게 놀기','자유롭게 놀기',()=>{sfx.pop();home('',1)},'go'));for(const k in NAMES){if(((k==='b'||k==='r')&&RF)||(f&&!FREE[k]))continue;const h=tapper(grp(p,SPOT[k][0],0,SPOT[k][1]+(Z>1?1.75:1.6)),NAMES[k],()=>{snd();sfx.pop();f?playFree(k):play(k)},0,'zone',V(0,0,0));h.b.textContent=NAMES[k]}say(f?'문제도 별도 없이 마음대로 즐기세요. 무엇을 하시겠어요?':msg||'어떤 놀이부터 해 보시겠어요?')}else $('say').hidden=true;
+ if($('start').hidden){if(!RF&&!f)row(btn('자유롭게 놀기','자유롭게 놀기',()=>{sfx.pop();home('',1)},'go'));for(const k in NAMES){if(((k==='b'||k==='r')&&RF)||(f&&!FREE[k]))continue;const h=tapper(grp(p,SPOT[k][0],0,SPOT[k][1]+(Z>1?1.75:1.6)),NAMES[k],()=>{snd();sfx.pop();f?playFree(k):play(k)},0,'zone',V(0,0,0));p.labels[k]=h.b;h.b.textContent=NAMES[k]}say(f?'문제도 별도 없이 마음대로 즐기세요. 무엇을 하시겠어요?':msg||'어떤 놀이부터 해 보시겠어요?')}else $('say').hidden=true;
 }
 function play(k){fr=0;if((k==='b'||k==='r')&&!RA)return say('놀이를 준비하고 있어요. 잠시만 기다려 주세요.');if(!S.seen[k]){S.seen[k]=1;save();return how(k,()=>play(k))}
  if(over())return rest();game=k;streak=0;for(const i of['home','rep','prog'])$(i).hidden=false;$('home').setAttribute('aria-label','뒤로, 게임방으로');next(true)}
@@ -825,6 +897,7 @@ function frame(now){requestAnimationFrame(frame);if(EMB)depth();if(document.hidd
  for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;b.v.y-=b.g*dt;b.m.position.addScaledVector(b.v,dt);b.m.rotation.x+=dt*7;b.m.rotation.y+=dt*5;if(b.l<=0){W.remove(b.m);bits.splice(i,1)}}
  measure();const uh=Math.max(160,vh-insT-insB),uw=Math.max(200,vw-insL-insR-24),f=Math.tan(cam.fov*Math.PI/360),ppu=Math.min(uw/view.w,uh/view.h),dist=vh/2/f/ppu,tgt=view.dir.clone().multiplyScalar(dist).add(view.c),off=(insB-insT)/2,ofx=(insR-insL)/2;
  const k=snap?1:1-Math.exp(-dt*6);snap=false;camP.lerp(tgt,k);look.lerp(view.c,k);cam.position.copy(camP);cam.lookAt(look);W.fog.near=dist+10;W.fog.far=dist+55;frame.o=frame.o===undefined||k===1?off:frame.o+(off-frame.o)*k;frame.x=frame.x===undefined||k===1?ofx:frame.x+(ofx-frame.x)*k;cam.setViewOffset(vw,vh,frame.x,frame.o,vw,vh);cam.updateMatrixWorld();
+ if(stage?.samples&&stage.layout){alignSamples(stage);stage.layout=false}
  for(const h of hits){h.o.getWorldPosition(v).add(h.off);v.project(cam);const s=Math.max(h.size*ppu,48),x=(v.x+1)/2*vw,y=(1-v.y)/2*vh;if(h.s===undefined||Math.abs(h.s-s)>.5){h.s=s;h.b.style.width=h.b.style.height=s+'px';h.b.style.translate='-50% -50%'}if(h.x===undefined||Math.abs(h.x-x)+Math.abs(h.y-y)>.4){h.x=x;h.y=y;h.b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}}
  if($('start').hidden&&$('rest').hidden&&!$('dlg').open&&!document.hidden)played+=dt;
  if(cur&&!cur.done&&!fr&&!$('dlg').open){const a=idle;idle+=dt;if((S.ok[game]||0)<LEARN&&a<16&&idle>=16){say(last);demo()}if((S.ok[game]||0)<LEARN&&a<34&&idle>=34){cur.hint++;GAMES[game].hint();sfx.hint()}}

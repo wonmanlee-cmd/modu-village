@@ -2598,6 +2598,37 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 .vfirst-choices small{color:#3d505c;font-size:calc(15px * var(--s,1))}
 #vFirstExplore{margin-top:12px;width:100%;min-height:54px}
 #vFirstVisit button:focus-visible{outline:3px solid #986019;outline-offset:2px}
+/* 첫 방문 안내: 작은 화면에서도 네 가지 선택지를 함께 표시 */
+@media (max-width:380px), (max-height:630px) {
+  #vFirstVisit{width:min(530px,calc(100% - 16px));padding:12px;max-height:calc(100dvh - 16px)}
+  #vFirstVisit h2{font-size:calc(23px * var(--s));margin-bottom:6px;text-wrap:balance}
+  #vFirstVisit p{font-size:calc(16px * var(--s));line-height:1.35;margin-bottom:10px}
+  #vFirstVisit .vfirst-choices button{padding:8px;gap:8px;line-height:1.32}
+  #vFirstVisit .vfirst-choices small{font-size:calc(14px * var(--s));margin-top:2px}
+  #vFirstExplore{margin-top:10px;padding:9px 6px;font-size:calc(20px * var(--s));line-height:1.3}
+}
+@media (max-height:540px) {
+  #vFirstVisit{padding:10px}
+  #vFirstVisit h2{font-size:calc(20px * var(--s))}
+  #vFirstVisit .vfirst-choices button{padding:5px 6px}
+}
+@media (max-height:455px) and (min-width:440px) {
+  #vFirstVisit{width:min(720px,calc(100% - 16px))}
+  #vFirstVisit .vfirst-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #vFirstVisit .vfirst-choices button{flex-direction:column;justify-content:center;gap:3px;text-align:center}
+  #vFirstVisit .vfirst-choices span{flex-basis:28px;min-height:28px;width:32px}
+  #vFirstVisit .vfirst-choices b{font-size:calc(17px * var(--s))}
+  #vFirstVisit .vfirst-choices small{font-size:calc(13px * var(--s))}
+}
+/* 가게와 수면 선택지는 글자 길이에 맞게 줄 배치 */
+@media (max-width:520px) { #market #mkShops{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(136px * var(--s) + 12px)),1fr))} }
+@media (max-width:380px) {
+  #mind #mSleep{grid-template-columns:1fr}
+  #mind #mSleep .mslp{flex-direction:row;min-height:60px;padding:6px 12px;gap:12px}
+}
+@media (orientation:landscape) and (max-height:520px) {
+  #s3b .nicks button{min-height:44px}
+}
 </style>
 <dialog id="vFirstVisit" aria-labelledby="vFirstTitle" aria-describedby="vFirstNote">
   <h2 id="vFirstTitle" tabindex="-1" autofocus>오늘은 무엇을 해볼까요?</h2>
