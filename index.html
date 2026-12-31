@@ -2385,6 +2385,11 @@ window.MBTALK = (() => {
 #lobby .uvfeat-main b,#lobby .ai-campus-list h2{font-size:calc(20px * var(--s))}
 #lobby .uvfeat-main em{padding:6px 8px}
 }
+@media(max-width:354px){
+ #lobby .uvfeat-main .e{display:none}
+ #lobby .uvfeat-main{gap:4px;padding-inline:0}
+ #lobby .uvfeat-main em{padding-inline:7px}
+}
 </style><style>
 #storyDelete{box-sizing:border-box;width:min(calc(100% - 28px),420px);max-height:85dvh;padding:18px;border:2px solid #e5d8c3;border-radius:20px;background:#fffdf7;color:var(--ink);font:inherit}
 #storyDelete::backdrop{background:#1e2429a8}
@@ -7042,7 +7047,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'uvsafechk', room: '안전 교실', sub: '개인정보 지키기', gx: 22, gy: -3, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#3179A2', key: '#11645B', uv: true, newhall: true },
     { id: 'uvartchk', room: '창작 교실', sub: '안부 카드 꾸미기', gx: 29, gy: -8, w: 3, d: 2, h: 60, wall: '#FFF7DF', roof: '#DF8652', key: '#11645B', uv: true, newhall: true },
   ];
-  B.forEach(b => { b.door = [b.gx + Math.floor(b.w / 2), b.gy + b.d]; b.name = b.name || b.room; });
+  B.forEach(b => { b.door = b.id === 'uvmain' ? [42, 18] : [b.gx + Math.floor(b.w / 2), b.gy + b.d]; b.name = b.name || b.room; });
   const block = new Set();
   const blockRect = (x0, y0, w, d) => { for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + d; y++) block.add(x + ',' + y); };
   B.forEach(b => blockRect(b.gx, b.gy, b.w, b.d));
@@ -8641,7 +8646,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     airport: [161, 78, 0],
     gameroom: [124, -114, 2],
     club: [131, 1, 80],
-    uvmain: [231, -85, 83],
+    uvmain: [160, 22, -12],
   };
   // 원래 건물을 유지한 채 실패한 그림만 다시 불러옵니다.
   const missingFacades = new Set();
@@ -8661,6 +8666,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     const x = cx + dx - size/2, y = bottom + dy - size + (onCampusRow ? size * .03 : 0);
     // 그림이 도착하는 순서와 관계없이 간판 위치를 유지합니다.
     b.decorSign = [x + size / 2, y - 24];
+    if (b.id === 'uvmain') b.decorSign = [cx + dx + 48, y - 19];
     if (b.id === 'garden') b.decorSign = [cx - 32, bottom + 16];
     if (b.id === 'radio') b.decorSign = [cx + 38, y - 34];
     if (b.id === 'gameroom') b.decorSign[1] += 14;
@@ -10742,7 +10748,7 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
     // 우리 동네 방은 이제 자서전 도서관 안에서 들어가요
     { const t = rooms.querySelector('[data-room="우리 동네 방"]'); if (t) t.remove(); }
     // 모두 대학교는 목록 맨 위에 크게: 본관과 단과대학으로 바로 가는 단추를 함께 둬요
-    rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 ${64 + ASTB.length + HISB.length}편이 기다려요</p></div><em>들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>
+    rooms.insertAdjacentHTML('afterbegin', `<div class="uvfeat"><button type="button" class="uvfeat-main" data-go="uvmain"><span class="e">🎓</span><div><b>모두 대학교</b><p>8과목 · 강의 ${64 + ASTB.length + HISB.length}편이 기다려요</p></div><em>본관 들어가기 ›</em></button><div class="uvfeat-chips">${[['uvsci', '🔭', '자연과학대학'], ['uvhum', '📜', '인문대학'], ['uvsoc', '⚖️', '사회과학대학'], ['uvlang', '🎵', '음악대학'], ['uvart', '🎨', '예술대학'], ['uvlib', '📚', '대학 도서관']].map(([id, e, n]) => `<button type="button" data-go="${id}"><span>${e}</span>${n}</button>`).join('')}</div></div>
       <section class="uvfeat ai-campus-list" aria-labelledby="aiCampusTitle">
         <h2 id="aiCampusTitle">AI 부설캠퍼스</h2>
         <div class="uvfeat-chips">
