@@ -1,0 +1,200 @@
+// Node 20+   node --test tests/preflight.test.cjs
+// Offline logic tests. DOM, playback, timers and device storage are simulated.
+// Run against trusted local index.html only. No network, packages or user data.
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
+const {webcrypto} = require('node:crypto')
+const html = fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8')
+function section(start,end) {
+  const a = html.indexOf(start), b = html.indexOf(end,a+start.length)
+  assert.ok(a >= 0 && b > a, '코드 구간 확인 필요 '+start+' / '+end)
+  return html.slice(a,b)
+}
+function ui(active='village') {
+  const nodes = new Map(), events = {}, session = new Map()
+  function $(key) {
+    if(key==='.screen.on') return $('#'+active)
+    if(key==='#welfare.screen.on') return active==='welfare' ? $('#welfare') : null
+    if(!nodes.has(key)) nodes.set(key,{
+      id:key.slice(1), style:{}, handlers:{},
+      addEventListener(name,fn){this.handlers[name]=fn},
+      showModal(){this.open=true},close(){this.open=false},
+      focus(){document.activeElement=this},setAttribute(){},
+      querySelector:k=>k.startsWith('.back')?null:$(k),
+      contains:()=>false,remove(){nodes.delete('#'+this.id)},
+      classList:{contains:k=>k==='screen',toggle(k,on){if(k==='on'&&on)active=key.slice(1)},add(){},remove(){}}
+    })
+    return nodes.get(key)
+  }
+  const document = {
+    addEventListener(k,fn){(events[k]??=[]).push(fn)},
+    dispatchEvent(e){for(const fn of events[e.type]||[])fn(e)},
+    getElementById:id=>['gameF','gameAccess'].includes(id)?nodes.get('#'+id):$('#'+id),
+    querySelector:()=>null,
+    createElement:t=>$(t==='iframe'?'#gameF':'#gameAccess'),
+    body:{append(){}}
+  }
+  document.documentElement=$('#root')
+  const ctx = {document,$,$$:k=>k==='.screen'?[...nodes.values()]:[],URL,Event,CustomEvent,
+    location:new URL('https://example.invalid/'),requestAnimationFrame:f=>f(),
+    scrollTo(x,y){ctx.scrollY=y},setTimeout(){},clearTimeout(){},toast(){},
+    sessionStorage:{setItem:(k,v)=>session.set(k,v),getItem:k=>session.get(k)??null,removeItem:k=>session.delete(k)}}
+  ctx.window=ctx
+  for(const id of ["village","lobby","welfare","uvartchk","uvdailychk"]) $("#"+id)
+  return ctx
+}
+test('첫 방문 안내 → 자유롭게 둘러보기 → 재방문',()=>{
+  const store=new Map()
+  for(const first of [true,false]){
+    const c=ui()
+    Object.assign(c,{store,here:'village',MBME:{returning:()=>false}})
+    vm.runInNewContext(section("const firstVisit = $('#vFirstVisit')",'// ── 함께 있기'),c)
+    const arrive=()=>c.document.dispatchEvent(new Event('mb:arrival'))
+    arrive()
+    assert.equal(!!c.$('#vFirstVisit').open,first)
+    if(first)c.$('#vFirstExplore').handlers.click()
+    arrive()
+    assert.ok(!c.$('#vFirstVisit').open)
+    assert.equal(c.$('.screen.on').id,'village')
+  }
+})
+const nav=()=>section("const backSelector = '.back", 'window.MBNAV =')+'window.MBNAV={backTarget,openActivityRoom}'
+test('창작·생활 교실 활동 페이지를 거쳐 1층 위치 복원',()=>{
+  for(const [key,id] of [['creative','uvartchk'],['daily','uvdailychk']]){
+    const c=ui('welfare')
+    vm.runInNewContext(nav(),c)
+    c.scrollY=613
+    c.go(id)
+    const link={href:'https://example.invalid/ai-sample.html',closest:()=>c.$('.screen.on')}
+    c.document.dispatchEvent({type:'click',target:{closest:()=>link}})
+    const next=ui()
+    next.sessionStorage=c.sessionStorage
+    next.document.referrer=link.href
+    vm.runInNewContext(nav(),next)
+    assert.ok(next.MBNAV.openActivityRoom(key))
+    assert.equal(next.$('.screen.on').id,id)
+    next.go(next.MBNAV.backTarget(next.$('.screen.on'),{dataset:{go:'lobby'}}))
+    assert.equal(next.$('.screen.on').id,'welfare')
+    assert.equal(next.scrollY,613)
+  }
+})
+test('1층 게임방 오류 전환 중 나가기',()=>{
+  for(const reason of ['graphics','load-error']){
+    const c=ui('welfare')
+    Object.assign(c,{hSync(){},hSoon(){},addEventListener(k,f){c[k]=f}})
+    const button=c.$('#gameLink')
+    button.dataset={go:'gameroom'}
+    button.closest=()=>c.$('.screen.on')
+    button.focus()
+    vm.runInNewContext('let gameT,gameBack,hG;'+section('const gameShut =','const drawUV =')+
+      section('// 이동\n  document.addEventListener(\'click\', e => {',"const t = e.target.closest('[data-toast]')")+'});',c)
+    c.document.dispatchEvent({type:'click',target:{closest:()=>button}})
+    const frame=c.document.getElementById('gameF')
+    frame.contentWindow={}
+    const panel=c.document.getElementById('gameAccess')
+    const exit=panel.querySelector('[data-game-exit]')
+    assert.equal(c.$('[data-game-options]').hidden,true)
+    c.message({origin:c.location.origin,source:frame.contentWindow,data:{gameroom:reason}})
+    assert.equal(c.$('[data-game-options]').hidden,false)
+    assert.ok(!c.document.getElementById('gameF'))
+    assert.equal(c.document.getElementById('gameAccess'),panel)
+    exit.onclick()
+    assert.ok(!c.document.getElementById('gameAccess'))
+    assert.equal(c.__gameOn,false)
+    assert.equal(c.document.activeElement,button)
+    assert.equal(c.$('.screen.on').id,'welfare')
+  }
+})
+test('라디오 마을 멈춤·다른 소리 시작·이어듣기',()=>{
+  const c=ui()
+  c.Audio=class {
+    paused=true
+    set src(v){this.currentTime=0}
+    pause(){this.paused=true}
+    async play(){this.paused=false}
+    addEventListener(){}
+  }
+  c.$('#radio-news').textContent='sample.mp3'
+  vm.runInNewContext(section('const audio = new Audio();\n  audio.volume = .8','// 방송 고르기:')+'window.player=audio',c)
+  const play=c.$('#allPlay').handlers.click
+  play()
+  c.player.currentTime=42.5
+  c.document.dispatchEvent(new Event('mb:screen'))
+  assert.equal(c.$('#vRadioControl').hidden,false)
+  for(const stop of [c.$('#vRadioPause').handlers.click, ...['mb:room-sound','mb:board'].map(k=>()=>c.document.dispatchEvent(new Event(k)))]){
+    stop()
+    assert.ok(c.player.paused)
+    play()
+    assert.ok(!c.player.paused)
+    assert.equal(c.player.currentTime,42.5)
+  }
+})
+function page(seed={}, voices=new Map(), choices=[]) {
+  const storage=new Map(Object.entries(seed)), localStorage={
+    getItem:k=>storage.get(k)??null, setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+  const nodes={}, reads=[], session=new Map(), listeners={}, resumed=[];
+  let file,reloads=0;
+  const node=id=>nodes[id]??={
+    textContent:'',addEventListener(k,f){this[k]=f;},focus(){},
+    showModal(){reads.push([node('memoDraftQuestion').textContent,node('memoDraftLocal').textContent,node('memoDraftBackup').textContent]);const choice=choices.shift();if(choice==='escape')this.close();else node({local:'memoKeepLocal',backup:'memoUseBackup',cancel:'memoCancelRestore'}[choice]).onclick();},
+    close(choice){if(choice!==undefined)this.returnValue=choice;this['closeEvent']?.();}
+  };
+  node('memoDraftDialog').addEventListener=function(k,v){this.closeEvent=v;};
+  const doc={getElementById:node,addEventListener(){},body:{append(){}},createElement:()=>({click(){},remove(){}})};
+  const context={document:doc,window:{addEventListener(k,v){listeners[k]=v;},go(){},MBSTORYQuestion:()=> '가상 질문',MBSTORYResumeDraft:k=>resumed.push(k)},localStorage,
+    sessionStorage:{setItem:(k,v)=>session.set(k,v),getItem:k=>session.get(k),removeItem:k=>session.delete(k)},requestAnimationFrame(){},location:{reload(){reloads++;}},
+    TextEncoder,TextDecoder,Blob,crypto:webcrypto,setTimeout(){},confirm:()=>true,
+    URL:{createObjectURL(v){file=v;return 'blob:synthetic';},revokeObjectURL(){}},MBVOICE:{
+      readVoice:async k=>voices.get(k),backupBatch:async(rows,remove)=>{for(const [k,v] of rows)remove?voices.delete(k):voices.set(k,v);}
+    }};
+  const s=section('// Portable autobiography v1:', '</script>');
+  vm.runInNewContext(s.replace("  el('Save').onclick", "  globalThis.testBackup={save,restore};\n  el('Save').onclick"),context);
+  return {...context.testBackup,file:()=>file,storage,voices,reads,node,listeners,resumed,reloads:()=>reloads};
+}
+const record=(k,v)=>({[k]:JSON.stringify(v)});
+const draft=(x)=>record('mb.storydraft',x);
+const raw=(p)=>JSON.parse(p.storage.get('mb.storydraft') ?? '{}');
+const sample={done:['0-0'],pages:[{id:'voice',k:'0-0',vid:'stest1',a:'저장한 글',len:1,when:'12월 30일'}]};
+const savedStory=record('mb.story',sample);
+const voice=new Map([['stest1',{buf:Uint8Array.from([82,73,70,70,0,0,0,0,87,65,86,69]).buffer,type:'audio/wav'}]]);
+test('자서전 글·녹음·임시저장 복구와 충돌 선택 및 취소',async()=>{
+  const src=page({...savedStory,...draft({'0-1':'백업의 첫 글','1-1':'백업의 다음 글'})},voice);
+  await src.save();
+  const target=page(draft({'0-1':'이 기기에서 쓴 글','1-1':'이 기기에서 쓴 다음 글'}),new Map(),['local','backup']);
+  await target.restore(src.file());
+  assert.deepEqual(raw(target),{'0-1':'이 기기에서 쓴 글','1-1':'백업의 다음 글'});
+  assert.equal(target.reads.length,2);
+  assert.equal(target.voices.size,1);
+  target.listeners.load();
+  assert.equal(target.node('memoContinueDraft').hidden,false);
+  target.node('memoContinueDraft').onclick();
+  assert.deepEqual(target.resumed,['1-1']);
+  assert.equal(JSON.parse(target.storage.get('mb.story')).pages[0].a,'저장한 글');
+  const empty=page();await empty.restore(src.file());assert.deepEqual(raw(empty),{'0-1':'백업의 첫 글','1-1':'백업의 다음 글'});
+  await empty.restore(src.file());assert.equal(empty.reads.length,0);assert.equal(empty.reloads(),1);
+  for (const cancel of ['cancel','escape']) {
+    const target=page(draft({'0-1':'초기 첫 글','1-1':'초기 다음 글'}),new Map(),['backup',cancel]);
+    await target.restore(src.file());
+    assert.deepEqual(raw(target),{'0-1':'초기 첫 글','1-1':'초기 다음 글'});
+    assert.equal(target.voices.size,0);assert.equal(target.reloads(),0);assert.equal(target.storage.has('mb.story'),false);
+  }
+  const draftOnly=page(draft({'2-0':'임시저장만 있어요'}));await draftOnly.save();
+  const dest=page();await dest.restore(draftOnly.file());assert.deepEqual(raw(dest),{'2-0':'임시저장만 있어요'});
+  const legacy=page(draft({'3-0':'이 기기의 임시저장'}));
+  const restored=JSON.parse(target.storage.get('mb.story')).pages[0]
+  assert.deepEqual(new Uint8Array(target.voices.get(restored.vid).buf),new Uint8Array(voice.get('stest1').buf))
+  // Earlier v1 backups have no drafts field.
+  const file=src.file()
+  const n=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0)
+  const manifest=JSON.parse(await file.slice(68,68+n).text())
+  delete manifest.drafts
+  const head=Buffer.from(JSON.stringify(manifest))
+  const length=Buffer.alloc(4)
+  length.writeUInt32BE(head.length)
+  const hash=require('node:crypto').createHash('sha256').update(head).digest('hex')
+  await legacy.restore(new Blob([length,hash,head,file.slice(68+n)]))
+  assert.deepEqual(raw(legacy),{'3-0':'이 기기의 임시저장'})
+  assert.equal(legacy.voices.size,1)
+})
