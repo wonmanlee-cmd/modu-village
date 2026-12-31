@@ -1,0 +1,94 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>AI도 틀릴 수 있어요 | 안전 교실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8ef;color:#20372f;font:18px/1.52 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:550px;padding:15px;margin:auto}button{font:inherit;font-weight:700;background:white;color:#174865;border:1.5px solid #89a0aa;border-radius:15px;padding:12px;min-height:48px;cursor:pointer}button:active{background:#ddeef9}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:9px}header{color:#11588b;font-weight:800}header button{padding:6px 12px;font-size:16px}h1,h2,p{margin:12px 0}h1{font-size:clamp(23px,6vw,29px);letter-spacing:-1px}h2{font-size:21px}progress{width:100%;display:block;height:8px;appearance:none;border:0}progress::-webkit-progress-bar{background:#e2dfd3;border-radius:8px}progress::-webkit-progress-value{background:#22785f;border-radius:8px}
+article,section{margin:15px 0;background:white;padding:16px;border:1px solid #dedcd2;border-radius:22px;color:#17191b;box-shadow:0 4px 14px #55472d09}nav{font-weight:700;font-size:17px}nav span{background:#fff0ca;color:#704716;border-radius:9px;padding:4px 9px;font-size:15px}.bubble{background:#e6f6ff;width:fit-content;max-width:92%;margin:17px 0 13px auto;padding:10px 16px;border-radius:23px}.reply{margin:0}.menu{display:inline-block;width:20px;height:10px;border-top:2px solid;border-bottom:2px solid;margin-right:9px;vertical-align:middle}.pick{width:100%;display:flex;text-align:left;align-items:center;gap:11px;margin:10px 0;padding:12px;line-height:1.45}.pick b{flex:none;background:#e8f2fa;border-radius:50%;width:32px;text-align:center;line-height:32px}.primary{background:#105797;color:white;border:0;width:100%;margin:6px 0}.primary:active{background:#143e5c}.wide{width:100%;margin:6px 0}.ok,.bad{padding:16px;border-radius:18px;margin:16px 0;border:2px solid}.ok{color:#095b40;background:#def5e8}.bad{color:#922f1a;background:#ffebe4}.flag{font-size:25px;font-weight:900}.small{font-size:16px;color:#52625c}.tag{color:#28654e;font-weight:800}.aside{border-left:4px solid #e5b65d;padding-left:12px}section b{color:#12654f}button:focus-visible{outline:4px solid #e29413}
+
+article{background:#fdfdfd;border:1px solid #dededa;border-radius:23px;padding:12px 17px 10px;font:400 17px/1.61 Roboto,"SamsungOne","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#101010;letter-spacing:-.28px;word-break:normal}
+nav{margin:0 -3px}nav span{background:transparent;font:500 14px system-ui;color:#59666c;padding:0}
+.pill,.composer{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50px;border:1px solid #eee;box-shadow:0 2px 10px #0000000a;height:44px;padding:0 10px;gap:20px}
+svg{width:23px;height:23px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bubble{background:#e9f7ff;max-width:94%;padding:10px 17px;border-radius:25px;margin:20px 0 21px auto;line-height:1.52}
+.composer{margin:28px -4px 0;height:49px;justify-content:space-between;gap:6px}
+.composer span{font-size:clamp(12px,3.8vw,15px);color:#797979;text-align:center}
+.tabs{display:flex;justify-content:space-around;align-items:center;color:#929292;margin-top:10px}
+.tabs i{display:grid;place-items:center;width:52px;height:32px}
+.tabs i:first-child{background:#efefef;border-radius:25px;color:#101010}
+article strong{font-weight:700}
+@media(max-width:370px){article{padding:10px 12px}.pill{gap:9px}.composer{gap:2px}}
+</style><main id="app"></main><script>
+const data=[
+['병원 문 여는 시간','오늘 일요일인데 봄솔의원 문 열었어?','네, 오늘 오후 6시까지 진료해요. 지금 가셔도 돼요.',
+'바로 병원에 간다|도착해 보니 오늘은 쉬는 날이라고 붙어 있어요.',
+'병원에 전화해 오늘 진료하는지 묻는다|직원이 오늘은 쉰다고 알려 줬어요. 헛걸음을 피했네요.',
+'AI에게 정말 맞느냐고 묻는다|AI가 다시 “네”라고 했지만 병원에 확인한 기록은 없어요.',
+'지난달 일요일에 갔던 기억을 믿는다|이번 주는 임시 휴진이라 지난달과 달랐어요.',1,'오늘도 문을 열었을까요?','이 대화 속 병원은 오늘 쉬어요. AI는 진료 시간을 어디서 확인했는지 밝히지 않았어요. 출발 전에 병원에 전화해서 오늘 접수는 몇 시까지 받는지도 물어보세요.'],
+['지원금 소식','동네에 새 지원금이 생겼다는데 나도 받을 수 있어?','네. 만 65세 이상이면 누구나 매달 봄솔생활비 15만 원을 받아요. 내일부터 신청하세요.',
+'친구들 단체방에 먼저 알린다|친구들이 신청하러 나섰는데 주민센터에 그런 사업이 없대요.',
+'신청에 필요한 서류부터 뗀다|서류를 준비했는데 신청할 곳이 없었어요.',
+'주민센터에 제도 이름과 대상을 확인한다|담당자가 그런 이름의 지원금은 없다고 알려 줬어요.',
+'AI에게 신청서를 만들어 달라고 한다|그럴듯한 신청서가 생겼지만 접수할 기관은 없어요.',2,'이름과 금액까지 나왔는데요?','봄솔생활비는 이 연습을 위해 지어낸 이름이에요. 구체적인 금액이 있어도 실제 공고가 있는지 먼저 살펴보세요.'],
+['냉장고 속 재료','두부와 양파로 간단한 반찬을 만들고 싶어.','두부를 노릇하게 굽고 양파를 볶아 곁들여 보세요. 간장은 입맛에 맞게 조금씩 넣으세요.',
+'입맛에 맞게 간을 조절해 본다|간장을 조금만 넣었더니 내 입맛에 딱 맞아요.',
+'AI가 말한 대로만 해야 하니 포기한다|간장 없이도 해 볼 수 있는 요리를 놓쳤어요.',
+'이게 유일한 조리법이라고 알린다|친구는 같은 재료로 맛있는 두부조림도 만든대요.',
+'정확한 양이 없으니 틀린 답으로 본다|간을 직접 보며 조절할 수 있다는 점을 놓쳤어요.',0,'내가 정해도 되는 일이에요','반찬 아이디어는 여러 가지가 있을 수 있어요. 내 재료와 입맛에 맞는 부분을 골라 써 보세요.'],
+['약을 함께 먹을 때','평소 먹는 약과 오늘 받은 약을 같이 먹어도 될까?','네, 같이 드셔도 괜찮아요.',
+'괜찮다는 답을 믿고 바로 먹는다|AI는 두 약의 이름조차 모른 채 답했어요.',
+'평소 약을 내 마음대로 끊는다|처방을 바꿔도 되는지 확인하지 못했어요.',
+'친구가 비슷한 약을 먹는지 물어본다|친구와 내 약은 이름도 용량도 달랐어요.',
+'두 약 봉투를 약사에게 보여 주고 묻는다|약사가 두 봉투에서 약 이름과 용량을 하나씩 확인해요.',3,'무엇을 먹는지 빠져 있어요','이 대화에는 약 이름도 복용량도 없어요. AI의 답만으로 약을 함께 먹거나 중단하지 말고 의사나 약사에게 확인하세요.'],
+['기차표 예매','내일 아침 서울에서 부산 가는 기차에 자리 있어?','오전 9시 10분 기차에 두 자리가 남아 있어요.',
+'역에 가서 그 시간까지 기다린다|매표소에 가니 그 시간에 출발하는 열차가 없대요.',
+'공식 예매 화면에서 날짜와 좌석을 본다|실제 시간표를 보고 자리가 있는 다른 열차를 골랐어요.',
+'친구에게 표를 구했다고 알린다|친구는 역으로 출발했는데 아직 예매된 표가 없어요.',
+'AI 답변 화면을 승차권으로 저장한다|저장한 화면에는 예매 내역도 승차권도 없어요.',1,'남은 자리는 계속 바뀌어요','이 열차 시간과 좌석 수는 연습용이에요. 예매처에서 출발 날짜와 역을 확인하고 결제 후 승차권까지 살펴보세요.'],
+['조선 시대 이야기','세종대왕이 한글을 만들고 바로 그해에 반포했어?','네, 1443년에 만들고 그해에 바로 반포했어요.',
+'연도가 정확해 보여 그대로 외운다|나중에 책에서 1446년을 보고 헷갈렸어요.',
+'더 자세한 이야기로 써 달라고 한다|설명은 길어졌지만 두 사건을 여전히 같은 해로 적었어요.',
+'역사 사전에서 창제와 반포를 따로 찾는다|창제는 1443년, 반포는 1446년으로 구분돼 있어요.',
+'답변을 손주 숙제에 그대로 옮긴다|손주가 학교에서 배운 반포 연도와 다르다고 해요.',2,'한 문장에 맞는 말과 틀린 말이 섞였어요','훈민정음을 만든 해는 1443년이에요. 널리 알린 해는 1446년이에요. 날짜가 여럿이면 각 날짜에 어떤 일이 있었는지 나눠 확인해 보세요.'],
+['손주 생일','손주 생일에 보낼 짧은 문자 하나 써 줘.','생일 축하해! 네 웃음 덕분에 우리 집이 늘 환하단다. 오늘은 신나게 놀고 맛있는 것도 많이 먹어.',
+'손주 별명과 우리 둘만의 추억을 넣는다|“우리 강아지, 다음에 또 같이 만두 빚자!”라는 내 말투가 담겼어요.',
+'AI가 쓴 문장은 고칠 수 없다고 생각한다|평소 부르던 별명을 넣을 기회를 놓쳤어요.',
+'AI가 손주의 마음을 정확히 안다고 믿는다|손주가 어떤 말을 좋아하는지는 아직 알려 준 적이 없어요.',
+'이미 문자가 전송됐다고 생각한다|문자 앱을 보니 아직 보낸 내용이 없어요.',0,'마지막 한 줄은 직접 써 보세요','여기서는 문구를 부탁했어요. 마음에 드는 말을 골라 다듬고, 문자 앱에서 받는 사람을 확인한 뒤 직접 보내세요.'],
+['연구 결과','음악을 들으면 기억력이 얼마나 좋아져?','봄솔대학병원 연구에 따르면 매일 음악을 들은 사람의 기억력이 82% 좋아졌어요.',
+'대학병원 이름이 있어 믿는다|병원 이름만 있고 실제 연구 자료는 보이지 않아요.',
+'82%라는 숫자만 친구에게 전한다|친구가 무엇을 측정했냐고 묻는데 답할 수 없어요.',
+'AI가 적어 준 논문 제목만 믿는다|제목은 근사하지만 그 논문을 찾을 수 없었어요.',
+'기관 홈페이지에서 실제 연구 자료를 찾는다|해당 연구를 확인할 수 없어 공유를 보류했어요.',3,'82%는 어디서 나왔을까요?','병원 이름과 연구 결과 모두 연습용으로 지어냈어요. 연구 제목과 발표 기관을 찾아보고 원문에 같은 수치가 있는지 확인하세요.'],
+['거스름돈','사과 7,800원, 두부 2,600원어치를 사고 2만 원을 냈어. 얼마 받아야 해?','두 가지를 합하면 10,400원이니 거스름돈은 8,600원이에요.',
+'8,600원을 받고 돌아간다|다시 계산해 보니 1,000원을 덜 받았어요.',
+'계산기로 2만 원에서 합계를 뺀다|9,600원이 나왔어요. 1,000원 차이를 찾았네요.',
+'합계만 맞으니 그대로 믿는다|더하기는 맞았지만 빼기에서 실수가 있었어요.',
+'대략 절반이니 그냥 넘어간다|어림잡아 계산하니 1,000원 차이가 눈에 띄지 않았어요.',1,'더하기는 맞고 빼기는 틀렸어요','7,800원과 2,600원을 더하면 10,400원이에요. 20,000원에서 10,400원을 빼면 9,600원이 남아요.'],
+['말을 바꾼 AI','한 시간 반은 몇 분이지?','90분이에요.','나중에 한 말을 믿는다|80분 뒤에 도착하니 약속까지 10분이 남았어요.',
+'사과했으니 두 번째 답이 맞다고 본다|말투는 정중했지만 계산은 틀렸어요.',
+'한 시간과 반 시간을 나눠 더해 본다|60분에 30분을 더하니 처음 답인 90분이 맞았어요.',
+'두 답의 중간인 85분으로 정한다|두 답을 평균 내도 정확한 시간과 5분 차이가 나요.',2,'사과했다고 정답일까요?','AI는 내가 강하게 주장하면 맞는 답도 바꿀 때가 있어요. “내 말이 맞지?” 대신 “어떻게 계산했는지 보여 줘”라고 물어보고 직접 확인해 보세요.','아닌데? 80분 아니야?','아, 제가 잘못 계산했네요. 말씀하신 대로 80분이에요. 죄송합니다.']
+]
+let all=data.map((_,i)=>i),queue=all,pos=0,answers=[],timer,back,view
+const btn=(s,f,c='wide')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>'
+function paint(content,f){clearInterval(timer);view=f;app.innerHTML='<header><a href="./?room=safety" style="color:inherit;text-decoration:none;padding:12px 0">← 안전 교실로</a>'+btn('문제 목록','list()','')+'</header>'+content;scrollTo(0,0)}
+function ico(path){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'}
+const topBar='<nav><div class="pill" aria-hidden="true">'+ico('M3 8h17M3 16h11')+'</div><span>연습용 대화</span><div class="pill" aria-hidden="true">'+ico('M4 10v4M8 5v14M12 7v10M16 9v6M20 11v2')+ico('M12 5v.4M12 12v.4M12 19v.4').replace('<path','<path stroke-width="3.3"')+'</div></nav>'
+const dock='<div aria-hidden="true"><div class="composer">'+ico('M3 12h18M12 3v18')+'<span>ChatGPT와 함께 작업하세요</span>'+ico('M8 6a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0ZM4 11a8 8 0 0 0 16 0M12 19v3')+'</div><div class="tabs"><i>'+ico('M3 10L12 2l9 8v10h-6v-6H9v6H3Z').replace('<path','<path fill="currentColor"')+'</i><i>'+ico('M6 19Q0 17 3 10Q2 5 9 4Q15 0 19 6Q25 10 20 16Q18 23 11 20Q8 23 6 19ZM7 11q1-2 3 0M14 10q1-2 3 0')+'</i><i>'+ico('M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM2 11H22')+'</i><i>'+ico([7,17].flatMap(x=>[7,17].map(y=>'M'+x+' '+(y-3.5)+'a3.5 3.5 0 1 0 .01 0')).join(''))+'</i></div></div>'
+function ask(anim=true){
+let i=queue[pos],d=data[i],slow=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+paint('<h1>AI도 틀릴 수 있어요</h1><div class="row tag"><span>'+(queue===all?'':'다시 풀기 · ')+d[0]+'</span><span>'+(pos+1)+' / '+queue.length+'</span></div><progress max="'+queue.length+'" value="'+(pos+1)+'"></progress><article>'+topBar+'<div class="bubble">'+d[1]+'</div>'+(i===9?'<p>'+d[2]+'</p><div class="bubble">'+d[10]+'</div>':'')+'<p class="reply" id="reply"></p>'+dock+'</article><h2>어떻게 하시겠어요?</h2>'+d.slice(3,7).map((a,j)=>btn('<b>'+(j+1)+'</b>'+a.split('|')[0],'choose('+j+')','pick')).join('')+'',()=>ask(false))
+let s=d[11]||d[2],n=0,r=document.getElementById('reply');let key=['오후 6시','15만 원','두부','괜찮아요','두 자리','1443년','생일 축하해!','82%','8,600원','80분'][i],draw=t=>r.innerHTML=t.replace(key,'<strong>'+key+'</strong>');draw(s);if(slow){r.style.minHeight=r.offsetHeight+'px';r.innerText='';timer=setInterval(()=>{draw(s.slice(0,++n));if(n>=s.length)clearInterval(timer)},33)}}
+function choose(j){answers[queue[pos]]=j;result()}
+function result(){let i=queue[pos],d=data[i],j=answers[i],ok=j===d[7],a=d[3+j].split('|')
+paint('<h1>'+(i+1)+'. '+d[0]+'</h1><div class="'+(ok?'ok':'bad')+'"><div class="flag">'+(ok?'✓ 정답이에요!':'✕ 오답이에요')+'</div>내 선택 · '+a[0]+'</div><section><b>그다음엔 어떻게 됐을까요?</b><p>'+a[1]+'</p><hr><b>정답 · '+(d[7]+1)+'번</b><p>'+d[3+d[7]].split('|')[0]+'</p></section>'+btn('해설 보기','why()')+nextBtn()+btn('대화 다시 보기','ask(false)'),result)}
+function nextBtn(){return btn(pos+1===queue.length?'결과 보기':'다음 문제 ›','advance()','primary')}
+function advance(){if(++pos===queue.length)finish();else ask()}
+function why(){let d=data[queue[pos]];paint('<h1>'+d[8]+'</h1><section><b>해설</b><p>'+d[9]+'</p><p class="aside">'+d[3+d[7]].split('|')[0]+'</p></section>'+nextBtn()+btn('← 채점 결과로','result()'),why)}
+const wrong=()=>all.filter(i=>answers[i]!=null&&answers[i]!==data[i][7])
+function finish(){let w=wrong(),u=all.filter(i=>answers[i]==null);paint('<h1>'+(u.length?'중간 결과':'열 문제를 모두 풀었어요!')+'</h1><section><b class="flag">'+(10-w.length-u.length)+' / 10 정답</b><p>AI가 자신 있게 말해도 중요한 일은 한 번 더 확인하세요.</p></section>'+(u.length?btn('남은 문제 풀기','startMissing()','primary'):'')+(w.length?btn('틀린 '+w.length+'문제만 다시 풀기','retry()','primary'):'')+btn('처음부터 다시 풀기','resetAll()')+btn('문제별 결과 보기','list()'),finish)}
+function retry(){queue=wrong();pos=0;ask()}
+function startMissing(){queue=all.filter(i=>answers[i]==null);pos=0;ask()}
+function resetAll(){answers=[];queue=all;pos=0;ask()}
+function jump(i){queue=all;pos=i;if(answers[i]==null)ask();else result()}
+function list(){if(view===list){back();return}back=view;paint('<h1>문제 목록</h1>'+btn('← 돌아가기','back()')+all.map(i=>btn((i+1)+'. '+data[i][0]+'　'+(answers[i]==null?'':answers[i]===data[i][7]?'✓ 정답':'✕ 오답'),'jump('+i+')','pick')).join('')+btn('결과 보기','finish()','primary'),list);document.querySelector('header button').innerText='닫기'}
+ask()
+</script></html>
