@@ -7322,6 +7322,9 @@ document.addEventListener('DOMContentLoaded', () => {
   B.forEach(b => {
     const g = el('g', { 'data-b': b.id, role: 'button', tabindex: 0, 'aria-label': b.name, class: 'vb', style: 'cursor:pointer' }, obj);
     const { gx, gy, w, d, h } = b; b.el = g;
+    // Small visual offsets clear adjacent roof ornaments without moving doors.
+    b.artOffset = ({uvdailychk:[18,0], uvartchk:[0,-24], uvpractice:[0,9]})[b.id] || [0,0];
+    if (b.newhall) g.setAttribute('transform', 'translate('+b.artOffset.join(' ')+')');
     // 건물 둘레 화단
     el('polygon', { points: pts([P(gx - .15, gy + d + .02), P(gx + w + .15, gy + d + .02), P(gx + w + .15, gy - .15), P(gx + w + .32, gy - .15), P(gx + w + .32, gy + d + .3), P(gx - .15, gy + d + .3)]), fill: '#8FB873' }, g);
     const A = P(gx, gy, h), Bb = P(gx + w, gy, h), C = P(gx + w, gy + d, h), D = P(gx, gy + d, h);
@@ -7599,10 +7602,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // 간판
     const mid = P(gx + w / 2, gy + d / 2, b.newhall ? h+(b.id==="uvartchk"?111:100) : rz+(b.live?38:14));
-    if(b.id==='uvpractice'){mid[0]+=152;mid[1]+=71;linePost();function linePost(){el('path',{d:'M'+(mid[0]-43)+' '+(mid[1]+6)+' v27',stroke:'#876241','stroke-width':5},g)}}
-    if(b.id==='uvdailychk')mid[0]+=24;
+    if(b.id==='uvpractice'){mid[0]+=176;mid[1]+=84;linePost();function linePost(){el('path',{d:'M'+(mid[0]-43)+' '+(mid[1]+6)+' v27',stroke:'#876241','stroke-width':5},g)}}
+    if(b.id==='uvdailychk')mid[0]+=6;
     if(b.id==='uvartchk')mid[1]-=8;
-    if(b.newhall)b.decorSign=mid;
+    if(b.newhall)b.decorSign=[mid[0]+b.artOffset[0],mid[1]+b.artOffset[1]];
     const sg = el('g', { transform: `translate(${mid[0]} ${mid[1]})`, class: 'vsign' }, g);
     b.sign = sg;
     const tw = b.name.length * 17 + 26;
@@ -8779,7 +8782,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     const lo = [], up = []; p.forEach(q => { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
     p.slice().reverse().forEach(q => { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }); return lo.slice(0, -1).concat(up.slice(0, -1)); };
   B.forEach(b => { const z = b.h + 34; const c = [[b.gx, b.gy], [b.gx + b.w, b.gy], [b.gx + b.w, b.gy + b.d], [b.gx, b.gy + b.d]];
-    b.hull = hull(c.map(([x, y]) => P(x, y, 0)).concat(c.map(([x, y]) => P(x, y, z)))); b.dep = b.gx + b.gy + b.w + b.d - 2; });
+    b.hull = hull(c.map(([x, y]) => P(x, y, 0)).concat(c.map(([x, y]) => P(x, y, z)))).map(([x,y])=>[x+b.artOffset[0],y+b.artOffset[1]]); b.dep = b.gx + b.gy + b.w + b.d - 2; });
   const inHull = (H, x, y) => { let pos = 0, neg = 0; for (let i = 0; i < H.length; i++) { const a = H[i], b = H[(i + 1) % H.length]; const c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (c > 0) pos++; else if (c < 0) neg++; } return !(pos && neg); };
   window.__mbWalk = (x, y) => walkMe(near(x, y));
   let seeT = 0;
