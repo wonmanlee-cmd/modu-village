@@ -2651,11 +2651,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 <section class="screen village" id="village">
   <header class="vbar">
     <div class="name"><svg width="30" height="30" viewBox="0 0 44 44" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 20 L22 7 L38 20"/><path d="M10 18 V37 H34 V18"/><path d="M18 37 V27 H26 V37"/></svg>모두의 복지관<span class="byline">by <span class="rm-logo" role="img" aria-label="리마인드"></span></span></div>
-    <div class="vtl"><button class="vhow vmebtn" id="vMeBtn" data-go="myinfo"><span aria-hidden="true">👤</span> 내 정보</button></div>
-    <div class="tools">
-      <button class="vtool" id="vList">목록 보기</button>
-      <button class="vtool help" data-help>도와주세요</button>
-    </div>
+    <div class="vtl"><button class="vtool" id="vList">목록 보기</button><button class="vhow vmebtn" id="vMeBtn" data-go="myinfo"><span aria-hidden="true">👤</span> 내 정보</button></div>
   </header>
   <div class="vbody">
     <div class="vmapwrap" id="vWrap">
@@ -2708,7 +2704,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <p id="vTutText"></p>
         <div class="vtut-row"><button class="vtut-say" id="vTutSay" data-say="">🔈 듣기</button><button class="vtut-skip" id="vTutSkip">건너뛰기</button><button class="vtut-next" id="vTutNext">다음</button></div>
       </div>
-      <div class="vhi"><button id="vHiBtn" aria-expanded="false">인사하기</button><div class="vhipop" id="vHiPop" hidden></div></div>
+      <div class="vhi"><button id="vHiBtn" aria-expanded="false">인사하기</button><button id="vHelpBtn" class="vtool help" data-help>도와주세요</button><div class="vhipop" id="vHiPop" hidden></div></div>
       <div class="vzoom"><button id="vZin" aria-label="크게 보기">＋<span> 크게</span></button><button id="vZout" aria-label="작게 보기">－<span> 작게</span></button><button id="vLocate" type="button"><svg aria-hidden="true" width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>내 위치</button></div>
       <div class="venter" id="vEnter" hidden>
         <b id="vEnterName">자서전 도서관</b>
@@ -2717,9 +2713,15 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       </div>
     </div>
     <div class="vbottom">
+      <button id="vPeek" class="vpeek" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="vDrawer">바로 들어가기</button>
+      <dialog id="vDrawer" aria-labelledby="vDrawerTitle"></dialog>
+      <div id="vQuick" class="vgo">
+        <div class="vdHead"><h2 id="vDrawerTitle">바로 들어가기</h2><button class="vtool" id="vDrawerClose" type="button" autofocus>닫기</button></div>
+        <div class="grid" id="vQuickList"></div>
+      </div>
       <div class="vwho" id="vWho"><span class="dot"></span><span id="vWhoText">마을에 들어오는 중이에요</span></div>
       <div class="vsay" id="vSay" aria-label="인사하기"></div>
-      <div class="vgo"><div class="grid" id="vGoList"></div></div>
+      <div class="vgo" id="vExtras"><div class="grid" id="vGoList"></div></div>
       <button class="vfamprev" id="vFamPrev">가족 화면 미리 보기</button>
     </div>
   </div>
@@ -3835,7 +3837,7 @@ body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:
   #village .vbody{flex:1;min-height:0}
   #village #vWrap{flex:1;min-height:0;height:auto}
   #village .vbottom{flex:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom));width:100%}
-  #village .vbottom>:not(.tools){display:none}
+
 
   #village :is(.vtut,.venter,.vhipop){max-height:calc(100% - 24px);overflow:auto}
   body:has(#vRadioControl:not([hidden])) #village.on{margin-bottom:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
@@ -3907,6 +3909,87 @@ body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:
   #village #vWrap .vzoom button:not(#vLocate){width:clamp(44px,13vw,56px);min-width:44px;padding:0;font-size:24px}
   #village #vWrap .vzoom button span{display:none}
 }
+  #village #vPeek{display:flex;width:100%;align-items:center;justify-content:center;gap:12px;min-height:54px;border:0;border-radius:15px;background:var(--blue);color:white;font-weight:800;font-size:calc(19px * var(--s));touch-action:none}
+  #vPeek::after{content:"";width:10px;height:10px;border:solid currentColor;border-width:3px 3px 0 0;transform:translateY(3px) rotate(-45deg)}
+  #vDrawer{position:fixed;inset:auto 0 0;width:min(100%,720px);max-width:100%;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:none;border-radius:22px 22px 0 0;color:var(--ink);background:#fff;overflow:auto;overscroll-behavior:contain}
+  #vDrawer::backdrop{background:#14253966}
+  #vQuick .vdHead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:white;border-bottom:1px solid var(--line);font-size:calc(21px * var(--s));color:var(--blue)}
+
+#village .vbar .vtl{align-items:center;gap:7px}
+#village .vtl :is(#vList,#vMeBtn){flex:none;white-space:nowrap;padding:0 12px;min-height:46px;border-radius:24px;font-size:clamp(16px,4.65vw,20px)}
+#village #vWrap .vhi{display:flex;align-items:center;gap:6px}
+#village #vHelpBtn{background:var(--red);color:#fff;border-color:var(--red);min-height:46px;white-space:nowrap;padding:0 10px;font-size:min(4.75vw,calc(17px * var(--s)))}
+#village #vHiPop{bottom:54px;max-height:min(270px,calc(100dvh - 196px));overflow:auto}
+#village #vWrap{container-type:inline-size}
+#village #vSay,#vDrawer:not([open]),#village .vbottom>:is(#vQuick,#vWho,#vFamPrev){display:none}
+#vQuick h2{margin:0;line-height:1.25;font-size:22px;color:var(--blue)}
+#vQuick .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#vQuick :is(#vGoList,#vQuickList) button{display:grid;grid-template-columns:10px minmax(0,1fr);min-width:0;padding:10px 8px;align-items:center;column-gap:7px;row-gap:2px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;font-size:clamp(16px,calc(17px * var(--s)),20px);text-align:left}
+#vQuick .grid i{width:10px;height:10px}
+#vQuick .grid em{grid-column:2;margin:0;font-size:15px}
+#vQuick .grid em:empty{display:none}
+#vQuick #vGoList{padding:12px 12px 0}
+#vDrawer #vQuick #vGoList .dqgo{grid-column:1/-1;grid-template-columns:10px 1fr auto}
+#vDrawer #vQuick #vGoList .dqgo em{grid-column:3}
+#vDrawer .vdHead{touch-action:pan-y}
+@media(max-width:365px){
+ #vDrawer #vQuick .grid button{font-size:16px;column-gap:5px;padding-inline:6px}
+}
+#vQuick #vQuickList{padding:8px 12px 14px}
+#vDrawer #vWho{padding:12px 16px;border-top:1px solid var(--line)}
+#vDrawer #vFamPrev{display:block;margin:0 auto calc(16px + env(safe-area-inset-bottom))}
+#village #vWho{display:flex;align-items:baseline;flex-wrap:nowrap}
+#village .vbottom>#vWho{display:none}
+#village #vWhoText{font-size:17px;word-break:keep-all}
+@media(max-width:410px){
+ #village .vbar{padding-inline:7px}
+ #village .vtl :is(#vMeBtn,#vList){padding:0 8px}
+ #village .vbar .name{font-size:min(5.1vw,20px);gap:3px}
+ #village .vbar .name svg{width:24px}
+ #village .vbar .vtl{gap:4px}
+}
+@media(max-width:374px){#village #vMeBtn span{display:none}}
+@container(max-width:610px){
+ #village #vWrap .vzoom button span{display:none}
+ #village #vWrap .vzoom button:not(#vLocate){width:44px;min-width:44px;padding:0;font-size:24px}
+ #village #vWrap .vzoom,#village #vWrap .vhi{gap:4px}
+ #village #vWrap .vhi{left:5px}
+ #village #vWrap .vzoom{right:5px}
+ #village #vWrap :is(#vHelpBtn,#vHiBtn,#vLocate){padding:0 6px;font-size:clamp(15px,4.45cqw,18px)}
+}
+@container(max-width:368px){
+ #village #vWrap #vLocate svg{display:none}
+ #village #vWrap :is(#vHelpBtn,#vHiBtn,#vLocate){padding:0 4px;font-size:clamp(15px,4.4cqw,16px)}
+}
+@container(max-width:337px){
+ #village #vWrap .vzoom{display:grid;grid-template-columns:44px 44px;gap:4px}
+ #village #vWrap .vzoom #vLocate{grid-column:1/-1}
+ #village #vWrap #vLocate svg{display:block}
+}
+/* 태블릿은 방향과 관계없이 마을 지도를 넓게 사용합니다. */
+#village .vbody{flex-direction:column}
+#village .vbottom{width:100%;border-left:none;border-top:2px solid #E4DED3;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+@media (max-height:520px){#village .vbottom{padding-block:4px calc(4px + env(safe-area-inset-bottom))}}
+@media (orientation:landscape) and (min-width:740px) and (min-height:480px){
+ #vDrawer{width:min(100%,1140px);max-height:94dvh}
+ #vDrawer #vQuick .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ #vDrawer #vQuick #vGoList .dqgo{grid-column:span 2}
+ #vDrawer #vQuick #vQuickList button:nth-last-child(-n+2){grid-column:span 2}
+ #vDrawer #vQuick :is(#vGoList,#vQuickList) button{font-size:clamp(16px,min(2.1vw,17px * var(--s)),21px);min-height:clamp(48px,7dvh,62px);padding:7px clamp(8px,1.2vw,16px)}
+ #vDrawer #vQuick .vdHead{padding:8px 16px}
+ #vDrawer #vQuick :is(#vGoList,#vQuickList){padding-inline:16px}
+ #vDrawer #vQuick #vQuickList{padding-bottom:12px}
+ #vDrawer #vWho{padding:8px 16px}
+ #vDrawer #vFamPrev{margin-bottom:env(safe-area-inset-bottom)}
+}
+ #village.hasSideMenu .vbody{flex-direction:row}
+ #village.hasSideMenu .vbottom{width:clamp(244px,30vw,356px);border-left:2px solid var(--line);border-top:none;overflow:auto;overscroll-behavior:contain;padding:0 0 15px;gap:6px}
+ #village.hasSideMenu .vbottom>:is(#vQuick,#vWho,#vFamPrev){display:block}
+ #village.hasSideMenu .vbottom>#vWho{display:flex;padding:12px}
+ #village.hasSideMenu #vPeek,#village.hasSideMenu #vDrawerClose{display:none}
+ #village.hasSideMenu #vQuick .vdHead{padding:16px}
+ #village.hasSideMenu #vQuick .grid{grid-template-columns:minmax(0,1fr)}
+ #village.hasSideMenu #vQuick :is(#vGoList,#vQuickList) button{padding:9px 12px;min-height:52px}
 </style>
 <aside id="vRadioControl" aria-label="라디오 재생 조작" hidden>
   <div id="vRadioInfo"><small>📻 라디오 재생 중</small><b id="vRadioTitle"></b></div>
@@ -8138,12 +8221,58 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     camInit = false;
   });
 
-  const desktop=matchMedia('(min-width:1000px)'),bar=$('#village .vbar'),tools=bar.querySelector('.tools'),dock=$('#village .vbottom');
-  const placeTools=()=>{if(desktop.matches)bar.append(tools);else dock.prepend(tools)};
-  desktop.addEventListener('change',placeTools);placeTools();
-  $('#lobby .rooms').append($('#vGoList').parentElement,$('#vFamPrev'));
+  const desktopPointer=matchMedia('(min-width: 960px) and (hover: hover) and (pointer: fine)');
+  const mobileDevice = /Android|iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const useSideMenu=()=>desktopPointer.matches && !mobileDevice;
+  const drawer=$('#vDrawer'),peek=$('#vPeek'),dock=$('#village .vbottom'),quick=$('#vQuick');
+  const extras=$('#vExtras'),familyPreview=$('#vFamPrev'),who=$('#vWho');
+  function placeShortcuts(){
+    const parent=drawer.open?drawer:dock;
+    parent.append(quick);
+    quick.insertBefore(extras,$('#vQuickList'));
+    parent.append(who,familyPreview);
+  }
+  function closeDrawer(){
+    if(!drawer.open)return;
+    drawer.close();peek.setAttribute('aria-expanded','false');placeShortcuts();
+  }
+  function openDrawer(){
+    if(useSideMenu() || drawer.open)return;
+    $('#vHiPop').hidden=true;$('#vHiBtn').setAttribute('aria-expanded','false');
+    drawer.append(quick,who,familyPreview);
+    drawer.showModal();drawer.scrollTop=0;peek.setAttribute('aria-expanded','true');
+    document.dispatchEvent(new Event('mb:drawer-open'));
+  }
+  placeShortcuts();
+  peek.addEventListener('click',openDrawer);
+  let pull=null;
+  peek.addEventListener('pointerdown',e=>{if(e.isPrimary){pull=e.clientY;peek.setPointerCapture(e.pointerId)}});
+  peek.addEventListener('pointerup',e=>{if(e.isPrimary&&pull!==null&&pull-e.clientY>18)openDrawer();pull=null});
+  peek.addEventListener('pointercancel',()=>{pull=null});
+  $('#vDrawerClose').addEventListener('click',closeDrawer);
+  drawer.addEventListener('cancel',e=>{e.preventDefault();closeDrawer()});
+  drawer.addEventListener('click',e=>{if(e.target===drawer&&e.clientY<drawer.getBoundingClientRect().top)closeDrawer()});
+  function updateMenuMode(){
+    const side=useSideMenu();
+    if(side)closeDrawer();
+    $('#village').classList.toggle('hasSideMenu',side);
+  }
+  desktopPointer.addEventListener('change',updateMenuMode);
+  updateMenuMode();
+  drawer.addEventListener('close',()=>{if(!drawer.open&&drawer.contains(quick)){peek.setAttribute('aria-expanded','false');placeShortcuts()}});
+  document.addEventListener('mb:screen',e=>{
+    if(e.detail!=='village')closeDrawer();
+    if(e.detail==='lobby')$('#lobby .rooms').append(extras,familyPreview);
+    if(e.detail==='village'&&!quick.contains(extras))placeShortcuts();
+  });
+  $('#vQuickList').innerHTML=B.map(b=>`<button type="button" data-vgo="${b.id}"><i style="background:${b.key}"></i>${b.name}<em data-cnt="${b.id}"></em></button>`).join('');
+  $('#vQuickList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-vgo]');if(!b)return;
+    closeDrawer();enter(b.dataset.vgo);
+  });
   $('#vGoList').innerHTML = `<button data-vgo="mail" class="mlgo"><i style="background:#C4402A"></i>가족 우체통<em id="mailGoDot"></em></button><button data-vgo="week" class="wkgo"><i style="background:#8A5C38"></i>이번 주 프로그램</button><button data-vgo="dq" class="dqgo"><i style="background:#E08A1E"></i>오늘의 질문<em id="dqGoDot"></em></button>`;
-  $('#vGoList').addEventListener('click', e => { const b = e.target.closest('[data-vgo]'); if (!b) return; window.go('village'); if (['dq', 'week', 'mail'].includes(b.dataset.vgo)) window.scrollTo({ top: 0, behavior: 'auto' }); if (b.dataset.vgo === 'dq') dq.open(); else if (b.dataset.vgo === 'week') week.open(); else if (b.dataset.vgo === 'mail') mail.open(); else enter(b.dataset.vgo); });
+  $('#vGoList').addEventListener('click', e => { const b = e.target.closest('[data-vgo]'); if (!b) return; closeDrawer(); if (!$('#village.on')) window.go('village'); if (['dq', 'week', 'mail'].includes(b.dataset.vgo)) window.scrollTo({ top: 0, behavior: 'auto' }); if (b.dataset.vgo === 'dq') dq.open(); else if (b.dataset.vgo === 'week') week.open(); else if (b.dataset.vgo === 'mail') mail.open(); else enter(b.dataset.vgo); });
 
 
   // ── 다니는 법 (처음 오신 분께) ──
@@ -8477,7 +8606,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     return { open() { render(); try { $('#fWeekly').innerHTML = weekly.html(true); } catch (_) {} window.go('family'); } };
   })();
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  $('#vFamPrev').addEventListener('click', () => fam.open());
+  $('#vFamPrev').addEventListener('click', () => {closeDrawer();fam.open()});
   refreshMail();
   setTimeout(() => { if (location.hash === '#family') fam.open(); }, 300);
   addEventListener('hashchange', () => { if (location.hash === '#family') fam.open(); });
@@ -8487,9 +8616,10 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   $('#vSay').innerHTML = HELLO.map((h, i) => `<button data-hi="${i}">${h}</button>`).join('');
   let mySay = -1, mySayAt = 0;
   $('#vHiPop').innerHTML = $('#vSay').innerHTML;
+  document.addEventListener('click',e=>{if(!e.target.closest('#vHiBtn,#vHiPop')){$('#vHiPop').hidden=true;$('#vHiBtn').setAttribute('aria-expanded','false')}});
   $('#vHiBtn').addEventListener('click', () => { const p = $('#vHiPop'); p.hidden = !p.hidden; $('#vHiBtn').setAttribute('aria-expanded', !p.hidden); });
   const onHi = e => {
-    const b = e.target.closest('[data-hi]'); if (!b) return; $('#vHiPop').hidden = true; mySay = +b.dataset.hi; mySayAt = Date.now(); sayBubble(I, HELLO[mySay]); share();
+    const b = e.target.closest('[data-hi]'); if (!b) return; $('#vHiPop').hidden = true; $('#vHiBtn').setAttribute('aria-expanded','false'); mySay = +b.dataset.hi; mySayAt = Date.now(); sayBubble(I, HELLO[mySay]); share();
     // 가까운 이웃이 반겨 줘요
     const n = npcs.filter(p => !p.hidden && Math.hypot(p.gx - I.gx, p.gy - I.gy) < 4).sort(() => Math.random() - .5)[0];
     if (n) setTimeout(() => sayBubble(n, ['반가워요!', '네, 안녕하세요', '오늘도 오셨네요'][Math.floor(Math.random() * 3)]), 1200);
@@ -10395,7 +10525,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
@@ -10422,6 +10552,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let i = 0, w; i < 8 && (w = hLevel()) > to; i++) { hStep(to); if (hLevel() >= w) break; }
     hSync(); });
   if (history.state && history.state.mbg) hN = history.state.mbg;
+  document.addEventListener('mb:drawer-open',hSync);
   const hSoon = () => setTimeout(hSync, 30);
   document.addEventListener('click', hSoon, true); document.addEventListener('mb:screen', hSoon); setInterval(() => { if (!document.hidden) hSync(); }, 400); hSoon();
   const gameShut = () => {
