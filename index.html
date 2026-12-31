@@ -3663,6 +3663,7 @@ document.addEventListener('DOMContentLoaded', () => {
 #gameAccess h1{font-size:calc(30px * var(--s))}
 #gameAccess p{font-size:calc(20px * var(--s));line-height:1.5}
 #gameAccess button{margin-top:10px}
+#gameAccess [data-game-options][hidden]{display:none}
 #gameF{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#f3dfbd}
 html.boardon,html.boardon body,html.gameon,html.gameon body{overflow:hidden}
 html.gameon .screen{visibility:hidden}
@@ -9928,6 +9929,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const hRooms = () => { let n = 0, s = document.querySelector('.screen.on'); while (s && n < 6 && !['s1', 'village', 'lobby'].includes(s.id) && !(s.id === 'family' && location.hash === '#family')) { n++; const p = MBNAV.backTarget(s, hBack(s)); if (!p || p === 'lobby') break; s = document.getElementById(p); } return n; };
   let hG = 0; // 게임방 안에서 들어간 겹
   const hLevel = () => hRooms() + HL.filter(([q]) => hOn(q)).length + (document.getElementById('boardF') ? 1 : 0) + (document.querySelector('#gameF, #gameAccess') ? hG : 0);
+  // 이 페이지의 뒤로가기는 화면과 스크롤 위치를 복지관에서 직접 복원해요.
+  // 브라우저가 이전 방문 위치로 다시 덮어쓰지 않도록 해요.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let hN = 0, hB = 0, hT = 0;
   const hSync = () => { if (hB) return; const w = hLevel(); try { while (hN < w) history.pushState({ mbg: ++hN }, ''); if (hN > w) { const d = w - hN; hB = 1; clearTimeout(hT); hT = setTimeout(() => { hB = 0; }, 1500); history.go(d); } } catch (_) {} };
   const hStep = to => { if (document.getElementById('gameAccess')) return gameShut();
@@ -9957,26 +9961,35 @@ document.addEventListener('DOMContentLoaded', () => {
     hSoon();
   };
   const gameAccess = reason => {
-    const panel = document.createElement('section');
-    panel.id = 'gameAccess';
-    panel.setAttribute('aria-labelledby', 'gameAccessTitle');
+    let panel = document.getElementById('gameAccess');
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'gameAccess';
+      panel.setAttribute('aria-labelledby', 'gameAccessTitle');
+      panel.innerHTML = `<div>
+        <h1 id="gameAccessTitle" tabindex="-1">게임방</h1>
+        <button type="button" class="secondary" data-game-exit>게임방 나가기</button>
+        <p role="status" data-game-status></p>
+        <div data-game-options hidden>
+          <button type="button" class="primary" data-game-market>기억력 시장에서 놀기</button>
+          <button type="button" class="secondary" data-game-retry>게임방 다시 열기</button>
+        </div>
+      </div>`;
+      panel.querySelector('[data-game-exit]').onclick = gameShut;
+      panel.querySelector('[data-game-market]').onclick = () => { gameShut(); window.go('market'); };
+      panel.querySelector('[data-game-retry]').onclick = gameLoad;
+      document.body.append(panel);
+      panel.querySelector('h1').focus();
+    }
+    const options = panel.querySelector('[data-game-options]');
+    if (!reason && options.contains(document.activeElement)) panel.querySelector('[data-game-exit]').focus();
     const message = reason === 'graphics'
       ? '이 기기에서 3D 화면을 시작하지 못했어요.'
       : '지금은 게임방 화면을 불러오지 못했어요.';
-    panel.innerHTML = `<div>
-      <h1 id="gameAccessTitle" tabindex="-1">게임방</h1>
-      <p role="status">${reason ? message + ' 기억력 시장에서 다른 놀이를 바로 할 수 있어요.' : '게임방을 준비하고 있어요…'}</p>
-      ${reason ? '<button type="button" class="primary" data-game-market>기억력 시장에서 놀기</button><button type="button" class="secondary" data-game-retry>게임방 다시 열기</button>' : ''}
-      <button type="button" class="secondary" data-game-exit>게임방 나가기</button>
-    </div>`;
-    document.getElementById(panel.id)?.remove();
-    document.body.append(panel);
-    panel.querySelector('[data-game-exit]').onclick = gameShut;
-    if (reason) {
-      panel.querySelector('[data-game-market]').onclick = () => { gameShut(); window.go('market'); };
-      panel.querySelector('[data-game-retry]').onclick = gameLoad;
-    }
-    panel.querySelector('h1').focus();
+    panel.querySelector('[data-game-status]').textContent = reason
+      ? message + ' 기억력 시장에서 다른 놀이를 바로 할 수 있어요.'
+      : '게임방을 준비하고 있어요…';
+    options.hidden = !reason;
   };
   const gameFailed = (frame, reason) => {
     if (frame !== document.getElementById('gameF') || frame.hidden) return;
