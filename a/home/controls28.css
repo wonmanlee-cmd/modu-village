@@ -152,3 +152,12 @@ body #village #vMeBtn span[data-m7]{--m7size:24px}
 body .vbar .vtl #vMeBtn{display:inline-flex;align-items:center;justify-content:center;gap:3px}
 @media(max-width:360px){body #village #vMeBtn span[data-m7]{--m7size:18px}body #hits button.zone[data-m7]{--m7size:17px;font-size:min(calc(19px*var(--s)),5vw)}}
 @media(max-height:480px) and (orientation:landscape){body #hits button.zone[data-m7]::before{display:none!important}}
+#lobby .rooms .room:has(.m7room){border:1.5px solid #b5ab95;border-radius:15px;background:#fffcf3;box-shadow:0 3px #e1d8c5;min-width:0}
+#lobby .rooms .room .m7room + svg{display:none}
+#lobby .rooms .room .m7room{--m7size:42px;width:42px!important;height:42px!important}
+#lobby .rooms .room .row{flex-wrap:wrap;gap:5px}
+#lobby .rooms .room .row .badge{white-space:normal;overflow-wrap:anywhere}
+#lobby .uvfeat-chips [data-m7]{--m7size:27px}
+#lobby .uvfeat-chips button{border-radius:13px;min-width:0}
+#lobby .bar .tools button[data-m7]{--m7size:22px}
+@media(max-width:520px){#lobby .uvfeat-chips button{flex-direction:column;gap:5px}#lobby .rooms .room .m7room{--m7size:34px;width:34px!important;height:34px!important}#lobby .rooms .room{padding:10px}}
