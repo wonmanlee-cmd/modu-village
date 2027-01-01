@@ -5219,6 +5219,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const editSessions = new Map();
   const editId = p => [p.mine?'story':p.day?'daily':'talk',p.id || p.day || p.vid,p.k,p.day];
   const versionOf = p => JSON.stringify([...editId(p),p.title||'',p.mine?p.a:p.source?.a||'',p.vid||'']);
+  // 같은 이야기에서 다른 항목만 고쳤다면 남은 임시본을 계속 편집할 수 있다.
+  function canResumeEdit(page, item) {
+    const version = versionOf(page);
+    if (version === item.version) return true;
+    if (typeof item.title !== 'boolean') return false;
+    try {
+      const before = JSON.parse(item.version), now = JSON.parse(version);
+      if (!Array.isArray(before) || before.length !== 7 || !now[1]) return false;
+      // 출처, 식별자, 질문, 날짜, 녹음과 편집 대상은 모두 일치해야 한다.
+      const other = item.title ? 5 : 4;
+      return now.every((value, i) => i === other || value === before[i]);
+    } catch (_) { return false; }
+  }
   function removeExact(key, raw) {
     try { if (key && localStorage.getItem(key) === raw) localStorage.removeItem(key); }
     catch (_) { toast('임시본을 지우지 못했어요.'); }
@@ -5282,13 +5295,13 @@ document.addEventListener("DOMContentLoaded", () => {
       preview.value = item.value;
       preview.placeholder = '내용을 모두 지운 상태예요.';
       preview.setAttribute('aria-label','고치던 '+kind);
-      const matches = pages.filter(p=>versionOf(p)===item.version);
+      const matches = pages.filter(p=>canResumeEdit(p,item));
       if (matches.length===1) {
         add(row,'button','이어서 고치기').onclick = () => {
           try { if(localStorage.getItem(item.key)!==item.raw) {showRecovery();toast('임시본이 바뀌었어요. 다시 확인해 주세요.');return;} }
           catch (_) {toast('임시본을 확인하지 못했어요.');return;}
           const page = matches[0];
-          if (!pages.includes(page) || versionOf(page)!==item.version) {showRecovery();return;}
+          if (!pages.includes(page) || !canResumeEdit(page,item)) {showRecovery();return;}
           storyChapterFilter.value = '';
           renderPages();
           storyRows.get(page).querySelector(item.title?'.story-title-edit':'.pedit').click();
