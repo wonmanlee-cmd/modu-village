@@ -13000,7 +13000,7 @@ async function draw(k,name,date){
           const audio=new Audio(url);audio.controls=true;audio.onplay=()=>window.MBSOUND?.started?.();el.replaceChildren(audio);
         });
       }else if(type==='art'){
-        title='내 작품';html=(!works?'<p>작품을 불러오고 있어요.</p>':works.length?'<div class="art">'+works.map((w,i)=>`<button data-r22="work-${i}"><img data-image22="${i}" loading="lazy" alt="">${esc(w.title||'제목 없음')}</button>`).join('')+'</div>':'<p>아직 전시관에 걸어 둔 작품이 없어요.</p>')+link('gallery','전시관으로 가기');
+        title='내 작품';html=(!works?'<p>작품을 불러오고 있어요.</p>':works.length?'<div class="art">'+works.map((w,i)=>`<button data-r22="work-${i}"><img data-image22="${i}" loading="lazy" alt="">${esc(w.title||'제목 없음')}</button>`).join('')+'</div>':'<p>아직 전시관에 걸어 둔 작품이 없어요.</p>')+link('club','전시관으로 가기');
       }else if(type==='work'){
         title='내 작품';html='<img class="picture" data-image22="'+index+'" alt="확대한 작품"><h3>'+esc(works[index].title||'제목 없음')+'</h3>';
       }else return;
