@@ -1266,11 +1266,19 @@
   @supports not (container-type:inline-size){@media(max-width:450px){.bdg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}}
   .bdg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;cursor:pointer;color:var(--ink);font:inherit}
   .bdg small{font-size:calc(13px*var(--s));font-weight:700;line-height:1.2;text-align:center;word-break:keep-all}
-  .bdg.off small{color:#A89F90}
+  .bdg.off small{color:#615c53}
   .bdg-empty{width:64px;height:64px;border-radius:50%;border:3px dashed #CFC4AE;display:grid;place-items:center;font-size:22px;font-weight:800;color:#BDB29C;background:#F4EEE1}
   .bdg-d{margin:8px 2px 0;font-size:calc(15px*var(--s));line-height:1.5;color:var(--ink2)}
   #uvsciBody > .bdg-box,#uvhumBody > .bdg-box{margin:0 0 12px}
-  .bdg.off .bdg-svg{opacity:.28;filter:grayscale(.55)}
+  .bdg-svg{display:block;object-fit:contain;max-width:100%;flex:none}
+  .bdg-grid img.bdg-svg{height:auto;aspect-ratio:1}
+  .uni-medal{display:flex;align-items:center;gap:12px;padding:10px;margin-top:12px;border:1px solid #c6c9cb;border-radius:14px;background:#f2f3f4;color:#203651;text-align:left;line-height:1.45;overflow-wrap:anywhere}
+  .uni-medal img{width:min(34%,96px);height:auto;aspect-ratio:138/149}
+  .uni-medal b,.uni-medal span{display:block;font-size:calc(17px*var(--s))}
+  .uni-medal span{font-size:calc(15px*var(--s));margin-top:4px}
+  .uni-medal[data-complete=true]{background:#183653;border-color:#dab66d;color:white}
+  .uni-medal[data-complete=true] b{color:#ffe296}
+  .lecbdg span{min-width:0;overflow-wrap:anywhere}
   .lecbdg{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:#FBF6EA;border:2px solid #E6D9BC;font-weight:700;line-height:1.45}
   .lecbdg .bdg-svg{flex:none}
 
@@ -11599,7 +11607,9 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
     const bd=fe2('div','lecbdg');
     bd.innerHTML=window.__lecBadge('mus',LEC.w-700,72)+'<span>「'+window.__lecBadgeName('mus',LEC.w-700)+'」 배지를 음악대학 배지함에 담았어요.</span>';B.append(bd)
    }B.append(fe2('div','fb',(S.icon||'📅')+' '+S.next));
-   try{if(!LS.getItem(LK())){LS.setItem(LK(),String(Date.now()));LEC.newCompletion=true}}catch(e){}speak('오늘의 한 줄. '+S.sum+' '+S.next+' 수고 많으셨습니다.',null);
+   try{if(!LS.getItem(LK())){LS.setItem(LK(),String(Date.now()));LEC.newCompletion=true}}catch(e){}
+   if(window.__courseAward)window.__courseAward(LK(),B);
+   speak('오늘의 한 줄. '+S.sum+' '+S.next+' 수고 많으셨습니다.',null);
    foot(['🎓 강의실 나가기',lecClose],['처음부터 다시',()=>{LEC.i=0;render()}]);return}}
  /* 듣던 곳 기억하기: 장면(i), 문장(k), 음악(m초). 첫 장면에서는 더 뒤에 남겨 둔 자리가 없을 때만 적고, 마무리까지 가면 지운다 */
  const posK=w=>'lec-pos-'+(w>1?((window['LEC_W'+w]||{}).key||'lec-bio1-w'+w):'lec-bio1-w1');
@@ -12313,14 +12323,23 @@ function drawSpace(id,w,box){
     '<path d="M-15 10V-19L16-26V4M-15-10L16-17" fill="none" stroke-width="5"/><ellipse cx="-22" cy="12" rx="10" ry="7"/><ellipse cx="9" cy="6" rx="10" ry="7"/><text x="0" y="36" stroke="none" text-anchor="middle" font-size="18" font-weight="bold">'+(i+1)+'</text>'
   ]);
   const BCOURSE = { bio: { L: BDG, key: 'lec-bio1-w', name: '생물학 첫걸음' }, phil: { L: PBDG, key: 'lec-phil1-w', name: '철학 첫걸음' }, econ: { L: EBDG, key: 'lec-econ1-w', name: '경제학 첫걸음' }, astro: { L: ABDG, key: 'lec-astro1-w', name: '별과 하늘 첫걸음' }, astb: { L: A2BDG, key: 'lec-astro2-w', name: '별과 하늘 심화: 태양계 구석구석' }, hist: { L: HBDG, key: 'lec-hist1-w', name: '한국사 첫걸음' }, hisb: { L: H2BDG, key: 'lec-hist2-w', name: '한국사 심화: 삼국 통일 이야기' }, anth: { L: NBDG, key: 'lec-anth1-w', name: '문화인류학·민속학 첫걸음' }, arth: { L: RBDG, key: 'lec-arth1-w', name: '미술사 첫걸음' }, mus: { L: musicBadges, key: 'lec-mus1-w', name: '클래식 음악 첫걸음' } };
-  let bdgN = 0;
-  const lecBadge = (c, w, px) => {
-    const B = (BCOURSE[c] || {}).L && BCOURSE[c].L[w - 1]; if (!B) return ''; const id = 'bg' + (++bdgN);
-    return `<svg class="bdg-svg" width="${px}" height="${px}" viewBox="-60 -60 120 120" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E3A1"/><stop offset=".45" stop-color="#D4A646"/><stop offset="1" stop-color="#8E6A1E"/></linearGradient></defs>
-<circle r="58" fill="url(#${id})"/><circle r="50" fill="none" stroke="#7A5A16" stroke-width="2" opacity=".6"/><circle r="47" fill="${B[2]}"/><circle r="47" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".25"/>
-<path d="M-38 -24 A44 44 0 0 1 22 -40" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".22"/>
-<g fill="#FFF7E6" stroke="#FFF7E6" stroke-linecap="round" stroke-linejoin="round">${B[3]}</g>
-</svg>`;
+  // One flattened image per state. All progress is derived from the saved lecture dates.
+  function badgeArt(c,state,w,px) {
+    return `<img class="bdg-svg" src="a/uni20/${c}-${state}-${w}.webp" width="${px}" height="${px}" alt="" loading="lazy" decoding="async">`;
+  }
+  const lecBadge = (c,w,px=64,earned=true) => BCOURSE[c]?.L[w-1] ? badgeArt(c,earned?'earned':'off',w,px) : '';
+  function courseMedal(c,n) {
+    const complete=n===8;
+    return `<div class="uni-medal" data-medal="${c}" data-complete="${complete}">${badgeArt(c,complete?'final':'etched',1,96)}<div><b>전 과정 수료 금장</b><span>${complete?'8주를 모두 마치셨어요!': '수업 '+(8-n)+'개를 더 마치면 금장을 받아요.'}</span></div></div>`;
+  }
+  window.__courseAward = (key,body) => {
+    const c=Object.keys(BCOURSE).find(k=>BCOURSE[k].L.some((_,i)=>BCOURSE[k].key+(i+1)===key));
+    if(!c) return;
+    const got=BCOURSE[c].L.map((_,i)=>!!uvLS(BCOURSE[c].key+(i+1)));
+    if(got.every(Boolean)) body.insertAdjacentHTML('beforeend',courseMedal(c,8));
+    document.querySelectorAll('.bdg-box[data-course="'+c+'"]').forEach(box=>{
+      box.outerHTML=bdgBox(c,{quiet:box.hasAttribute('data-quiet'),nohead:box.hasAttribute('data-nohead')});
+    });
   };
   const bioBadge = (w, px) => lecBadge('bio', w, px);
   window.__bioBadge = bioBadge; window.__bioBadgeName = w => (BDG[w - 1] || [])[0] || '';
@@ -12328,9 +12347,10 @@ function drawSpace(id,w,box){
   const bdgDate = (c, w) => { const v = +uvLS(BCOURSE[c].key + w); if (!v) return ''; const d = new Date(v); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
   const bdgBox = (c = 'bio', o = {}) => {
     const C = BCOURSE[c], got = C.L.map((_, i) => !!uvLS(C.key + (i + 1))), n = got.filter(Boolean).length;
-    return `<div class="bdg-box">${o.nohead ? '' : `<div class="bdg-h"><b>🏅 ${C.name}${o.quiet ? '' : ' 배지함'}</b><span>${n} / 8</span></div>`}
-<div class="bdg-grid">${C.L.map((B, i) => `<button type="button" class="bdg${got[i] ? '' : ' off'}" data-bdg="${c}:${i + 1}" aria-label="${i + 1}주차 ${B[0]} 배지${got[i] ? '' : ' (아직)'}">${lecBadge(c, i + 1, 64)}<small>${B[0]}</small></button>`).join('')}</div>
-<p class="bdg-d">${n === 8 ? '🎉 여덟 개를 모두 모으셨어요! 배지를 누르면 받은 날을 알려 드려요.' : o.quiet ? '' : n ? '흐린 배지는 아직 받지 않은 배지예요. 수업을 마치면 또렷해져요.' : '흐린 배지는 아직 받지 않은 배지예요. 수업을 하나 마칠 때마다 하나씩 또렷해져요.'}</p></div>`;
+    return `<div class="bdg-box" data-course="${c}"${o.quiet?' data-quiet':''}${o.nohead?' data-nohead':''}>${o.nohead ? '' : `<div class="bdg-h"><b>🏅 ${C.name}${o.quiet ? '' : ' 배지함'}</b><span>${n} / 8</span></div>`}
+<div class="bdg-grid">${C.L.map((B, i) => `<button type="button" class="bdg${got[i] ? '' : ' off'}" data-bdg="${c}:${i + 1}" aria-label="${i + 1}주차 ${B[0]} 배지${got[i] ? '' : ' (아직)'}">${lecBadge(c, i + 1, 64, got[i])}<small>${B[0]}</small></button>`).join('')}</div>
+${courseMedal(c,n)}
+<p class="bdg-d" aria-live="polite">${n === 8 ? '🎉 여덟 개를 모두 모으셨어요! 배지를 누르면 받은 날을 알려 드려요.' : o.quiet ? '' : '은회색 배지는 아직 받지 않은 배지예요. 배지를 눌러 수업 내용을 확인해 보세요.'}</p></div>`;
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-bdg]'); if (!b) return;
@@ -12563,7 +12583,7 @@ function drawSpace(id,w,box){
     const C = COURSES.map(o => { const d = cDone(o.c); return Object.assign({ n: d.filter(Boolean).length, pending: pendingWeeks(o.c), next: d.indexOf(false)+1, last: cLast(o.c) }, o); });
     const mine = C.filter(o => o.n || o.pending.length), rest = C.filter(o => !o.n && !o.pending.length), total = C.reduce((s, o) => s + o.n, 0);
     if (meTab === 'bdg') {
-      B.innerHTML = `<div class="r2card mesum"><b>모은 배지 ${total}개</b><span>받은 배지는 또렷하게, 아직 받지 않은 배지는 흐리게 보여요. 배지를 누르면 어떤 수업의 배지인지 알려 드려요.</span></div>`
+      B.innerHTML = `<div class="r2card mesum"><b>주차별 배지 ${total}개 · 수료 금장 ${C.filter(o=>o.n===8).length}개</b><span>은회색 배지는 아직 받지 않은 배지예요. 배지를 누르면 어떤 수업의 배지인지 알려 드려요.</span></div>`
         + mine.concat(rest).map(o => bdgBox(o.c)).join('');
       return;
     }
@@ -12823,7 +12843,7 @@ function drawSpace(id,w,box){
           const ks = COURSES.map(o=>o.c);
           const on = k => pendingWeeks(k).length || [1, 2, 3, 4, 5, 6, 7, 8].some(w => uvLS(BCOURSE[k].key + w) || uvLS(BCOURSE[k].key + w + '-ans') || uvLS(BCOURSE[k].key + w + '-ansv'));
           const A = ks.filter(on), Z = ks.filter(k => !on(k));
-          return `<details class="uvbdg"${A.length ? ' open' : ''}><summary>🏅 과목별 배지함 보기</summary><p class="uvbdg-note">흐린 배지는 아직 받지 않은 배지예요. 수업을 마치면 또렷해지고, 배지를 누르면 받은 날을 알려 드려요.</p>${A.map(k => bdgBox(k, { quiet: true })).join('')}${Z.length ? `${A.length ? '<p class="uvbdg-sub">아직 듣지 않은 과목</p>' : ''}${Z.map(k => `<details class="uvbdg1"><summary><b>🏅 ${BCOURSE[k].name}</b><span style="white-space:nowrap">0 / 8</span></summary>${bdgBox(k, { quiet: true, nohead: true })}</details>`).join('')}` : ''}</details>`;
+          return `<details class="uvbdg"${A.length ? ' open' : ''}><summary>🏅 과목별 배지함 보기</summary><p class="uvbdg-note">수업을 마치면 은회색 배지에 색이 입혀져요. 받은 배지를 누르면 받은 날을 알려 드려요.</p>${A.map(k => bdgBox(k, { quiet: true })).join('')}${Z.length ? `${A.length ? '<p class="uvbdg-sub">아직 듣지 않은 과목</p>' : ''}${Z.map(k => `<details class="uvbdg1"><summary><b>🏅 ${BCOURSE[k].name}</b><span style="white-space:nowrap">0 / 8</span></summary>${bdgBox(k, { quiet: true, nohead: true })}</details>`).join('')}` : ''}</details>`;
         })() : '');
       return;
     }
