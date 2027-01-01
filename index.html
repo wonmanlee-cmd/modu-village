@@ -2307,6 +2307,58 @@ window.MBTALK = (() => {
         separate.hidden = true;
         saveText.after(separate);
       }
+      // Only reconnect explicit article keys. Different articles can ask the same question.
+      const articleKey = inNews && host.dataset.storyKey;
+      const linked = (entries = store.all()) => !articleKey ? [] : entries.filter(r =>
+        r?.newsKey === articleKey && r.q === host.dataset.q && r.ch === Number(host.dataset.ch) &&
+        r.id && !r.vid && typeof r.a === 'string' && r.a.trim()).reverse();
+      const choices = document.createElement('select');
+      const undoEdit = document.createElement('button');
+      if (articleKey) {
+        choices.className = 'mbt-news-choices';
+        choices.setAttribute('aria-label','이 기사에 쓴 글 선택');
+        choices.hidden = true;
+        form.prepend(choices);
+        undoEdit.type = 'button';
+        undoEdit.className = 'mbt-undo-edit';
+        undoEdit.hidden = true;
+        undoEdit.textContent = '수정 취소하고 저장한 글로 돌아가기';
+        undoEdit.onclick = () => {
+          draft.value = savedText;
+          message.textContent = '저장한 글로 돌아왔어요.';
+          refreshButtons();
+          draft.focus();
+        };
+        separate.after(undoEdit);
+      }
+      function listStories(entries) {
+        if (!articleKey) return;
+        const records = linked(entries);
+        write.textContent = records.length ? '저장한 글 보기 · 고치기' : '글로 답하기';
+        choices.replaceChildren();
+        if (!host.dataset.textId) choices.add(new Option('내 이야기 선택', ''));
+        records.forEach((r,i) => choices.add(new Option(
+          (records.length-i)+'번째 글 · '+r.a.slice(0,24)+(r.a.length>24?'…':''),r.id)));
+        choices.value = host.dataset.textId || '';
+        choices.hidden = records.length < (host.dataset.textId ? 2 : 1);
+      }
+      function loadStory(record) {
+        if (!record) return;
+        host.dataset.textId = record.id;
+        draft.value = savedText = record.a;
+        message.textContent = '이 기사에 쓴 글이에요. 고쳐서 저장할 수 있어요.';
+        listStories();
+        refreshButtons();
+      }
+      choices.onchange = () => {
+        if (draft.value.trim() !== savedText) {
+          choices.value = host.dataset.textId || '';
+          message.textContent = '다른 글을 보려면 지금 고친 글을 먼저 저장해 주세요.';
+          return;
+        }
+        loadStory(linked().find(r => r.id === choices.value));
+      };
+      listStories();
       const refreshButtons = () => {
         const changed = !!draft.value.trim() && draft.value.trim() !== savedText;
         saveText.disabled = !changed;
@@ -2314,8 +2366,13 @@ window.MBTALK = (() => {
         const editing = !!host.dataset.textId;
         saveText.textContent = editing ? '기존 글 고쳐 저장하기' : '📖 자서전에 담기';
         separate.hidden = !editing || !changed;
+        undoEdit.hidden = !articleKey || !editing || draft.value.trim() === savedText;
       };
-      write.onclick = () => { request++; stopRead(); put(''); mode('write'); draft.focus(); };
+      write.onclick = () => {
+        request++; stopRead(); put(''); mode('write');
+        if (articleKey && !host.dataset.textId && !draft.value) loadStory(linked()[0]);
+        draft.focus();
+      };
       el('write-back').onclick = () => { mode('idle'); mic.focus(); };
       draft.oninput = () => {
         refreshButtons();
@@ -2323,6 +2380,7 @@ window.MBTALK = (() => {
       };
       if (inNews) host.addEventListener('news:sync', event => {
         const entries = event.detail;
+        listStories(entries);
         if (host.dataset.textId) {
           const record = entries.find(v => v.id === host.dataset.textId);
           const unchanged = draft.value.trim() === savedText;
@@ -2330,12 +2388,13 @@ window.MBTALK = (() => {
             if (record && !unchanged && record.a !== draft.value.trim()) {
               delete host.dataset.textId;
               savedText = '';
+              listStories(entries);
               message.textContent = '다른 곳에서 글이 바뀌었어요. 지금 쓰신 글은 새 이야기로 담을 수 있어요.';
               refreshButtons();
               return;
             }
             savedText = record?.a || '';
-            if (!record) delete host.dataset.textId;
+            if (!record) { delete host.dataset.textId; listStories(entries); }
             if (unchanged) {
               draft.value = savedText;
               message.textContent = record ? '자서전에서 고친 글이에요.' : '자서전에서 지운 글이에요. 새로 적을 수 있어요.';
@@ -2355,6 +2414,10 @@ window.MBTALK = (() => {
         const text = draft.value.trim();
         if (!text || text === savedText) return;
         const editing = inNews && host.dataset.textId && e.submitter !== separate;
+        if (articleKey && linked().some(r => r.a.trim() === text && (!editing || r.id !== host.dataset.textId))) {
+          message.textContent = '이 기사에 같은 글을 이미 담았어요. 한 번 더 저장하지 않았어요.';
+          return;
+        }
         if (editing) {
           const change = {id: host.dataset.textId, before: savedText, text, saved: false};
           document.dispatchEvent(new CustomEvent('mb:reviseNewsStory', {detail: change}));
@@ -2367,6 +2430,7 @@ window.MBTALK = (() => {
           return;
         }
         savedText = text;
+        listStories();
         refreshButtons();
         message.textContent = editing ? '자서전의 글을 고쳤어요.' : '자서전에 담았어요.';
       };
@@ -2380,6 +2444,7 @@ window.MBTALK = (() => {
     const news = root.id === 'nList';
     const onwrite = h.hasAttribute('data-write') && ch ? a => {
       const d = new Date(), e = { id: 'txt-' + d.getTime() + '-' + Math.random().toString(36).slice(2), ch, q, a, len: 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
+      if (news && h.dataset.storyKey) e.newsKey = h.dataset.storyKey;
       if (!store.add(e)) return false;
       if (news) h.dataset.textId = e.id;
       page(e);
@@ -2406,7 +2471,7 @@ window.MBTALK = (() => {
       }).catch(()=>{b.disabled=false;b.textContent='이 기기에 담지 못했어요. 다시 눌러 주세요'}).finally(()=>{redo.disabled=false});
     } }); });
   const syncNews = () => {
-    const saved = Object.values(kept).filter(h => h.dataset.textId || h.dataset.voiceId);
+    const saved = Object.values(kept).filter(h => h.dataset.storyKey || h.dataset.textId || h.dataset.voiceId);
     if (!saved.length) return;
     let entries;
     try { entries = JSON.parse(localStorage.getItem('mb.talks') || '[]'); } catch (_) { return; }
@@ -3957,7 +4022,9 @@ document.addEventListener('DOMContentLoaded', () => {
 .mbt-writebox textarea{box-sizing:border-box;width:100%;padding:10px 12px;border:2px solid #C6D8E8;border-radius:12px;background:#fff;color:#1F2329;font:inherit;font-weight:400;resize:vertical}
 .mbt .mbt-write-save{min-height:52px;padding:8px 15px;border:2px solid #CFE0F0;border-radius:14px;background:#fff;color:#0F559B;font-size:calc(18px*var(--s,1));font-weight:750}
 .mbt .mbt-write-copy{min-height:52px;padding:8px 12px;border:2px solid currentColor;border-radius:14px;background:transparent;color:#23574b;font:inherit;font-size:calc(18px*var(--s,1));font-weight:750;white-space:normal}
-.mbt .mbt-write-copy[hidden]{display:none}
+.mbt .mbt-write-copy[hidden],.mbt .mbt-undo-edit[hidden],.mbt .mbt-news-choices[hidden]{display:none}
+.mbt .mbt-undo-edit{border:0;background:transparent;min-height:48px;color:#23574b;text-decoration:underline;font:inherit;white-space:normal}
+.mbt .mbt-news-choices{min-width:0;width:100%;max-width:100%;min-height:52px;border:2px solid #377358;border-radius:12px;padding:8px;color:#224636;background:#fff;font:inherit;font-size:calc(17px*var(--s,1));text-overflow:ellipsis}
 .mbt .mbt-write-save:disabled{opacity:.65;cursor:default}
 .mbt .mbt-write-status{margin:0;color:#2B5A52;font-weight:750}
 .mbt .mbt-write-status:empty{display:none}
@@ -13261,6 +13328,8 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     const r={id:id||undefined,vid:vid||'',a,len,when,...(title ? {title} : {})};
     if (mine) { check(validKey(k)); return {...r,k}; }
     check(Number.isInteger(ch) && ch>=1 && ch<=8 && typeof q==='string' && q.length<=10000);
+    if (id && !vid && typeof p.newsKey === 'string' && p.newsKey.length <= 240 &&
+        /^https:\/\/(?:www\.korea\.kr|www\.weather\.go\.kr|news\.seoul\.go\.kr)\/[^\s<>@]+@\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+09:00$/.test(p.newsKey)) r.newsKey = p.newsKey;
     return {...r,ch,q};
   }
   function normalize([story,talks,dq]) {
