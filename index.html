@@ -5349,7 +5349,7 @@ document.addEventListener("DOMContentLoaded", () => {
     toast('방송을 재생하지 못했어요. 다시 누르면 새로 불러와요.');
   };
   const playKey = (k, offset = null) => {
-    SAY.stop();
+    if (typeof SAY !== 'undefined') SAY.stop();
     const same = nowKey === k;
     const retry = same && (playFailed || audio.error);
     if (same && !retry && !audio.paused && offset === null) return pauseRadio();
