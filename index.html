@@ -4678,7 +4678,7 @@ document.addEventListener("DOMContentLoaded", () => {
     SAY.stop();
     if (recording) stopRec();
   }
-  document.addEventListener('mb:screen', e => { if (e.detail === 'library') return; if (asking || recording) pauseStory(); else stopPlay(); });
+  document.addEventListener('mb:screen', e => { if (e.detail !== 'library' && (asking || recording)) pauseStory(); else stopPlay(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && mineVisible()) pauseStory();
   });
