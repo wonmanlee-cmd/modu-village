@@ -2790,8 +2790,13 @@ window.MBTALK = (() => {
 <link rel="stylesheet" href="a/home/stamps-24.css">
 <link rel="stylesheet" href="a/home/memoir25.css">
 <link rel="stylesheet" href="a/home/letters26.css">
-<link rel="stylesheet" href="a/home/controls28.css">
-<script defer src="a/home/controls28.js"></script>
+<link rel="stylesheet" href="a/home/controls28.css?v=59dee419">
+<script defer src="a/home/controls28.js?v=c382f5fd"></script>
+<style>
+/* Keep the question controls on one font even when the microphone changes state. */
+body .mbt .mbt-mic>span[data-m7kind=glyph],body .mbt button.mbt-mic[data-m7kind=prefix]::before,body .vdq-link[data-m7kind=prefix]::before,body .mbt button.mbt-write[data-m7kind=prefix]::before{translate:0 1.5px}
+body .mbt button.mbt-mic,body .vdq-link{font-family:"Noto Sans KR Village","Noto Sans KR",sans-serif}
+</style>
 <style id="access52">
 /* 52차 · 작은 안내문과 자주 누르는 조작부 */
 #vGoList #dqGoDot,#vGoList #mailGoDot,#vWeekDays button:not([aria-pressed="true"]) small{color:#943B1B}
