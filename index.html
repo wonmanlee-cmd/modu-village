@@ -2790,6 +2790,8 @@ window.MBTALK = (() => {
 <link rel="stylesheet" href="a/home/stamps-24.css">
 <link rel="stylesheet" href="a/home/memoir25.css">
 <link rel="stylesheet" href="a/home/letters26.css">
+<link rel="stylesheet" href="a/home/controls28.css">
+<script defer src="a/home/controls28.js"></script>
 </head>
 <body>
 
@@ -8925,7 +8927,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tw = b.name.length * 17 + 26;
     const UVs = b.uv; const tw2 = UVs && !b.newhall ? tw + 22 : tw;
     el('rect', { x: -tw2 / 2, y: -20, width: tw2, height: 32, rx: 9, fill: b.newhall?'#075F58':UVs ? '#1F3A5A' : '#fff', stroke: UVs ? '#F6D36A' : b.key, 'stroke-width': 2.5 }, sg);
-    const t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: UVs ? '#FFF7E0' : b.key }, sg); t.textContent = (UVs && !b.newhall ? '🎓 ' : '') + b.name;
+    const t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: UVs ? '#FFF7E0' : b.key }, sg); t.textContent = b.name; if(UVs&&!b.newhall){t.setAttribute('x',11);el('image',{x:-tw2/2+4,y:-15,width:22,height:22,href:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGFyaWEtaGlkZGVuPSJ0cnVlIiB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIwM2U1MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuNDUiPjxwYXRoIGQ9Ik0xMCAyMlYzNFEyNCA0NCAzOCAzNFYyMiIgZmlsbD0iIzgzYmNlNyIvPjxwYXRoIGQ9Ik0yIDE3TDI0IDcgNDYgMTcgMjQgMjdaIiBmaWxsPSIjYmNhY2U5Ii8+PHBhdGggZD0iTTQzIDE5VjMyIiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iNDMiIGN5PSIzNCIgcj0iMiIgZmlsbD0iI2ZmYzc1OCIvPjwvc3ZnPg=='},sg)}
     if (b.live) { const lv = el('g', { transform: `translate(${tw / 2 - 4} -35)` }, sg); el('rect', { x: -38, y: -8, width: 46, height: 20, rx: 10, fill: '#C4502A' }, lv); const lt = el('text', { x: -15, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, lv); lv.setAttribute('id', 'radioMapState'); lv.setAttribute('visibility', 'hidden'); lt.textContent = '듣는 중'; }
     b.badge = el('g', { transform: `translate(${-tw / 2 + 4} -35)`, visibility: 'hidden' }, sg);
     el('rect', { x: -8, y: -8, width: 58, height: 20, rx: 10, fill: '#1E7B4F' }, b.badge);
@@ -8964,7 +8966,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { let ux = pA[0] - pB[0], uy = pA[1] - pB[1]; const L = Math.hypot(ux, uy); ux /= L; uy /= L;
       const sg = el('g', { transform: `matrix(${ux} ${uy} 0 1 ${mx} ${my})` }, g);
       el('rect', { x: -84, y: -128, width: 168, height: 35, rx: 17, fill: '#1F3A5A', stroke: '#F6D36A', 'stroke-width': 3 }, sg);
-      const t = el('text', { x: 0, y: -104, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 900, fill: '#FFF7E0' }, sg); t.textContent = '🎓 모두 대학교'; }
+      const t = el('text', { x: 0, y: -104, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 900, fill: '#FFF7E0' }, sg); t.textContent = '모두 대학교';t.setAttribute('x',11);el('image',{x:-69,y:-123,width:26,height:26,href:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGFyaWEtaGlkZGVuPSJ0cnVlIiB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIwM2U1MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuNDUiPjxwYXRoIGQ9Ik0xMCAyMlYzNFEyNCA0NCAzOCAzNFYyMiIgZmlsbD0iIzgzYmNlNyIvPjxwYXRoIGQ9Ik0yIDE3TDI0IDcgNDYgMTcgMjQgMjdaIiBmaWxsPSIjYmNhY2U5Ii8+PHBhdGggZD0iTTQzIDE5VjMyIiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iNDMiIGN5PSIzNCIgcj0iMiIgZmlsbD0iI2ZmYzc1OCIvPjwvc3ZnPg=='},sg); }
     addThing(g, CAMPUS.x0 + CAMPUS.gate[1] + 1.2); }
   // 시계탑
   { const g = el('g', {}, obj); const [x, y] = CLOCK; box(g, x + .15, y + .15, .7, .7, 0, 8, '#D9CFC2', '#BFB3A4', '#A99C8C'); box(g, x + .25, y + .25, .5, .5, 8, 96, '#F3EDE4', '#E3D9CB', '#D2C6B5');
@@ -9084,7 +9086,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el('rect', { x: cx - 17, y: cy - 66, width: 34, height: 46, rx: 6, fill: '#D8432E', stroke: '#A8331F', 'stroke-width': 2 }, g); el('path', { d: `M${cx - 17} ${cy - 58} q17 -18 34 0`, fill: '#B8361F' }, g);
     el('rect', { x: cx - 11, y: cy - 50, width: 22, height: 4, rx: 2, fill: '#4A1C12' }, g);
     el('rect', { x: cx - 10, y: cy - 40, width: 20, height: 13, rx: 2, fill: '#FFF8EC' }, g); el('path', { d: `M${cx - 10} ${cy - 40} l10 7 l10 -7`, stroke: '#D8432E', 'stroke-width': 1.5, fill: 'none' }, g);
-    const ml = el('g', { class: 'vlab2' }, g); el('rect', { x: cx - 52, y: cy - 100, width: 104, height: 28, rx: 14, fill: '#FFFFFF', stroke: '#D8432E', 'stroke-width': 2 }, ml); const mt = el('text', { x: cx, y: cy - 80, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#A8331F' }, ml); mt.textContent = '💌 가족 우체통'; window.__mailDot = el('circle', { cx: cx + 50, cy: cy - 98, r: 8, fill: '#E5483B', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }, ml);
+    const ml = el('g', { class: 'vlab2' }, g); el('rect', { x: cx - 52, y: cy - 100, width: 104, height: 28, rx: 14, fill: '#FFFFFF', stroke: '#D8432E', 'stroke-width': 2 }, ml); const mt = el('text', { x: cx, y: cy - 80, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#A8331F' }, ml); mt.textContent = '가족 우체통';mt.setAttribute('x',cx+9);el('image',{x:cx-49,y:cy-96,width:19,height:19,href:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGFyaWEtaGlkZGVuPSJ0cnVlIiB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIwM2U1MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuNDUiPjxyZWN0IHg9IjQiIHk9IjEwIiB3aWR0aD0iNDAiIGhlaWdodD0iMjkiIHJ4PSI0IiBmaWxsPSIjZmZmNGNiIi8+PHBhdGggZD0iTTUgMTNMMjQgMjggNDMgMTMiIGZpbGw9IiNmZmM3NTgiLz48cGF0aCBkPSJNNiAzN0wxOCAyNE00MiAzN0wzMCAyNCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg=='},ml); window.__mailDot = el('circle', { cx: cx + 50, cy: cy - 98, r: 8, fill: '#E5483B', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }, ml);
   addThing(g, x + y + .9); }
 
   {
