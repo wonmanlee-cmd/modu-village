@@ -14307,15 +14307,37 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       }
     }
     const count=all(current).length-initial;
+    // 복구할 글을 선택한 뒤, 같은 이야기의 같은 항목에 저장된 값만 비교한다.
+    const savedFields = new Map();
+    function remember(kind, id, question, day, record) {
+      if (!id) return;
+      const key = JSON.stringify([kind,id,question,day,record.vid || '']);
+      // 식별자가 모호하면 임시본을 보존한다.
+      savedFields.set(key, savedFields.has(key) ? null : record);
+    }
+    if (incomingEdits.length) {
+      story.pages.forEach(p => remember('story',p.id || p.vid,p.k,null,p));
+      talks.forEach(p => remember('talk',p.id || p.vid,null,null,p));
+      Object.entries(daily).forEach(([day,p]) => remember('daily',day,null,day,p));
+    }
+    function alreadySaved(item) {
+      const [kind,id,question,day,,,voice] = JSON.parse(item.version);
+      const record = savedFields.get(JSON.stringify([kind,id,question,day,voice]));
+      return record && item.value === (item.title ? record.title || '' : record.a);
+    }
+    let completed = 0;
     const existing = incomingEdits.length ? readEdits() : [];
     const seen = new Set(existing.map(editIdentity));
     const insert = [];
     for (const item of incomingEdits) {
+      if (alreadySaved(item)) { completed++; continue; }
       const identity = editIdentity(item);
       if (!seen.has(identity)) { seen.add(identity); insert.push(item); }
     }
+    const completedNote = completed ? '이미 저장한 내용과 같은 임시본 '+completed+'개는 다시 가져오지 않았어요.' : '';
     if (!count && !added.size && !draftsImported && !insert.length) {
       showDraftLink(resumeKey);
+      if (completed) return say('이 기기의 기록은 그대로예요. '+completedNote);
       return say(skipped ? '이 기기의 글을 그대로 남겼어요. 다른 기록은 모두 같아요.' : '새로 가져올 기록이 없어요. 이 기기의 기록은 그대로예요.');
     }
     const next = [...current.map(v=>JSON.stringify(v)), draftsImported ? JSON.stringify(Object.fromEntries(drafts)) : before[3]];
@@ -14360,7 +14382,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       throw e;
     }
     try {
-      sessionStorage.setItem('mb.copyResult','복구했어요. 이야기 '+count+'개, 녹음 '+added.size+'개'+draftCount(draftsImported)+editCount(insert.length)+'를 가져왔어요.');
+      sessionStorage.setItem('mb.copyResult','복구했어요. 이야기 '+count+'개, 녹음 '+added.size+'개'+draftCount(draftsImported)+editCount(insert.length)+'를 가져왔어요.'+(completedNote ? ' '+completedNote : ''));
       if (resumeKey) sessionStorage.setItem('mb.copyDraftResume', resumeKey);
       else sessionStorage.removeItem('mb.copyDraftResume');
     } catch (_) {}
