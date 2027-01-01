@@ -2784,6 +2784,7 @@ window.MBTALK = (() => {
 <link rel="stylesheet" href="a/home/resident-22.css">
 <link rel="stylesheet" href="a/home/stamps-24.css">
 <link rel="stylesheet" href="a/home/memoir25.css">
+<link rel="stylesheet" href="a/home/letters26.css">
 </head>
 <body>
 
@@ -2964,8 +2965,8 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <p class="vweek-note">매일 아침에는 가판대의 <b>오늘의 질문</b>도 있어요.</p>
       </div>
       <div class="vmail" id="vMail" role="dialog" aria-label="가족 우체통" hidden>
-        <div class="vweek-head"><b>가족 우체통</b><button class="vdq-x" id="vMailX">닫기</button></div>
-        <p class="vweek-note">이 브라우저에 저장한 편지와 예시 편지를 볼 수 있어요.</p>
+        <div class="vweek-head"><button data-font26 aria-pressed="false">글자 크게</button><button class="vdq-x" id="vMailX">닫기</button></div>
+        
         <div id="vMailList"></div>
         <button class="primary vwkopen" id="vWklyOpen">이번 주 소식 미리 보기</button>
       </div>
@@ -4430,11 +4431,11 @@ document.addEventListener("DOMContentLoaded", () => {
       stop();
       const my = ++tok; texts = [].concat(texts);
       cur = btn; keep = btn.innerHTML; btn.classList.add('saying'); btn.setAttribute('aria-pressed', 'true'); btn.innerHTML = '⏹ 멈추기';
-      const news = !!btn.closest('#news');
+      const news = !!btn.closest('#news'), reader26=!!btn.closest('#vMailList,#libv');
       const fail = () => {
         if (my !== tok) return;
         stop();
-        toast('뉴스를 소리로 읽지 못했어요. 기기의 음성 설정을 확인해 주세요.');
+        toast(reader26?'소리로 읽지 못했어요. 기기의 한국어 음성 설정을 확인해 주세요.':'뉴스를 소리로 읽지 못했어요. 기기의 음성 설정을 확인해 주세요.');
       };
       texts.forEach((s, i) => {
         if (my !== tok) return;
@@ -4442,10 +4443,10 @@ document.addEventListener("DOMContentLoaded", () => {
           const u = new SpeechSynthesisUtterance(s);
           u.lang = 'ko-KR'; u.rate = rate;
           if (i === texts.length - 1) u.onend = () => { if (my === tok) reset(); };
-          u.onerror = news ? fail : u.onend;
+          u.onerror = (news || reader26) ? fail : u.onend;
           MBSOUND.speak(u);
         } catch (e) {
-          if (news) fail();
+          if (news || reader26) fail();
           else throw e;
         }
       });
@@ -10680,20 +10681,65 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
   const unreadMail = () => famMail.all().filter(m => !m.read && !isExampleMail(m)).length;
   const mail = (() => {
     const box = $('#vMail');
-    const render = () => { const l = famMail.all();
-      $('#vMailList').innerHTML = l.length ? l.slice().reverse().map(m => {
-        const example = isExampleMail(m);
-        const title = example ? `${m.from} 님 · 예시 편지` : '이 브라우저에 저장한 편지';
-        return `<div class="mrow${!example && !m.read ? ' new' : ''}"><div class="mfrom">${esc(title)} · ${esc(m.at)}</div><p>${esc(m.text)}</p><button class="vtut-say" data-say="${esc(title + '예요. ' + m.text)}">🔈 읽어 주세요</button></div>`;
-      }).join('') : '<p class="mempty">아직 저장한 편지가 없어요.</p>';
-      const openedDay = dayKey();
-      l.forEach(m => {
-        if (!m.read && !isExampleMail(m)) m.readDay = openedDay;
-        m.read = true;
-      });
-      if (!famMail.set(l)) toast('읽음 표시를 저장하지 못했어요. 편지는 그대로 있어요.');
-      refreshMail(); familyChanged(); };
-    const panel = villagePanel(box, () => {});
+const glyph={sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/>',pen:'<path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/>',mail:'<rect x="2" y="5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>',book:'<path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15"/>'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">'+glyph[k]+'</svg>'
+    const list=$('#vMailList'), dialog=document.createElement('dialog');
+    dialog.id='reply26';
+    dialog.setAttribute('aria-labelledby','replyTitle26');
+    dialog.innerHTML=`<form><h2 id="replyTitle26">답장 쓰기</h2><p>이 브라우저의 우체통에만 저장돼요. 가족에게 전송되지 않아요.</p><textarea aria-label="답장 내용" rows="5" maxlength="300" required></textarea><p role="alert" hidden></p><div class="actions"><button type="button" data-cancel26>취소</button><button type="submit" class="save26">답장 저장</button></div></form>`;
+    document.body.append(dialog);
+    const ta=dialog.querySelector('textarea'),error=dialog.querySelector('[role=alert]');
+    let current=-1, snapshot='',editing='',before='';
+    const signature=m=>JSON.stringify([m.id,m.at,m.from,m.rel,m.text,m.example]);
+    const title=m=>isExampleMail(m)?(m.from||'가족')+' 님의 편지':'가족이 남긴 편지';
+    const render = (index) => {
+      stopPanelRead(box);
+      const l=famMail.all();
+      current=index??(l.length-1);
+      if(current<0||current>=l.length)current=l.length-1;
+      const m=l[current];
+      if(!m){list.innerHTML='<p class="mempty">아직 저장한 편지가 없어요.</p>';return}
+      snapshot=signature(m);
+      const example=isExampleMail(m);
+      if(!m.read){
+        if(!example)m.readDay=dayKey();
+        m.read=true;
+        if(!famMail.set(l))toast('읽음 표시를 저장하지 못했어요. 편지는 그대로 있어요.');
+      }
+      list.innerHTML=`<div class="post"><h2>가족 우체통</h2>편지 ${l.length}통</div>
+      <div class="paper"><div class="sender"><span>${esc(m.at)} · ${example?'예시 편지':'이 기기에 저장'}</span><h2>${esc(title(m))}</h2><div class="stamp26" aria-hidden="true"></div></div>
+      <p class="letter">${esc(m.text)}</p>
+      <div class="actions"><button class="save26" data-say="${esc(title(m)+'예요. '+m.text)}">${icon('sound')} 읽어 주세요</button><button data-reply26>${icon('pen')} ${m.reply26?'답장 수정':'답장 쓰기'}</button></div>
+      ${m.reply26?'<aside><b>내 답장 · 이 기기에만 저장</b><p>'+esc(m.reply26)+'</p></aside>':''}</div>
+      <h3>편지 목록</h3>${l.map((item,i)=>`<button class="row26" aria-pressed="${i===current}" data-letter26="${i}">${icon('mail')}<span><b>${isExampleMail(item)?esc(item.from)+' 님 · 예시':'가족 편지'} · ${esc(item.at)}${!item.read&&!isExampleMail(item)?' · 안 읽음':''}</b><small>${esc(item.text)}</small></span>›</button>`).reverse().join('')}`;
+      refreshMail();familyChanged();
+    };
+    list.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-letter26')){
+        render(Number(b.dataset.letter26));box.scrollTop=0;
+        list.querySelector('[data-say]')?.focus({preventScroll:true});return;
+      }
+      if(!b.hasAttribute('data-reply26'))return;
+      stopPanelRead(box);
+      const m=famMail.all()[current];
+      if(!m||signature(m)!==snapshot)return toast('우체통이 바뀌었어요. 다시 열어 주세요.');
+      editing=snapshot;before=ta.value=m.reply26||'';
+      error.hidden=true;dialog.showModal();ta.focus();
+    });
+    dialog.querySelector('[data-cancel26]').onclick=()=>dialog.close();
+    dialog.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      const text=ta.value.trim(),l=famMail.all(),m=l[current];
+      const fail=message=>{error.textContent=message;error.hidden=false};
+      if(!text)return fail('답장을 적어 주세요.');
+      if(!m||signature(m)!==editing||(m.reply26||'')!==before)return fail('다른 창에서 편지가 바뀌었어요. 답장을 복사한 뒤 우체통을 다시 열어 주세요.');
+      m.reply26=text;
+      if(!famMail.set(l))return fail('저장하지 못했어요. 기기 저장 공간을 확인해 주세요.');
+      dialog.close();render(current);list.querySelector('aside').scrollIntoView({block:'nearest'});
+      toast('이 브라우저에 답장을 저장했어요.');
+    };
+    const panel=villagePanel(box,()=>{if(dialog.open)dialog.close()});
     $('#vMailX').addEventListener('click', panel.close);
     return { close:panel.close, open(fromDesk = false) { panel.place(fromDesk); box.scrollTop = 0; ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vWkly'].forEach(q => $(q).hidden = true); render(); box.hidden = false; } };
   })();
@@ -13288,8 +13334,14 @@ async function draw(k,name,date){
     requestAnimationFrame(() => { sc.scrollTop = pos; });
     let tm = 0; sc.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(() => { try { LS.setItem('lib-pos-' + bid, String(Math.round(sc.scrollTop))); } catch (_) {} }, 300); }, { passive: true });
   });
-  const libClose = () => { const V = document.getElementById('libv'); if (!V) return; V.classList.remove('on'); V.innerHTML = ''; document.documentElement.classList.remove('libopen'); };
+  const libClose = () => { const V = document.getElementById('libv'); if (!V) return; V.dispatchEvent(new Event('mb:stopPanelRead',{bubbles:true}));V.classList.remove('on','large26'); V.innerHTML = ''; document.documentElement.classList.remove('libopen'); };
   // ── 도서관 강의 노트 (강의에 이미 있는 문장만 모아서, 새 그림·소리 없이) ──
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-font26]');if(!b)return;
+    const parent=b.closest('#vMail,#libv,#uvlib');
+    const large=parent.classList.toggle('large26');
+    b.textContent=large?'기본 크기':'글자 크게';b.setAttribute('aria-pressed',String(large));
+  });
   const NOTE_C = [['bio', '🔬', '생물학 첫걸음', 0, 'lec-bio1-w'], ['astro', '✨', '별과 하늘 첫걸음', 300, 'lec-astro1-w'], ['astb', '🌞', '별과 하늘 심화: 태양계 구석구석', 800, 'lec-astro2-w'], ['phil', '📜', '철학 첫걸음', 100, 'lec-phil1-w'], ['hist', '🏯', '한국사 첫걸음', 400, 'lec-hist1-w'], ['hisb', '👑', '한국사 심화: 삼국 통일 이야기', 900, 'lec-hist2-w'], ['econ', '⚖️', '경제학 첫걸음', 200, 'lec-econ1-w'], ['anth', '🥢', '문화인류학·민속학 첫걸음', 500, 'lec-anth1-w'], ['arth', '🖼️', '미술사 첫걸음', 600, 'lec-arth1-w'], ['mus', '🎵', '클래식 음악 첫걸음', 700, 'lec-mus1-w']];
   const BIOSUB = ['생명이란 무엇인가'];
   const noteData = (base, w) => base === 0 && w === 1 ? window.__LEC_W1 : window['LEC_W' + (base + w)];
@@ -13301,7 +13353,7 @@ async function draw(k,name,date){
     let h = `<header class="libnh" style="--nc:${NOTE_COL[c[0]] || '#2E5A50'}"><span class="e">${c[1]}</span><div><small>${esc(c[2])} · ${w}주차</small><h1>${esc(noteSub(base, w, D))}</h1></div></header>`;
     if (end.sum) h += `<section class="libcore"><small>이 강의의 핵심</small><p>${esc(end.sum)}</p></section>`;
     if (keys.length) h += `<section class="libnsec"><h2>강의 흐름 되짚기</h2><ol class="libflow">${keys.map(([t, k], i) => `<li><i>${i + 1}</i><div><b>${esc(t)}</b><p>${esc(k)}</p></div></li>`).join('')}</ol></section>`;
-    if (quiz && quiz.qs) h += `<section class="libnsec"><h2>확인 문제</h2>${quiz.qs.map(q => `<div class="libq"><p class="q">${esc(q.q)}</p><p class="a"><span>✓</span>${esc(q.o[q.a])}</p>${q.e ? `<p class="e">${esc(q.e)}</p>` : ''}</div>`).join('')}</section>`;
+    if (quiz && quiz.qs) h += `<section class="libnsec"><h2>확인 문제</h2>${quiz.qs.map(q => `<div class="libq"><p class="q">${esc(q.q)}</p><details><summary>정답과 설명 보기</summary><p class="a"><span>✓</span>${esc(q.o[q.a])}</p>${q.e ? `<p class="e">${esc(q.e)}</p>` : ''}</details></div>`).join('')}</section>`;
     if (ask) h += `<section class="libnsec"><h2>생각해 볼 거리</h2><div class="libthinkq"><p>${esc(ask.q)}</p></div></section>`;
     if (end.next) h += `<section class="libnext">${/다음 시간/.test(end.next) ? '<small>다음 강의</small>' : ''}<p>${esc(end.next)}</p></section>`;
     return h + `<footer class="libend"><button type="button" class="r2main" data-libclose="1">📝 노트 목록으로</button></footer>`;
@@ -13312,8 +13364,9 @@ async function draw(k,name,date){
     let V = document.getElementById('libv');
     if (!V) { V = document.createElement('div'); V.id = 'libv'; V.className = 'libv'; document.body.appendChild(V);
       V.addEventListener('click', e => { if (e.target.closest('[data-libclose]')) libClose(); }); }
-    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-libclose="1">← 노트 목록</button><b>${esc(c[2])} · ${w}주차</b></div><div class="libv-sc"><div class="libv-pg">${noteHTML(c, c[3], w, D)}</div></div>`;
-    V.classList.add('on'); document.documentElement.classList.add('libopen'); V.querySelector('.libv-sc').scrollTop = 0;
+    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-libclose="1">← 노트 목록</button><button class="libv-x" data-font26 aria-pressed="false">글자 크게</button>${D.SC?.find(x=>x.k==='end')?.sum?`<button class="libv-x" data-say="${esc(D.SC.find(x=>x.k==='end').sum)}">핵심 듣기</button>`:''}</div><div class="libv-sc"><div class="libv-pg note26">${noteHTML(c, c[3], w, D)}</div></div>`;
+    V.classList.add('on');document.documentElement.classList.add('libopen'); V.querySelector('.libv-sc').scrollTop=0;
+    if(document.getElementById('uvlib')?.classList.contains('large26'))V.querySelector('[data-font26]').click();
   };
   // ── 칠판 특강: [폴더, 제목, 설명, 함께 보면 좋은 강의 번호, 방] — 새 편은 여기에 한 줄 더하고 b/폴더/에 파일을 둬요
   const BOARD = [['heart', '피는 왜 두 갈래로 돌까', '2분 40초 · 생물학 첫걸음 6주차와 함께 보면 좋아요', 6, 'uvsci'],
@@ -13347,7 +13400,7 @@ async function draw(k,name,date){
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#stampZoom24[open]','.x24'], ['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#reply26[open]','[data-cancel26]'], ['#stampZoom24[open]','.x24'], ['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
@@ -13545,8 +13598,8 @@ async function draw(k,name,date){
       const sec = NOTE_C.map(([c, e, name, base, key]) => {
         const n = [1, 2, 3, 4, 5, 6, 7, 8].filter(w => noteData(base, w)).length, dn = [1, 2, 3, 4, 5, 6, 7, 8].filter(w => noteData(base, w) && uvLS(key + w)).length;
         const rows = [1, 2, 3, 4, 5, 6, 7, 8].filter(w => noteData(base, w)).map(w => { const D = noteData(base, w), ok = !!uvLS(key + w);
-          return `<button type="button" class="libnt${ok ? '' : ' lock'}" ${ok ? `data-uv="note-${base + w}"` : 'disabled'}><small>${w}주차</small><b>${esc(noteSub(base, w, D))}</b><em>${ok ? '📝 노트 보기' : '🔒 강의를 마치면 열려요'}</em></button>`; }).join('');
-        return `<details class="libcs"${dn ? ' open' : ''}><summary><span class="e">${e}</span><b>${name}</b><small>노트 ${dn}권 / ${n}권</small></summary><div class="libnts">${rows}</div></details>`; }).join('');
+          return `<button type="button" class="libnt lesson${ok ? '' : ' lock'}" ${ok ? `data-uv="note-${base + w}"` : 'disabled'}><small>${w}주차</small><b>${esc(noteSub(base, w, D))}</b><em>${ok ? '펼치기 〉' : '🔒 수료 전'}</em></button>`; }).join('');
+        return `<details class="libcs"${dn ? ' open' : ''}><summary class="booktop"><span>모두 대학교 · 강의 노트</span><b>${name}</b><small>${n}주 중 ${dn}주 수료</small><span class="meter" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${uvLS(key+(i+1))?'done':''}"></i>`).join('')}</span></summary><div class="libnts sheets"><p>마친 수업의 노트를 펼쳐 보세요.</p>${rows}</div></details>`; }).join('');
       const n = window.__xwCount ? window.__xwCount() : 0, td = window.__xwTodayDone && window.__xwTodayDone();
       const pending = window.__xwDrafts ? window.__xwDrafts() : [];
       const keep = pending.length ? `<details class="xwkeep"${pending.length <= 3 ? ' open' : ''}>
@@ -13555,7 +13608,7 @@ async function draw(k,name,date){
       </details>` : '';
       B.innerHTML = `<div class="r2card xwcard"><div class="xwcard-h"><span class="e">🧩</span><div><h2>낱말 퍼즐</h2><p class="r2p">풀이를 읽고, 아래 보기 글자를 눌러 칸을 채워요. 오늘의 퍼즐은 날마다 바뀌어요. 퍼즐마다 도장을 한 번씩 받아요.</p></div></div><div class="r2btns"><button type="button" class="r2main" data-uv="xw-today">${pending.some(p => p.today) ? '오늘의 퍼즐 이어 풀기' : td ? '오늘의 퍼즐 다시 풀기' : '오늘의 퍼즐 풀기'}</button><button type="button" class="r2sub" data-uv="xw-other">다른 퍼즐 풀기</button></div>${keep}${n ? `<p class="xwcnt">지금까지 ${n}판을 채우셨어요 🏅</p>` : ''}</div>`
         + `<div class="r2card libintro"><b>📝 강의 노트</b><span>강의를 마치면 그 강의의 노트가 열려요. 오늘의 한 줄, 강의에서 정리한 내용, 퀴즈와 생각 질문을 한 장에 모아 두었어요. 언제든 다시 펼쳐 보세요.</span></div>`
-        + `<div class="libcss">${sec}</div>`
+        + `<button class="libv-x" data-font26 aria-pressed="${!!B.closest('.large26')}">${B.closest('.large26')?'기본 크기':'글자 크게'}</button><div class="libcss">${sec}</div>`
         + `<div class="r2btns"><button type="button" class="r2main" data-go="uvmain" data-uv-schedule>🏛️ 본관 시간표 보기</button></div>`;
       return;
     }

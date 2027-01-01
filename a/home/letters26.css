@@ -1,0 +1,115 @@
+#vMail{padding:12px;overscroll-behavior:contain}
+#vMail .vweek-head{justify-content:space-between;margin:0 0 10px}
+#vMailList,#reply26,#uvlib .libcss{font:500 calc(17px * var(--s))/1.55 "Noto Sans KR Village",sans-serif;color:#173650;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;container-type:inline-size}
+#vMailList h2,#vMailList p,#reply26 h2{margin:0}
+#vMailList h3{margin:22px 0 10px}
+:is(#vMailList,#reply26) button,#vMail [data-font26]{font:inherit;color:#18384e;letter-spacing:inherit;font-weight:700;padding:8px 13px;min-height:46px;border:1px solid #bcb6ab;border-radius:12px;background:#fffefa;cursor:pointer}
+#vMail [data-font26]{font-size:17px}
+:is(#vMailList,#reply26) button.save26{color:white}
+:is(#vMailList,#reply26) button svg{vertical-align:middle;margin-right:4px}
+#reply26 textarea{font:inherit;font-size:20px;padding:12px;border:1px solid #927859}
+#reply26 [role=alert]{color:#9a231f}
+#uvlib .libcs{background:none;border:none;overflow:visible}
+#uvlib .libcs[open] .booktop{border-radius:7px 16px 0 0}
+#uvlib .libcs .booktop{display:block;border-radius:8px 16px 16px 8px;text-align:left}
+#uvlib .libcs .booktop::after{content:""}
+#uvlib .booktop>b{display:block;font:700 1.43em/1.5 Memoir25,serif;color:#fff9ec;margin:8px 0;padding-right:7%}
+#uvlib .booktop small{color:#fff3d9;font-size:1em}
+#uvlib .booktop small::after{content:"　펼치기 ▾"}
+#uvlib .libcs[open] .booktop small::after{content:"　접기 ▴"}
+#uvlib .sheets{display:block}
+#uvlib .lesson{flex-direction:row;align-items:center;color:#183750;font:inherit}
+#uvlib .lesson.lock>*{opacity:1}
+#uvlib .lesson b{font-weight:700}
+#uvlib .libcss{gap:20px}
+#libv .note26{margin:15px auto 48px;width:calc(100% - 24px);padding:0 5% 5%;container-type:inline-size}
+#libv .libv-top:has([data-font26]){justify-content:center;flex-wrap:wrap;gap:6px;padding-inline:5px}
+#libv .libv-top:has([data-font26]) button{padding:8px;min-height:46px}
+#vMailList .post{background:url(post26.webp) center/100% 100% no-repeat;border-radius:18px 18px 0 0;padding:6% 5%;min-height:34cqw;font-size:calc(16px * var(--s));color:#75432a;display:flex;flex-direction:column;justify-content:center;align-items:start}
+#vMailList .post h2,#vMailList .sender h2,#uvlib .booktop h2,#libv .note26 .libnh h1{font:700 clamp(23px,6.6cqw,32px)/1.5 Memoir25,serif;color:#3a3126;margin-bottom:5px}
+#vMailList .paper,#uvlib .sheets,#libv .note26{border:1px solid #d9c6a5;background:#fffcf3;padding:5%;border-radius:0 0 15px 15px;box-shadow:0 3px #fffaf0,0 4px #d8c7ab,0 10px 18px #63380913}
+#vMailList .paper{background:linear-gradient(#fffcf1f5,#fffcf1f5),url(post26.webp) left top/320% auto;border-top:0;position:relative;padding-top:6%}
+#vMailList .paper:before{content:"";height:5px;position:absolute;top:0;left:0;right:0;background:repeating-linear-gradient(-55deg,#bb513d 0 14px,transparent 14px 25px,#385473 25px 39px,transparent 39px 50px)}
+#vMailList .sender{position:relative;min-height:78px;display:flex;flex-direction:column;justify-content:center}
+#vMailList .sender span{color:#8f452b;font-size:.9em}
+#vMailList .sender h2{font-size:1.35em}
+#vMailList .stamp26{position:absolute;right:1%;top:4px;width:56px;height:64px;transform:rotate(6deg);border:4px dotted #fffdf4;outline:1px dashed #bda687;background:url(post26.webp) 97% 54%/auto 105%;box-shadow:0 1px 4px #58361040}
+#vMailList .stamp26:before,#vMailList .stamp26:after{content:"";position:absolute;opacity:.65;transform:rotate(-18deg)}
+#vMailList .stamp26:before{width:40px;height:40px;border:4px double #684938;border-radius:50%;right:60%;top:21%}
+#vMailList .stamp26:after{width:57px;height:10px;border-block:2px solid #684938;right:34%;top:52%}
+#vMailList .letter{white-space:pre-line;font-size:calc(20px * var(--s));line-height:2.05;margin:8px 0 24px;background:repeating-linear-gradient(transparent 0 calc(2.05em - 1px),#dfd4bc calc(2.05em - 1px) 2.05em);color:#302c26}
+:is(#vMailList,#reply26) .actions{display:flex;gap:8px}
+:is(#vMailList,#reply26) .actions button{flex:1;padding:9px 3px;min-height:51px;font-size:calc(17px * var(--s))}
+:is(#vMailList,#reply26) .actions .save26{background:#99412e;border-color:#99412e}
+#vMailList .row26{display:flex;width:100%;align-items:center;gap:12px;text-align:left;margin:8px 0;padding:14px 16px;border-color:#d8d0bf}
+#vMailList .row26 svg{color:#a14a34;flex:none}
+#vMailList .row26 span{min-width:0;flex:1}
+#vMailList .row26 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:#5c554d}
+#vMailList .row26[aria-pressed=true]{border-color:#b15c3b;background:#fff4dd}
+#vMailList aside{margin-top:16px;background:#f3ebdb;padding:14px;border-radius:12px}
+#vMailList aside p{white-space:pre-wrap;margin-bottom:0}
+#uvlib .booktop,#libv .note26 .libnh{background:linear-gradient(90deg,#092f2b,#225449 3%,#133e38 4%,#24584d 5%,#1a4b44);color:#ffebbf;border-radius:7px 16px 0 0;padding:6% 6% 6% 10%;position:relative}
+#uvlib .booktop:after,#libv .note26 .libnh:after{content:"";position:absolute;right:9%;top:0;width:6%;height:35%;background:#c58746;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+#uvlib .booktop svg{vertical-align:middle;margin-right:4px}
+#uvlib .booktop h2,#libv .note26 .libnh h1{color:#fff9ec;margin:8px 0;font-size:calc(1.55em)}
+#uvlib .booktop b{font-weight:500}
+#uvlib .meter{display:flex;gap:5px;margin-top:10px}
+#uvlib .meter i{height:7px;flex:1;border-radius:6px;background:#ffffff38}
+#uvlib .meter .done{background:#f4cf8c}
+#uvlib .sheets p{margin:0 0 10px;color:#674c32}
+#uvlib .lesson{display:flex;align-items:center;width:100%;text-align:left;gap:12px;border:0;border-top:1px solid #ddcfbd;border-radius:0;background:none;padding:18px 0}
+#uvlib .lesson small,#uvlib .lesson em{flex:none;font-style:normal;color:#1e6251;font-size:.9em}
+#uvlib .lesson b{flex:1;font-size:1.1em}
+#uvlib .lesson small{background:#e6eee7;padding:7px;border-radius:8px}
+#uvlib .lesson.lock,#uvlib .lesson.lock em,#uvlib .lesson.lock small{color:#68655d}
+#uvlib .lesson.lock small{background:#eee9df}
+#uvlib .lesson svg{width:17px;margin:0}
+#libv .note26{border-radius:12px;padding:0 5% 5%}
+#libv .note26 .libnh{margin:0 -5.56%;padding-right:10%;border-radius:12px 12px 0 0}
+#libv .note26 .libnh .e{display:none}
+#libv .note26 .libcore{border:0;background:#fbebc6;color:#564129;border-radius:4px 12px 12px 4px;margin:22px 0}
+#libv .note26 .libcore:before{background:#c48130}
+#libv .note26 .libflow i{background:#22554e;color:white}
+#libv .note26 .libflow p{border-bottom:1px solid #e4d9c6;padding:6px 0 14px}
+#libv .note26 .libnsec h2{color:#214e46}
+#libv .note26 .libq summary{font-weight:700;color:#22554e;padding:8px 0}
+#libv .note26 .libend button{width:100%;margin-top:22px}
+#libv .note26 .libnsec p{line-height:1.75}
+#libv .note26 .libflow li>div{min-width:0}
+#reply26{width:min(94%,465px);color:#18374e;border:0;border-radius:19px;padding:22px;background:#fffcf3}
+#reply26::backdrop{background:#102436ae}
+#reply26 textarea{width:100%;padding:12px;border-radius:8px;font-size:20px;cursor:text;margin-bottom:12px}
+@container(max-width:390px){:is(#vMailList,#reply26) .actions button svg{display:none}
+#uvlib .lesson{display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+#uvlib .lesson small{grid-row:span 2}
+#vMailList .sender h2{font-size:1.17em}
+#vMailList .stamp26{scale:.81;transform-origin:right top}
+#libv .note26 .libflow li{gap:8px}
+#libv .note26 .libflow b{font-size:1em}
+}
+#vMailList .letter{margin:10px 0 23px}
+#vMailList .sender{padding-right:88px}
+#vMailList .post{padding-right:41%}
+#vMailList .sender h2{font-size:1.24em}
+#vMailList .row26{width:100%}
+#vMailList .row26[aria-pressed=true]{background:#fff4dd;border-color:#b15c3b}
+#libv .note26{padding:0 min(5%,38px) 30px}
+#libv .note26 .libnh{margin-inline:max(-5vw,-38px);padding:6% 12% 6% 8%}
+#libv .note26 .libq summary{min-height:48px;cursor:pointer}
+#libv .note26 .libq .a{margin-top:8px!important}
+#libv .note26 .libflow div{min-width:0}
+:is(#vMail,#libv,#uvlib).large26 :is(#vMailList,.note26,.libcss){--s:1.32}
+#libv .note26 .libnh h1{font-size:1.36em}
+#libv .note26 .libend button{min-height:48px;background:#183b59;color:white;font:inherit;border:0;border-radius:14px}
+@media(max-width:420px){#vMail{padding:9px;left:6px;right:6px}#libv .libv-top:has([data-font26]) button{font-size:15px;padding:6px}#vMailList .actions button{font-size:17px}}
+#uvlib .libcs summary.booktop{background:linear-gradient(90deg,#092f2b,#225449 3%,#133e38 4%,#24584d 5%,#1a4b44);color:#ffebbf}
+#vMail{border:1px solid #bb8760}
+#vMail .vweek-head{position:sticky;top:-12px;background:#fffdf7;z-index:3;padding-block:6px}
+#vMail .sender span{font-size:15px}
+#vMailList .letter,#vMailList aside p{white-space:pre-wrap}
+#vMailList .row26 small{white-space:nowrap}
+#vMailList .row26>span{overflow:hidden}
+#uvlib .lesson.lock{cursor:default}
+#uvlib .libcs summary.booktop>span:first-child{display:block;padding-right:12%}
+#libv .note26 .libq .a{overflow-wrap:anywhere}
+#libv .note26 .libq .a span{flex:none}
