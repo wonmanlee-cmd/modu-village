@@ -32,6 +32,45 @@ if(q!==last){o.value=q;last=q;saved='';m.textContent=''}show(true)};
 $('back').onclick=()=>show(false);o.oninput=()=>{saved='';m.textContent='수정한 요청문을 다시 복사해 주세요.'};
 $('copy').onclick=async()=>{let t=o.value;if(!t.trim()){m.textContent='복사할 요청문을 적어 주세요.';return}try{await navigator.clipboard.writeText(t);if(t!==o.value)return;saved=t;m.textContent='복사했어요. 이제 챗GPT를 열어 주세요.'}catch{ o.focus();o.select();m.textContent='자동 복사가 안 됐어요. 요청문을 꾹 눌러 전체 선택 후 복사를 눌러 주세요.'}};
 $('openchat').onclick=e=>{if(!saved&&!confirm('요청문을 직접 복사하셨나요? 복사하셨으면 확인을 눌러 챗GPT를 여세요.'))e.preventDefault()}
-</script></html>
+</script>
+<script>
+(() => {
+  const area = document.querySelector('textarea#out,textarea#request');
+  if (!area) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-controls', area.id);
+  toggle.style.cssText = 'display:block;width:100%;min-height:46px;margin:8px 0 4px;padding:8px 6px;background:#f0f6fc;color:#124775;border:1.5px solid #82aaca;border-radius:12px;font-size:17px;font-weight:700;line-height:1.4';
+  area.before(toggle);
+  let expanded = false;
+  function fit() {
+    if (!area.offsetWidth) {
+      expanded = false;
+      area.style.height = '';
+      toggle.style.display = 'none';
+      return;
+    }
+    const pos = area.scrollTop;
+    area.style.height = '';
+    const needsMore = area.scrollHeight > area.clientHeight + 2;
+    if (!needsMore) expanded = false;
+    if (expanded) area.style.height = (area.scrollHeight + area.offsetHeight - area.clientHeight + 1) + 'px';
+    else area.scrollTop = pos;
+    toggle.style.display = needsMore ? 'block' : 'none';
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? '글 접기 ▲' : '전체 글 펼치기 ▼';
+  }
+  toggle.addEventListener('click', () => {
+    expanded = !expanded;
+    area.scrollTop = 0;
+    fit();
+  });
+  area.addEventListener('input', fit);
+  window.addEventListener('resize', fit);
+  new ResizeObserver(fit).observe(area);
+  fit();
+})();
+</script>
+</html>
 
 
