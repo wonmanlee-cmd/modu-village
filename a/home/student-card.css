@@ -1,0 +1,71 @@
+/* 모두 대학교 학생증 */
+.mu-card,.mu-card *{box-sizing:border-box}
+.mu-card{
+  --mu-navy:#122f4d;--mu-gold:#f7d599;--mu-red:#ac3c30;
+  font-family:"Noto Sans KR Village","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:calc(17px * var(--s,1)); color:var(--mu-navy);font-weight:500;
+  line-height:1.46;letter-spacing:-.035em;min-width:0;width:100%;max-width:570px;
+  container:student / inline-size;margin:0 auto 8px;isolation:isolate;overflow-wrap:anywhere;
+  word-break:keep-all;text-align:left;
+}
+.mu-card .mu-face{position:relative;background:var(--mu-navy);padding:0 5px 5px;
+ border:1px solid #876434;border-radius:18px;overflow:hidden;
+ background-image:repeating-radial-gradient(ellipse 95% 130% at 98% -65%,transparent 0px 6px,#a0cbff10 6.5px 7px),linear-gradient(115deg,#214b72 0%,#122f50 54%,#102949 100%);
+ box-shadow:0 8px 14px -9px #1c2b40a1,0 2px 5px #55340421}
+.mu-card .mu-face:after{content:"";pointer-events:none;position:absolute;inset:4px;border-radius:13px;border:1px solid #dfbd7b}
+.mu-card .mu-band{display:flex;align-items:center;gap:clamp(7px,2.6cqw,13px);padding:clamp(12px,3.8cqw,17px) clamp(10px,4.1cqw,21px) clamp(10px,3.2cqw,14px);color:var(--mu-gold)}
+.mu-card .mu-crest{display:block;width:clamp(34px,12.5cqw,55px);height:auto;flex:none;filter:drop-shadow(0 1px 1px #071b32)}
+.mu-card .mu-band strong{font-size:1.2em;letter-spacing:.01em;color:#fffaf0;font-weight:800;line-height:1.35}
+.mu-card .mu-band span{margin-left:auto;font-size:1.02em;letter-spacing:.1em;font-weight:700;white-space:nowrap;color:#ffe0a3}
+.mu-card .mu-paper{background:linear-gradient(115deg,#fffcf3,#fff8e7 70%,#fbf1da);
+ position:relative;border-radius:0 0 12px 12px;overflow:hidden;border-top:2px solid #dcad60}
+.mu-card .mu-data{display:grid;grid-template-columns:clamp(78px,29cqw,136px) minmax(0,1fr);gap:clamp(12px,5cqw,30px);
+ align-items:center;padding:clamp(16px,5.4cqw,26px) clamp(13px,5.3cqw,28px) 0;position:relative;z-index:1}
+.mu-card .mu-photo{position:relative;aspect-ratio: .82;border:3px solid #fffdf5;border-radius:9px;
+ background:radial-gradient(ellipse farthest-side at 76% 24%,#fff5c1 0 30%,transparent 31%) 85% 17% / 38% 45% no-repeat,
+ linear-gradient(163deg,#aacfe4 1%,#e3f1f1 58%,#fce7b3 100%);overflow:hidden;
+ box-shadow:0 0 0 1px #bb975d,0 3px 6px #633e181f}
+.mu-card .mu-photo:before,.mu-card .mu-photo:after{position:absolute;content:"";width:95%;height:59%;bottom:-27%;left:-39%;border-radius:50%;background:#8bb7a7;box-shadow:76px 6px 0 #7fa89d,40px 8px 0 #8fa680}
+.mu-card .mu-photo:after{width:30%;height:8%;background:#fffb;top:27%;left:-6%;box-shadow:6px -4px 0 #fffa,13px 0 0 #fffa,74px 25px 0 #fffd,62px 23px 0 #fffd}
+.mu-card .mu-me{position:absolute;left:0;bottom:-2%;display:block;width:100%;height:100%;z-index:1;filter:drop-shadow(0 2px 1px #4b2d1524)}
+.mu-card .mu-bio{min-width:0}
+.mu-card .mu-name{font-size:clamp(1.48em,8.6cqw,2em);font-weight:850;line-height:1.25;color:#142e48;
+ display:block;margin-bottom:.35em;letter-spacing:.045em;word-break:normal}
+.mu-card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.26em .78em;align-items:baseline;margin:0;padding:0;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.mu-card dt,.mu-card dd{margin:0;padding:0;line-height:1.42}
+.mu-card dt{font-size:.925em;font-weight:600;color:#5f5a50}
+.mu-card dd{font-size:1em;font-weight:670;color:#162f49}
+.mu-card .mu-view{margin-top:1px;position:relative;height:clamp(54px,21cqw,94px)}
+.mu-card .mu-campus{position:absolute;display:block;width:100%;height:100%;inset:0;opacity:.86}
+.mu-card .mu-seal{position:absolute;right:5%;bottom:16%;display:grid;place-items:center;
+ transform:rotate(-7deg);background:#fff3dcdf;border:.135em solid currentColor;text-align:center;
+ border-radius:12%;font-weight:850;font-size:clamp(15px,4.5cqw,19px);line-height:1.02;
+ width:2.72em;height:2.72em;letter-spacing:.025em;color:#ad4332;box-shadow:0 0 0 2px #fff7e7}
+.mu-card .mu-record{margin:-12px 5px 0;padding:calc(12px + .9em) clamp(12px,4.9cqw,24px) .92em;
+ background:#fffdf7;border:1px solid #d9c9ac;border-radius:0 0 15px 15px;box-shadow:0 4px 8px #6745210b}
+.mu-card .mu-row{display:flex;flex-wrap:wrap;align-items:center;gap:.32em .46em}
+.mu-card .mu-row strong{font-size:1.04em;font-weight:760;line-height:1.3;color:var(--mu-navy)}
+.mu-card .mu-symbol{width:1.32em;height:1.32em;color:#95632c;flex:none;display:block}
+.mu-card .mu-tally{font-weight:770;color:#825520}
+.mu-card .mu-none{font-weight:470;color:#524d45;margin:.32em 0 0 1.88em;font-size:.95em;line-height:1.48}
+.mu-card ul{list-style:none;margin:.48em 0 0;padding:0}
+.mu-card li{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:.5em;line-height:1.42;padding:.19em 0;color:#243c51;font-size:.95em}
+.mu-card li span:last-child{color:#486559;font-weight:650}
+.mu-card .mu-stamps{padding-top:.68em;margin-top:.75em;border-top:1px dashed #cab896;min-height:2.1em}
+.mu-card .mu-stamps .mu-symbol,.mu-card .mu-stamps .mu-tally{color:var(--mu-red)}
+.mu-card .mu-ink{display:flex;align-items:center;gap:.23em;max-width:100%;flex-wrap:wrap;margin-left:auto;color:var(--mu-red);font-weight:750}
+.mu-card .mu-stamp{width:2.18em;height:2.18em;display:block;transform:rotate(-8deg)}
+.mu-card .mu-stamp:nth-child(even){transform:rotate(16deg)}
+.mu-card .mu-ink:has(svg:nth-child(3)){flex:1 1 100%;margin-top:.28em}
+@container student (min-width:430px){.mu-card .mu-name{font-size:2.1em}.mu-card dl{font-size:1.12em}.mu-card .mu-band strong{font-size:1.35em}.mu-card .mu-band span{font-size:1.15em}}
+@container student (max-width:19em){
+ .mu-card .mu-data{grid-template-columns:26cqw minmax(0,1fr);padding-inline:4cqw;gap:4cqw}
+ .mu-card .mu-name{font-size:1.34em;letter-spacing:0}
+ .mu-card .mu-band{padding-inline:3cqw;gap:1.9cqw}
+ .mu-card .mu-band strong{letter-spacing:-.045em;font-size:1.08em}
+ .mu-card .mu-band span{letter-spacing:.025em;font-size:.96em}
+ .mu-card dl{font-size:.94em;column-gap:.43em}
+ .mu-card .mu-crest{width:11cqw}
+ .mu-card .mu-none{margin-left:0}
+}
+@container student (max-width:14em){.mu-card dl{grid-template-columns:1fr;gap:0}.mu-card .mu-photo{align-self:start}.mu-card .mu-band{flex-wrap:wrap}}

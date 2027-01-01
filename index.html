@@ -2752,6 +2752,7 @@ window.MBTALK = (() => {
 </style>
 <link rel="stylesheet" href="a/home/rooms-16.css">
 <link rel="stylesheet" href="a/home/design-17.css">
+<link rel="stylesheet" href="a/home/student-card.css">
 </head>
 <body>
 
@@ -11717,7 +11718,7 @@ const roomScenery=(()=>{
    host.replaceChildren(card)
    return true
  }
- return {draw,rooms,setBackground}
+ return {draw,rooms,setBackground,person}
 })()
 
 // 공간별로 기존 접속자 정보와 연결한다. 숨기기는 내 화면에만 적용된다.
@@ -12115,7 +12116,6 @@ function drawSpace(id,w,box){
   });
   document.getElementById('uvRooms').outerHTML = html;
   // 학생증 놀이 도장: 낱말 퍼즐을 한 판 다 채울 때마다 하나 (열 개까지 그림으로, 그 뒤로는 개수로)
-  const xwStamps = () => { const n = window.__xwCount ? window.__xwCount() : 0; return n ? `<div class="uvstamp" aria-label="놀이 도장 ${n}개"><b>놀이 도장 ${n}개</b><p>${Array.from({ length: Math.min(n, 10) }, () => '<i>🧩</i>').join('')}${n > 10 ? '<em>…</em>' : ''}</p></div>` : ''; };
   const uvLS = k => { try { return LS.getItem(k); } catch (_) { return null; } };
   let uvId = (() => { try { return JSON.parse(uvLS('uv-id') || 'null'); } catch (_) { return null; } })();
   const done = () => !!uvLS('lec-bio1-w1'), done2 = () => !!uvLS('lec-bio1-w2'), done3 = () => !!uvLS('lec-bio1-w3'), done4 = () => !!uvLS('lec-bio1-w4'), done5 = () => !!uvLS('lec-bio1-w5'), done6 = () => !!uvLS('lec-bio1-w6'), done7 = () => !!uvLS('lec-bio1-w7'), done8 = () => !!uvLS('lec-bio1-w8');
@@ -12387,12 +12387,78 @@ function drawSpace(id,w,box){
   const cDone = c => BCOURSE[c].L.map((_, i) => !!uvLS(BCOURSE[c].key + (i + 1)));
   const cLast = c => { let m = 0; BCOURSE[c].L.forEach((_, i) => { const v = +uvLS(BCOURSE[c].key + (i + 1)) || 0; if (v > m) m = v; }); if (!m) return ''; const d = new Date(m); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
   const pendingWeeks = c => cDone(c).flatMap((done,i) => !done && window.lecPos?.(LBASE[c]+i+1) ? [i+1] : []);
-  const studentRecord = () => COURSES.map(o=>{
-    const weeks = cDone(o.c).flatMap((done,i)=>done?[i+1]:[]);
-    if(!weeks.length)return '';
-    const label = weeks.length===8 ? '1~8주차 (전 과정)' : weeks.join('·')+'주차';
-    return `<span>수료 ${o.e} ${o.t} ${label}</span>`;
-  }).join('') || '<span>아직 수료한 수업이 없어요.</span>';
+  // 학생증은 본관과 내 정보에서 같은 모습과 기록을 보여 줍니다.
+  const muCrest = (() => {
+    const branch = '<path d="M30 55Q6 49 9 23" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
+       [[10,28,-16],[11,35,-28],[14,42,-45],[19,48,-61],[26,53,-78]].map(([x,y,a]) =>
+       `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0Q-6-2-5-9Q.3-6 0 0M1 0Q6-2 6-8Q1-7 1 0"/></g>`).join('');
+    return `<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor" class="mu-crest">
+    <circle cx="32" cy="32" r="30.5" stroke="currentColor" stroke-width="1.3" fill="none"/>
+    ${branch}<g transform="translate(64 0) scale(-1 1)">${branch}</g>
+    <path d="M32 7l1.7 4 4.3.4-3.3 2.8 1 4.2-3.7-2.3-3.7 2.3 1-4.2-3.3-2.8 4.3-.4Z"/>
+    <path d="M32 19l15 6-15 5-15-5zM19 29q6 0 12 4v10q-5-3.7-12-4zm26 0q-6 0-12 4v10q5-3.7 12-4z"/>
+    <path d="M16.5 32v10q10 .3 15.5 4.5 5.5-4.2 15.5-4.5V32" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M32 50l2.7 3-2.7 3-2.7-3z"/></svg>`;
+  })();
+  const muCampus = (() => {
+    const windows = (x,y,n,w=5) => Array.from({length:n},(_,i) => `<path d="M${x+i*8} ${y}v-5a${w/2} ${w/2} 0 0 1 ${w} 0v5z"/>`).join('');
+    const wing = `<path d="M33 79V43h77v36Z" fill="#fffaf0"/><path d="M29 44l10-12h70v12z" fill="#ebd6ac"/>
+     <path d="M34 41h73M31 46h78M34 60h75M34 63h75M34 76h75M37 46v30M106 46v30" fill="none"/>
+     <g fill="#c0a16b" stroke="none">${windows(40,57,8)}${windows(40,73,8)}</g>
+     <path d="M61 78V41h23v37zM58 41l14.5-10L87 41z" fill="#f8ebcd"/><path d="M65 45v31m5-31v31m5-31v31m5-31v31M60 44h25"/>
+     <circle cx="72.5" cy="37.8" r="1.5"/>`;
+    const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path fill="#f1dfb7" d="M0-32Q7-34 8-25Q15-24 12-16Q18-7 7-7Q3-3-4-7Q-16-4-13-15Q-17-23-8-25Q-7-33 0-32Z"/><path d="M0 1v-25M-7-17l7 6 7-8M0-17l-4-4" fill="none"/></g>`;
+    return `<svg viewBox="0 0 332 88" class="mu-campus" preserveAspectRatio="none" aria-hidden="true" stroke="#b89355" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 57Q17 50 48 57T115 51T192 56T252 44T332 49V88H0Z" fill="#f4e7cc" stroke="none"/>
+    <path d="M0 66Q47 52 74 65T154 64T230 60T332 60M0 69Q47 55 74 68T154 67T230 63T332 63" opacity=".7"/>
+    <g transform="translate(60 3)"><path d="M25 79h207v4H25z" fill="#f1dfbf"/>${wing}<g transform="translate(254)scale(-1 1)">${wing}</g>
+    <path d="M117 42V17h20v25" fill="#fffaf0"/><path d="M127 2v6M115 18l12-11 12 11z" fill="#ccae76"/>
+    <path d="M115 21h24M117 32h20M120 22v10m14-10v10"/><circle cx="127" cy="26.6" r="4.2" fill="#fff9ed"/><path d="M127 24v3l2 1"/>
+    <path d="M105 76V46h44v30Z" fill="#fff8e4"/><path d="M100 46l27-13 27 13Z" fill="#f8e6c0"/><path d="M108 44l19-9 19 9ZM101 48h52M103 50h48M103 74h48"/>
+    <g fill="#dfc491">${[106,113,120,131,138,145].map(x=>`<rect x="${x}" y="51" width="2.4" height="22"/>`).join('')}<path d="M123 73v-9a4 4 0 0 1 8 0v9"/></g>
+    <path d="M105 76h44m-47 2h50m-52 2h54m-56 2h58" stroke-width="1.5"/></g>
+    ${[[0,89,1],[15,86,1.2],[34,89,.8],[64,88,.7],[81,88,1.2],[97,88,.9],[113,87,.53],[273,88,.64],[289,88,1],[308,88,1.35],[328,88,1.05]].map(t=>tree(...t)).join('')}
+    <path d="M281 24q4-2 7 2 2-5 7-5M268 31q3-2 5 1 2-3 5-3M39 83h240M8 86h314"/></svg>`;
+  })();
+  const muStamp = `<svg aria-hidden="true" viewBox="0 0 42 42" class="mu-stamp"><circle cx="21" cy="21" r="19" stroke="currentColor" stroke-width="2.1" fill="#fff8ef"/><circle cx="21" cy="21" r="16" fill="none" stroke="currentColor" stroke-dasharray="1.6 2.1"/><path d="M12.6 12.8h6.3c-.5-1-1-1.4-1-2.5 0-3.7 6.3-3.7 6.3 0 0 1.1-.6 1.8-1 2.5h6.1v6.1c.9-.5 1.5-1 2.5-1 3.6 0 3.6 6.2 0 6.2-1 0-1.6-.6-2.5-1v6.1h-6.2c.5-1 1.1-1.4 1.1-2.5 0-3.6-6.3-3.6-6.3 0 0 1.1.5 1.5 1 2.5h-6.3v-6.1c1 .5 1.6 1 2.6 1 3.7 0 3.7-6.2 0-6.2-1 0-1.6.6-2.6 1z" fill="currentColor" transform="rotate(-16 21 21)"/></svg>`;
+  const studentCard = me => {
+    const look = (window.__mbLooks || [])[me.look] || {};
+    const photo = roomScenery.person('uvmain',look,false).replace('class="mb-neighbor"','class="mu-me"').replace('viewBox="0 0 52 65"','viewBox="3 -2 46 55"');
+    const count = Math.max(0,Math.floor(Number(window.__xwCount?.())||0));
+    const records = COURSES.map(o => {
+      const weeks = cDone(o.c).flatMap((done,i)=>done?[i+1]:[]);
+      return weeks.length ? {title:o.t, label:weeks.length===8 ? '1~8주차 (전 과정)' : weeks.join('·')+'주차'} : null;
+    }).filter(Boolean);
+    return `<article class="mu-card" aria-label="모두 대학교 학생증">
+      <div class="mu-face">
+        <div class="mu-band">${muCrest}<strong>모두 대학교</strong><span>학생증</span></div>
+        <div class="mu-paper">
+          <div class="mu-data">
+            <div class="mu-photo" aria-hidden="true">${photo}</div>
+            <div class="mu-bio">
+              <strong class="mu-name">${esc(String(me.nick || '나'))}</strong>
+              <dl><dt>학번</dt><dd>${esc(String(uvId.no))}</dd>
+              <dt>입학일</dt><dd>${esc(String(uvId.d).replace(/\.(?!$)/g,'. '))}</dd></dl>
+            </div>
+          </div>
+          <div class="mu-view" aria-hidden="true">${muCampus}<div class="mu-seal">모두<br>대학</div></div>
+        </div>
+      </div>
+      <div class="mu-record">
+        <div class="mu-row">
+          <svg class="mu-symbol" viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l11-5 11 5-11 5zM6 11v6q7 5 14 0v-6M24 9v8"/></svg>
+          <strong>수료 기록</strong>
+          ${records.length?`<span class="mu-tally">${records.length}과목</span>`:''}
+        </div>
+        ${records.length?`<ul>${records.map(r=>`<li><span>${esc(r.title)}</span> <span>${r.label}</span></li>`).join('')}</ul>`:'<p class="mu-none">아직 수료한 수업이 없어요.</p>'}
+        <div class="mu-row mu-stamps">
+          <svg class="mu-symbol" aria-hidden="true" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M9 16v-2c0-3-1-4-1-7a5 5 0 0 1 10 0c0 3-1 4-1 7v2M7 16h12q3 0 3 4v.5H4V20q0-4 3-4zM5 24h16"/></svg>
+          <strong>놀이 도장</strong><span class="mu-tally">${count}개</span>
+          ${count?`<div class="mu-ink" aria-hidden="true">${muStamp.repeat(Math.min(count,10))}${count>10?`<span>+${count-10}</span>`:''}</div>`:''}
+        </div>
+      </div>
+    </article>`;
+  };
   let meTab = 'me';
   (() => {
     const sec = document.createElement('section'); sec.className = 'screen lib r2'; sec.id = 'myinfo';
@@ -12414,7 +12480,7 @@ function drawSpace(id,w,box){
     const st = o => o.n === 8 ? '🎉 8주 모두 수료' : (o.n ? `${o.n}강 수료 · ` : '') + (o.pending.length ? o.pending.join('·')+'주차 듣는 중' : `다음 추천은 ${o.next}주차`);
     B.innerHTML = `<div class="r2card meprof"><svg class="meav" viewBox="-44 -72 88 84" aria-hidden="true">${avatar(0, 0, me.look, me.nick, 'me', 'stand')}</svg>
 <div class="meinfo"><small>내 별명</small><b>${esc(me.nick)}</b><span>마을에서 이 별명과 모습으로 보여요.</span>${window.MBME && MBME.name() ? `<span class="menm">성함 ${esc(MBME.name())} · 이 기기에만 남아요</span>` : ''}</div></div>`
-      + (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${studentRecord()}</div></div></div>`
+      + (uvId ? studentCard(me)
         : `<div class="r2card"><h2>학생증이 아직 없어요</h2><p class="r2p">대학 본관에서 학생증을 받으시면 들은 수업과 수료 도장이 모여요.</p><div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 대학 본관으로 가기</button></div></div>`)
       + `<h2 class="r2h">듣고 있는 과목</h2>`
       + (mine.length ? mine.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>${st(o)}${o.last ? ` · 최근 수료일 ${o.last}` : ''}</span><div class="mebar" aria-hidden="true"><i style="width:${o.n / 8 * 100}%"></i></div></div><em>🏅 ${o.n}개</em></button>`).join('')
@@ -12656,7 +12722,7 @@ function drawSpace(id,w,box){
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
     if (id === 'uvmain') {
-      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${studentRecord()}</div></div></div>`
+      B.innerHTML = (uvId ? studentCard(me)
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + `<h2 class="r2h">칠판 특강</h2><p class="r2p">궁금한 것 하나를 그림으로 그려 가며 풀어 드려요.</p>${BOARD.map(x => boardCard(x)).join('')}`
         + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvpractice', 'uvdailychk', 'uvsafechk', 'uvartchk'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '낱말 퍼즐과 강의 노트' : k === 'uvpractice' ? '1강부터 4강까지 들을 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
