@@ -1439,6 +1439,10 @@
   .xwgrid .xb{aspect-ratio:1;border-radius:8px;background:transparent}
   .xc{position:relative;aspect-ratio:1;border-radius:9px;border:2px solid #CDB89A;background:#fff;font:inherit;font-weight:900;color:#2A2622;font-size:clamp(18px,6.2vw,30px);padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .xc sup{position:absolute;left:4px;top:2px;font-size:11px;font-weight:800;color:#8A6A4A;line-height:1}
+  .xc span{line-height:1}
+  .xc sup{left:2px;top:1px}
+  .xc sup + span{transform:translateY(6px)}
+  .xwpg .xwalert{margin:0 0 10px;font-weight:700;color:#793611;line-height:1.45}
   .xc.sel{background:#FFF1D6;border-color:#E0A33A}
   .xc.cur{border-color:#C8703A;box-shadow:0 0 0 3px #F6C54E}
   .xc.bad{border-color:#D9452F;background:#FDE8E4;color:#B3321F}
@@ -11023,7 +11027,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <summary>풀던 퍼즐 이어서 하기 · ${pending.length}판</summary>
         <div class="r2btns">${pending.map(p => `<button type="button" class="r2sub" data-uv="xw-resume" data-xw-index="${p.i}"><span>${p.i+1}번 퍼즐${p.today?' (오늘)':''}</span><small>${p.count}칸 채움 〉</small></button>`).join('')}</div>
       </details>` : '';
-      B.innerHTML = `<div class="r2card xwcard"><div class="xwcard-h"><span class="e">🧩</span><div><h2>낱말 퍼즐</h2><p class="r2p">풀이를 읽고, 아래 보기 글자를 눌러 칸을 채워요. 날마다 새 퍼즐이 한 판씩 나와요.</p></div></div><div class="r2btns"><button type="button" class="r2main" data-uv="xw-today">${pending.some(p => p.today) ? '오늘의 퍼즐 이어 풀기' : td ? '오늘의 퍼즐 다시 풀기' : '오늘의 퍼즐 풀기'}</button><button type="button" class="r2sub" data-uv="xw-other">다른 퍼즐 풀기</button></div>${keep}${n ? `<p class="xwcnt">지금까지 ${n}판을 채우셨어요 🏅</p>` : ''}</div>`
+      B.innerHTML = `<div class="r2card xwcard"><div class="xwcard-h"><span class="e">🧩</span><div><h2>낱말 퍼즐</h2><p class="r2p">풀이를 읽고, 아래 보기 글자를 눌러 칸을 채워요. 오늘의 퍼즐은 날마다 바뀌어요. 퍼즐마다 도장을 한 번씩 받아요.</p></div></div><div class="r2btns"><button type="button" class="r2main" data-uv="xw-today">${pending.some(p => p.today) ? '오늘의 퍼즐 이어 풀기' : td ? '오늘의 퍼즐 다시 풀기' : '오늘의 퍼즐 풀기'}</button><button type="button" class="r2sub" data-uv="xw-other">다른 퍼즐 풀기</button></div>${keep}${n ? `<p class="xwcnt">지금까지 ${n}판을 채우셨어요 🏅</p>` : ''}</div>`
         + `<div class="r2card libintro"><b>📝 강의 노트</b><span>강의를 마치면 그 강의의 노트가 열려요. 오늘의 한 줄, 강의에서 정리한 내용, 퀴즈와 생각 질문을 한 장에 모아 두었어요. 언제든 다시 펼쳐 보세요.</span></div>`
         + `<div class="libcss">${sec}</div>`
         + `<div class="r2btns"><button type="button" class="r2main" data-go="uvmain" data-uv-schedule>🏛️ 본관 시간표 보기</button></div>`;
@@ -11388,13 +11392,23 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
     const bank = syl.concat(extra).sort((a, b) => a.localeCompare(b, 'ko'));
     S = { idx, P, ans, fill, lock, bank, sel: 0, cur: null, wrong: {} }; relock();
     if (!V) { V = document.createElement('div'); V.id = 'xwv'; V.className = 'libv xwv'; document.body.appendChild(V); V.addEventListener('click', onClick); }
-    const w0 = P.W.slice().sort((a, b) => a[5] - b[5] || (a[3] === 'a' ? -1 : 1))[0]; S.sel = P.W.indexOf(w0); S.cur = firstEmpty(S.sel);
+    const w0 = P.W.slice().sort((a, b) => a[5] - b[5] || (a[3] === 'a' ? -1 : 1))[0]; S.sel = P.W.indexOf(w0);
+    if (draft) {
+      const saved = Number.isInteger(draft.sel) && P.W[draft.sel];
+      if (saved) S.sel = draft.sel;
+      else {
+        const next = P.W.findIndex(x=>wordCells(x).some(([r,c])=>!lock[key(r,c)]));
+        if(next>=0) S.sel=next;
+      }
+      for (const k of Object.keys(fill)) if (draft.wrong?.[k] && fill[k]!==ans[k]) S.wrong[k]=1;
+    }
+    S.cur = wordCells(P.W[S.sel]).some(([r,c])=>key(r,c)===draft?.cur) ? draft.cur : firstEmpty(S.sel);
     draw(); V.classList.add('on'); document.documentElement.classList.add('libopen');
   };
   const firstEmpty = wi => { const cs = wordCells(S.P.W[wi]); const e = cs.find(([r, c]) => !S.fill[key(r, c)] && !(S.lock || {})[key(r, c)]) || cs.find(([r, c]) => !(S.lock || {})[key(r, c)]); return key(...(e || cs[0])); };
   const save = () => {
     const list = drafts().filter(p => p.i !== S.idx);
-    if (!S.won && Object.keys(S.fill).length) list.unshift({ i: S.idx, f: S.fill, l: S.lock });
+    if (!S.won && Object.keys(S.fill).length) list.unshift({ i: S.idx, f: S.fill, l: S.lock, sel:S.sel, cur:S.cur, wrong:S.wrong });
     set('xw-drafts', JSON.stringify(list));
     if (!volatile.has('xw-drafts') && get('xw-cur') !== null) { try { localStorage.removeItem('xw-cur'); } catch (_) {} }
   };
@@ -11416,12 +11430,14 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
     const n = done().length;
     V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-xclose="1">← 대학 도서관</button><b>🧩 낱말 퍼즐 ${S.idx+1}번</b></div>
 <div class="libv-sc"><div class="xwpg">
-${S.won ? `<div class="xwwin"><b>🎉 다 채우셨어요!</b><p>지금까지 낱말 퍼즐 ${n}판을 채우셨어요. ${hasId() ? '대학 본관의 학생증에 놀이 도장이 찍혔어요.' : '대학 본관에서 학생증을 만드시면 놀이 도장을 볼 수 있어요.'}</p><div class="xwrow"><button type="button" class="r2main" data-xnext="1">다른 퍼즐 풀기</button><button type="button" data-xclose="1">대학 도서관으로</button></div></div>`
+${volatile.size ? '<p class="xwalert" role="alert">이 기기에 기록을 저장하지 못했어요. 새로고침하거나 창을 닫으면 이번 기록이 사라질 수 있어요.</p>' : ''}
+${S.msg && !S.won ? '<p class="xwalert" role="status">'+esc(S.msg)+'</p>' : ''}
+${S.won ? `<div class="xwwin"><b>🎉 다 채우셨어요!</b><p>지금까지 서로 다른 퍼즐 ${n}판을 채우셨어요. ${S.repeat ? '이미 도장을 받은 퍼즐이에요. 같은 퍼즐은 한 번만 세어요.' : hasId() ? '대학 본관의 학생증에 놀이 도장이 찍혔어요.' : '대학 본관에서 학생증을 만드시면 놀이 도장을 볼 수 있어요.'}</p><div class="xwrow"><button type="button" class="r2main" data-xnext="1">다른 퍼즐 풀기</button><button type="button" data-xclose="1">대학 도서관으로</button></div></div>`
 : `<div class="xwclue"><small>${clueLabel(w)} · ${w[0].length}글자</small><p>${esc(w[4])}</p><button type="button" class="xwsay" data-xsay="1" aria-label="풀이 소리로 듣기">🔈</button></div>`}
 <div class="xwgrid" style="--xw:${P.w};--xh:${P.h}">${g}</div>
 ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" data-xb="${esc(x)}">${esc(x)}</button>`).join('')}</div>
 <div class="xwrow"><button type="button" data-xdel="1">⌫ 지우기</button><button type="button" data-xhint="1">한 글자 알려 주기</button><button type="button" class="r2main" data-xcheck="1">맞는지 보기</button></div>
-<p class="xwmsg" aria-live="polite">${esc(S.msg || '칸을 누르고, 아래 보기 글자를 눌러 채워 보세요. 다 맞힌 낱말은 초록색으로 바뀌고 더는 바뀌지 않아요.')}</p>`}
+<p class="xwmsg" aria-live="polite">칸을 누르고, 아래 보기 글자를 눌러 채워 보세요. 다 맞힌 낱말은 초록색으로 바뀌고 더는 바뀌지 않아요.</p>`}
 <h3>가로 풀이</h3><div class="xwlist">${list('a')}</div><h3>세로 풀이</h3><div class="xwlist">${list('d')}</div>
 </div></div>`;
   };
@@ -11429,25 +11445,39 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   const allFull = () => Object.keys(S.ans).every(k => S.fill[k]);
   const check = auto => {
     const bad = Object.keys(S.ans).filter(k => S.fill[k] && S.fill[k] !== S.ans[k]);
-    if (allFull() && !bad.length) { S.won = true; const d = done(); if (!d.includes(S.idx)) { d.push(S.idx); set('xw-done', JSON.stringify(d)); } say('다 채우셨어요. 참 잘하셨어요.'); return; }
+    if (allFull() && !bad.length) { S.won = true; const d = done(); S.repeat = d.includes(S.idx); if (!S.repeat) { d.push(S.idx); set('xw-done', JSON.stringify(d)); } say('다 채우셨어요. 참 잘하셨어요.'); return; }
     if (auto) return;
+    if (!Object.keys(S.fill).length) { S.msg='먼저 보기에서 글자를 골라 빈칸을 채워 보세요.'; return; }
     S.wrong = {}; bad.forEach(k => { S.wrong[k] = 1; }); Object.keys(S.ans).forEach(k => { if (S.fill[k] === S.ans[k]) S.lock[k] = 1; });
     S.msg = bad.length ? `빨간 칸 ${bad.length}곳은 다른 글자가 들어가요. 다시 골라 보세요. 맞은 칸은 초록색으로 고정했어요.` : '지금까지 채운 칸은 모두 맞아서 초록색으로 고정했어요. 남은 칸도 채워 보세요.';
   };
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return; S.msg = '';
     if (t.dataset.xclose) { V.classList.remove('on'); V.innerHTML = ''; document.documentElement.classList.remove('libopen'); try { speechSynthesis.cancel(); } catch (_) {} if (window.__xwRefresh) window.__xwRefresh(); return; }
-    if (t.dataset.xnext) { const d = done(); let i = (S.idx + 1) % D.length; for (let k = 0; k < D.length && d.includes(i); k++) i = (i + 1) % D.length; open(i); return; }
+    if (t.dataset.xnext) { open(otherIndex(S.idx,false)); return; }
     if (t.dataset.xsay) { const w = S.P.W[S.sel]; say(`${clueLabel(w)}. ${w[0].length}글자. ${w[4]}`); return; }
     if (t.dataset.xc) { const k = t.dataset.xc; const ws = S.P.W.map((w, i) => [w, i]).filter(([w]) => wordCells(w).some(([r, c]) => key(r, c) === k)).map(x => x[1]);
-      if (S.cur === k && ws.length > 1) S.sel = ws.find(i => i !== S.sel) ?? ws[0]; else if (!ws.includes(S.sel)) S.sel = ws[0]; S.cur = k; draw(); return; }
-    if (t.dataset.xl) { S.sel = +t.dataset.xl; S.cur = firstEmpty(S.sel); draw(); V.querySelector('.xwclue') && V.querySelector('.xwclue').scrollIntoView({ block: 'nearest' }); return; }
+      if (S.cur === k && ws.length > 1) S.sel = ws.find(i => i !== S.sel) ?? ws[0]; else if (!ws.includes(S.sel)) S.sel = ws[0]; S.cur = k; if(!S.won && Object.keys(S.fill).length)save(); draw(); return; }
+    if (t.dataset.xl) { S.sel = +t.dataset.xl; S.cur = firstEmpty(S.sel); if(!S.won && Object.keys(S.fill).length)save(); draw(); V.querySelector('.xwclue') && V.querySelector('.xwclue').scrollIntoView({ block: 'nearest' }); return; }
     if (t.dataset.xb) { if (!S.cur) return; if (S.lock[S.cur]) { const n = nextOpen(S.cur); if (!n) { S.msg = '이 낱말은 이미 다 맞히셨어요. 다른 풀이를 골라 보세요.'; draw(); return; } S.cur = n; } S.fill[S.cur] = t.dataset.xb; delete S.wrong[S.cur]; relock(); move(); check(true); save(); draw(); return; }
     if (t.dataset.xdel) { if (S.cur && S.fill[S.cur] && !S.lock[S.cur]) delete S.fill[S.cur]; else { const p = nextOpen(S.cur, -1); if (p && S.fill[p]) { S.cur = p; delete S.fill[p]; } else if (S.lock[S.cur]) S.msg = '맞힌 칸은 지워지지 않아요.'; } delete S.wrong[S.cur]; save(); draw(); return; }
     if (t.dataset.xhint) { const cs = wordCells(S.P.W[S.sel]).map(([r, c]) => key(r, c)); const k = cs.find(x => S.fill[x] !== S.ans[x]); if (k) { S.fill[k] = S.ans[k]; S.lock[k] = 1; delete S.wrong[k]; S.cur = k; relock(); move(); check(true); save(); S.msg = S.won ? '' : '한 글자를 채워 드렸어요.'; } draw(); return; }
     if (t.dataset.xcheck) { check(false); save(); draw(); return; }
   }
-  window.__xwOpen = which => open(which === 'other' ? (() => { const d = done(); let i = (today() + 1) % D.length; for (let k = 0; k < D.length && (d.includes(i) || i === today()); k++) i = (i + 1) % D.length; return i; })() : today());
+  // 새 판을 우선 열고 남은 판이 없으면 풀던 판, 그다음은 다시 풀 판을 연다.
+  let lastOther = null;
+  function otherIndex(from, skipToday) {
+    if (D.length < 2) return 0;
+    const completed=new Set(done()), pending=new Set(drafts().map(p=>p.i));
+    const options=Array.from({length:D.length-1},(_,k)=>(from+k+1)%D.length).filter(i=>!skipToday||i!==today());
+    return options.find(i=>!completed.has(i)&&!pending.has(i)) ??
+      options.find(i=>!completed.has(i)) ?? options.find(i=>!pending.has(i)) ?? options[0] ?? from;
+  }
+  window.__xwOpen = which => {
+    if (which!=='other') return open(today());
+    lastOther=otherIndex(lastOther ?? today(),true);
+    open(lastOther);
+  };
   window.__xwDrafts = () => drafts().map(p => ({ i: p.i, count: Object.keys(p.f).length, today: p.i === today() }));
   window.__xwResume = i => { if (valid(i) && drafts().some(p => p.i === i)) open(i); };
   window.__xwCount = () => done().length;
