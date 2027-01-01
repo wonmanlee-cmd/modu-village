@@ -2783,6 +2783,7 @@ window.MBTALK = (() => {
 <link rel="stylesheet" href="a/uni21/certificate.css">
 <link rel="stylesheet" href="a/home/resident-22.css">
 <link rel="stylesheet" href="a/home/stamps-24.css">
+<link rel="stylesheet" href="a/home/memoir25.css">
 </head>
 <body>
 
@@ -3346,6 +3347,11 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="book-output">
       <button id="bkPrn" type="button" aria-describedby="bkPrintHelp">PDF 저장 · 인쇄</button>
       <p id="bkPrintHelp">기기의 인쇄 화면이 열려요. PDF에는 글과 녹음 표시가 실려요.</p>
+    </div>
+    <div class="tools25">
+      <select aria-label="페이지 선택" id="jump25"></select>
+      <button type="button" id="big25" aria-pressed="false">글자 크게</button>
+      <button type="button" id="cover25">표지 편집</button>
     </div>
     <article class="bkleaf" id="bkLeaf" aria-live="polite"></article>
     <div class="bknav"><button id="bkPrev">‹ 앞쪽</button><span id="bkNo"></span><button id="bkNext">다음 쪽 ›</button></div>
@@ -5881,8 +5887,8 @@ function seal(n,got,market,large=false){
     const body = (x, i, paper) => (x.a ? para(x.a) : '') + (x.v ? vo(x, i) : '') +
       (paper ? '' : `<button type="button" class="bkedit" data-bkedit="${i}">본문 고치기</button>`);
     const leaves = paper => {
-      const nm = MBME.name(), who = nm ? escT(nm) : '', L = [], t = title();
-      L.push({ k: 'cover', h: `<div class="bkcover"><small>${t === '내 인생 이야기' ? '나의 자서전' : '내 인생 이야기'}</small><h2>${escT(t)}</h2><i></i>${who ? `<b>${who}</b>` : ''}</div>`, say: [t, nm] });
+      const nm = (typeof set.author==='string' && set.author.trim()) || MBME.name(), who = nm ? escT(nm) : '', L = [], t = title();
+      L.push({ k: 'cover', h: `<div class="bkcover"><small>${t === '내 인생 이야기' ? '나의 자서전' : '내 인생 이야기'}</small><h2>${escT(t)}</h2><i></i>${who ? `<b>${who}</b>` : ''}</div><img class="art25" src="a/home/memoir25.webp" alt="">`, say: [t, nm] });
       if (set.to) L.push({ k: 'ded', h: `<p>${escT(set.to)}</p>`, say: [set.to] }); // 헌사: 남기는 말을 받는 분
       const op = [`이 책은 ${nm ? nm + ' 님이' : '어르신이'} 직접 말씀하시고 적어 주신 이야기로 만들었습니다.`, '적어 주신 글은 한 글자도 바꾸지 않고 그대로 실었습니다. ' + (paper ? '목소리로 남기신 이야기는 자리만 표시해 두었습니다.' : '목소리로 남기신 이야기는 그 자리에서 들으실 수 있습니다.'), '하지 않으신 이야기는 한 줄도 넣지 않았습니다.'];
       L.push({ k: 'open', h: `<small class="bkk">여는 글</small><h3>직접 들려주신 이야기</h3>${op.map(s => `<p>${escT(s)}</p>`).join('')}`, say: op });
@@ -5903,8 +5909,24 @@ function seal(n,got,market,large=false){
       el.className = 'bkleaf bk-' + x.k; el.innerHTML = x.h;
       $('#bkNo').textContent = `${at + 1} / ${L.length}쪽`; $('#bkPrev').disabled = !at; $('#bkNext').disabled = at === L.length - 1;
       $('#bkTitle').hidden = x.k !== 'cover'; $('#bkTo').hidden = !['cover', 'ded', 'letter'].includes(x.k); $('#bkHl').hidden = x.k !== 'ch' || !cand(x.c).length;
+      const jump=$('#jump25');
+      const labels={cover:'표지',ded:'헌사',open:'여는 글',toc:'차례',letter:'남기는 말',make:'이 책을 만든 과정'};
+      jump.replaceChildren(...L.map((v,i)=>new Option(v.k==='ch'?v.c+'장 · '+CH[v.c-1].t:labels[v.k],String(i))));
+      jump.value=String(at);
+      if(at){const f=document.createElement('div');f.className='folio25';f.textContent=at+1;el.append(f)}
       if (top) window.scrollTo(0, 0);
     };
+    $('#jump25').onchange=e=>{at=Number(e.target.value);draw(true)};
+    $('#big25').onclick=e=>{
+      const large=$('#mybook').classList.toggle('big25');
+      e.currentTarget.textContent=large?'기본 크기':'글자 크게';
+      e.currentTarget.setAttribute('aria-pressed',String(large));
+    };
+    $('#cover25').onclick=()=>pick(`<h2 tabindex="-1">표지 편집</h2>
+      <label for="name25">책 제목</label><input id="name25" maxlength="42" value="${escT(title())}">
+      <label for="by25">지은이</label><input id="by25" maxlength="15" placeholder="${escT(MBME.name())}" value="${escT(set.author||'')}">
+      <p>이 책에만 쓰는 이름이에요. 비워 두면 마을에서 쓰는 이름이 표시돼요.</p>
+      <button class="bkok" type="button" data-save25>표지에 적용</button>`);
     const turn = d => { const n = at + d; if (n < 0 || n >= L.length) return; at = n; draw(true); };
     // 고르는 창
     const box = $('#bkPick'); let from = null;
@@ -5914,7 +5936,7 @@ function seal(n,got,market,large=false){
     const titles = () => { const by = [1, 2, 3, 4, 5, 6, 7, 8].map(n => { const o = [], add = v => { v = v.replace(/[.…]+$/, '').trim(); if (v.length >= 4 && v.length <= 22 && !o.includes(v)) o.push(v); }; add(pull(n)); cand(n).forEach(add); chap(n).forEach(x => sents(x.a).forEach(add)); if (n === 8) letter().forEach(x => sents(x.a).forEach(add)); return o; });
       const c = []; for (let i = 0; i < 8 && c.length < 8; i++) by.forEach((o, n) => { if (o[i] && c.length < 8 && !c.some(v => v.s === o[i])) c.push({ s: o[i], n: n + 1 }); }); return c; };
     const pickTitle = () => { const c = titles();
-      pick(`<h2 tabindex="-1">책 제목 고르기</h2><p>적어 주신 말씀 가운데 하나를 제목으로 쓰셔도 좋고, 새로 지으셔도 좋아요.</p><div class="bkopts"><button type="button" data-bkt="">내 인생 이야기</button>${c.map(v => `<button type="button" data-bkt="${escT(v.s)}">${escT(v.s)}<small>${v.n}장에서 하신 말씀</small></button>`).join('')}</div><label for="bkOwn">직접 짓기</label><input id="bkOwn" maxlength="30" value="${escT(set.t || '')}"><button type="button" class="bkok" data-bkown>이 제목으로 하기</button>`); };
+      pick(`<h2 tabindex="-1">책 제목 고르기</h2><p>적어 주신 말씀 가운데 하나를 제목으로 쓰셔도 좋고, 새로 지으셔도 좋아요.</p><div class="bkopts"><button type="button" data-bkt="">내 인생 이야기</button>${c.map(v => `<button type="button" data-bkt="${escT(v.s)}">${escT(v.s)}<small>${v.n}장에서 하신 말씀</small></button>`).join('')}</div><label for="bkOwn">직접 짓기</label><input id="bkOwn" maxlength="42" value="${escT(set.t || '')}"><button type="button" class="bkok" data-bkown>이 제목으로 하기</button>`); };
     const TO = ['우리 아이들에게', '우리 손주들에게', '사랑하는 가족에게', '고마운 분들께'], FROM = ['엄마가', '아버지가', '할머니가', '할아버지가'];
     const pickTo = () => { const row = (k, l) => `<div class="bkchips">${l.map(v => `<button type="button" data-bkf="${k}" data-v="${v}">${v}</button>`).join('')}</div>`;
       pick(`<h2 tabindex="-1">누구에게 남기는 책인가요</h2><p>책 앞쪽과 남기는 말에 실려요. 비워 두셔도 괜찮아요.</p><label for="bkToIn">받는 분</label>${row('bkToIn', TO)}<input id="bkToIn" maxlength="24" value="${escT(set.to)}"><label for="bkFromIn">보내는 분</label>${row('bkFromIn', FROM)}<input id="bkFromIn" maxlength="20" value="${escT(set.from)}"><button type="button" class="bkok" data-bktook>이대로 하기</button>`); };
@@ -5923,6 +5945,15 @@ function seal(n,got,market,large=false){
       pick(`<h2 tabindex="-1">넣고 뺄 이야기 고르기</h2><p>빼 두신 이야기는 지워지지 않고, 책에만 실리지 않아요.</p><div class="bkoff">${xs.map(x => { const f = set.off.includes(x.id); return `<div class="${f ? 'off' : ''}"><small>${x.ch}장 · ${escT(x.h)}</small><p>${x.a ? escT(x.a.length > 60 ? x.a.slice(0, 60) + '…' : x.a) : '목소리로 남긴 이야기'}</p><button type="button" data-bkoff="${escT(x.id)}">${f ? '책에 넣기' : '빼 두기'}</button></div>`; }).join('')}</div>`); };
     box.addEventListener('click', e => { const t = e.target, b = t.closest('button');
       if (t === box || (b && b.hasAttribute('data-bkx'))) return shut(); if (!b) return;
+      if(b.hasAttribute('data-save25')){
+        const t=$('#name25').value.trim();
+        if(!t){toast('제목을 적어 주세요');return $('#name25').focus()}
+        set.t=t==='내 인생 이야기'?'':t;
+        const by=$('#by25').value.trim();
+        if(by)set.author=by;else delete set.author;
+        if(!save())return;
+        shut();at=0;draw(true);return;
+      }
       if (b.dataset.bkt !== undefined) { set.t = b.dataset.bkt; if (!save()) return; shut(); draw(); }
       else if (b.dataset.bkf) $('#' + b.dataset.bkf).value = b.dataset.v;
       else if (b.hasAttribute('data-bktook')) { const k = L[at].k; set.to = $('#bkToIn').value.trim(); set.from = $('#bkFromIn').value.trim(); if (!save()) return; shut(); L = leaves(); const n = L.findIndex(x => x.k === (k === 'letter' ? k : set.to ? 'ded' : 'cover')); at = Math.max(0, n); draw(true); }
@@ -5930,7 +5961,7 @@ function seal(n,got,market,large=false){
       else if (b.dataset.bkh !== undefined) { set.hl[L[at].c] = b.dataset.bkh; if (!save()) return; shut(); draw(); }
       else if (b.dataset.bkoff !== undefined) { const id = b.dataset.bkoff, i = set.off.indexOf(id); if (i < 0) set.off.push(id); else set.off.splice(i, 1); if (!save()) return; const y = $('#bkPickIn').scrollTop; const keep = from; draw(); pickOff(); from = keep; $('#bkPickIn').scrollTop = y; const nb = [...box.querySelectorAll('[data-bkoff]')].find(n => n.dataset.bkoff === id); if (nb) nb.focus({ preventScroll: true }); }
     });
-    document.addEventListener('keydown', e => { if (!$('#mybook').classList.contains('on') || bodyDialog.open) return; if (!box.hidden) { if (e.key === 'Escape') shut(); return; } if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
+    document.addEventListener('keydown', e => { if (!$('#mybook').classList.contains('on') || bodyDialog.open) return; if (!box.hidden) { if (e.key === 'Escape') shut(); return; } if(e.target.closest?.('input,select,textarea'))return; if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
     $('#bkPrev').addEventListener('click', () => turn(-1)); $('#bkNext').addEventListener('click', () => turn(1));
     $('#bkTitle').addEventListener('click', pickTitle); $('#bkTo').addEventListener('click', pickTo); $('#bkHl').addEventListener('click', () => pickHl(L[at].c)); $('#bkOff').addEventListener('click', pickOff);
     $('#bkSay').addEventListener('click', () => { stopPlay(); SAY.say($('#bkSay'), L[at].say.filter(Boolean)); });
@@ -5977,10 +6008,15 @@ function seal(n,got,market,large=false){
       if (typeof window.print !== 'function') return unavailable();
       pr.innerHTML = leaves(true).map(x => `<article class="bkleaf bk-${x.k}">${x.h}</article>`).join('');
       document.body.classList.add('bkprinting');
-      printTask = setTimeout(() => {
-        if (!$('#mybook').classList.contains('on')) return endPrint();
-        try { window.print(); } catch (_) { unavailable(); }
-      }, 60);
+      const art=pr.querySelector('img.art25');
+      const ready=art.decode ? art.decode() : new Promise((ok,no)=>{if(art.complete)return art.naturalWidth?ok():no();art.onload=ok;art.onerror=no});
+      Promise.all([ready,document.fonts?.ready]).then(()=>{
+        if(!pr.contains(art))return;
+        printTask=setTimeout(()=>{
+          if(!$('#mybook').classList.contains('on'))return endPrint();
+          try{window.print()}catch(_){unavailable()}
+        },60);
+      }).catch(()=>{if(pr.contains(art)){endPrint();toast('표지 그림을 불러오지 못했어요. 다시 시도해 주세요.')}});
     });
     window.addEventListener('afterprint', endPrint);
     document.addEventListener('mb:screen', e => { if (e.detail === 'mybook') { L = []; draw(true); } else { shut(); endPrint(); } });

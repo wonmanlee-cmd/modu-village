@@ -1,0 +1,48 @@
+@font-face{font-family:Memoir25;src:url(memoir25.woff) format("woff");font-weight:700;font-display:swap}
+#mybook .lib-body{max-width:760px;container-type:inline-size}
+#mybook .tools25{display:flex;gap:7px;align-items:stretch}
+#mybook .tools25>*{font:inherit;font-size:clamp(16px,4cqw,20px);font-weight:700;background:#fffdf8;color:#18364b;min-height:48px;padding:6px 10px;border:1px solid #bfb8ad;border-radius:12px;cursor:pointer}
+#mybook .tools25 select{flex:1;min-width:0;text-overflow:ellipsis}
+#mybook .tools25 button[aria-pressed=true]{background:#193d59;color:white}
+#bkLeaf{width:100%;flex:none;position:relative;border:1px solid #cfb892;box-shadow:0 3px #fff8e6,0 4px #b39e7b,0 7px #f6ecd6,0 8px #b39e7b,0 15px 25px #5843202b;border-radius:4px 12px 12px 4px;background:linear-gradient(90deg,#d8c7a8,transparent 1.6%,#75511c18 3%,transparent 6%),#fffaf0;padding:9% 7% 80px 9%;margin:0 auto 10px;overflow-wrap:anywhere}
+#mybook.big25 #bkLeaf{--s:1.42}
+#bkLeaf.bk-cover{max-width:510px;padding:0;display:block;background:#faeacb;color:#173e39;min-height:0;overflow:hidden;container-type:inline-size}
+#bkLeaf.bk-cover:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#3b280c80,#ffefa929 1.7%,#36271855 2.9%,transparent 5.5%);z-index:1}
+#bkLeaf .art25{display:block;width:100%;height:93cqw;object-fit:cover;object-position:center bottom;mask-image:linear-gradient(transparent,#000 8%)}
+#bkLeaf .bkcover{min-height:49cqw;gap:3cqw;padding:8cqw 6cqw 4cqw 9cqw;justify-content:center;background:url(memoir25.webp) center top/100% 310% no-repeat;mask-image:linear-gradient(#000 94%,transparent)}
+#bkLeaf .bkcover small{font-size:max(15px,3.9cqw);color:#803a21;letter-spacing:.2em;font-weight:700}
+#bkLeaf .bkcover h2{font:700 9.4cqw/1.32 Memoir25,serif;letter-spacing:-.075em;color:#143d38;text-wrap:balance}
+#bkLeaf .bkcover i{height:2px;width:10cqw;background:#ab6336}
+#bkLeaf .bkcover b{font-size:max(17px,4.6cqw);letter-spacing:.13em}
+#bkLeaf .bkcover>*{max-width:100%;overflow-wrap:anywhere}
+#mybook.big25 .bkcover h2{font-size:11cqw}
+#mybook.big25 .bkcover b{font-size:max(21px,5.6cqw)}
+#bkLeaf .bkk,#bkLeaf h4,#bkLeaf .bktoc b{color:#95451f}
+:is(#bkLeaf,#bkPrint) :is(h3,blockquote,.bksign,.bk-ded p){font-family:Memoir25,serif;color:#164740;font-weight:700}
+#bkLeaf h3{font-size:calc(clamp(24px,7cqw,34px)*var(--s));line-height:1.5}
+#bkLeaf blockquote{font-size:calc(23px * var(--s));border:0;border-left:3px solid #be713e;background:#f6ecda;padding:15px 18px}
+#bkLeaf.bk-ded{background:linear-gradient(#fffaf0 52%,#fffaf025),url(memoir25.webp) center bottom/cover;min-height:max(420px,90cqw)}
+#bkLeaf.bk-ded p{margin:14% auto auto;font-size:calc(clamp(23px,7cqw,32px) * var(--s))}
+#bkLeaf .bktoc button{flex-wrap:wrap;gap:6px 10px}
+#bkLeaf .bktoc span{min-width:45%}
+#bkLeaf .folio25{position:absolute;bottom:20px;left:0;width:100%;text-align:center;color:#77502c;font-size:17px}
+.folio25:before,.folio25:after{content:"";display:inline-block;width:24px;height:1px;background:#bba27d;vertical-align:middle;margin:0 10px}
+@media(max-width:450px){
+ #mybook .lib-body{padding-inline:12px}
+ #mybook .tools25>*{padding-inline:5px}
+ #mybook .bknav button{padding:6px;font-size:18px}
+ #mybook .bknav{gap:4px}
+ #mybook .bknav span{font-size:16px;min-width:4em}
+ #bkLeaf p{font-size:calc(19px * var(--s))}
+ #bkLeaf .bktoc button{font-size:calc(17px * var(--s))}
+}
+@media print{
+ #bkPrint{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #bkPrint .bk-cover{position:relative;width:160mm;height:239mm;display:block;margin:auto;overflow:hidden;background:#faeacb}
+ #bkPrint .art25{width:100%;height:146mm;position:absolute;bottom:0;left:0;object-fit:cover;object-position:bottom;mask-image:linear-gradient(transparent,#000 8%)}
+ #bkPrint .bkcover{height:94mm;gap:3mm;padding:4mm 8mm;justify-content:center;background:url(memoir25.webp) center top/100% 310%;mask-image:linear-gradient(#000 94%,transparent)}
+ #bkPrint .bkcover h2{color:#143d38;font:700 25pt/1.28 Memoir25,serif;max-width:100%;overflow-wrap:anywhere}
+ #bkPrint .bkcover b{font-size:16pt;color:#173e39;max-width:100%}
+ #bkPrint .bkcover small{color:#803a21}
+ #bkPrint blockquote{border:0;border-left:3pt solid #be713e;padding:4mm 6mm;background:#f6ecda}
+}
