@@ -1,0 +1,202 @@
+/* 다섯 공간의 공통 구조. 방의 색상과 모티프는 각 화면 안에서만 쓴다. */
+#mind{--deep:#224c3d;--accent:#22654d;--soft:#e2efdf;--edge:#a8c6ae;--glow:#d6e8d5;--paper:#f4f8ef;--art:0% 0%;--detail:#a26a29;--ink:#1b362b;--ink2:#304c40;--ink3:#445c51}
+#news{--deep:#253f39;--accent:#254c43;--soft:#efe5d1;--edge:#bca989;--glow:#eae1c9;--paper:#f8f3e7;--art:50% 0%;--detail:#8c4b26;--ink:#262c26;--ink2:#3e4036;--ink3:#575144}
+#hall{--deep:#602031;--accent:#882b3d;--soft:#f8e7dd;--edge:#d3aa83;--glow:#efd2bc;--paper:#fcf5ea;--art:100% 0%;--detail:#8c5321;--ink:#3a2024;--ink2:#523936;--ink3:#624c43}
+#club{--deep:#4f2d48;--accent:#743f64;--soft:#f6e7ed;--edge:#d0afba;--glow:#eedad8;--paper:#faf5f0;--art:0% 100%;--detail:#885534;--ink:#392635;--ink2:#543e4b;--ink3:#665058}
+#welfare{--deep:#133e41;--accent:#135957;--soft:#e1f0ed;--edge:#a0bfba;--glow:#d3e6df;--paper:#f3f7f2;--art:50% 100%;--detail:#87571f;--ink:#1b3536;--ink2:#324c4c;--ink3:#48615c}
+:is(#mind,#news,#hall,#club,#welfare).lib{
+ --blue:var(--accent);--blue-soft:var(--soft);--line:var(--edge);--book:"Nanum Myeongjo","Noto Serif KR",Batang,"AppleMyungjo",serif;
+ --obj:url('room-objects.webp');--lift:0 3px 0 #6f4d2310,0 6px 18px #5f41140a;
+ background:linear-gradient(to bottom,#fffdf696,transparent 390px),radial-gradient(ellipse 660px 520px at 82% 0,var(--glow),transparent 100%),var(--paper);
+ color:var(--ink);letter-spacing:-.023em;line-height:1.52
+}
+:is(#mind,#news,#hall,#club,#welfare) :is(button,a,summary){letter-spacing:-.02em;touch-action:manipulation}
+:is(#mind,#news,#hall,#club,#welfare) :is(button,a,summary,[tabindex]):focus-visible{outline:3px solid #1264ac;outline-offset:3px}
+:is(#mind,#news,#hall,#club,#welfare) .lib-body{padding-top:18px;gap:18px}
+:is(#mind,#news,#hall,#club,#welfare) .lib-head{position:relative;isolation:isolate;row-gap:8px}
+:is(#mind,#news,#hall,#club,#welfare) .lib-head h1{
+ display:flex;align-items:center;justify-content:space-between;gap:5px;color:var(--deep);font-weight:900;letter-spacing:-.05em;line-height:1.25}
+:is(#mind,#news,#hall,#club,#welfare) .lib-head h1:after{
+ content:"";background:var(--obj) var(--art)/300% 200% no-repeat;display:block;flex:0 0 auto;width:clamp(62px,7vw,84px);aspect-ratio:1}
+:is(#mind,#news,#hall,#club,#welfare) .lib-head .back{
+ background:#fffef9;border:1.5px solid var(--edge);box-shadow:0 2px 0 #603a1412;color:var(--deep)}
+:is(#mind,#news,#hall,#club,#welfare) .lib-head .back svg{stroke:currentColor}
+:is(#mind,#news,#hall,#club,#welfare) .mb-decorated .mb-illustration{box-shadow:0 0 0 2px #fffdf5,0 0 0 3px var(--edge),0 5px 12px #59391917}
+:is(#mind,#news,#hall,#club,#welfare) .mb-scene-tools{margin-top:12px}
+:is(#mind,#news,#hall,#club,#welfare) .mb-scene-tools button{border:1.5px solid var(--edge);color:var(--deep);background:#fffefa;min-height:46px;border-radius:12px;font-size:clamp(16px,calc(17px * var(--s)),19px)}
+:is(#mind,#news,#hall,#club,#welfare) .mb-scene-tools button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+:is(#mind,#news,#hall,#club,#welfare) .r2who{font-size:calc(16px * var(--s));color:var(--ink2);line-height:1.5;word-break:keep-all}
+:is(#mind,#news,#hall,#club,#welfare) .r2who small{font-size:calc(15px * var(--s))}
+:is(#mind,#news,#hall,#club,#welfare) .r2who b{color:var(--accent)}
+:is(#mind,#news,#hall,#club,#welfare) .share{background:#fffefa;border:1.5px solid var(--edge);box-shadow:var(--lift)}
+:is(#mind,#news,#hall,#club,#welfare) :is(.share h2,.r2h){color:var(--deep);line-height:1.4}
+:is(#mind,#news,#hall,#club,#welfare) .share .note{color:var(--ink2)}
+@media(min-width:1100px) and (orientation:landscape){
+ :is(#mind,#news,#club,#hall) .r2strip{gap:34px;background:#fffefa;border:1px solid var(--edge);padding:19px 26px 16px 19px;border-radius:22px;box-shadow:var(--lift)}
+ :is(#mind,#news,#club,#hall) .r2strip .r2who{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;font-size:calc(18px * var(--s));line-height:1.55}
+ :is(#mind,#news,#club,#hall) .r2strip .r2who small{display:block;flex-basis:100%;border-top:1px solid var(--edge);margin-top:10px;padding-top:10px}
+}
+@media(max-width:600px){
+ :is(#mind,#news,#hall,#club,#welfare) .lib-body{padding:10px 16px 28px;gap:16px}
+ :is(#mind,#news,#hall,#club,#welfare) .lib-head{column-gap:10px}
+ :is(#mind,#news,#hall,#club,#welfare) .lib-head h1{font-size:calc(27px * var(--s))}
+ #welfare.lib .lib-head h1{font-size:calc(24px * var(--s))}
+ :is(#mind,#news,#hall,#club,#welfare) .r2strip .r2who{margin:10px 0 0}
+ #welfare.lib .r2side>.r2who{margin:-6px 0 0}
+}
+@media(max-width:362px){:is(#mind,#news,#hall,#club,#welfare) .lib-body{padding-inline:12px}#welfare.lib .lib-head h1{font-size:calc(21px * var(--s))}#welfare.lib .lib-head h1:after{width:52px}}
+/* 마음 쉼터 – 봄 잎사귀와 찻빛 */
+#mind .mhero{position:relative;overflow:hidden;background:linear-gradient(110deg,#f2f8df,#e5f1df 65%,#d3eacf);border:1.5px solid #a3c298;border-radius:24px 24px 8px 24px;display:block;padding:20px 20px 19px;box-shadow:var(--lift)}
+#mind .mhero>svg{display:none}
+#mind .mhero:before{content:"";float:right;width:clamp(76px,22vw,124px);aspect-ratio:1;background:var(--obj) 100% 100% /300% 200% no-repeat;shape-outside:polygon(10% 0,100% 0,100% 100%,55% 100%,8% 75%);margin:-8px -10px 0 0}
+#mind .mhero h2{font-family:var(--book);font-size:calc(26px * var(--s));line-height:1.4;color:var(--deep);letter-spacing:-.045em}
+#mind .mhero p{color:#2f503d;line-height:1.6}
+#mind .mcard{background:#fffef9;border-radius:21px;border:1.5px solid var(--edge);box-shadow:var(--lift);padding:clamp(16px,3vw,24px);gap:13px}
+#mind .mtitle{border-bottom:1.5px solid #d0e0c9;padding-bottom:12px}
+#mind .mtitle h3{color:var(--deep);font-size:calc(22px * var(--s));letter-spacing:-.045em}
+#mind .mnum{background:#296242;border-radius:62% 12% 62% 32%;font-size:19px}
+#mind .mrecord-note{color:#425b47;font-size:calc(16px * var(--s))}
+#mind :is(.mw,.mslp,.mrest-btn,.mphone){border:1.5px solid #a7c6ab;color:var(--ink);background:#f7faf1;box-shadow:0 2px 0 #31552c12;border-radius:17px}
+#mind .mw{min-height:118px;background:linear-gradient(#f2f7fc,#fbfcfa)}
+#mind .mw:nth-child(1){background:linear-gradient(#fff4cf,#fffef6);border-color:#dac490}
+#mind .mw:nth-child(2){background:linear-gradient(#e0f0fc,#f9fcff);border-color:#adc9d9}
+#mind .mw:nth-child(3){background:linear-gradient(#eaeef2,#fafbfc);border-color:#b9c4ca}
+#mind .mw:nth-child(4){background:linear-gradient(#e3e6fa,#fbfaff);border-color:#b0b5cc}
+#mind :is(.mw,.mslp)[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:#d8efd9;border-color:var(--accent);position:relative}
+#mind :is(.mw,.mslp)[aria-pressed=true]:after{content:"✓";background:#1a5d40;color:white;position:absolute;top:6px;right:6px;display:grid;place-items:center;border-radius:50%;height:23px;width:23px;font-size:16px}
+#mind #mHistory,#mind .mreply,#mind .mjar{background:#ecf3e4;border:1px solid #c2d5b8;color:#274f36}
+#mind .mreply{border-left:4px solid #58865d}
+#mind .mq{font-family:var(--book);color:#234d37;background:#f4f6ed;padding:14px;border-radius:12px}
+#mind :is(.mlink,.mbtn.ghost){color:#1d6046}
+#mind .mbtn:not(.ghost){border-color:var(--accent);background:var(--accent)}
+#mind .msleep,#mind .mweek{border-top-color:#c4d5b9}
+#mind .mrest-btn small{font-size:calc(16px * var(--s))}
+@media(max-width:475px){#mind .mhero h2{font-size:calc(22px * var(--s))}#mind .mhero{padding:17px}#mind .mhero p{font-size:calc(17px * var(--s))}#mind .mhero:before{width:64px;margin:-7px -8px 0 0}}
+@media(max-width:365px){#mind .mhero:before{width:47px}#mind .mhero h2{font-size:calc(20px * var(--s))}#mind .mtitle h3{font-size:calc(20px * var(--s))}}
+/* 뉴스방 – 녹색 잉크와 신문지, 편집선 */
+#news .lib-head h1{font-family:var(--book);font-weight:900}
+#news .nmast{border:1px solid #aa9167;border-top:5px solid var(--deep);border-radius:3px;box-shadow:0 3px 0 -1px #fffaf0,0 4px 0 -1px #b49a6c,0 7px 0 -2px #fffaf0,0 8px 0 -2px #c4ae8d;padding:16px 20px 18px;background:#fffdf5}
+#news .nmast-top{border-bottom:4px double var(--deep);color:#35483c;padding-bottom:10px;font-size:calc(15px * var(--s))}
+#news .nmast-top span:first-child{color:var(--deep);font-weight:900}
+#news .nmast h2{font-size:calc(36px * var(--s));margin:12px 0;gap:8px 14px;color:#212e23;font-family:var(--book);letter-spacing:-.06em;line-height:1.3}
+#news .nmast h2:after{content:"";flex:1;min-width:20px;height:10px;background:linear-gradient(to right,transparent,transparent 7%,#ac8551 7%,#ac8551 93%,transparent 93%) center / 100% 1px no-repeat,radial-gradient(circle,#a67c45 0 3px,transparent 3.5px) right center/12px 12px no-repeat}
+#news .nmast #nPast{font-size:calc(15px * var(--s));border:1.5px solid #a65b3a;border-radius:4px;color:#8c3922;background:#fff5e4;padding:4px 9px;letter-spacing:0}
+#news .nmast p{border-top:1px solid #c8b797;padding-top:10px;color:#4b483b;line-height:1.6}
+#news .nbar{margin-top:6px}
+#news .nchip,#news .nsize button,#news .nbtn{border:1.5px solid #ae9c7e;background:#fffdf6;border-radius:8px;color:#32433a;min-height:48px}
+#news .nchip[aria-selected=true],#news .nbtn[aria-expanded=true],#news .nbtn.saying{background:var(--deep);color:white;border-color:var(--deep)}
+#news .nsize{font-size:calc(16px * var(--s));font-weight:700}
+#news .ncard,#news .nfoot{border-radius:6px;border:1px solid #baaa90;background:#fffef9;border-top:4px solid #355348;box-shadow:0 3px 0 #cbb89455;padding:clamp(15px,3vw,24px)}
+#news .nhead{border-bottom:3px double #a89c82;padding-bottom:13px;align-items:center}
+#news .nhead h3{font-family:var(--book);font-weight:900;line-height:1.45;letter-spacing:-.04em;margin-top:5px}
+#news .nicon{border-radius:50%;width:52px;height:52px}
+#news .ncat{color:#273529;border-radius:5px}
+#news .nlines li::marker{color:#8c582d}
+#news .ntip{background:#faf1d9;border-left:4px solid #c0914d;border-radius:0 8px 8px 0;color:#49361d}
+#news .nask{background:#e9f1e8;border-radius:8px;border:1px solid #cad9c6}
+#news .nask>b{color:#245643;font-size:calc(16px * var(--s))}
+#news .nsrc{border-top:1px solid #d9ccb4;padding-top:12px;font-size:calc(15px * var(--s))}
+#news .nsrc a{text-decoration:underline;text-underline-offset:3px}#news .nsrc span{color:#62583f}
+@media(max-width:520px){#news .nmast{padding:14px 15px}#news .nmast-top{font-size:calc(14px * var(--s))}#news .nmast h2{font-size:calc(32px * var(--s))}#news .nchips{gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}#news .nchip{padding-inline:4px}#news .nsize{margin-left:auto}}
+/* 강당 – 금박이 있는 프로그램 입장권과 벨벳 무대 */
+#hall .progs{gap:12px;padding-top:2px}
+#hall .pcard{isolation:isolate;min-width:0;border:1.5px solid #c39f71;border-radius:12px;gap:5px;background:#fffef7;box-shadow:0 3px 0 #cdb58a50;overflow:hidden;padding:15px 14px 10px;color:var(--ink)}
+#hall .pcard:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(to right,#bf8e4d,#efce84,#bf8e4d)}
+#hall .pcard b{color:var(--deep);line-height:1.4;font-size:calc(19px * var(--s))}
+#hall .pcard span{font-size:calc(16px * var(--s));line-height:1.45;margin-bottom:4px}
+#hall .pcard i{position:static;font-style:normal;align-self:stretch;display:flex;gap:8px;align-items:center;padding:6px 0 0;margin-top:auto;font-variant-numeric:tabular-nums;border-top:1.5px dashed #c29a65;border-radius:0;font-size:calc(17px * var(--s));font-weight:900;color:#7b3c24;background:transparent}
+#hall .pcard i:before{content:"";border:1.5px solid currentColor;width:14px;aspect-ratio:1;border-radius:50%;background:linear-gradient(currentColor,currentColor) 50% 28% / 1.5px 5px no-repeat,linear-gradient(28deg,transparent 38%,currentColor 40% 62%,transparent 64%) 77% 62% / 5px 5px no-repeat}
+#hall .pcard[aria-selected=true]{background:linear-gradient(150deg,#903448,#63172b);border-color:#702036;box-shadow:inset 0 0 0 3px #7b253a,inset 0 0 0 4px #e8c18e,0 3px 0 #77314433}
+#hall .pcard[aria-selected=true] :is(b,span){color:white}
+#hall .pcard[aria-selected=true] i{color:#ffe0a3}
+#hall .pcard[aria-selected=true] i:after{content:"✓";margin-left:auto;font-weight:900}
+#hall .hallwrap{border:3px solid #854d32;box-shadow:0 0 0 2px #e8bf7d;border-radius:14px}
+#hall .hallnow{background:linear-gradient(135deg,#581f2c,#391620);border:2px solid #9a613e;box-shadow:inset 0 0 0 3px #511d2b,inset 0 0 0 4px #eac37f,0 4px 12px #5c243421}
+#hall .playbtn{background:#ffe7af;color:#5e2431}
+#hall .track b{background:#f8ce78}
+#hall .hallnow .live{color:#562432;background:#ffe4aa}
+#hall .hallnow.on .live{background:#a33946;color:white}
+#hall .steplist li.now{background:#f9e7d2;color:var(--deep)}
+#hall .steplist li.past{color:#6a6056}
+#hall .safe{background:#fff5d9;border-color:#d1af6a}
+#hall .safe h2{color:#76431c}
+#hall .restart{background:#fff7e8;color:#6f2537;border-color:#bc9166}
+/* 전시관 – 자두빛 패브릭, 나무와 금색 액자 */
+#club .lib-head h1{font-family:var(--book)}
+#club .clubgal{border:1.5px solid #bb956a;margin:0;gap:12px;padding:15px;border-radius:10px;box-shadow:inset 0 0 0 4px #fffbf3,inset 0 0 0 5px #dfc3a3,var(--lift);color:var(--deep);background:linear-gradient(120deg,#fffbf2,#f3e1e6)}
+#club .clubgal .e{font-size:0;background:var(--obj) 0 100% /300% 200% no-repeat;border-radius:0}
+#club .clubgal p{font-size:calc(16px * var(--s));color:var(--ink2)}
+#club .clubgal em{background:var(--accent);border-radius:7px;min-height:44px;display:grid;place-items:center;font-size:calc(16px * var(--s))}
+#club .ctabs{padding:6px;gap:5px;background:#efe4e0;border:1px solid #d1b69d;border-radius:12px}
+#club .ctab{border-radius:7px;min-height:49px;color:#5c3652;font-weight:800}
+#club .ctab[aria-selected=true]{color:#fff;background:var(--deep);box-shadow:inset 0 -4px #cf9b5e}
+#club .cwallwrap{border-radius:6px;border:3px solid #87603d;box-shadow:0 0 0 2px #dbbb8e,var(--lift)}
+#club .cnav{background:var(--deep);color:white;border-color:#ead2a2}
+#club .cthumb{border:1.5px solid #c7a27f;border-radius:5px;box-shadow:var(--lift);background:#fffcf7;padding:9px;gap:6px;align-items:center;color:var(--ink);text-align:center}
+#club .cthumb .art{border-radius:1px;outline:2px solid #a07a4a;outline-offset:-2px;border:5px solid #f9ebd3}
+#club .cthumb.on{background:#f6e6ee;box-shadow:0 0 0 2px #74405a}
+#club .cthumb b,#club .share h2{font-family:var(--book);font-weight:900}
+#club .cbtn,#club .cpraise,#club .cupload{border-radius:10px}
+#club :is(.cbtn.big,.cupload.cam){background:var(--accent);color:white}
+#club .cupload.alb{background:var(--soft);color:var(--deep);border-color:var(--edge)}
+#club .cmeta{color:var(--deep)}
+@media(max-width:499px){#club .clubgal{gap:8px;padding:14px}#club .clubgal .e{width:41px;flex-basis:41px;height:41px}#club .clubgal em{padding:7px 9px}#club .clubgal p{font-size:calc(15px * var(--s))}}
+/* 복지관 1층 – 청록색 안내판과 금속 테두리 */
+#welfare .wfwel{background:linear-gradient(120deg,#184d4d,#103b3e);border-radius:12px;border:1px solid #9a6e36;box-shadow:inset 0 0 0 4px #154548,inset 0 0 0 5px #edc68b,var(--lift);text-align:center;gap:4px;padding:19px 14px}
+#welfare .wfwel b{color:#fff3d6;line-height:1.45}
+#welfare .wfwel span{opacity:1;color:#f4fffb;font-size:calc(16px * var(--s))}
+#welfare .wflist{gap:13px;min-width:0}
+#welfare .r2h{display:flex;align-items:center;gap:12px;font-weight:900;font-size:calc(23px * var(--s));margin:12px 0 0;color:#174b4a}
+#welfare .r2h:first-child{margin-top:0}
+#welfare .r2h:before{content:"";width:6px;height:23px;border-radius:3px;background:#ba8741}
+#welfare .r2h:after{content:"";flex:1;height:1px;background:#a4bdb1}
+#welfare .wflive{position:relative;border:1.5px solid #be9d67;border-top:5px solid #c29552;background:#fffdf5;border-radius:12px;padding:17px;gap:7px;box-shadow:var(--lift);color:var(--deep)}
+#welfare .wflive .wftag{background:#e1efea;color:#124c45;font-size:calc(16px * var(--s));padding:4px 11px;border-radius:6px}
+#welfare .wflive.now .wftag{background:#993914;color:white}
+#welfare .wflive .r2main{min-height:52px;border-radius:10px;color:white;background:var(--accent)}
+#welfare :is(.wfnews,.wfgrid,.wftoday) button{border:1.5px solid #a8bfb3;border-radius:12px;box-shadow:0 2px 0 #27463b10;background:#fffefa;color:var(--deep)}
+#welfare .wfnews button.hot{border-color:#c39860;background:#fff6de}
+#welfare .wfnews button.hot small{color:#813719}
+#welfare :is(.wfgrid,.wfnews) b{font-size:calc(18px * var(--s))}
+#welfare :is(.wfgrid,.wfnews,.wftoday) small{font-size:calc(15px * var(--s))}
+#welfare .wfgrid i{width:34px;height:5px;margin-bottom:3px}
+#welfare .wftoday button{background:linear-gradient(90deg,#e1eeeb 0 76px,#fffefa 76px);column-gap:16px;padding:12px}
+#welfare .wftoday .tm{min-width:57px;color:#184b49;font-variant-numeric:tabular-nums}
+#welfare .wftoday .past{opacity:1}
+#welfare .wftoday :is(.now,.soon){background:#fff0cf;border-color:#9a6626;box-shadow:inset 4px 0 #b97723}
+@media(max-width:365px){#hall .progs{gap:8px}#hall .pcard{padding:13px 10px 9px}#hall .pcard b{font-size:calc(18px * var(--s))}}
+@media(hover:hover){:is(#mind,#news,#club,#hall,#welfare) :is(button,.cupload):hover:not(:disabled){filter:brightness(.96)}}
+#club .clubgal .e{background:#fff9ed;font-size:26px;border-radius:6px;border:1px solid #ccad7a}
+@media(min-width:350px) and (max-width:599px){
+ #club .ctabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}
+ #club .ctab{padding-inline:1px;font-size:calc(17px * var(--s))}
+}
+@media(min-width:350px) and (max-width:415px){#hall .pcard{padding-inline:11px}#hall .pcard span{letter-spacing:-.04em}}
+/* 화면별 조작 단추. 낭독은 실제 기사가 있는 곳에서 시작한다. */
+#news .mb-scene-tools button{border-radius:8px}
+#news .nbar{gap:10px;align-items:center}
+#news .nchips{flex:1 1 100%}
+#news #nAll{font-weight:800;background:var(--deep);color:#fffdf6;font-size:calc(17px * var(--s));line-height:1.4;min-height:48px;height:auto;border-radius:8px;justify-content:center;padding:8px 12px;white-space:normal}
+#news :is(#nAll,.nbtn).saying{background:#893922;color:#fff}
+#news .nsize{margin-left:auto}
+#news .nsource{color:var(--ink2);padding-bottom:4px;border-bottom:1px solid #d8ccb7}
+#news .nsource a{text-decoration:underline;text-underline-offset:4px}
+#news .ncard,#news .nact,#news .nask,#news .nhead,#news .nlist{min-width:0}
+#news .nbtn{min-width:min(115px,100%);padding:7px;line-height:1.4}
+#news .nlines li,#news .nhead h3,#news .nask p,#news .ntip{overflow-wrap:anywhere}
+:is(#mind,#news) .mbt :is(.mbt-mic,.mbt-go,.mbt-keep:not(:disabled)){background:var(--accent);color:white}
+:is(#mind,#news) .mbt :is(.mbt-write,.mbt-write-back,.mbt-quiet-write,.mbt-write-save,.mbt-play,.mbt-ok){color:var(--accent);border-color:var(--edge)}
+:is(#mind,#news) .mbt .mbt-writebox textarea{border-color:var(--edge)}
+:is(#mind,#news) .mbt .mbt-writebox,:is(#mind,#news) .mbt .mbt-writebox label{min-width:0;grid-template-columns:minmax(0,1fr)}
+:is(#mind,#news) .mbt .mbt-writebox textarea{min-width:0}
+:is(#mind,#news) .mbt button{max-width:100%;overflow-wrap:anywhere}
+#mind .mbt[data-st=rec] .mbt-mic{min-width:min(210px,100%)}
+#hall .pcard,#club .ctab,#club .clubgal,#welfare .wfgrid button,#welfare .wfnews button{min-width:0;overflow-wrap:anywhere}
+#hall .pcard span{word-break:keep-all}
+@media(max-width:490px){
+ #news #nAll{flex:1 1 125px;padding-inline:6px}
+ #news .nsize button{min-width:45px;padding-inline:6px}
+ #news .nsize{gap:4px}
+ #news .ncard{padding:14px}
+ #club .clubgal em{white-space:normal;text-align:center;line-height:1.4}
+}

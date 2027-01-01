@@ -1872,7 +1872,7 @@
   .r2shop.r2jump small span{word-break:keep-all}
   .r2shop.r2jump .go{margin-top:auto;padding-top:8px}
 
-  /* ── 방 머리줄: '들려주기'는 늘 한 줄, 긴 방 이름은 글씨를 조금 줄여 한 줄에 맞춰요(맞춤은 rooms2.js) ── */
+  /* 긴 제목은 너비에 맞춰 표시한다. 책 미리보기에서는 본문 읽기 단추를 유지한다. */
   .lib-head .back,.lib-head .listen{flex:none;white-space:nowrap}
   .lib-head h1{min-width:0;flex:1 1 auto;word-break:keep-all}
 
@@ -2653,6 +2653,7 @@ window.MBTALK = (() => {
     #news .nmast-top{font-size:calc(14px * var(--s))}
   }
 </style>
+<link rel="stylesheet" href="a/home/rooms-16.css">
 </head>
 <body>
 
@@ -2903,7 +2904,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="마을로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>기억력 시장</h1>
-      <button class="listen" data-say="기억력 시장에 오셨어요. 가게를 하나 골라 누르시면 놀이가 바로 시작돼요. 한 판 마치면 도장을 찍어 드려요.">🔈 들려주기</button>
     </div>
     <div class="r2hero" data-hero="market"></div>
     <div class="r2who" data-who="market"></div>
@@ -2929,7 +2929,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="마을로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>복지관 1층 안내</h1>
-      <button class="listen" data-say="모두의 복지관 1층 안내 데스크예요. 가고 싶은 곳을 누르시면 바로 데려다 드려요.">🔈 들려주기</button>
     </div>
     <div class="r2hero" data-hero="welfare"></div>
     <div class="r2who" data-who="welfare"></div>
@@ -2942,7 +2941,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="club" aria-label="전시관으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>전시실</h1>
-      <button class="listen" data-say="전시실에 오셨어요. 어르신들이 쓰신 자서전과 여러 작품이 걸려 있어요. 작품을 누르시면 크게 보실 수 있어요.">🔈 들려주기</button>
     </div>
     <div class="r2hero" data-hero="gallery"></div>
     <div class="r2who" data-who="gallery"></div>
@@ -3010,7 +3008,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>자서전 도서관</h1>
-      <button class="listen" data-say="자서전 도서관입니다. 내 자서전에서는 오늘의 이야기를 목소리나 글로 남기실 수 있고, 책장 둘러보기에서는 다른 어르신들의 이야기를 읽고 들으실 수 있어요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="tabs" role="tablist">
@@ -3228,7 +3225,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>라디오 사랑방</h1>
-      <button class="listen" data-say="라디오 사랑방입니다. 12월 26일 소식, 요즘 말 한마디, 에이아이가 뭐길래 가운데 듣고 싶은 방송을 누르시면 바로 나와요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="pane on" id="rpane-all">
@@ -3342,7 +3338,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>강당</h1>
-      <button class="listen" data-say="강당입니다. 손가락 체조, 아침 체조, 마음 쉬는 시간, 얼굴 체조, 하루 마무리 스트레칭, 잠들기 전 마음 쉬기 가운데 고르시면, 무대 위 선생님을 보면서 그대로 따라 하실 수 있어요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="progs" role="tablist">
@@ -3449,7 +3444,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>우리 동네 방</h1>
-      <button class="listen" data-say="우리 동네 방입니다. 지도나 지도 아래 지역 선택 버튼에서 고향을 고르시면, 그 동네의 옛 사진과 그 시절 이야기를 보실 수 있어요.">🔈 소리로 듣기</button>
     </div>
     <div class="twocol">
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
@@ -3506,7 +3500,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>전시관</h1>
-      <button class="listen" data-say="전시관입니다. 글씨, 그림, 사진, 뜨개, 시를 구경하실 수 있어요. 내 작품도 걸어 보실 수 있어요.">🔈 소리로 듣기</button>
     </div>
     <div class="ctabs" role="tablist">
       <button class="ctab" role="tab" data-club="brush">서예</button>
@@ -3587,7 +3580,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>공부방</h1>
-      <button class="listen" data-say="공부방입니다. 월요일, 수요일, 금요일마다 오늘의 공부가 한 묶음씩 열려요. 다 하지 못하셔도 괜찮아요.">🔈 소리로 듣기</button>
     </div>
 
     <div class="qdays" id="qDays" aria-label="이달의 도장판"></div>
@@ -3653,7 +3645,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>뉴스방</h1>
-      <button class="listen" id="nAll">🔈 모두 들려주기</button>
     </div>
 
     <div class="nmast">
@@ -3664,6 +3655,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 
     <div class="nbar">
       <div class="nchips" id="nChips" role="tablist"></div>
+      <button type="button" class="listen" id="nAll" aria-controls="nList">기사 연속 듣기</button>
       <div class="nsize"><span>글씨</span><button id="nSmaller" aria-label="글씨 작게">가-</button><button id="nBigger" aria-label="글씨 크게">가+</button></div>
     </div>
 
@@ -3683,7 +3675,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="로비로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>마음 쉼터</h1>
-      <button class="listen" data-say="마음 쉼터에 오셨어요. 오늘 마음은 어떠세요? 천천히 쉬어 가세요.">🔈 들려주기</button>
     </div>
 
     <div class="mhero">
@@ -11964,7 +11955,7 @@ function drawSpace(id,w,box){
   Object.keys(UV).forEach((id, k) => { SPOTS[id] = uvSpots; NPC[id] = [[['봄날', 2], ['성북천', 4]], [['아우라지', 1], ['청춘', 3]], [['낙산', 4]], [['동백', 0], ['무심천', 5], ['봄날', 2]]][k % 4]; });
   let html = '';
   Object.entries(UV).forEach(([id, U]) => {
-    html += `<section class="screen lib r2" id="${id}"><div class="lib-body"><div class="lib-head">${BACK}<h1>${U.t}</h1>${U.say ? `<button class="listen" data-say="${U.say}">🔈 들려주기</button>` : ''}</div>
+    html += `<section class="screen lib r2" id="${id}"><div class="lib-body"><div class="lib-head">${BACK}<h1>${U.t}</h1></div>
       <div class="r2hero" data-hero="${id}"><svg viewBox="0 0 360 170" role="img" aria-label="${U.t} 안">${uvHero(id, U)}<g class="r2ppl"></g></svg></div><div class="r2who" data-who="${id}"></div><div class="uvbody" id="${id}Body"></div></div></section>`;
   });
   document.getElementById('uvRooms').outerHTML = html;
@@ -12250,7 +12241,7 @@ function drawSpace(id,w,box){
   let meTab = 'me';
   (() => {
     const sec = document.createElement('section'); sec.className = 'screen lib r2'; sec.id = 'myinfo';
-    sec.innerHTML = `<div class="lib-body"><div class="lib-head">${BACK}<h1>내 정보</h1><button class="listen" data-say="내 정보예요. 내 모습과 별명, 학생증, 듣고 있는 과목과 받은 배지를 볼 수 있어요.">🔈 들려주기</button></div>
+    sec.innerHTML = `<div class="lib-body"><div class="lib-head">${BACK}<h1>내 정보</h1></div>
 <div class="metabs" role="tablist"><button type="button" role="tab" data-metab="me">👤 내 정보</button><button type="button" role="tab" data-metab="bdg">🏅 내 배지</button></div><div class="uvbody" id="myinfoBody"></div></div>`;
     const anchorEl = document.getElementById('uvmain'); (anchorEl ? anchorEl.parentNode : document.body).insertBefore(sec, anchorEl ? anchorEl.nextSibling : null);
   })();
