@@ -628,6 +628,11 @@
   .nmast{padding:18px 20px;border-radius:20px;background:#FFFDF7;border:2px solid #2A2420;box-shadow:4px 4px 0 #E3D6C0}
   .nmast-top{display:flex;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:3px double #2A2420;font-size:calc(15px*var(--s));font-weight:700;color:#5A4E42;flex-wrap:wrap}
   .nmast h2{margin:10px 0 4px;font-family:'Nanum Myeongjo','Noto Serif KR',serif;font-size:calc(34px*var(--s));font-weight:900;letter-spacing:-1px}
+  .nmast h2{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+  #nPast{font:700 calc(16px * var(--s))/1.5 "Noto Sans KR",sans-serif;letter-spacing:0;background:#f5e5cb;color:#724510;border-radius:9px;padding:3px 10px}
+  #news .nask .mbt[data-st=rec] .mbt-mic{min-width:min(210px,100%);max-width:100%}
+  #news .nask .mbt-writebox, #news .nask .mbt-writebox label{min-width:0;grid-template-columns:minmax(0,1fr)}
+  #news .mbt-writebox textarea{min-width:0}
   .nmast p{margin:0;font-size:calc(17px*var(--s));color:var(--ink2);word-break:keep-all}
   .nbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
   .nchips{display:flex;flex-wrap:wrap;gap:8px}
@@ -2129,13 +2134,14 @@ window.MBTALK = (() => {
     let savedText = '', request = 0;
     const put = t => { if (word.textContent !== t) word.textContent = t; };
     const mode = s => { st = s; host.dataset.st = s; cv.hidden = s === 'idle' || s === 'old' || s === 'write'; if (write) { write.hidden = s !== 'idle'; form.hidden = s !== 'write'; } again.hidden = s !== 'again'; mic.hidden = s !== 'idle' && s !== 'rec'; end.hidden = s !== 'fin' && s !== 'old'; mic.innerHTML = s === 'rec' ? '다 말했어요' : `<span aria-hidden="true">🎙️</span> ${s === 'idle' && host.hasAttribute('data-mic-retry') ? '다시 말하기' : idle}`; if (o.onstate) o.onstate(s); };
-    if (host.closest('#mTalk')) host.addEventListener('mind:pause', () => {
+    const inNews = !!host.closest('#nList');
+    if (inNews || host.closest('#mTalk')) host.addEventListener(inNews ? 'news:pause' : 'mind:pause', () => {
       request++;
       if (busy) put('');
       const active=rec;
       finish();
       if (active) active.stream.getTracks().forEach(t=>t.stop());
-      quiet();
+      if (!inNews || pbtn === play || !pbtn) quiet();
     });
     const seen = () => host.isConnected && host.getClientRects().length > 0;
     const retry = (message, offerText = false) => {
@@ -2158,7 +2164,7 @@ window.MBTALK = (() => {
       url = null;
       const p = blobP;
       const ready = () => {
-        put(host.id === 'vDQTalk' ? '녹음이 끝났어요. 「이대로 남기기」를 누르면 저장돼요.' : host.closest('#mTalk') ? '녹음이 끝났어요. 자서전에 담기를 누르면 저장돼요.' : '들려주신 이야기를 잘 담았어요');
+        put(inNews ? '녹음이 끝났어요. 「자서전에 담기」를 누르면 저장돼요.' : host.id === 'vDQTalk' ? '녹음이 끝났어요. 「이대로 남기기」를 누르면 저장돼요.' : host.closest('#mTalk') ? '녹음이 끝났어요. 자서전에 담기를 누르면 저장돼요.' : '들려주신 이야기를 잘 담았어요');
         if (keep) { keep.disabled = false; keep.textContent = o.keep; }
         mode('fin');
       };
@@ -2189,6 +2195,7 @@ window.MBTALK = (() => {
       if (busy || rec) return;
       busy = true;
       const attempt = ++request;
+      if (inNews) host.dataset.opening = '1';
       if (cur) cur.finish();
       quiet();
       stopRead();
@@ -2197,10 +2204,12 @@ window.MBTALK = (() => {
       let why;
       const r = await MBVOICE.open(name => { why = name; });
       busy = false;
+      if (inNews) delete host.dataset.opening;
       if (attempt !== request || !seen() || st === 'write') { r?.stop(); return; }
       if (!r) { retry(MBVOICE.help(why), true); return; }
       host.removeAttribute('data-mic-retry');
       if (cur) cur.finish();
+      if (inNews) delete host.dataset.voiceId;
       rec = r; cur = me; asked = false; held = rest = 0; t0 = Date.now(); blobP = null; if (!ball) ball = MBBALL(cv); mode('rec'); put('듣고 있어요'); ball.start(r.stream, goal);
       ball.onword = f => { if (st === 'rec') put(f >= 1 ? '넉넉히 담겼어요. 더 하셔도 좋아요' : f >= .3 ? '이야기가 차오르고 있어요' : '듣고 있어요'); };
       r.stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => { if (rec === r) finish(); }));
@@ -2236,6 +2245,28 @@ window.MBTALK = (() => {
         saveText.disabled = !draft.value.trim() || draft.value.trim() === savedText;
         message.textContent = '';
       };
+      if (inNews) host.addEventListener('news:sync', event => {
+        const entries = event.detail;
+        if (host.dataset.textId) {
+          const record = entries.find(v => v.id === host.dataset.textId);
+          const unchanged = draft.value.trim() === savedText;
+          if (!record || record.a !== savedText) {
+            savedText = record?.a || '';
+            if (!record) delete host.dataset.textId;
+            if (unchanged) {
+              draft.value = savedText;
+              message.textContent = record ? '자서전에서 고친 글이에요.' : '자서전에서 지운 글이에요. 새로 적을 수 있어요.';
+            }
+            saveText.disabled = !draft.value.trim() || draft.value.trim() === savedText;
+          }
+        }
+        if (host.dataset.voiceId && !entries.some(v => v.vid === host.dataset.voiceId)) {
+          delete host.dataset.voiceId;
+          if (url) URL.revokeObjectURL(url);
+          me.reset();
+          put('자서전에서 녹음을 지웠어요. 다시 말씀해 주세요.');
+        }
+      });
       form.onsubmit = e => {
         e.preventDefault();
         const text = draft.value.trim();
@@ -2255,9 +2286,11 @@ window.MBTALK = (() => {
   // 화면을 다시 그려도 하시던 말씀이 사라지지 않게, 이미 시작한 자리는 그대로 옮겨 붙여요
   const kept = {};
   const mount = root => root.querySelectorAll('[data-talk]:not(.mbt)').forEach(h => { const q = h.dataset.q, ch = +h.dataset.ch, k = kept[q]; if (k && (k.dataset.st !== 'idle' || k.querySelector('.mbt-writebox textarea')?.value)) return h.replaceWith(k); kept[q] = h;
+    const news = root.id === 'nList';
     const onwrite = h.hasAttribute('data-write') && ch ? a => {
       const d = new Date(), e = { id: 'txt-' + d.getTime() + '-' + Math.random().toString(36).slice(2), ch, q, a, len: 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
       if (!store.add(e)) return false;
+      if (news) h.dataset.textId = e.id;
       page(e);
       return true;
     } : null;
@@ -2273,10 +2306,24 @@ window.MBTALK = (() => {
           }
           throw new Error('entry');
         }
+        if (news) {
+          h.dataset.voiceId = e.vid;
+          h.querySelector('.mbt-w').textContent = '내 자서전에서 다시 들을 수 있어요.';
+        }
         page(e); b.textContent='✓ 자서전에 담았어요';
         if(h.closest('#mTalk'))h.querySelector('.mbt-w').textContent='내 자서전에서 다시 들을 수 있어요.';
       }).catch(()=>{b.disabled=false;b.textContent='이 기기에 담지 못했어요. 다시 눌러 주세요'}).finally(()=>{redo.disabled=false});
     } }); });
+  const syncNews = () => {
+    const saved = Object.values(kept).filter(h => h.dataset.textId || h.dataset.voiceId);
+    if (!saved.length) return;
+    let entries;
+    try { entries = JSON.parse(localStorage.getItem('mb.talks') || '[]'); } catch (_) { return; }
+    if (!Array.isArray(entries) || entries.some(v => !v)) return;
+    saved.forEach(h => h.dispatchEvent(new CustomEvent('news:sync', {detail:entries})));
+  };
+  document.addEventListener('mb:storyChanged', syncNews);
+  window.addEventListener('storage', e => { if (e.key === 'mb.talks' || e.key === null) syncNews(); });
   return { make, mount, restore: () => store.all().forEach(page), KIND };
 })();
 
@@ -3552,8 +3599,8 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 
     <div class="nmast">
       <div class="nmast-top"><span>모두의 복지관</span><span>발행일 <time id="nDate" datetime="2026-12-27">2026년 12월 27일 일요일</time></span></div>
-      <h2>쉬운 뉴스</h2>
-      <p>발행일에 전한 소식 다섯 가지를 쉬운 말로 정리했어요.</p>
+      <h2>쉬운 뉴스 <span id="nPast" hidden>지난 뉴스</span></h2>
+      <p id="nIssueNote">발행일에 전한 소식을 쉬운 말로 정리했어요.</p>
     </div>
 
     <div class="nbar">
@@ -4182,9 +4229,25 @@ document.addEventListener("DOMContentLoaded", () => {
       stop();
       const my = ++tok; texts = [].concat(texts);
       cur = btn; keep = btn.innerHTML; btn.classList.add('saying'); btn.setAttribute('aria-pressed', 'true'); btn.innerHTML = '⏹ 멈추기';
-      texts.forEach((s, i) => { const u = new SpeechSynthesisUtterance(s); u.lang = 'ko-KR'; u.rate = rate;
-        if (i === texts.length - 1) u.onend = u.onerror = () => { if (my === tok) reset(); };
-        MBSOUND.speak(u); });
+      const news = !!btn.closest('#news');
+      const fail = () => {
+        if (my !== tok) return;
+        stop();
+        toast('뉴스를 소리로 읽지 못했어요. 기기의 음성 설정을 확인해 주세요.');
+      };
+      texts.forEach((s, i) => {
+        if (my !== tok) return;
+        try {
+          const u = new SpeechSynthesisUtterance(s);
+          u.lang = 'ko-KR'; u.rate = rate;
+          if (i === texts.length - 1) u.onend = () => { if (my === tok) reset(); };
+          u.onerror = news ? fail : u.onend;
+          MBSOUND.speak(u);
+        } catch (e) {
+          if (news) fail();
+          else throw e;
+        }
+      });
       return true;
     };
     return { say, stop };
@@ -6881,16 +6944,35 @@ document.addEventListener("DOMContentLoaded", () => {
         src: [['서울신문 12월 22일', 'https://www.seoul.co.kr/news/peoples/2026/12/22/20261222024001'], ['파이낸셜뉴스 12월 21일', 'https://www.fnnews.com/news/202612211100229689']] },
     ];
     let cat = '전체', size = 1;
-    const answered = {}, openW = new Set();
+    const openW = new Set();
     const newsDate = $('#nDate');
     const lobbyDate = $('#nLobbyDate');
-    const matchDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(newsDate.dateTime);
-    if (lobbyDate && matchDate) {
-      lobbyDate.dateTime = newsDate.dateTime;
-      lobbyDate.textContent = ` · ${Number(matchDate[2])}월 ${Number(matchDate[3])}일 발행`;
+    const issue = newsDate.dateTime;
+    const [year, month, day] = issue.split('-').map(Number);
+    const issued = new Date(year, month - 1, day);
+    const stamp = `${year}년 ${month}월 ${day}일`;
+    newsDate.textContent = `${stamp} ${days[issued.getDay()]}요일`;
+    const isPast = () => {
+      const now = new Date();
+      return issued < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    };
+    const edition = () => `${isPast() ? '지난 뉴스입니다. ' : ''}${newsDate.textContent}에 발행한 쉬운 뉴스입니다.`;
+    const sayText = n => `${n.title}. ${n.sub}. ${n.lines.join(' ')} ${n.tip}`;
+    function updateIssue() {
+      const past = isPast();
+      $('#nPast').hidden = !past;
+      $('#nIssueNote').textContent = past ? '발행 당시의 소식이에요. 날씨와 일정은 지금과 다를 수 있어요.' :
+        `소식 ${N.length}가지를 쉬운 말로 정리했어요.`;
+      if (lobbyDate) {
+        lobbyDate.dateTime = issue;
+        lobbyDate.textContent = ' · ' + stamp + ' 발행';
+      }
+      $('#nList').querySelectorAll('[data-news-item]').forEach(btn => {
+        btn.dataset.say = edition() + ' ' + sayText(N[Number(btn.dataset.newsItem)]);
+      });
     }
-    const edition = () => `${$('#nDate').textContent.trim()}에 발행한 쉬운 뉴스입니다.`;
-    const sayText = n => `${n.title}. ${n.lines.join(' ')} ${n.tip}`;
+    document.addEventListener('mb:new-day', updateIssue);
+    updateIssue();
     function render() {
       $('#nChips').innerHTML = ['전체', ...Object.keys(ICON)].map(c => `<button class="nchip" role="tab" aria-selected="${c === cat}" data-cat="${c}">${c}</button>`).join('');
       $('#nList').style.setProperty('--ns', size);
@@ -6899,30 +6981,68 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="nhead"><span class="nicon">${ICON[n.cat]}</span><div><span class="ncat">${n.cat}</span><h3>${n.title}</h3><p class="nsub">${n.sub}</p></div></div>
           <ol class="nlines">${n.lines.map(l => `<li>${l}</li>`).join('')}</ol>
           <div class="ntip">💡 ${n.tip}</div>
-          <div class="nact"><button class="nbtn" data-say="${edition()} ${sayText(n)}">🔈 들려주기</button><button class="nbtn" data-words="${i}">📖 어려운 낱말</button></div>
+          <div class="nact"><button class="nbtn" data-news-item="${i}" data-say="${edition()} ${sayText(n)}">🔈 들려주기</button><button class="nbtn" aria-controls="nw${i}" aria-expanded="${openW.has(i)}" data-words="${i}">📖 어려운 낱말</button></div>
           <div class="nwords" id="nw${i}"${openW.has(i) ? '' : ' hidden'}>${n.words.map(([w, m]) => `<div><b>${w}</b><span>${m}</span></div>`).join('')}</div>
-          <div class="nask"><b>이야기 나눠요</b><p>${n.ask}</p>${answered[i] ? `<div class="qans"><b>내 이야기</b><p>(말씀하신 이야기가 여기에 글로 적혀요)</p><div class="qafter"><button class="restart" data-nbook="${i}">📖 자서전에 담기</button></div></div>` : `<div data-talk="scene" data-write data-ch="${[1, 3, 1, 3, 1][i] || 8}" data-q="${n.ask}"></div>`}</div>
+          <div class="nask"><b>이야기 나눠요</b><p>${n.ask}</p><div data-talk="scene" data-write data-ch="${[1, 3, 1, 3, 1][i] || 8}" data-q="${n.ask}"></div></div>
           <div class="nsrc">출처 · ${n.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}<span>쉬운 말 정리 · 모두의 복지관</span></div>
         </article>`).join('');
       MBTALK.mount($('#nList'));
     }
-    let rec = null;
-    $('#news').addEventListener('click', e => {
+    const news = $('#news'), list = $('#nList');
+    const stopReading = () => { if (news.querySelector('.saying')) SAY.stop(); };
+    const stopTalks = root => root.querySelectorAll('[data-talk]').forEach(h => h.dispatchEvent(new Event('news:pause')));
+    const leave = () => {
+      stopReading();
+      stopTalks(list);
+    };
+    let visiting = false;
+    document.addEventListener('mb:screen', e => {
+      if (visiting && e.detail !== 'news') leave();
+      visiting = e.detail === 'news';
+    });
+    document.addEventListener('visibilitychange', () => { if (visiting && document.hidden) leave(); });
+    window.addEventListener('pagehide', () => { if (visiting) leave(); });
+    news.addEventListener('click', e => {
       const t = e.target;
-      const c = t.closest('.nchip'); if (c) { cat = c.dataset.cat; return render(); }
-      const w = t.closest('[data-words]'); if (w) { const i = +w.dataset.words; openW.has(i) ? openW.delete(i) : openW.add(i); const b = $('#nw' + i); b.hidden = !openW.has(i); return; }
-      const m = t.closest('[data-nmic]'); if (m) { const i = m.dataset.nmic;
-        if (!rec) { let s = 0; m.classList.add('on'); m.querySelector('.lab').textContent = '듣고 있어요 · 다 하셨으면 눌러 주세요'; rec = setInterval(() => { s++; m.querySelector('.lab').textContent = `듣고 있어요 · ${s}초 · 다 하셨으면 눌러 주세요`; }, 1000); }
-        else { clearInterval(rec); rec = null; answered[i] = true; render(); toast('잘 들었어요'); } return; }
-      const bk = t.closest('[data-nbook]'); if (bk) { bk.disabled = true; bk.textContent = '✓ 자서전에 담았어요'; return toast('자서전 「나의 이야기」에 담아 두었어요'); }
-      const rd = t.closest('[data-nradio]'); if (rd) { rd.disabled = true; rd.textContent = '✓ 사연함에 넣었어요'; return toast('라디오 사랑방 사연함에 넣었어요'); }
+      if (t.closest('#nAll,[data-news-item]')) {
+        if (list.querySelector('.mbt:is([data-st="rec"],[data-st="again"],[data-opening])')) {
+          e.stopPropagation();
+          return toast('녹음을 마친 뒤 뉴스를 들어 주세요.');
+        }
+        stopTalks(list);
+      } else if (t.closest('.mbt button')) stopReading();
+    }, true);
+    news.addEventListener('click', e => {
+      const c = e.target.closest('.nchip');
+      if (c && cat !== c.dataset.cat) {
+        leave();
+        cat = c.dataset.cat;
+        render();
+        $('#nChips [aria-selected="true"]').focus({preventScroll:true});
+        return;
+      }
+      const w = e.target.closest('[data-words]');
+      if (w) {
+        const i = +w.dataset.words;
+        openW.has(i) ? openW.delete(i) : openW.add(i);
+        $('#nw' + i).hidden = !openW.has(i);
+        w.setAttribute('aria-expanded',String(openW.has(i)));
+      }
+    });
+    list.addEventListener('news:collapse', e => {
+      if (e.target.querySelector('.saying')) stopReading();
+      stopTalks(e.target);
     });
     $('#nAll').addEventListener('click', () => {
-      const list = N.filter(n => cat === '전체' || n.cat === cat);
-      if (SAY.say($('#nAll'), [`${edition()} 모두 ${list.length}가지예요.`, ...list.map((n, i) => `${['첫', '두', '세', '네', '다섯'][i] || i + 1} 번째 소식. ${sayText(n)}`)], .9)) toast('뉴스를 차례로 들려 드릴게요');
+      const selected = N.filter(n => cat === '전체' || n.cat === cat);
+      SAY.say($('#nAll'), [`${edition()} 모두 ${selected.length}가지예요.`, ...selected.map((n, i) => `${['첫', '두', '세', '네', '다섯'][i] || i + 1} 번째 소식. ${sayText(n)}`)], .9);
     });
-    $('#nBigger').addEventListener('click', () => { size = Math.min(1.4, +(size + .1).toFixed(1)); render(); });
-    $('#nSmaller').addEventListener('click', () => { size = Math.max(.9, +(size - .1).toFixed(1)); render(); });
+    const resize = delta => {
+      size = Math.min(1.4, Math.max(.9, +(size + delta).toFixed(1)));
+      list.style.setProperty('--ns', size);
+    };
+    $('#nBigger').addEventListener('click', () => resize(.1));
+    $('#nSmaller').addEventListener('click', () => resize(-.1));
     render();
     return { render };
   })();
@@ -7403,7 +7523,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'library', room: '자서전 도서관', sub: '내 인생 이야기를 남기고 읽어요', gx: 1, gy: 9, w: 4, d: 2, h: 66, wall: '#F3E7D3', roof: '#0D5499', key: '#0D5499' },
     { id: 'radio', room: '방송실', name: '라디오 사랑방', sub: '12월 26일 소식, 요즘 말, AI 이야기', gx: 3, gy: 20, w: 3, d: 2, h: 50, wall: '#FBEFE6', roof: '#C4502A', key: '#C4502A', live: true },
     { id: 'mind', room: '마음 쉼터', sub: '편하게 쉬어 가는 곳', gx: 2, gy: 13, w: 3, d: 2, h: 44, wall: '#EEF6EE', roof: '#2F7A5B', key: '#2F7A5B' },
-    { id: 'news', room: '뉴스방', sub: '쉬운 뉴스', gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
+    { id: 'news', room: '뉴스방', sub: '쉬운 뉴스' + $('#nLobbyDate').textContent, gx: 3, gy: 5, w: 2, d: 2, h: 46, wall: '#EEF1F8', roof: '#5E7FA0', key: '#5E7FA0' },
     { id: 'hall', room: '강당', sub: '체조·스트레칭·마음 쉬는 시간', gx: 2, gy: 0, w: 3, d: 3, h: 72, wall: '#F7F1E3', roof: '#7A4E17', key: '#7A4E17' },
     { id: 'club', room: '전시관', sub: '작품과 자서전 전시', gx: 9, gy: 24, w: 3, d: 2, h: 48, wall: '#FBF0F3', roof: '#B07AA1', key: '#9A5D88' },
     { id: 'gameroom', room: '게임방', sub: '여섯 가지 놀이 즐기기', gx: 5, gy: 24, w: 3, d: 2, h: 52, wall: '#EAF2F6', roof: '#2E7D8A', key: '#2E7D8A' },
@@ -12040,10 +12160,20 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
     const open = el.dataset.open === '1';
     const extra = items.length - n;
     if (extra < (cfg.minExtra ?? 2)) { items.forEach(c => c.classList.remove('mhide')); if (btn) btn.hidden = true; return; }
-    items.forEach((c, i) => c.classList.toggle('mhide', !open && i >= n));
+    items.forEach((c, i) => {
+      const hide = !open && i >= n;
+      if (el.id === 'nList' && hide && !c.classList.contains('mhide')) {
+        c.dispatchEvent(new Event('news:collapse', {bubbles:true}));
+      }
+      c.classList.toggle('mhide', hide);
+    });
     if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'secondary moreb';
       btn.addEventListener('click', () => { const was = el.dataset.open === '1'; el.dataset.open = was ? '0' : '1'; apply(el, cfg); if (was) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
       el.after(btn); }
+    if (el.id === 'nList') {
+      btn.setAttribute('aria-controls', el.id);
+      btn.setAttribute('aria-expanded', String(open));
+    }
     btn.hidden = false; btn.textContent = open ? '접기' : `${cfg.label} ${extra}개 더 보기`;
   };
   const seen = new WeakSet();
