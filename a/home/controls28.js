@@ -99,7 +99,7 @@ function update(b){
  if(!key){if(d.m7){delete d.m7;delete d.m7kind}return}
  if(b.matches('.toy.back')){mark(b,'back','prefix');return}
  const token=b.querySelector(':scope>span[aria-hidden="true"]:first-child,:scope>.e:first-child')
- if(token&&token.textContent.length<6&&!token.querySelector('svg')){mark(token,key,'glyph');return}
+ if(token&&token.textContent.length<6&&!token.querySelector('svg')){delete d.m7;delete d.m7kind;mark(token,key,'glyph');return}
  const t=b.firstChild
  if(t?.nodeType===3){
   const m=t.data.match(/^(\s*(?:\p{Extended_Pictographic}\uFE0F?|[◀▶‹←])\s*)/u)
