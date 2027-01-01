@@ -1919,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const M = window.MBME, $ = s => document.querySelector(s);
   M.apply(); setTimeout(M.apply, 0);
   const s2 = $('#s2'); if (!s2) return;
-  const inp = $('#s2In'), ok = $('#s2Ok'), lis = s2.querySelector('.listen');
+  const inp = $('#s2In'), ok = $('#s2Ok');
   let base = '';
   const mode = form => {
     const n = M.name();
@@ -1929,12 +1929,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!base) base = $('#s2Note').textContent;
     if (form) {
       $('#s2Note').textContent = '적어 주신 성함은 이 기기에만 남아요. 마을 이웃들에게는 별명으로 보여요.';
-      if (lis) lis.dataset.say = '성함을 적어 주세요. 다 적으시면 아래 단추를 눌러 주세요.';
+
       inp.value = n || ''; ok.disabled = !M.clean(inp.value);
     } else {
       $('#s2Nm').textContent = n;
       $('#s2Note').textContent = M.fromLink() ? base : '전에 적어 주신 성함이에요.';
-      if (lis) lis.dataset.say = `${n} 어르신이 맞으신가요? 맞으면 네, 맞아요를 눌러 주세요.`;
+
     }
   };
   document.addEventListener('mb:screen', e => { if (e.detail === 's2') { base = ''; mode(false); } if (e.detail === 'village') M.entered(); });
@@ -2171,7 +2171,7 @@ window.MBTALK = (() => {
   const KIND = { short: [5, 0], scene: [15, 5], long: [30, 10] };
   const store = { all() { try { const a = JSON.parse(localStorage.getItem('mb.talks') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }, add(e) { try { localStorage.setItem('mb.talks', JSON.stringify(store.all().concat(e))); document.dispatchEvent(new Event('mb:storyChanged')); return true; } catch (_) { return false; } } };
   const page = e => { try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: e.ch, q: e.q, a: e.a || '', id: e.id, len: e.len, vid: e.vid, when: e.when, source: e } })); } catch (_) {} };
-  const say = (txt) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = .9; MBSOUND.speak(u); } catch (_) {} }, hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
+  const hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
   let cur = null;
   const player = new Audio();
   let pbtn = null, playRoom = null, playRequest = 0;
@@ -2254,7 +2254,7 @@ window.MBTALK = (() => {
       });
     };
     const more = () => { const q0 = ball.said < 1; asked = true; rec.pause(); rest = Date.now(); ball.hold(); put('');
-      again.innerHTML = `<small>${q0 ? '다시 한번 들려주세요' : '다시 한번만 여쭤볼게요'}</small><p></p><button type="button" class="mbt-go">이어서 말하기</button><button type="button" class="mbt-ok">이만하면 됐어요</button>${q0 && write ? '<button type="button" class="mbt-quiet-write">글로 답하기</button>' : ''}`; const tx = q0 ? '소리가 잘 안 들렸어요. 조금 더 가까이서 말씀해 주시겠어요?' : Q(); again.querySelector('p').textContent = tx; mode('again'); if (q0) say(tx);
+      again.innerHTML = `<small>${q0 ? '다시 한번 들려주세요' : '다시 한번만 여쭤볼게요'}</small><p></p><button type="button" class="mbt-go">이어서 말하기</button><button type="button" class="mbt-ok">이만하면 됐어요</button>${q0 && write ? '<button type="button" class="mbt-quiet-write">글로 답하기</button>' : ''}`; const tx = q0 ? '소리가 잘 안 들렸어요. 조금 더 가까이서 말씀해 주시겠어요?' : Q(); again.querySelector('p').textContent = tx; mode('again');
       again.querySelector('.mbt-go').onclick = () => { if (!rec) return; stopRead(); hush(); held += Date.now() - rest; rest = 0; rec.resume(); mode('rec'); ball.go(); }; again.querySelector('.mbt-ok').onclick = () => { hush(); finish(); };
       const quietWrite = again.querySelector('.mbt-quiet-write');
       if (quietWrite) quietWrite.onclick = () => { hush(); me.reset(); write.click(); };
@@ -2790,7 +2790,7 @@ window.MBTALK = (() => {
 
 <!-- ① 초대 -->
 <section class="screen join on" id="s1">
-  <div class="topbar"><div class="route"><button class="route-btn" id="routeBtn" aria-haspopup="true" aria-expanded="false"><span id="routeLab">복지관 초대</span> ▾</button><div class="route-menu" id="routeMenu" hidden><button data-route="center" aria-pressed="true">① 복지관이 초대</button><button data-route="daughter" aria-pressed="false">② 딸이 초대</button><button data-route="home" aria-pressed="false">③ 가정요양 어르신</button></div></div><button class="listen" id="s1Say" data-say="모두의 복지관에서 어르신을 초대했어요. 들어가기를 눌러 주세요.">🔈 소리로 듣기</button></div>
+  <div class="topbar"><div class="route"><button class="route-btn" id="routeBtn" aria-haspopup="true" aria-expanded="false"><span id="routeLab">복지관 초대</span> ▾</button><div class="route-menu" id="routeMenu" hidden><button data-route="center" aria-pressed="true">① 복지관이 초대</button><button data-route="daughter" aria-pressed="false">② 딸이 초대</button><button data-route="home" aria-pressed="false">③ 가정요양 어르신</button></div></div></div>
   <div class="center">
     <div class="logo-circle" id="s1Icon"><svg width="76" height="76" viewBox="0 0 44 44" fill="none" stroke="#0D5499" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 20 L22 7 L38 20"/><path d="M10 18 V37 H34 V18"/><path d="M18 37 V27 H26 V37"/></svg></div>
     <div class="brand">모두의 복지관 <span class="byline" style="font-size:16px">by <span class="rm-logo" role="img" aria-label="리마인드" style="height:22px"></span></span></div>
@@ -2803,7 +2803,7 @@ window.MBTALK = (() => {
 
 <!-- ② 내 정보 확인 -->
 <section class="screen join" id="s2">
-  <div class="topbar"><button class="back" data-go="s1" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" data-say="어르신이 맞으신가요? 맞으면 네, 맞아요를 눌러 주세요.">🔈 소리로 듣기</button></div>
+  <div class="topbar"><button class="back" data-go="s1" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
   <h1 id="s2H">어르신이<br>맞으신가요?</h1>
   <div class="card" id="s2Card">
     <div class="field"><small>성함</small><b id="s2Nm"></b></div>
@@ -2821,7 +2821,7 @@ window.MBTALK = (() => {
 
 <!-- ③ 글자 크기 -->
 <section class="screen join" id="s3">
-  <div class="topbar"><button class="back" data-go="s2" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" data-say="어느 글자가 편하게 보이세요? 편한 것을 눌러 주세요.">🔈 소리로 듣기</button></div>
+  <div class="topbar"><button class="back" data-go="s2" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
   <h1>어느 글자가<br>편하게 보이세요?</h1>
   <div style="display:flex;flex-direction:column;gap:14px">
     <button class="size-opt" data-scale="0.85" aria-pressed="false"><span style="font-size:20px">가나다 안녕하세요</span><span>보통</span></button>
@@ -2834,7 +2834,7 @@ window.MBTALK = (() => {
 
 <!-- ③-2 마을에서 쓸 모습과 별명 -->
 <section class="screen join" id="s3b">
-  <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" data-say="마을에서 쓰실 모습을 골라 주시고, 별명을 지어 주세요. 떠오르지 않으시면 아래에 있는 별명 중에서 고르셔도 돼요.">🔈 소리로 듣기</button></div>
+  <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
   <h1>마을에서 쓰실<br>모습을 골라 주세요</h1>
   <div class="looks" id="lookPick"></div>
   <p class="lhead">별명을 지어 주세요</p>
@@ -2852,7 +2852,7 @@ window.MBTALK = (() => {
 
 <!-- ④ 첫 출석 도장 -->
 <section class="screen join" id="s4">
-  <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" data-say="첫 출석 도장을 찍어 주세요. 가운데 동그라미를 눌러 주시면 돼요.">🔈 소리로 듣기</button></div>
+  <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
   <div id="s4-before"><h1>첫 출석 도장을<br>찍어 주세요</h1><p class="lead">가운데 동그라미를 눌러 주시면 돼요.</p></div>
   <div id="s4-after" hidden><h1>환영합니다,<br><span data-mbn="{n} 어르신" data-mbf="어르신">어르신</span>!</h1><p class="lead">오늘부터 모두의 복지관 회원이세요.<br>내일 또 오셔서 도장을 찍어 주세요.</p></div>
   <div style="flex:1;display:flex;align-items:center;justify-content:center">
@@ -2946,7 +2946,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <div class="vdq-head"><svg width="44" height="40" viewBox="-30 -60 64 62" aria-hidden="true"><g transform="translate(-10 0) scale(.8)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#4C8FD6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><path d="M-10 -42 Q-10 -52 0 -52 Q10 -52 10 -42 Z" fill="#F6C54E"/></g><g transform="translate(14 2) scale(.72)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#E58BA6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><circle cx="0" cy="-53" r="4.5" fill="#2F2A27"/><path d="M-10 -40 Q-10 -51 0 -51 Q10 -51 10 -40 Q5 -45 0 -45 Q-5 -45 -10 -40 Z" fill="#2F2A27"/></g></svg><div><b id="vDQWho">예시 질문</b><small id="vDQDate"></small></div><button class="vdq-x" id="vDQX">닫기</button></div>
         <p class="vdq-example" id="vDQExample">복지관에서 준비한 가족 질문 예시예요.</p>
         <p class="vdq-q" id="vDQQ"></p>
-        <button class="vtut-say" id="vDQSay" data-say="">🔈 듣기</button>
+        
         <p id="vDQStatus" role="status" class="vdq-example" hidden></p>
         <div id="vDQAsk">
           <div id="vDQTalk"></div>
@@ -2959,7 +2959,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <div id="vDQDone" hidden><p class="vdq-thanks" id="vDQThanks"></p><p class="vdq-mine" id="vDQMine"></p><div class="vrow"><button class="secondary" id="vDQClose">닫기</button><button class="primary" id="vDQBook">자서전에서 보기</button></div></div>
       </div>
       <div class="vweek" id="vWeek" role="dialog" aria-label="이번 주 프로그램" hidden>
-        <div class="vweek-head"><b>이번 주 프로그램</b><button class="vtut-say" id="vWeekSay" data-say="">🔈 듣기</button><button class="vdq-x" id="vWeekX">닫기</button></div>
+        <div class="vweek-head"><b>이번 주 프로그램</b><button class="vdq-x" id="vWeekX">닫기</button></div>
         <div class="vweek-days" id="vWeekDays"></div>
         <div class="vweek-list" id="vWeekList"></div>
         <p class="vweek-note">매일 아침에는 가판대의 <b>오늘의 질문</b>도 있어요.</p>
@@ -2971,7 +2971,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <button class="primary vwkopen" id="vWklyOpen">이번 주 소식 미리 보기</button>
       </div>
       <div class="vmail vwkly" id="vWkly" role="dialog" aria-label="가족에게 보내는 이번 주 소식" hidden>
-        <div class="vweek-head"><b>이번 주 소식</b><button class="vtut-say" id="vWklySay" data-say="">🔈 듣기</button><button class="vdq-x" id="vWklyX">닫기</button></div>
+        <div class="vweek-head"><b>이번 주 소식</b><button class="vdq-x" id="vWklyX">닫기</button></div>
         <p class="wklead">공유할 내용을 확인해 주세요</p>
         <div class="wkcard" id="vWklyCard"></div>
         <textarea class="wkcopy" id="vWklyText" rows="6" readonly hidden></textarea>
@@ -2985,7 +2985,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <div class="vtut" id="vTut" role="dialog" aria-live="polite" hidden>
         <div class="vtut-step" id="vTutStep">1 / 5</div>
         <p id="vTutText"></p>
-        <div class="vtut-row"><button class="vtut-say" id="vTutSay" data-say="">🔈 듣기</button><button class="vtut-skip" id="vTutSkip">건너뛰기</button><button class="vtut-next" id="vTutNext">다음</button></div>
+        <div class="vtut-row"><button class="vtut-skip" id="vTutSkip">건너뛰기</button><button class="vtut-next" id="vTutNext">다음</button></div>
       </div>
       <div class="vhi"><button id="vHiBtn" aria-expanded="false">인사하기</button><button id="vHelpBtn" class="vtool help" data-help>도와주세요</button><div class="vhipop" id="vHiPop" hidden></div></div>
       <div class="vzoom"><button id="vZin" aria-label="크게 보기">＋<span> 크게</span></button><button id="vZout" aria-label="작게 보기">－<span> 작게</span></button><button id="vLocate" type="button"><svg aria-hidden="true" width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>내 위치</button></div>
@@ -3082,7 +3082,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="galworks" id="galWorks"></div>
   </div>
 </section>
-<div class="galview r2" id="galView" hidden role="dialog" aria-modal="true" aria-label="작품 크게 보기"><div class="galcard"><img id="galImg" alt=""><b id="galT"></b><small id="galBy"></small><p id="galTx"></p><div class="r2btns"><button type="button" class="r2main" id="galSay">🔈 소개 듣기</button><button type="button" class="r2sub" id="galX">닫기</button></div></div></div>
+<div class="galview r2" id="galView" hidden role="dialog" aria-modal="true" aria-label="작품 크게 보기"><div class="galcard"><img id="galImg" alt=""><b id="galT"></b><small id="galBy"></small><p id="galTx"></p><div class="r2btns"><button type="button" class="r2sub" id="galX">닫기</button></div></div></div>
 <div id="uvRooms"></div>
 
 <!-- 로비 -->
@@ -3159,7 +3159,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
             <div class="k" id="qKicker"></div>
             <p class="q" id="todayQ" tabindex="-1"></p>
             <p class="qtip" id="qTip" hidden></p>
-            <button class="listen" style="margin:0" id="qListen" data-say="">🔈 질문 듣기</button>
+            <button class="listen" style="margin:0" id="qListen" type="button" aria-pressed="false">🔈 질문 듣기</button>
             <button class="mic" id="mic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="micText">눌러서 말씀하기</span></button>
             <canvas class="tball" id="tBall" hidden role="img" aria-label="말씀하시는 동안 차오르는 이야기 물결"></canvas>
             <div class="timer" id="timer"></div>
@@ -3319,7 +3319,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 
 <!-- 다른 어르신 자서전 읽기 -->
 <section class="screen reader" id="reader">
-  <div class="topbar"><button class="back" data-go="library" aria-label="책장으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="listen" id="readerListen" data-say="">🔈 목소리로 듣기</button></div>
+  <div class="topbar"><button class="back" data-go="library" aria-label="책장으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
   <div class="cover" id="readerColor"></div>
   <h1 id="readerTitle">○○○ 님의 이야기</h1>
   <div class="note" id="readerMeta"></div>
@@ -3343,7 +3343,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="library" aria-label="자서전 도서관으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>내 자서전 미리보기</h1>
-      <button class="listen" id="bkSay">🔈 읽어 주기</button>
+
     </div>
     <div class="book-output">
       <button id="bkPrn" type="button" aria-describedby="bkPrintHelp">PDF 저장 · 인쇄</button>
@@ -3398,7 +3398,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
   <path d="M520 0 V48" stroke="#7A6450" stroke-width="3"/><path d="M488 48 H552 L538 74 H502 Z" fill="#D9A866"/>
   <ellipse cx="520" cy="300" rx="420" ry="250" fill="url(#lamp)"/>
   <!-- 칠판 -->
-  <g class="hot" id="hotBoard" role="button" tabindex="0" aria-label="방송 안내 듣기" transform="translate(372 56)">
+  <g class="hot" id="hotBoard" role="button" tabindex="0" aria-label="방송 안내 보기" transform="translate(372 56)">
     <rect x="0" y="-44" width="240" height="176" fill="transparent" data-board-hit=""/>
     <rect width="240" height="132" rx="8" fill="#355543" stroke="#9C7552" stroke-width="8"/>
     <text x="120" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#E8E3D2" id="rb1">2026. 12. 26. 녹음</text>
@@ -3682,7 +3682,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
               <div class="cpoem" id="cvPoem" hidden></div>
               <p id="cvNote"></p>
               <button class="cbtn big" id="cvBig">🔍 화면 가득 크게 보기</button>
-              <button class="tlisten cbtn" id="cvListen" data-say="">🔈 설명 듣기</button>
+              
             </div>
           </div>
           <div class="cpraises" id="cvPraise"></div>
@@ -3798,7 +3798,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 
     <div class="nbar">
       <div class="nchips" id="nChips" role="tablist"></div>
-      <button type="button" class="listen" id="nAll" aria-controls="nList">기사 연속 듣기</button>
+
       <div class="nsize"><span>글씨</span><button id="nSmaller" aria-label="글씨 작게">가-</button><button id="nBigger" aria-label="글씨 크게">가+</button></div>
     </div>
 
@@ -4422,44 +4422,81 @@ document.addEventListener("DOMContentLoaded", () => {
   window.MBNAV = { backSelector, backTarget, labelBack, openActivityRoom };
   const toast = msg => { const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); };
 
-  // 소리로 읽기: 한 번 누르면 읽고, 다시 누르면 멈춰요
+  // 기본 질문만 재생합니다. 개인 녹음은 기존 플레이어에서 관리합니다.
   const SAY = (() => {
-    let cur = null, keep = '', tok = 0;
-    const reset = () => { if (!cur) return; cur.classList.remove('saying'); cur.innerHTML = keep; cur.setAttribute('aria-pressed', 'false'); cur = null; };
-    const stop = () => { tok++; if (window.speechSynthesis) speechSynthesis.cancel(); reset(); };
-    const say = (btn, texts, rate = .85) => {
-      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { toast('이 기기에서는 소리로 들려 드리기 어려워요'); return false; }
-      if (cur && cur === btn) { stop(); return false; }
-      stop();
-      const my = ++tok; texts = [].concat(texts);
-      cur = btn; keep = btn.innerHTML; btn.classList.add('saying'); btn.setAttribute('aria-pressed', 'true'); btn.innerHTML = '⏹ 멈추기';
-      const news = !!btn.closest('#news'), reader26=!!btn.closest('#vMailList,#libv');
-      const fail = () => {
-        if (my !== tok) return;
+    let clip = null;
+    const button = $('#qListen');
+    function stop() {
+      if (!clip) return;
+      const old = clip;
+      clip = null;
+      old.onended = old.onerror = null;
+      old.pause();
+      button.textContent = '🔈 질문 듣기';
+      button.setAttribute('aria-pressed','false');
+      button.classList.remove('saying');
+    }
+    button.addEventListener('click', () => {
+      if (clip) return stop();
+      if (asking || recording || savingStory || ci >= CH.length) return;
+      stopPlay();
+      const a = clip = new Audio('a/ask27/' + (ci * 3 + qi) + '.mp3');
+      a.playbackRate = .9;
+      button.textContent = '⏹ 멈추기';
+      button.classList.add('saying');
+      button.setAttribute('aria-pressed','true');
+      a.onended = stop;
+      const fail = a.onerror = () => {
+        if (clip !== a) return;
         stop();
-        toast(reader26 || !news ?'소리로 읽지 못했어요. 기기의 한국어 음성 설정을 확인해 주세요.':'뉴스를 소리로 읽지 못했어요. 기기의 음성 설정을 확인해 주세요.');
+        toast('질문을 재생하지 못했어요. 잠시 후 다시 눌러 주세요.');
       };
-      texts.forEach((s, i) => {
-        if (my !== tok) return;
-        try {
-          const u = new SpeechSynthesisUtterance(s);
-          u.lang = 'ko-KR'; u.rate = rate;
-          if (i === texts.length - 1) u.onend = () => { if (my === tok) reset(); };
-          u.onerror = fail;
-          MBSOUND.speak(u);
-        } catch (e) {
-          fail();
-        }
-      });
-      return true;
-    };
-    return { say, stop };
+      try { MBSOUND.play(a)?.catch(fail); } catch (_) { fail(); }
+    });
+    document.addEventListener('click', e => {
+      if (clip && !button.contains(e.target) && e.target.closest('button,a,input,textarea,[role=button]')) stop();
+    }, true);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    window.addEventListener('pagehide',stop);
+    return { stop };
   })();
 
 
-  document.addEventListener('mb:stopPanelRead', e => {
-    if (e.target.querySelector('[data-say].saying')) SAY.stop();
-  });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   // 첫 화면: 누가 초대했는지 (시안에서 세 가지 경로 비교)
   (() => {
@@ -4484,7 +4521,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $('#routeLab').textContent = r.lab; $('#s1Icon').innerHTML = r.icon;
       $('#s1Head').innerHTML = r.head; $('#s1Lead').innerHTML = r.lead;
       const n = $('#s1Note'); n.innerHTML = r.note; n.hidden = !r.note; n.classList.toggle('letter', !!r.letter);
-      $('#s1Say').dataset.say = r.say; $('#s2Note').textContent = r.s2;
+      $('#s2Note').textContent = r.s2;
       $$('#routeMenu [data-route]').forEach(b => b.setAttribute('aria-pressed', b.dataset.route === k));
     };
     const menu = $('#routeMenu'), btn = $('#routeBtn');
@@ -4540,8 +4577,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
     const r = e.target.closest('[data-room]');
     if (r) { if (r.dataset.room === '자서전 도서관') go('library'); else if (r.dataset.room === '방송실') go('radio'); else if (r.dataset.room === '강당') go('hall'); else if (r.dataset.room === '우리 동네 방') go('town'); else if (r.dataset.room === '동아리방') go('club'); else if (r.dataset.room === '게임방') window.gameOpen(r); else if (r.dataset.room === '마을 공항') go('airport'); else if (r.dataset.room === '뉴스방') go('news'); else if (r.dataset.room === '마음 쉼터') go('mind'); else { $('#roomTitle').textContent = r.dataset.room; go('room'); } }
-    const l = e.target.closest('[data-say]');
-    if (l) SAY.say(l, l.dataset.say);
+
+
   });
 
   // 글자 크기
@@ -4931,6 +4968,7 @@ function seal(n,got,market,large=false){
   const ORD = ['첫째', '둘째', '셋째'];
   const unansweredIn = chapter => ORD.map((_, i) => i).filter(i => !isDone(chapter, i));
   const renderQ = () => {
+    SAY.stop();
     $('#chapBar').innerHTML = CH.map((_, i) => `<i class="${i === ci ? 'now' : unansweredIn(i).length === 0 ? 'done' : ''}"></i>`).join('');
     if (ci >= CH.length) {
       $('#progLabel').textContent = '여덟 장을 모두 채우셨어요';
@@ -4949,7 +4987,7 @@ function seal(n,got,market,large=false){
     const dr = String(drafts[ci + '-' + qi] || ''); $('#wText').value = dr; if (dr) writing = true; drawWrite();
     draftStatus(ci + '-' + qi);
     const tip = QTIP[ci + '-' + qi] || ''; $('#qTip').textContent = tip; $('#qTip').hidden = !tip;
-    $('#qListen').dataset.say = CH[ci].q[qi].replace('자식들한테(돌보신 분께)', '자식들한테, 또는 돌보신 분께') + (tip ? ' ' + tip : '');
+
     $('#qSteps').innerHTML = ORD.map((o, i) => `<button type="button" data-q="${i}" class="${isDone(ci, i) ? 'done' : ''}" aria-current="${i === qi}" aria-label="${o} 질문${isDone(ci, i) ? ', 남기셨어요' : ''}">${isDone(ci, i) ? '✓ ' : ''}${o}</button>`).join('');
     $$('#qSteps button').forEach(b => b.addEventListener('click', () => selectStoryQuestion(ci, +b.dataset.q)));
     renderChList();
@@ -5104,8 +5142,8 @@ function seal(n,got,market,large=false){
   };
   // 짧게 끝내셨으면 한 번만 더 여쭤요. 짧다는 말은 하지 않고, 그만두셔도 마무리는 똑같아요
   const askMore = () => { const list = FU[ci + '-' + qi] || [], quiet = ball.said < 1, q = quiet ? '소리가 잘 안 들렸어요. 조금 더 가까이서 말씀해 주시겠어요?' : fuN ? list[fuN - 1].replaceAll('{성함} 님', NAME()) : CH[ci].q[qi].replace(/^[^.?]*니다\. /, ''), hd = quiet ? '다시 한번 들려주세요' : fuN ? '그럼 이렇게 여쭤볼게요' : '다시 한번만 여쭤볼게요'; asked = true; if (!restAt) { recorder.pause(); restAt = Date.now(); } ball.hold(); card.classList.add('fu'); card.classList.toggle('re', !quiet);
-    tfu.innerHTML = `<small>${hd}</small><p>${q}</p><button type="button" class="listen" style="margin:0">🔈 ${quiet ? '소리로 듣기' : '질문 듣기'}</button><button type="button" class="go">이어서 말하기</button><button type="button" class="ok">이만하면 됐어요</button>${!quiet && list[fuN] ? '<button type="button" class="no">다른 질문으로 들을게요</button>' : ''}`; tfu.hidden = false;
-    const L = tfu.querySelector('.listen'), read = () => SAY.say(L, quiet ? [q] : [hd + '.', q]); L.onclick = read; if (quiet || fuN) read(); tfu.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    tfu.innerHTML = `<small>${hd}</small><p>${q}</p><button type="button" class="go">이어서 말하기</button><button type="button" class="ok">이만하면 됐어요</button>${!quiet && list[fuN] ? '<button type="button" class="no">다른 질문 보기</button>' : ''}`; tfu.hidden = false;
+    tfu.scrollIntoView({ block: 'center', behavior: 'smooth' });
     tfu.querySelector('.go').onclick = () => { SAY.stop(); tfu.hidden = true; card.classList.remove('fu', 're'); held += Date.now() - restAt; restAt = 0; recorder.resume(); ball.go(); tball.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     tfu.querySelector('.ok').onclick = () => { SAY.stop(); stopRec(); };
     const no = tfu.querySelector('.no'); if (no) no.onclick = () => { fuN++; askMore(); }; };
@@ -5966,7 +6004,7 @@ function seal(n,got,market,large=false){
     document.addEventListener('keydown', e => { if (!$('#mybook').classList.contains('on') || bodyDialog.open) return; if (!box.hidden) { if (e.key === 'Escape') shut(); return; } if(e.target.closest?.('input,select,textarea'))return; if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
     $('#bkPrev').addEventListener('click', () => turn(-1)); $('#bkNext').addEventListener('click', () => turn(1));
     $('#bkTitle').addEventListener('click', pickTitle); $('#bkTo').addEventListener('click', pickTo); $('#bkHl').addEventListener('click', () => pickHl(L[at].c)); $('#bkOff').addEventListener('click', pickOff);
-    $('#bkSay').addEventListener('click', () => { stopPlay(); SAY.say($('#bkSay'), L[at].say.filter(Boolean)); });
+
     $('#bkLeaf').addEventListener('click', async e => {
       const g = e.target.closest('[data-bkto]');
       if (g) {
@@ -6259,7 +6297,7 @@ function seal(n,got,market,large=false){
   const syncScene = () => { const on = nowKey === 'all' && radioPlaying && !audio.paused && !audio.ended && !playFailed; scene.classList.toggle('playing', on); $('.onair').classList.toggle('on', on); if (on) $('#tapHint').classList.add('off'); };
   const hot = (id, fn) => { const el = $(id); el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
   hot('#hotRadio', () => playKey('all'));
-  hot('#hotBoard', () => { if (window.speechSynthesis) { SAY.stop(); const u = new SpeechSynthesisUtterance(PROGS[PG].say + ' 라디오를 누르시면 들으실 수 있어요.'); u.lang = 'ko-KR'; u.rate = 0.85; MBSOUND.speak(u); } toast(PROGS[PG].tag + ' · ' + PROGS[PG].t); });
+  hot('#hotBoard', () => toast(PROGS[PG].tag + ' · ' + PROGS[PG].t));
   // 다 같이 박수: 모든 자리 위로 박수 표시가 올라감
   const NS = 'http://www.w3.org/2000/svg';
   const seatsXY = {"me": [530, 428], "others": [[215, 267.0], [275, 267.0], [760, 261.0], [822, 261.0], [884, 261.0], [315, 319.0], [425, 331.0], [640, 325.0], [230, 420.5], [770, 420.5], [910, 425.0], [95, 425.0]]};
@@ -7169,7 +7207,7 @@ function seal(n,got,market,large=false){
       if ($('#town').classList.contains('on')) showPh(0); // 사진은 방에 들어오셨을 때만 받아요
       $('#townCount').textContent = PHOTO[id] ? '' : '그 시절 이야기와 시장, 먹거리를 모았어요.';
       $('#townStories').innerHTML = r.stories.map(([h, t]) => `<div class="tstory"><div class="who"><b>${h}</b></div><p>${t}</p>
-          <div class="act"><button class="tlisten" data-say="${h}. ${t}">🔈 듣기</button></div></div>`).join('');
+          </div>`).join('');
       $('#townBrag').innerHTML = [['장날과 시장', r.brag.장], [r.id === 'seongbuk' ? '그 시절 자주 듣던 말' : '그 동네 말', r.brag.말], ['그 시절 먹거리', r.brag.맛]]
         .map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`).join('');
     }
@@ -7336,8 +7374,8 @@ function seal(n,got,market,large=false){
       $('#cvTitle').textContent = w.title; $('#cvWho').textContent = (w.mine ? '내 작품 · ' : '') + CLUBS[club].name;
       $('#cvNote').textContent = w.note;
       $('#cvPoem').innerHTML = w.poem ? w.poem.map(l => `<span>${l}</span>`).join('') : ''; $('#cvPoem').hidden = !w.poem;
-      $('#cvListen').textContent = w.poem ? '🔈 시 낭송 듣기' : '🔈 설명 듣기';
-      $('#cvListen').dataset.say = `${w.title}. ${w.poem ? w.poem.join('. ') : w.note}`;
+
+
       $('#cvPraise').innerHTML = w.mine ? '<button class="cbtn" id="cvDown">벽에서 내리기</button>' : PRAISE.map((p, i) => { const k = id + ':' + i, on = pressed.has(k); return `<button class="cpraise${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}">${p}</button>`; }).join('');
       renderClub();
       if (innerWidth < 900) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -7499,7 +7537,7 @@ function seal(n,got,market,large=false){
       $('#qList').innerHTML = STEPS.map((x, i) => `<li class="${i === st.step ? 'now' : i < st.step ? 'past' : ''}">${x.name}</li>`).join('');
       let h = '';
       if (s.key === 'read') h = `<h2>읽고 생각하기</h2><div class="note">아래 글을 천천히 읽어 보세요.</div>
-        <div class="qpassage"><h3>김장 다음 날 아침</h3>${PASSAGE.split('\n\n').map(p => `<p>${p}</p>`).join('')}<button class="cbtn" data-say="김장 다음 날 아침. ${PASSAGE.replace(/\n/g, ' ')}">🔈 글 소리로 듣기</button></div>` + choiceHTML('r1') + voiceHTML('r2');
+        <div class="qpassage"><h3>김장 다음 날 아침</h3>${PASSAGE.split('\n\n').map(p => `<p>${p}</p>`).join('')}</div>` + choiceHTML('r1') + voiceHTML('r2');
       if (s.key === 'cal') h = `<h2>달력 읽기</h2><div class="note">구립 도서관의 2026년 12월 행사 달력이에요. 도서관은 월요일마다 쉬어요.</div><div class="qcal">${calHTML()}</div>` + choiceHTML('c1') + choiceHTML('c2');
       if (s.key === 'think') h = `<h2>따져 보기</h2><div class="note">첫추위가 오기 전, 경로당 화단에서 낙엽을 모으는 이야기예요. 하나씩 따져 가며 풀어 보세요.</div>`
         + choiceHTML('t1', `<div class="qseq">${Q.t1.seq.map(n => `<span class="${n === '?' ? 'blank' : ''}">${n === '?' ? (st.solved.t1 ? '23' : '?') : n}</span>`).join('')}</div>`) + orderHTML()
@@ -7702,9 +7740,9 @@ function seal(n,got,market,large=false){
       if (entry) entry.sub='쉬운 뉴스'+lobbyDate.textContent;
       const floor=$('.wfgrid [data-go="news"] small');
       if (floor) floor.textContent='쉬운 뉴스'+lobbyDate.textContent;
-      $('#nList').querySelectorAll('[data-news-item]').forEach(btn => {
-        btn.dataset.say = edition() + ' ' + sayText(N[Number(btn.dataset.newsItem)]);
-      });
+
+
+
     }
     document.addEventListener('mb:new-day', updateIssue);
     document.addEventListener('mb:screen',e=>{if(e.detail==='news')updateIssue();});
@@ -7715,12 +7753,12 @@ function seal(n,got,market,large=false){
       $('#nChips').innerHTML = ['전체', ...['건강','복지','생활','날씨','나눔'].filter(key=>N.some(n=>n.cat===key))].map(c => `<button class="nchip" role="tab" aria-selected="${c === cat}" data-cat="${c}">${c}</button>`).join('');
       $('#nList').style.setProperty('--ns', size);
       $('#nList').innerHTML = N.map((n, i) => ({ n, i })).filter(({ n }) => cat === '전체' || n.cat === cat).map(({ n, i }) => `
-        <article class="ncard" style="--nc:${COLOR[n.cat]}">
+        <article class="ncard" data-news-item="${i}" style="--nc:${COLOR[n.cat]}">
           <div class="nhead"><span class="nicon">${ICON[n.cat]}</span><div><span class="ncat">${n.cat}</span>${n.published?` <span class="nregion">${source(n)==='서울시'?'서울':'전국'}</span>`:''}<h3>${escapeNews(n.title)}</h3>${n.published?'':'<p class="nsub">'+n.sub+'</p>'}</div></div>
           ${n.published ? `<div class="nsource"><time datetime="${n.published}">${when(n)}</time><a href="${n.url}" target="_blank" rel="noopener noreferrer">${source(n)} 원문 ↗</a></div>` : ''}
           <ol class="nlines">${linesOf(n).map(l => `<li>${escapeNews(l)}</li>`).join('')}</ol>
           ${n.published ? '' : '<div class="ntip">💡 '+n.tip+'</div>'}
-          <div class="nact"><button class="nbtn" data-news-item="${i}" data-say="${escapeNews(edition()+' '+sayText(n))}">🔈 들려주기</button><button class="nbtn" aria-controls="nw${i}" aria-expanded="${openW.has(i)}" data-words="${i}">📖 어려운 낱말</button></div>
+          <div class="nact"><button class="nbtn" aria-controls="nw${i}" aria-expanded="${openW.has(i)}" data-words="${i}">📖 어려운 낱말</button></div>
           <div class="nwords" id="nw${i}"${openW.has(i) ? '' : ' hidden'}>${n.words.map(([w, m]) => `<div><b>${escapeNews(w)}</b><span>${escapeNews(m)}</span></div>`).join('')}</div>
           <div class="nask"><b>이야기 나눠요</b><p>${escapeNews(n.ask)}</p><div data-talk="scene" data-write data-story-key="${n.published?n.url+'@'+n.published:''}" data-ch="${n.ch || [1, 3, 1, 3, 1][i] || 8}" data-q="${escapeNews(n.ask)}"></div></div>
           <div class="nsrc">${n.published?(n.url===kma?'지역에 따라 날씨가 달라요. 기상청 원문에서 지역별 예보를 확인하세요.':source(n)+' 소식을 쉬운 말로 정리했어요.'):'출처 · '}${(n.src||[]).map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}${n.published?'':'<span>쉬운 말 정리 · 모두의 복지관</span>'}</div>
@@ -7741,16 +7779,16 @@ function seal(n,got,market,large=false){
     });
     document.addEventListener('visibilitychange', () => { if (visiting && document.hidden) leave(); });
     window.addEventListener('pagehide', () => { if (visiting) leave(); });
-    news.addEventListener('click', e => {
-      const t = e.target;
-      if (t.closest('#nAll,[data-news-item]')) {
-        if (list.querySelector('.mbt:is([data-st="rec"],[data-st="again"],[data-opening])')) {
-          e.stopPropagation();
-          return toast('녹음을 마친 뒤 뉴스를 들어 주세요.');
-        }
-        stopTalks(list);
-      } else if (t.closest('.mbt button')) stopReading();
-    }, true);
+
+
+
+
+
+
+
+
+
+
     news.addEventListener('click', e => {
       const c = e.target.closest('.nchip');
       if (c && cat !== c.dataset.cat) {
@@ -7772,10 +7810,10 @@ function seal(n,got,market,large=false){
       if (e.target.querySelector('.saying')) stopReading();
       stopTalks(e.target);
     });
-    $('#nAll').addEventListener('click', () => {
-      const selected = N.filter(n => cat === '전체' || n.cat === cat);
-      SAY.say($('#nAll'), [`${edition()} 모두 ${selected.length}가지예요.`, ...selected.map((n, i) => `${['첫', '두', '세', '네', '다섯'][i] || i + 1} 번째 소식. ${sayText(n)}`)], .9);
-    });
+
+
+
+
     const resize = delta => {
       size = Math.min(1.4, Math.max(.9, +(size + delta).toFixed(1)));
       list.style.setProperty('--ns', size);
@@ -8051,7 +8089,7 @@ function seal(n,got,market,large=false){
       raf = requestAnimationFrame(draw); };
 
     // ── 아래 안내 ──
-    const say = '<button class="btn3" data-bt="say">🔈 소리로 듣기</button>';
+    const say = '';
     const panel = () => { let h = '';
       if (stage === 'intro') h = `<h2 class="bth" tabindex="-1">마음에 걸리는 일이 있으세요?</h2><p class="btp">종이배에 실어 잠시 내려놓아 보세요.</p><button class="btn1" data-bt="talk">말로 하기</button><button class="btn2" data-bt="type">글로 적기</button>${say}`;
       else if (stage === 'ask') h = `<h2 class="bth" tabindex="-1">마이크를 써도 될까요?</h2><p class="btp">물어보는 창이 뜨면 「허용」을 눌러 주세요.<br>소리 크기만 보고, 녹음하지 않아요.</p><button class="btn2" data-bt="nomic">마이크 없이 하기</button>`;
@@ -8075,7 +8113,7 @@ function seal(n,got,market,large=false){
       else if (k === 'done') { if (stage === 'type') { const x = $('#btTx'); text = x.value.trim(); if (!text) return; x.value = ''; x.blur(); } micOff(); dry(); set('fold'); soundOn(); panel(); }
       else if (k === 'skip') end(); else if (k === 'again') { soundOff(); intro(); }
       else if (k === 'calm') { close(true); go('hall'); const c = document.querySelector('[data-prog="calm"]'); if (c) c.click(); }
-      else if (k === 'say') SAY.say(b, stage === 'intro' ? ['마음에 걸리는 일이 있으세요?', '종이배에 실어 잠시 내려놓아 보세요.', '말로 하셔도 되고, 글로 적으셔도 돼요.'] : ['잠시 내려놓으셨어요.', '걱정이 다시 떠오르면 언제든 또 띄워 보내세요.', '이야기할 곳이 필요하시면 일오칠칠, 공일구구로 전화하세요. 24시간 받아요.']); });
+    });
     document.addEventListener('keydown', e => { if (ov.hidden) return; if (e.key === 'Escape') return close(); if (e.key !== 'Tab') return; const Q = [...ov.querySelectorAll('button:not(:disabled),a,textarea')], a = document.activeElement, f = Q[0], z = Q[Q.length - 1]; if (!ov.contains(a) || (e.shiftKey && a === f)) { e.preventDefault(); (e.shiftKey ? z : f).focus(); } else if (!e.shiftKey && a === z) { e.preventDefault(); f.focus(); } });
     // 휴대폰 글자판이 올라오면 남은 높이에 맞춰요
     const fit = () => { if (ov.hidden) return; const v = window.visualViewport, h = v ? v.height : innerHeight, kb = innerHeight - h > 120; ov.classList.toggle('kb', kb); ov.style.height = kb ? h + 'px' : ''; ov.style.top = kb ? v.offsetTop + 'px' : ''; paint(); };
@@ -8107,7 +8145,7 @@ function seal(n,got,market,large=false){
       row.innerHTML = (ok ? '' : `<p class="swnext">${kday(next)}부터 다시 하실 수 있어요</p>`)
         + `<div class="swrow">${ok ? '<button class="mbtn" data-sw="open">시작하기</button>' : ''}<button class="mbtn ghost" data-sw="last">지난번 답 보기</button><button class="mlink" data-sw="ask">기록 지우기</button></div>`;
     };
-    const top = (t, x, listen = true) => `<div class="swtop"><button data-sw="close">${x}</button>${t ? `<b>${t}</b>` : ''}${listen ? '<button data-sw="say">🔈 소리로 듣기</button>' : '<span></span>'}</div>`;
+    const top = (t, x, listen = true) => `<div class="swtop"><button data-sw="close">${x}</button>${t ? `<b>${t}</b>` : ''}<span></span></div>`;
     const bar = () => `<div class="swbar" aria-hidden="true">${ITEMS.map((_, n) => `<i${n <= i ? ' class="on"' : ''}></i>`).join('')}</div>`;
     const put = h => { SAY.stop(); box.innerHTML = h; const f = box.querySelector('[tabindex="-1"]'); if (f) f.focus({ preventScroll: true }); };
     const show = () => { from = document.activeElement; ov.hidden = false; };
@@ -8146,7 +8184,7 @@ function seal(n,got,market,large=false){
     box.addEventListener('click', e => {
       const o = e.target.closest('[data-swv]'); if (o) { ans[i] = +o.dataset.swv; box.querySelectorAll('.swopt').forEach(x => x.setAttribute('aria-checked', x === o)); box.querySelector('[data-sw="next"]').disabled = false; return; }
       const b = e.target.closest('[data-sw]'); if (!b) return; const k = b.dataset.sw;
-      if (k === 'close') close(); else if (k === 'say') SAY.say(b, words()); else if (k === 'go') { i = 0; ask(); }
+      if (k === 'close') close(); else if (k === 'go') { i = 0; ask(); }
       else if (k === 'prev') { if (i > 0) { i--; ask(); } else intro(); }
       else if (k === 'next') { if (!ans[i]) return; if (i < ITEMS.length - 1) { i++; ask(); } else done(); }
       else if (k === 'calm') { close(true); go('hall'); const c = document.querySelector('[data-prog="calm"]'); if (c) c.click(); }
@@ -10398,7 +10436,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     const show = () => {
       clear(); const s = STEPS[i]; const v = f => typeof f === 'function' ? f() : f;
       $('#vTutStep').textContent = `${i + 1} / ${STEPS.length}`;
-      $('#vTutText').innerHTML = v(s.t); $('#vTutSay').dataset.say = v(s.say);
+      $('#vTutText').innerHTML = v(s.t);
       $('#vTutNext').textContent = s.last ? '시작하기' : '다음'; $('#vTutNext').hidden = !!s.wait; waiting = !!s.wait;
       if (s.me) { ring.setAttribute('visibility', 'visible'); manual = null; }
       if (s.b) { const b = B.find(x => x.id === s.b); document.querySelector(`#vMap [data-b="${b.id}"]`).classList.add('vhl-b'); const [mx, my] = P(b.gx + b.w / 2, b.gy + b.d / 2, 40); manual = [mx, my - (wide() ? 40 : 70)]; }
@@ -10410,7 +10448,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     $('#vHow').addEventListener('click', () => api.start());
     const api = {
       start() { $('#vEnter').hidden = true; $('#vTut').hidden = false; i = 0; show(); },
-      tapped() { if (!waiting) return; waiting = false; const s = STEPS[i]; $('#vTutText').innerHTML = s.done; $('#vTutSay').dataset.say = s.doneSay; $('#vTutNext').hidden = false; },
+      tapped() { if (!waiting) return; waiting = false; const s = STEPS[i]; $('#vTutText').innerHTML = s.done; $('#vTutNext').hidden = false; },
     };
     return api;
   })();
@@ -10547,7 +10585,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       example.hidden = !!t.fam;
       $('#vDQDate').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 오늘의 질문`;
       $('#vDQQ').textContent = t.q;
-      $('#vDQSay').dataset.say = t.fam ? t.q : `${example.textContent} ${t.q}`;
+
       const done = dqStore.all()[dayKey()];
       if (done) { $('#vDQThanks').textContent = `고마워요, ${honor()}! 들려주신 이야기는 자서전에 담았어요. 내일 또 새 질문 갖고 올게요.`; $('#vDQMine').textContent = done.a ? `“${done.a}”` : `${fmt(done.len || 0)} 동안 말씀해 주셨어요`; mode('done'); }
       else { talk.reset(); mode('ask'); $('#vDQWriteBtn').textContent = '말 대신 글로 적을게요'; $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = ''; $('#vDQText').value = ''; $('#vDQWrite').hidden = true; }
@@ -10652,7 +10690,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
         const past = sel === today && nowMin() >= p.h * 60 + p.m + p.dur;
         const available = past ? availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
         return `<div class="wrow${on ? ' on' : ''}"><div class="wt">${tm(p)}</div><div class="wb"><b>${p.name}</b><span><i style="background:${b.key}"></i>${b.name} · ${p.who}</span>${p.note ? `<small>${p.note}</small>` : ''}${on ? `<em>${pg.phase === 'now' ? '지금 하는 중' : pg.left + '분 뒤 시작'}</em>` : ''}${available ? `<small>${available}</small>` : ''}</div>${sel === today ? (past && !available ? '<span class="wdone">끝났어요</span>' : `<button type="button" data-wgo="${p.b}" data-program="${p.program || ''}">같이 가기</button>`) : ''}</div>`; }).join('');
-      $('#vWeekSay').dataset.say = `${DN[sel]}요일 프로그램이에요. ` + dayProg(sel).map(p => `${tm(p)} ${p.name}`).join(', ');
+
     };
     $('#vWeekDays').addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (!b) return; sel = +b.dataset.wd; render(); });
     $('#vWeekList').addEventListener('click', e => { const b = e.target.closest('[data-wgo]'); if (!b) return; box.hidden = true; guide.go(b.dataset.wgo, false, b.dataset.program); });
@@ -10710,7 +10748,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
       list.innerHTML=`<div class="post"><h2>가족 우체통</h2>편지 ${l.length}통</div>
       <div class="paper"><div class="sender"><span>${esc(m.at)} · ${example?'예시 편지':'이 기기에 저장'}</span><h2>${esc(title(m))}</h2><div class="stamp26" aria-hidden="true"></div></div>
       <p class="letter">${esc(m.text)}</p>
-      <div class="actions"><button class="save26" data-say="${esc(title(m)+'예요. '+m.text)}">${icon('sound')} 읽어 주세요</button><button data-reply26>${icon('pen')} ${m.reply26?'답장 수정':'답장 쓰기'}</button></div>
+      <div class="actions"><button class="save26" data-reply26>${icon('pen')} ${m.reply26?'답장 수정':'답장 쓰기'}</button></div>
       ${m.reply26?'<aside><b>내 답장 · 이 기기에만 저장</b><p>'+esc(m.reply26)+'</p></aside>':''}</div>
       <h3>편지 목록</h3>${l.map((item,i)=>`<button class="row26" aria-pressed="${i===current}" data-letter26="${i}">${icon('mail')}<span><b>${isExampleMail(item)?esc(item.from)+' 님 · 예시':'가족 편지'} · ${esc(item.at)}${!item.read&&!isExampleMail(item)?' · 안 읽음':''}</b><small>${esc(item.text)}</small></span>›</button>`).reverse().join('')}`;
       refreshMail();familyChanged();
@@ -10719,7 +10757,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
       const b=e.target.closest('button');if(!b)return;
       if(b.hasAttribute('data-letter26')){
         render(Number(b.dataset.letter26));box.scrollTop=0;
-        list.querySelector('[data-say]')?.focus({preventScroll:true});return;
+        list.querySelector('[data-reply26]')?.focus({preventScroll:true});return;
       }
       if(!b.hasAttribute('data-reply26'))return;
       stopPanelRead(box);
@@ -10811,7 +10849,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
       ta.value = '';
       button.disabled = false;
       button.textContent = navigator.share ? '소식 공유하기' : '소식 복사하기';
-      $('#vWklySay').dataset.say = '공유할 내용을 확인해 주세요. ' + preview;
+
       box.hidden = false;
       box.scrollTop = 0;
     };
@@ -11423,7 +11461,7 @@ window.MK_T=0;
 let rdVoice=null;const pickV=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));rdVoice=vs.find(v=>/google|yuna|sun|heami|female|여/i.test(v.name))||vs[0]||null}catch(e){}};try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
 const RA={ctx:null,talking:0};
 function rdAudio(){if(RA.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{RA.ctx=new AC()}catch(e){}}
-function rdSay(t,onend){try{const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));u.lang='ko-KR';u.rate=.92;if(rdVoice)u.voice=rdVoice;u.onend=u.onerror=()=>{if(onend)onend()};MBSOUND.speak(u)}catch(e){if(onend)setTimeout(onend,2000)}}
+
 function gdMark(){}
 function mkToast2(title,text){try{const t=document.getElementById('toast');if(t){t.textContent=title+' · '+text;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3400)}}catch(e){}}
 /* 시장 놀이. 다음 문제와 결과 표시를 예약한 판에서만 실행한다. */
@@ -12024,7 +12062,7 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
   if(S.k==='more'){const wr=fe2('div','mr');(S.cards||[]).forEach(c=>{const cd=fe2('div','mrc'),h=document.createElement('button');h.type='button';h.className='mrh';const src=c.img&&IM[c.img];if(src&&src[0]!=='@'){const im=document.createElement('img');im.src=src;im.alt='';h.append(im)}else{const e=fe2('span','em',c.svg?'':(c.em||'📖'));if(c.svg)e.innerHTML=c.svg;h.append(e)}h.append(fe2('span','mt',c.h),fe2('span','cv','▾'));const bd=fe2('div','mrb');bd.innerHTML=(c.b||[]).map(x=>'<p>'+x+'</p>').join('');if(c.pics&&c.pics.length){const D_=(LEC.w>1?window['LEC_W'+LEC.w]:W1)||{},PCm=D_.PC||{},st=fe2('div','mrp');c.pics.forEach(k=>{const u=IM[k];if(!u||u[0]==='@')return;const fg=document.createElement('figure'),im=document.createElement('img');im.src=u;im.alt='';im.onclick=()=>zoomOpen(u);fg.append(im);if(PCm[k]){const cp=document.createElement('figcaption');cp.textContent=String(PCm[k]).replace(/<br\s*\/?>/g,' · ').replace(/&amp;/g,'&');fg.append(cp)}st.append(fg)});if(st.childNodes.length)bd.prepend(st)}h.onclick=()=>{const on=!cd.classList.contains('on');wr.querySelectorAll('.mrc.on').forEach(x=>x.classList.remove('on'));if(on)cd.classList.add('on');let mv=0;const stop=()=>{mv=1};['touchstart','wheel','pointerdown'].forEach(v=>B.addEventListener(v,stop,{once:true,passive:true}));const put=()=>{if(mv||!cd.isConnected)return;const d=cd.getBoundingClientRect().top-B.getBoundingClientRect().top-8;if(on||d<0)B.scrollTop+=d};put();requestAnimationFrame(put);[80,250,600].forEach(ms=>setTimeout(put,ms))};cd.append(h,bd);wr.append(cd)});B.append(fe2('div','q',S.t),fe2('div','mri',S.intro||''),wr);foot(['다 읽었어요 ▶',()=>{hush();nextScene()}]);return}
   if(S.k==='read'){let p=0;const pic=fe2('div','pic rp'),im=document.createElement('img');im.src=IM[S.img];pic.append(im,fe2('div','zb','🔍 누르면 크게'));pic.onclick=()=>zoomOpen(im.src);setTimeout(()=>fit(pic,im,null),30);const rd=fe2('div','rd');B.append(fe2('div','q',S.t),rd,pic);
    const draw=()=>{rd.innerHTML=S.pages[p]+'<div style="text-align:right;font-size:17px;color:#8a8070;margin-top:6px">'+(p+1)+' / '+S.pages.length+'</div>';rd.querySelectorAll('u').forEach(u=>u.onclick=()=>{const old=rd.querySelector('.gl');if(old)old.remove();rd.append(fe2('div','gl','📘 '+u.textContent+': '+u.dataset.g))});
-    foot([p<S.pages.length-1?'다음 쪽 ▶':'다 읽었어요 ▶',()=>{hush();if(p<S.pages.length-1){p++;draw()}else nextScene()}],['🔊 읽어 주기',()=>{hush();speak(S.pages[p],null)}])};draw();return}
+    foot([p<S.pages.length-1?'다음 쪽 ▶':'다 읽었어요 ▶',()=>{hush();if(p<S.pages.length-1){p++;draw()}else nextScene()}])};draw();return}
   if(S.k==='ask'){const ta=document.createElement('textarea'),K=LK(),box=fe2('div',null),wb=fe2('button','askw','');wb.type='button';ta.placeholder='여기에 적어 주세요. 한두 줄이면 충분해요.';let old=null;try{ta.value=LS.getItem(K+'-ans')||'';old=JSON.parse(LS.getItem(K+'-ansv')||'null')}catch(e){}
    const wr=on=>{ta.hidden=!on;box.hidden=on;wb.textContent=on?'🎙️ 말로 답할게요':'✏️ 글로 적을게요'};let kept=false;
    const save=()=>{if(T.st==='rec'||T.st==='again')return T.finish();const a=T.answer;try{LS.setItem(K+'-ans',ta.value.trim())}catch(e){}if(a&&!kept){kept=true;const vid='lec-'+K;a.blobP.then(b=>MBVOICE.put(vid,b)).then(ok=>{if(ok)try{LS.setItem(K+'-ansv',JSON.stringify({vid:vid,len:a.len}))}catch(e){}})}};
@@ -12074,7 +12112,7 @@ const GP_CROPS={
  '아네모네':{old:1,e:'🌺',im:'ane',kind:'알뿌리',home:'지중해 바닷가',ml:'기대',fun:'이름이 그리스 말 「바람」에서 왔대요. 그래서 우리말로 「바람꽃」이라고도 불러요.'},
  '라넌큘러스':{old:1,e:'🏵️',im:'ran',kind:'알뿌리',home:'서아시아·남유럽',ml:'매력',fun:'얇은 꽃잎이 수십 겹 포개져 있어요. 이름은 라틴 말로 「작은 개구리」라는 뜻이에요. 개구리가 사는 물가에서 자라서 그렇게 불렀대요.'},
  '니겔라':{old:1,e:'💠',im:'nig',kind:'씨앗',home:'지중해',mlk:'별명',ml:'안개 속의 사랑',fun:'실처럼 가는 잎이 꽃을 안개처럼 감싸요. 꽃이 지면 풍선 같은 씨주머니가 열려요.'}};
-document.querySelectorAll('#hk .mc-card').forEach(c=>{const b=document.createElement('button');b.type='button';b.className='hk-listen';b.textContent='🔈 들려주기';b.onclick=()=>{let t=window.__hkLast||'';if(!t){const e=c.querySelector('.fm-bub,.ag-p,.fm-big');t=e?e.textContent:''}if(t)rdSay(t)};c.prepend(b)});
+
 function play24(i){
  if(skOpen)closeSK();
  [openFM,openMG,openML,openCG,openFB,openTK][i]();
@@ -12092,13 +12130,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const NS = 'http://www.w3.org/2000/svg';
   const LS = window.HK_LS;
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .92; MBSOUND.speak(u); } catch (_) {} };
-  // 녹음된 목소리가 있으면 그것으로, 없거나 재생이 막히면 기기 목소리로 읽어요
+
+  // 녹음된 안내만 재생합니다.
   let voA = null;
   const sayVO = (k, t) => { const src = window.UI_VO && window.UI_VO[k];
-    if (!src) return say(t);
+    if (!src) return;
     try { speechSynthesis.cancel(); } catch (_) {}
-    try { if (voA) voA.pause(); voA = new Audio(src); const p = MBSOUND.play(voA); if (p && p.catch) p.catch(() => say(t)); } catch (_) { say(t); } };
+    try { if (voA) voA.pause(); voA = new Audio(src); const p = MBSOUND.play(voA); if (p && p.catch) p.catch(() => {}); } catch (_) {} };
   const HK = window.HK || {};
   const toast = m => { const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2800); };
 
@@ -12610,7 +12648,7 @@ function drawSpace(id,w,box){
   $('#galWorks').addEventListener('click', e => { const b = e.target.closest('[data-work]'); if (!b) return; const w = GAL.works[+b.dataset.work]; galCur = w;
     $('#galImg').src = w.img; $('#galImg').alt = w.t; $('#galT').textContent = w.t; $('#galBy').textContent = w.club; $('#galTx').textContent = w.txt; $('#galView').hidden = false; });
   $('#galX').addEventListener('click', () => { $('#galView').hidden = true; try { speechSynthesis.cancel(); } catch (_) {} });
-  $('#galSay').addEventListener('click', () => { if (galCur) say(`${galCur.t}. ${galCur.txt}`); });
+
 
   // ── 모두 대학교 (건물마다 따로) ──
   const BACK = '<button class="back" data-go="lobby" aria-label="마을로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>';
@@ -12796,7 +12834,7 @@ ${n===8?`<button type="button" class="mu21-open" data-cert="${c}"><span class="m
     const [c, ws] = String(b.dataset.bdg).includes(':') ? b.dataset.bdg.split(':') : ['bio', b.dataset.bdg];
     const w = +ws, C = BCOURSE[c]; if (!C) return; const B = C.L[w - 1], box = b.closest('.bdg-box'), d = box && box.querySelector('.bdg-d'), dt = bdgDate(c, w);
     const m = dt ? `${w}주차 「${B[1]}」 배지예요. ${dt}에 받으셨어요.` : `${w}주차 「${B[1]}」 수업을 마치면 받는 배지예요.`;
-    if (d) d.textContent = m; say(m);
+    if (d) d.textContent = m;
   });
   // 인문대학 · 철학 첫걸음 (강의 번호 101번부터)
   const phDone = w => !!uvLS('lec-phil1-w' + w);
@@ -13365,7 +13403,7 @@ async function draw(k,name,date){
     let V = document.getElementById('libv');
     if (!V) { V = document.createElement('div'); V.id = 'libv'; V.className = 'libv'; document.body.appendChild(V);
       V.addEventListener('click', e => { if (e.target.closest('[data-libclose]')) libClose(); }); }
-    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-libclose="1">← 노트 목록</button><button class="libv-x" data-font26 aria-pressed="false">글자 크게</button>${D.SC?.find(x=>x.k==='end')?.sum?`<button class="libv-x" data-say="${esc(D.SC.find(x=>x.k==='end').sum)}">핵심 듣기</button>`:''}</div><div class="libv-sc"><div class="libv-pg note26">${noteHTML(c, c[3], w, D)}</div></div>`;
+    V.innerHTML = `<div class="libv-top"><button type="button" class="libv-x" data-libclose="1">← 노트 목록</button><button class="libv-x" data-font26 aria-pressed="false">글자 크게</button></div><div class="libv-sc"><div class="libv-pg note26">${noteHTML(c, c[3], w, D)}</div></div>`;
     V.classList.add('on');document.documentElement.classList.add('libopen'); V.querySelector('.libv-sc').scrollTop=0;
     if(document.getElementById('uvlib')?.classList.contains('large26'))V.querySelector('[data-font26]').click();
   };
@@ -13958,7 +13996,7 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
   const get = k => { try { return LS.getItem(k); } catch (_) { return null; } };
   const set = (k, v) => { try { LS.setItem(k, v); } catch (_) {} };
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .9; MBSOUND.speak(u); } catch (_) {} };
+
   // 학생증은 대학 쪽 저장소(HK_LS)에 있어요. 퍼즐 기록은 그대로 따로 둬요 (이미 푼 기록이 사라지지 않게)
   const hasId = () => { try { return !!(window.HK_LS || LS).getItem('uv-id') || !!localStorage.getItem('hk.uv-id'); } catch (_) { return false; } };
   const valid = i => Number.isInteger(i) && i >= 0 && i < D.length;
@@ -14034,7 +14072,7 @@ window.XW_DATA=[{"h":5,"w":5,"W":[["도토리",3,2,"a","다람쥐가 좋아하�
 ${volatile.size ? '<p class="xwalert" role="alert">이 기기에 기록을 저장하지 못했어요. 새로고침하거나 창을 닫으면 이번 기록이 사라질 수 있어요.</p>' : ''}
 ${S.msg && !S.won ? '<p class="xwalert" role="status">'+esc(S.msg)+'</p>' : ''}
 ${S.won ? `<div class="xwwin"><b>🎉 다 채우셨어요!</b><p>지금까지 서로 다른 퍼즐 ${n}판을 채우셨어요. ${S.repeat ? '이미 도장을 받은 퍼즐이에요. 같은 퍼즐은 한 번만 세어요.' : hasId() ? '대학 본관의 학생증에 놀이 도장이 찍혔어요.' : '대학 본관에서 학생증을 만드시면 놀이 도장을 볼 수 있어요.'}</p><div class="xwrow"><button type="button" class="r2main" data-xnext="1">다른 퍼즐 풀기</button><button type="button" data-xclose="1">대학 도서관으로</button></div></div>`
-: `<div class="xwclue"><small>${clueLabel(w)} · ${w[0].length}글자</small><p>${esc(w[4])}</p><button type="button" class="xwsay" data-xsay="1" aria-label="풀이 소리로 듣기">🔈</button></div>`}
+: `<div class="xwclue"><small>${clueLabel(w)} · ${w[0].length}글자</small><p>${esc(w[4])}</p></div>`}
 <div class="xwgrid" style="--xw:${P.w};--xh:${P.h}">${g}</div>
 ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" data-xb="${esc(x)}">${esc(x)}</button>`).join('')}</div>
 <div class="xwrow"><button type="button" data-xdel="1">⌫ 지우기</button><button type="button" data-xhint="1">한 글자 알려 주기</button><button type="button" class="r2main" data-xcheck="1">맞는지 보기</button></div>
@@ -14046,7 +14084,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   const allFull = () => Object.keys(S.ans).every(k => S.fill[k]);
   const check = auto => {
     const bad = Object.keys(S.ans).filter(k => S.fill[k] && S.fill[k] !== S.ans[k]);
-    if (allFull() && !bad.length) { S.won = true; const d = done(); S.repeat = d.includes(S.idx); if (!S.repeat) { d.push(S.idx); set('xw-done', JSON.stringify(d)); } say('다 채우셨어요. 참 잘하셨어요.'); return; }
+    if (allFull() && !bad.length) { S.won = true; const d = done(); S.repeat = d.includes(S.idx); if (!S.repeat) { d.push(S.idx); set('xw-done', JSON.stringify(d)); } return; }
     if (auto) return;
     if (!Object.keys(S.fill).length) { S.msg='먼저 보기에서 글자를 골라 빈칸을 채워 보세요.'; return; }
     S.wrong = {}; bad.forEach(k => { S.wrong[k] = 1; }); Object.keys(S.ans).forEach(k => { if (S.fill[k] === S.ans[k]) S.lock[k] = 1; });
@@ -14056,7 +14094,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     const t = e.target.closest('button'); if (!t) return; S.msg = '';
     if (t.dataset.xclose) { V.classList.remove('on'); V.innerHTML = ''; document.documentElement.classList.remove('libopen'); try { speechSynthesis.cancel(); } catch (_) {} if (window.__xwRefresh) window.__xwRefresh(); return; }
     if (t.dataset.xnext) { open(otherIndex(S.idx,false)); return; }
-    if (t.dataset.xsay) { const w = S.P.W[S.sel]; say(`${clueLabel(w)}. ${w[0].length}글자. ${w[4]}`); return; }
+
     if (t.dataset.xc) { const k = t.dataset.xc; const ws = S.P.W.map((w, i) => [w, i]).filter(([w]) => wordCells(w).some(([r, c]) => key(r, c) === k)).map(x => x[1]);
       if (S.cur === k && ws.length > 1) S.sel = ws.find(i => i !== S.sel) ?? ws[0]; else if (!ws.includes(S.sel)) S.sel = ws[0]; S.cur = k; if(!S.won && Object.keys(S.fill).length)save(); draw(); return; }
     if (t.dataset.xl) { S.sel = +t.dataset.xl; S.cur = firstEmpty(S.sel); if(!S.won && Object.keys(S.fill).length)save(); draw(); V.querySelector('.xwclue') && V.querySelector('.xwclue').scrollIntoView({ block: 'nearest' }); return; }
