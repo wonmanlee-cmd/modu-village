@@ -2958,7 +2958,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
           <button class="vdq-mic" id="vDQMic" hidden style="display:none"><span class="dot"></span><span id="vDQMicT">눌러서 말씀하기</span></button>
           <div class="vdq-timer" id="vDQTimer"></div>
           <button class="vdq-link" id="vDQWriteBtn">말 대신 글로 적을게요</button>
-          <div id="vDQWrite" hidden><textarea id="vDQText" rows="3" maxlength="600" placeholder="여기에 적어 주세요"></textarea><button class="vdq-send" id="vDQSend">이대로 남기기</button></div>
+          <div id="vDQWrite" hidden><p id="vDQResume51" class="vdq-example" role="status" hidden>쓰던 답이에요. 자서전에 담으려면 ‘이대로 남기기’를 눌러 주세요.</p><textarea aria-label="오늘의 질문에 쓸 답" id="vDQText" rows="3" maxlength="600" placeholder="여기에 적어 주세요"></textarea><button class="vdq-send" id="vDQSend">이대로 남기기</button></div>
         </div>
         <div class="vrow" id="vDQAfter" hidden><button class="secondary" id="vDQRedo">다시 할게요</button><button class="primary" id="vDQKeep">이대로 남기기</button></div>
         <div id="vDQDone" hidden><p class="vdq-thanks" id="vDQThanks"></p><p class="vdq-mine" id="vDQMine"></p><div class="vrow"><button class="secondary" id="vDQClose">닫기</button><button class="primary" id="vDQBook">자서전에서 보기</button></div></div>
@@ -2976,7 +2976,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <button class="primary vwkopen" id="vWklyOpen">이번 주 소식 미리 보기</button>
       </div>
       <div class="vmail vwkly" id="vWkly" role="dialog" aria-label="가족에게 보내는 이번 주 소식" hidden>
-        <div class="vweek-head"><b>이번 주 소식</b><button class="vdq-x" id="vWklyX">닫기</button></div>
+        <div class="vweek-head"><b>이번 주 소식</b><button class="vdq-x" id="vWklyX">우체통으로</button></div>
         <p class="wklead">공유할 내용을 확인해 주세요</p>
         <div class="wkcard" id="vWklyCard"></div>
         <textarea class="wkcopy" id="vWklyText" rows="6" readonly hidden></textarea>
@@ -10589,6 +10589,9 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     const mode = m => { $('#vDQAsk').hidden = m !== 'ask'; $('#vDQAfter').hidden = m !== 'after'; $('#vDQDone').hidden = m !== 'done'; };
     const fill = () => {
       const t = todayQ(), d = new Date(), example = $('#vDQExample');
+      const field = $('#vDQText');
+      const resume = prompt?.day === dayKey(d) && prompt.q === t.q &&
+        prompt.ch === t.ch && !!prompt.fam === !!t.fam && !!field.value.trim();
       prompt = { ...t, day:dayKey(d), when:`${d.getMonth()+1}월 ${d.getDate()}일` };
       status('');
       box.scrollTop = 0;
@@ -10598,8 +10601,12 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       $('#vDQQ').textContent = t.q;
 
       const done = dqStore.all()[dayKey()];
+      $('#vDQResume51').hidden = !resume || !!done;
+      if (!resume || done) field.value = '';
       if (done) { $('#vDQThanks').textContent = `고마워요, ${honor()}! 들려주신 이야기는 자서전에 담았어요. 내일 또 새 질문 갖고 올게요.`; $('#vDQMine').textContent = done.a ? `“${done.a}”` : `${fmt(done.len || 0)} 동안 말씀해 주셨어요`; mode('done'); }
-      else { talk.reset(); mode('ask'); $('#vDQWriteBtn').textContent = '말 대신 글로 적을게요'; $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = ''; $('#vDQText').value = ''; $('#vDQWrite').hidden = true; }
+      else { talk.reset(); mode('ask'); $('#vDQWriteBtn').textContent = '말 대신 글로 적을게요'; $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = ''; $('#vDQWrite').hidden = !resume;
+        if (resume) $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기';
+      }
     };
     let asking = false, blobP = null;
     const startRec = async () => { if (asking) return; asking = true; blobP = null; $('#vDQTimer').textContent = '마이크를 켜고 있어요';
@@ -10611,6 +10618,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     const stopRec = () => { recording = false; clearInterval(tk); blobP = rec.stop(); $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = `${fmt(sec)} 동안 말씀하셨어요`; mode('after'); };
     $('#vDQMic').addEventListener('click', () => recording ? stopRec() : startRec());
     $('#vDQRedo').addEventListener('click', () => { mode('ask'); $('#vDQTimer').textContent = ''; });
+    $('#vDQText').addEventListener('input', () => { $('#vDQResume51').hidden = true; });
     $('#vDQWriteBtn').addEventListener('click', () => {
       stopPanelRead(box);
       const writing = $('#vDQWrite').hidden;
@@ -10804,7 +10812,22 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
     };
     const panel=villagePanel(box,()=>{if(leaveReply.open)leaveReply.close();if(dialog.open)dialog.close()});
     $('#vMailX').addEventListener('click', panel.close);
-    return { close:panel.close, open(fromDesk = false) { panel.place(fromDesk); box.scrollTop = 0; ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vWkly'].forEach(q => $(q).hidden = true); render(); box.hidden = false; } };
+    return { close:panel.close,
+      position() { return {key:snapshot,index:current,top:box.scrollTop}; },
+      open(fromDesk = false, position = null) {
+        panel.place(fromDesk);
+        const items = famMail.all();
+        let index = position?.index;
+        if (position && (!items[index] || signature(items[index]) !== position.key))
+          index = items.findIndex(item => signature(item) === position.key);
+        const returning = position && index >= 0;
+        ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vWkly'].forEach(q => $(q).hidden = true);
+        render(returning ? index : undefined);
+        box.hidden = false;
+        box.scrollTop = returning ? position.top : 0;
+        if (returning) $('#vWklyOpen').focus({preventScroll:true});
+      }
+    };
   })();
   document.addEventListener('mb:welfare-panel', e => {
     const panel = e.detail === 'mail' ? mail : e.detail === 'dq' ? dq : null;
@@ -10858,11 +10881,14 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
         (L.length ? L.map(([e,t]) => `${e} ${t}`).join('\n') : '이번 주 소식은 아직 모이는 중이에요.');
     };
     const box = $('#vWkly'), ta = $('#vWklyText'), button = $('#vWklySend');
-    let preview = '', revision = 0;
-    const panel = villagePanel(box, () => { revision++; preview = ta.value = ''; ta.hidden = true; });
+    let preview = '', revision = 0, origin = null;
+    const panel = villagePanel(box, () => { revision++; origin = null; preview = ta.value = ''; ta.hidden = true; });
     const open = () => {
       const desk = !!$('#welfare.on');
-      if (!$('#vMail').hidden) mail.close();
+      if (!$('#vMail').hidden) {
+        origin = {desk, position:mail.position()};
+        mail.close();
+      }
       panel.place(desk);
       ['#vEnter','#vAsk','#vWeek','#vDQ'].forEach(q => $(q).hidden = true);
       const d = data();
@@ -10906,7 +10932,12 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
       if (!box.hidden && ta.hidden && !button.disabled) open();
     });
     $('#vWklyOpen').addEventListener('click', open);
-    $('#vWklyX').addEventListener('click', panel.close);
+    $('#vWklyX').addEventListener('click', () => {
+      const from = origin;
+      panel.close();
+      if (from && $(from.desk ? '#welfare.on' : '#village.on'))
+        mail.open(from.desk, from.position);
+    });
     button.addEventListener('click', send);
     return { html, text, open };
   })();
