@@ -2515,7 +2515,9 @@ window.MBTALK = (() => {
 #memoCopy .memo-scope dd+dt{margin-top:10px;padding-top:10px;border-top:1px solid #d8e0e6}
 #memoCopy .memo-history{margin:0 0 12px;padding:10px 12px;background:#fffdf7;border:1px solid #e5d8c3;border-radius:12px}
 #memoCopy .memo-history p{padding:0}
-#memoLast{font-weight:800}
+#memoLast{font-weight:800;white-space:pre-line;overflow-wrap:anywhere}
+#memoFilename{overflow-wrap:anywhere;font-size:calc(16px * var(--s));color:#425569}
+#memoFilename:not(:empty){margin-top:6px}
 #memoChanges{color:#27594f;font-weight:700}
 #memoChanges:not(:empty){margin-top:4px}
 .bkopen[hidden]{display:none}
@@ -3178,11 +3180,12 @@ body:has(#vFirstVisit[open]){overflow:hidden}
               <summary>자서전 백업·복구</summary>
               <div class="memo-history" aria-label="백업 내역">
                 <p id="memoLast">이 기기에 남은 백업 내역이 없어요.</p>
+                <p id="memoFilename"></p>
                 <p id="memoChanges" role="status" aria-atomic="true"></p>
               </div>
               <dl class="memo-scope">
                 <dt>백업에 들어가요</dt>
-                <dd>저장한 글, 이 기기에 저장된 녹음, 쓰다 만 글을 새 휴대폰으로 옮길 수 있어요.</dd>
+                <dd>자서전에 담은 글과 녹음, 자서전에서 임시저장한 글을 옮길 수 있어요. 뉴스방에서 쓴 글과 녹음은 먼저 자서전에 담아 주세요.</dd>
                 <dt>백업에 들어가지 않아요</dt>
                 <dd>책 제목, 표지, 글씨 크기 같은 꾸미기 설정은 이 기기에만 남아요.</dd>
               </dl>
@@ -13460,48 +13463,72 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     story.pages, talks, Object.entries(daily).sort(([a], [b]) => a.localeCompare(b)),
     ...(drafts ? [[...drafts]] : [])
   ])));
+  // One instant for both the suggested download name and the displayed time.
+  function backupStamp(created, ordinal = 1) {
+    const iso = new Date(created + 9 * 3600000).toISOString();
+    const day = iso.slice(0,10), clock = iso.slice(11,19);
+    const [year,month,date] = day.split('-');
+    return {
+      label: year+'년 '+Number(month)+'월 '+Number(date)+'일 '+clock+' (한국 시간)',
+      file: '모두의복지관-자서전-'+day+'_'+clock.replaceAll(':','-')+(Number.isSafeInteger(ordinal) && ordinal > 1 ? '_'+ordinal : '')+'.mbstory'
+    };
+  }
+  function currentDrafts(raw, pending) {
+    const drafts = readDrafts(raw);
+    for (const [key, text] of pending?.drafts || []) {
+      drafts.delete(key);
+      if (text.trim()) { check(validDraft([key, text])); drafts.set(key, text); }
+    }
+    return drafts;
+  }
   let historyRequest = 0;
+  let downloadNotice = '';
+  function refreshHistory() {
+    if (downloadNotice && el('Info').textContent === downloadNotice) el('Info').textContent = '';
+    downloadNotice = '';
+    if (el('Copy').open) showBackupHistory();
+  }
   async function showBackupHistory() {
     const request = ++historyRequest;
     let record = null;
     try { record = JSON.parse(localStorage.getItem(historyKey)); } catch (_) {}
-    const date = new Date(record?.created);
-    if (!record?.signature || !Number.isFinite(date.getTime())) {
+    el('Filename').textContent = '';
+    if (!record?.signature || !Number.isSafeInteger(record.created) || record.created < 0 || record.created > 253402268399999) {
       el('Last').textContent = '이 기기에 남은 백업 내역이 없어요.';
       el('Changes').textContent = '';
       return;
     }
-    el('Last').textContent = '마지막 백업 파일 생성 · ' +
-      date.toLocaleDateString('ko-KR', {dateStyle:'long'}) +
-      ' · 글 ' + record.texts + '개, 녹음 ' + record.voices + '개' + draftCount(record.drafts);
-    const omitted = record.missing ? '마지막 파일에서 찾을 수 없던 녹음 ' + record.missing + '개를 뺐어요. ' : '';
+    const stamp = backupStamp(record.created,record.ordinal);
+    el('Last').textContent = '마지막 백업 요청 · ' + stamp.label + '\n' +
+      '글 ' + record.texts + '개, 녹음 ' + record.voices + '개' + draftCount(record.drafts);
+    if (record.timed) el('Filename').textContent = '요청한 파일명 · ' + stamp.file;
+    const omitted = (record.missing ? '찾지 못한 녹음 ' + record.missing + '개는 빠졌어요. ' : '') +
+      (record.excludedNews ? '자서전에 담지 않은 뉴스방 이야기는 빠졌어요. ' : '') +
+      (record.excludedVoice ? '저장 전인 자서전 녹음은 빠졌어요. ' : '');
     el('Changes').textContent = omitted.trim();
     try {
       const raw = snapshot();
-      const current = await storySignature(read(raw), Number.isInteger(record.drafts) ? readDrafts(raw[3]) : null);
+      const current = await storySignature(read(raw), Number.isInteger(record.drafts) ? currentDrafts(raw[3], window.MBSTORYPending?.()) : null);
       if (request !== historyRequest) return;
       el('Changes').textContent = (omitted + (current !== record.signature ?
-        '백업한 뒤 바뀐 이야기가 있어요.' : '')).trim();
+        '백업한 뒤 바뀐 이야기가 있어요. 새 백업 파일을 만들어 주세요.' : '다운로드 폴더에서 파일을 확인해 주세요.')).trim();
     } catch (_) {
       if (request === historyRequest) el('Changes').textContent = omitted + '현재 기록과 백업을 비교하지 못했어요.';
     }
   }
   el('Copy').addEventListener('toggle', () => { if (el('Copy').open) showBackupHistory(); });
-  document.addEventListener('mb:storyChanged', () => { if (el('Copy').open) showBackupHistory(); });
-  document.addEventListener('mb:storyDraftChanged', () => { if (el('Copy').open) showBackupHistory(); });
+  document.addEventListener('mb:storyChanged', refreshHistory);
+  document.addEventListener('mb:storyDraftChanged', refreshHistory);
   window.addEventListener('storage', e => {
-    if (el('Copy').open && (e.key === null || keys.includes(e.key) || e.key === historyKey)) showBackupHistory();
+    if (e.key === null || keys.includes(e.key) || e.key === historyKey) refreshHistory();
   });
 
   async function save() {
-    if (window.MBTALK?.pendingNews?.() && !confirm('뉴스방에서 아직 자서전에 담지 않은 글이나 녹음은 빠져요. 저장한 기록만 백업할까요?')) return say('백업을 취소했어요. 뉴스방에서 먼저 이야기를 담아 주세요.');
+    const excludedNews = !!window.MBTALK?.pendingNews?.();
+    if (excludedNews && !confirm('뉴스방에서 아직 자서전에 담지 않은 글이나 녹음은 빠져요. 저장한 기록만 백업할까요?')) return say('백업을 취소했어요. 뉴스방에서 먼저 이야기를 담아 주세요.');
     const pending = window.MBSTORYPending?.();
     if (pending?.voice && !confirm('아직 남기지 않은 녹음은 백업에 들어가지 않아요. 저장된 기록만 백업할까요?')) return say('백업을 취소했어요. 먼저 녹음을 남겨 주세요.');
-    const raw = snapshot(), drafts = readDrafts(raw[3]);
-    for (const [key, text] of pending?.drafts || []) {
-      drafts.delete(key);
-      if (text.trim()) { check(validDraft([key, text])); drafts.set(key, text); }
-    }
+    const raw = snapshot(), drafts = currentDrafts(raw[3],pending);
     const data=read(raw), audio=[], parts=[], missing=new Set();
     if (!all(data).length && !drafts.size) return say('아직 백업할 이야기가 없어요.');
     const signature = await storySignature(data, drafts);
@@ -13528,19 +13555,28 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     len.setUint32(0,head.length);
     const file=new Blob([len.buffer,await digest(head),head,...parts],{type:'application/octet-stream'});
     const link=document.createElement('a');
-    link.download='모두의복지관-자서전-'+new Date().toISOString().slice(0,10)+'.mbstory';
+    const created=Date.now();
+    let ordinal = 1;
+    try {
+      const last = JSON.parse(localStorage.getItem(historyKey));
+      if (last?.timed && Math.floor(last.created/1000) === Math.floor(created/1000))
+        ordinal = Number.isSafeInteger(last.ordinal) ? last.ordinal+1 : 2;
+    } catch (_) {}
+    link.download=backupStamp(created,ordinal).file;
     link.href=URL.createObjectURL(file);
     document.body.append(link); link.click(); link.remove();
     setTimeout(()=>URL.revokeObjectURL(link.href),120000);
     let historyNote = '';
     try {
       localStorage.setItem(historyKey, JSON.stringify({
-        created: Date.now(), signature, texts: all(data).filter(p => p.a).length,
+        created, ordinal, timed:true, excludedNews, excludedVoice:!!pending?.voice, signature, texts: all(data).filter(p => p.a).length,
         voices: audio.length, drafts: drafts.size, missing: missing.size
       }));
       showBackupHistory();
-    } catch (_) { historyNote = ' 백업 날짜를 이 기기에 기록하지 못했어요.'; }
-    say((pending?.drafts.length ? '현재 화면의 임시저장 변경도 반영했어요. ' : '')+counts(data)+draftCount(drafts.size)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.' + historyNote);
+    } catch (_) {
+      historyNote = ' 이번 백업 내역을 저장하지 못했어요. 다운로드 폴더에서 파일을 확인해 주세요.';
+    }
+    say(downloadNotice = (pending?.drafts.length ? '현재 화면의 임시저장 변경도 반영했어요. ' : '')+counts(data)+draftCount(drafts.size)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+historyNote);
   }
   function readyToRestore() {
     if (window.MBTALK?.pendingNews?.()) {

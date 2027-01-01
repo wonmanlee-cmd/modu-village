@@ -150,7 +150,7 @@ function page(seed={}, voices=new Map(), choices=[]) {
       readVoice:async k=>voices.get(k),backupBatch:async(rows,remove)=>{for(const [k,v] of rows)remove?voices.delete(k):voices.set(k,v);}
     }};
   const s=section('// Portable autobiography v1:', '</script>');
-  vm.runInNewContext(s.replace("  el('Save').onclick", "  globalThis.testBackup={save,restore};\n  el('Save').onclick"),context);
+  vm.runInNewContext(s.replace("  el('Save').onclick", "  globalThis.testBackup={save,restore,backupStamp,showBackupHistory};\n  el('Save').onclick"),context);
   return {...context.testBackup,confirmations,localStorage,file:()=>file,storage,voices,reads,node,listeners,resumed,reloads:()=>reloads};
 }
 const record=(k,v)=>({[k]:JSON.stringify(v)});
@@ -276,4 +276,22 @@ test('되돌리기까지 실패하면 일부 복구 가능성을 안내하고 �
   assert.match(dst.node('memoInfo').textContent,/일부 기록/);
   assert.equal(dst.voices.size,1);
   assert.equal(dst.reloads(),0);
+});
+test('자서전 파일 이름과 화면이 한국 자정에 함께 바뀜',()=>{
+ const p=page();
+ const midnight=Date.parse('2027-01-01T15:00:00Z');
+ assert.equal(p.backupStamp(midnight-1).file,'모두의복지관-자서전-2027-01-01_23-59-59.mbstory');
+ assert.equal(p.backupStamp(midnight).file,'모두의복지관-자서전-2027-01-02_00-00-00.mbstory');
+ assert.match(p.backupStamp(midnight).label,/1월 2일 00:00:00/);
+ assert.match(p.backupStamp(midnight,2).file,/_00-00-00_2\.mbstory$/);
+});
+test('백업 내역은 찾지 못한 녹음을 빼고 센 뒤 같은 편수의 본문 변경도 감지',async()=>{
+ const p=page(savedStory);
+ await p.save();await p.showBackupHistory();
+ assert.match(p.node('memoLast').textContent,/글 1개, 녹음 0개/);
+ assert.match(p.node('memoChanges').textContent,/녹음 1개는 빠졌어요/);
+ const edited=JSON.parse(p.storage.get('mb.story'));
+ edited.pages[0].a='내용 변경';p.storage.set('mb.story',JSON.stringify(edited));
+ await p.showBackupHistory();
+ assert.match(p.node('memoChanges').textContent,/바뀐 이야기/);
 });
