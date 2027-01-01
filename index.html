@@ -1971,6 +1971,185 @@ window.MBWORKS = (() => {
 </script>
 <script>
 /* 목소리 보관함: 남기신 녹음을 이 기기 안(IndexedDB)에만 저장해요. 밖으로 보내지 않아요. */
+// 57차. 녹음 조각과 길이 정보를 함께 기록하고 완료된 구간만 복구한다.
+window.Voice57 = (() => {
+  let opening;
+  const sessions = new WeakMap(), own = new Set();
+  function db(){
+    return opening ||= new Promise((resolve,reject)=>{
+      const req=indexedDB.open('mb-voice-drafts',1);
+      req.onupgradeneeded=()=>{for(const name of ['index','parts'])req.result.createObjectStore(name)};
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    }).catch(e=>{opening=null;throw e});
+  }
+  async function run(mode,fn){
+    const d=await db();
+    return new Promise((resolve,reject)=>{
+      const tx=d.transaction(['index','parts'],mode);
+      tx.onabort=()=>reject(tx.error);
+      let q;
+      try{q=fn(tx.objectStore('index'),tx.objectStore('parts'))}
+      catch(e){tx.abort();reject(e);return}
+      tx.oncomplete=()=>resolve(q?.result);
+    });
+  }
+  const range=id=>IDBKeyRange.bound([id,0],[id,Number.MAX_SAFE_INTEGER]);
+  const erase=id=>run('readwrite',(m,p)=>{p.delete(range(id));m.delete(id)});
+  const lock=(id,fn)=>navigator.locks?navigator.locks.request('mb57-'+id,{ifAvailable:true},l=>l?fn():null):fn();
+  function warn(text){
+    let node=document.getElementById('voiceWarn57');
+    if(!node){
+      node=document.createElement('div');node.id='voiceWarn57';node.setAttribute('role','alert');
+    }
+    (document.querySelector('dialog[open]')||document.body).append(node);
+    node.textContent=text;clearTimeout(node.timer);node.timer=setTimeout(()=>node.remove(),7500);
+  }
+  function watch(rec,info,key){
+    const id='r57-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+    const row={id,at:Date.now(),...info,n:0,len:1};
+    let failed=false,closed=false,release,chain=Promise.resolve();
+    own.add(id);
+    const held=new Promise(ok=>release=ok);
+    lock(id,()=>held).catch(()=>{});
+    const session={close(){
+      if(closed)return;
+      closed=true;
+      chain.then(()=>erase(id)).catch(()=>warn('임시 녹음을 지우지 못했어요. 다음에 다시 확인해 주세요.')).finally(()=>{own.delete(id);release()});
+    }};
+    sessions.set(key,session);
+    rec.addEventListener('dataavailable',e=>{
+      if(closed||failed||!e.data.size)return;
+      const type=rec.mimeType||e.data.type||'audio/webm';
+      const len=Math.max(1,Math.round((Date.now()-row.at)/1000));
+      chain=chain.then(async()=>{
+        if(failed)return;
+        const buf=await e.data.arrayBuffer();
+        await run('readwrite',(m,p)=>{
+          p.add(buf,[id,row.n++]);
+          m.put({...row,type,len},id);
+        });
+      }).catch(()=>{failed=true;warn('녹음을 임시저장하지 못했어요. 창을 닫기 전에 직접 저장해 주세요.')});
+    });
+  }
+  function clear(key){sessions.get(key)?.close()}
+  function saved(id){
+    return JSON.parse(localStorage.getItem('mb.talks')||'[]').some(t=>t.vid===id);
+  }
+  const read=id=>run('readonly',m=>m.get(id));
+  const list=()=>run('readonly',m=>m.getAll());
+  let dialog,link,rows=[],url,busy=false;
+  function stop(){
+    const audio=dialog.querySelector('audio');
+    if(audio){audio.pause();audio.removeAttribute('src');audio.load()}
+    if(url)URL.revokeObjectURL(url);
+    url=null;
+  }
+  async function scan(show){
+    try{
+      const found=[];
+      for(const row of (await list()).reverse()){
+        if(own.has(row.id))continue;
+        await lock(row.id,async()=>{
+          if(saved(row.id))await erase(row.id);
+          else if(await read(row.id))found.push(row);
+        });
+      }
+      rows=found;link.hidden=!rows.length;
+      link.textContent='임시 녹음 '+rows.length+'개 확인하기';
+      if(show&&rows.length&&!dialog.open)open();
+    }catch(e){warn('임시 녹음을 확인하지 못했어요. 이 브라우저의 저장 설정을 확인해 주세요.')}
+  }
+  function open(){
+    dialog.innerHTML='<h2>저장하지 않은 녹음이 있어요</h2><p>이 브라우저에 임시로 남아 있어요.<br>마지막 부분은 빠졌을 수 있어요.</p><button class="primary" id="check57">녹음 확인하기</button><button id="later57">나중에 보기</button><small>나중에 자서전에서 다시 볼 수 있어요.</small>';
+    dialog.querySelector('#check57').onclick=()=>show(0);
+    dialog.querySelector('#later57').onclick=()=>dialog.close();
+    dialog.showModal();
+  }
+  async function show(i){
+    stop();
+    const row=rows[i];
+    if(!row){dialog.close();return}
+    const {id}=row;
+    dialog.innerHTML='<h2>임시 녹음</h2><select aria-label="녹음 선택"></select><strong></strong><p></p><audio hidden playsinline preload="metadata"></audio><button id="play57">녹음 듣기</button><div role="status"></div><button class="primary" id="save57" disabled>자서전에 담기</button><button id="later57">나중에 보기</button><a hidden>녹음 파일 내려받기</a><button id="delete57">이 녹음 지우기</button>';
+    const $=s=>dialog.querySelector(s), status=$('[role=status]'),audio=$('audio'),save=$('#save57'),select=$('select');
+    const date=r=>new Date(r.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'});
+    rows.forEach((r,n)=>select.add(new Option((n+1)+' · '+date(r),String(n))));
+    select.value=String(i);select.hidden=rows.length===1;select.onchange=()=>show(+select.value);
+    $('h2').textContent='임시 녹음'+(rows.length>1?'  '+(i+1)+' / '+rows.length:'');
+    $('strong').textContent=row.q||row.room;
+    $('p').textContent=row.room+' · '+date(row).split(/ 오전| 오후/)[0]+'\n'+date(row).replace(/^.*일 /,'');
+    $('#later57').onclick=()=>dialog.close();
+    let blob;
+    async function commit(remove){
+      if(busy||(!remove&&!blob))return;
+      if(remove&&!confirm('이 임시 녹음을 지울까요? 지운 녹음은 되돌릴 수 없어요.'))return;
+      busy=true;audio.pause();dialog.querySelectorAll('button,select').forEach(b=>b.disabled=true);
+      try{
+        const result=await lock(id,async()=>{
+          if(!await read(id))return '다른 창에서 이미 처리한 녹음이에요.';
+          const exists=saved(id);
+          if(!remove&&!exists){
+            if(!await MBVOICE.put(id,blob))throw Error();
+            try{
+              const d=new Date(row.at);
+              const item={id,vid:id,q:row.q||row.room,ch:row.ch||1,len:row.len,when:(d.getMonth()+1)+'월 '+d.getDate()+'일',a:''};
+              const all=JSON.parse(localStorage.getItem('mb.talks')||'[]');
+              if(!all.some(t=>t.vid===id)){
+                localStorage.setItem('mb.talks',JSON.stringify(all.concat(item)));
+                document.dispatchEvent(new Event('mb:storyChanged'));
+                document.dispatchEvent(new CustomEvent('mb:addPage',{detail:{...item,source:item}}));
+              }
+            }catch(e){await MBVOICE.removeVoice(id).catch(()=>{});throw e}
+          }
+          await erase(id);
+          return exists?'이미 자서전에 담긴 녹음이에요.':remove?'임시 녹음을 지웠어요.':'자서전에 담았어요.';
+        });
+        if(!result)throw Error();
+        stop();rows.splice(i,1);link.hidden=!rows.length;link.textContent='임시 녹음 '+rows.length+'개 확인하기';
+        dialog.innerHTML='<h2></h2><button class="primary" id="next57"></button>';
+        $('h2').textContent=result;
+        $('#next57').textContent=rows.length?'다른 녹음 확인하기':'닫기';
+        $('#next57').onclick=()=>rows.length?show(0):dialog.close();
+        $('#next57').focus();
+      }catch{
+        status.textContent='처리하지 못했어요. 임시 녹음은 남아 있어요. 다른 창이나 저장 공간을 확인하고 다시 눌러 주세요.';
+        dialog.querySelectorAll('button,select').forEach(b=>b.disabled=false);save.disabled=!blob;
+      }finally{busy=false}
+    }
+    $('#delete57').onclick=()=>commit(true);save.onclick=()=>commit(false);
+    try{
+      const parts=await run('readonly',(_,p)=>p.getAll(range(id)));
+      if(!status.isConnected||!dialog.open)return;
+      if(!parts.length||parts.length!==row.n)throw Error();
+      blob=new Blob(parts,{type:row.type});
+      const a=$('a');a.hidden=false;a.href=url=URL.createObjectURL(blob);
+      a.download=id+(/mp4/.test(row.type)?'.m4a':/ogg/.test(row.type)?'.ogg':'.webm');
+      const play=$('#play57');
+      play.onclick=async()=>{
+        if(!audio.paused){audio.pause();return}
+        try{await audio.play()}catch{status.textContent='재생할 수 없어요. 파일을 내려받아 확인해 주세요.'}
+      };
+      audio.onplay=()=>{MBSOUND.started();play.textContent='잠시 멈추기'};
+      audio.onpause=()=>{play.textContent=audio.ended?'다시 듣기':'이어서 듣기'};
+      audio.onended=()=>{play.textContent='다시 듣기'};
+      audio.onerror=()=>{if(status.isConnected&&audio.hasAttribute('src')){save.disabled=true;status.textContent='여기서 재생할 수 없어요. 녹음 파일을 내려받아 확인해 주세요.'}};
+      audio.onloadeddata=()=>{if(!busy)save.disabled=false};
+      audio.preload='auto';audio.src=url;
+    }catch{status.textContent='이 녹음을 열 수 없어요. 다른 창에서 처리했는지 확인해 주세요.'}
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    dialog=document.createElement('dialog');dialog.id='recover57';dialog.setAttribute('aria-label','임시 녹음 복구');
+    document.body.append(dialog);dialog.oncancel=e=>{if(busy)e.preventDefault()};dialog.onclose=stop;
+    link=document.createElement('button');link.id='voice57link';link.hidden=true;
+    document.getElementById('storySaveNotice').before(link);
+    link.onclick=()=>scan(true);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)dialog.querySelector('audio')?.pause()});
+    scan(true);
+  });
+  return {watch,clear};
+})();
+
 window.MBVOICE = (() => {
   // 앱 전환과 음성 입력 중단은 하나의 녹음에 대해 한 번만 처리한다.
   let epoch56=0;
@@ -2051,7 +2230,7 @@ window.MBVOICE = (() => {
         const done = new Promise(ok => { r.onstop = () => { stream.getTracks().forEach(t => t.stop()); ok(new Blob(parts, { type: r.mimeType || 'audio/webm' })); }; });
         MBSOUND.started();
         r.start(1000);
-        return { done, stream, pause: () => { try { r.pause(); } catch (_) {} }, resume: () => { try { r.resume(); } catch (_) {} }, stop: () => { if (r.state !== 'inactive') r.stop(); return done; } };
+        return { done, stream, journal:info=>Voice57.watch(r,info,done), pause: () => { try { r.pause(); } catch (_) {} }, resume: () => { try { r.resume(); } catch (_) {} }, stop: () => { if (r.state !== 'inactive') r.stop(); return done; } };
       } catch (error) {
         stream?.getTracks().forEach(t => t.stop());
         onFailure(error.name);
@@ -2305,6 +2484,7 @@ window.MBTALK = (() => {
       host.removeAttribute('data-mic-retry');
       if (cur) cur.finish();
       if (inNews) delete host.dataset.voiceId;
+      if(host.id==='vDQTalk'||host.dataset.ch)r.journal({room:host.id==='vDQTalk'?'오늘의 질문':inNews?'뉴스방':host.closest('#mTalk')?'마음 쉼터':'공부방',q:Q(),ch:Number(host.dataset.ch)||o.chapter?.()||1});
       rec = r; cur = me; asked = false; held = rest = 0; t0 = Date.now(); blobP = null; if (!ball) ball = MBBALL(cv); mode('rec'); put('듣고 있어요'); ball.start(r.stream, goal);
       ball.onword = f => { if (st === 'rec') put(f >= 1 ? '넉넉히 담겼어요. 더 하셔도 좋아요' : f >= .3 ? '이야기가 차오르고 있어요' : '듣고 있어요'); };
       const cut56=()=>{if(rec===r)finish(true)};
@@ -2333,8 +2513,8 @@ window.MBTALK = (() => {
       MBSOUND.play(player).catch(() => { if (attempt === playRequest) quiet(); });
     };
     el('redo').onclick = () => {
-      if(host.id==='vDQTalk' && blobP && !confirm('지금 녹음한 내용을 지우고 다시 말씀하시겠어요?'))return;
-      me.reset(); start();
+      if((host.id==='vDQTalk'||host.dataset.ch) && blobP && !confirm('지금 녹음한 내용을 지우고 다시 말씀하시겠어요?'))return;
+      Voice57.clear(blobP);me.reset(); start();
     };
     if (keep) keep.onclick = () => { quiet(); if (blobP) o.onkeep(blobP, len, keep); };
     if (form) {
@@ -2506,7 +2686,7 @@ window.MBTALK = (() => {
           h.dataset.voiceId = e.vid;
           h.querySelector('.mbt-w').textContent = '내 자서전에서 다시 들을 수 있어요.';
         }
-        page(e); b.textContent='✓ 자서전에 담았어요';
+        Voice57.clear(p);page(e); b.textContent='✓ 자서전에 담았어요';
         if(h.closest('#mTalk'))h.querySelector('.mbt-w').textContent='내 자서전에서 다시 들을 수 있어요.';
       }).catch(()=>{b.disabled=false;b.textContent='이 기기에 담지 못했어요. 다시 눌러 주세요'}).finally(()=>{redo.disabled=false});
     } }); });
@@ -3006,6 +3186,23 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 #vDQStatus button{display:block;min-height:48px;width:100%;font:inherit;font-weight:700;border:2px solid #246656;color:#155443;background:white;border-radius:12px;margin-top:8px}
 #vDQStatus button+button{border-color:#924225;color:#843c26}
 #vDQTalk .mbt-w{text-wrap:balance;text-align:center}
+</style>
+<style id="voice57">
+#recover57,#voiceWarn57,#voice57link{font:700 calc(18px * var(--s,1))/1.5 "Noto Sans KR",sans-serif;color:#17384a;background:#fffdf6;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+#recover57{position:fixed;inset:0;margin:auto;width:min(92vw,430px);max-height:90vh;max-height:90dvh;box-sizing:border-box;overflow:auto;border:2px solid #216755;border-radius:22px;padding:20px;box-shadow:0 8px 40px #11251e40}
+#recover57::backdrop{background:#102b30a6}
+#recover57 h2{font:inherit;font-size:1.28em;line-height:1.35;text-wrap:balance;margin:0 0 14px;color:#154e44}
+#recover57 p,#recover57 small,#recover57 a{display:block;color:#415963;font-size:.94em;margin:10px 0}
+#recover57 [hidden],#voice57link[hidden]{display:none!important}
+#recover57 button,#recover57 select,#voice57link{box-sizing:border-box;width:100%;max-width:100%;display:block;font:inherit;min-height:52px;padding:9px 6px;background:white;color:#17574b;border:2px solid #498479;border-radius:14px;margin:10px 0;white-space:normal}
+#recover57 .primary,#voice57link{background:#126451;color:white}
+#recover57 button:disabled{opacity:.55}
+#recover57 #delete57{border-color:#b27e69;color:#823627}
+#recover57 p{white-space:pre-line}
+#recover57 #play57{background:#e0f1eb;color:#104c40}
+#recover57 a{min-height:46px;align-content:center}
+#recover57 [role=status]{color:#873920}
+#voiceWarn57{position:fixed;bottom:8%;left:5%;width:90%;z-index:2147483647;padding:14px;border:2px solid #873920;border-radius:14px;pointer-events:none;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -5343,6 +5540,7 @@ function seal(n,got,market,large=false){
       showMicHelp(MBVOICE.help(why));
       return;
     }
+    recorder.journal({room:'자서전',q:CH[ci].q[qi],ch:ci+1});
     recording = true; sec = 0;
     mic.classList.add('rec'); micText.textContent = '다 말했어요'; timer.textContent = '듣고 있어요';
     asked = false; fuN = 0; held = 0; t0 = Date.now(); tick = setInterval(() => { if (!restAt) sec = Math.round((Date.now() - t0 - held) / 1000); }, 500);
@@ -5358,7 +5556,7 @@ function seal(n,got,market,large=false){
     sec=Math.max(1,Math.round(((restAt||Date.now())-t0-held)/1000));
     recording = false; clearInterval(tick); restAt = 0; tfu.hidden = true; ball.rest(); card.classList.remove('fu', 're'); card.classList.add('fin');
     mic.classList.remove('rec'); micText.textContent = '말로 답하기';
-    const finished = blobP = Promise.resolve().then(() => captured.stop()).catch(() => null);
+    const finished = blobP = captured.stop();
     finished.then(blob => {
       if (blobP !== finished) return;
       if (!blob?.size) {
@@ -5386,6 +5584,8 @@ function seal(n,got,market,large=false){
   $('#redo').addEventListener('click', () => {
     stopPlay();
     const hadRecording = Boolean(blobP);
+    if(hadRecording&&!confirm('지금 녹음을 지우고 다시 말씀하시겠어요?'))return;
+    Voice57.clear(blobP);
     blobP = null;
     if (lastUrl) URL.revokeObjectURL(lastUrl);
     lastUrl = null;
@@ -5526,6 +5726,7 @@ function seal(n,got,market,large=false){
       status.textContent = '이 기기에 저장하지 못했어요. 다시 눌러 주세요.';
       return;
     }
+    Voice57.clear(bp);
     const keptOther = tx && putDraft(k, '', true);
     resumed = false;
     blobP = null;
@@ -10017,20 +10218,21 @@ function writeStory(i){
  }
  rec.onclick=async()=>{
  if(r?.state==='recording'){halt();return}
+ if(blob&&!confirm('지금 녹음을 새 녹음으로 바꿀까요?'))return;
  audio.pause();say.disabled=act.disabled=rec.disabled=true;msg.textContent='마이크 사용을 허용해 주세요.'
  try{
  const epoch=MBVOICE.epoch56;MBSOUND.started();stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!live||!dlg.open||document.hidden||epoch!==MBVOICE.epoch56){tracks();if(live){idle();msg.textContent='다시 녹음을 눌러 주세요.'}return}
- let chunks=[];r=new MediaRecorder(stream)
+ let chunks=[];const previous57=r;r=new MediaRecorder(stream)
  let interrupted=false,detach=()=>{}
  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
  r.onstop=()=>{
  detach();clearTimeout(timer);tracks();if(!live)return;idle()
  if(!chunks.length){msg.textContent='녹음되지 않았어요. 다시 시도해 주세요.';return}
- len=Math.max(1,Math.round((Date.now()-startedAt)/1000));blob=new Blob(chunks,{type:r.mimeType||chunks[0].type})
+ Voice57.clear(previous57);len=Math.max(1,Math.round((Date.now()-startedAt)/1000));blob=new Blob(chunks,{type:r.mimeType||chunks[0].type})
  if(url)URL.revokeObjectURL(url);audio.onplay=()=>MBSOUND.started();audio.src=url=URL.createObjectURL(blob);audio.hidden=false
  rec.textContent='다시 녹음';msg.textContent=interrupted?'녹음이 멈췄어요. 여기까지 녹음한 내용을 들어 보세요.':'녹음을 들어 보세요. 글 없이도 책장에 담을 수 있어요.'
  }
- startedAt=Date.now();r.start(1000);detach=MBVOICE.watch56(stream,()=>{interrupted=true;halt()});timer=setTimeout(halt,180000);rec.disabled=false;rec.textContent='녹음 끝';msg.textContent='녹음 중이에요. 3분 뒤 자동으로 멈춰요.'
+ startedAt=Date.now();r.start(1000);Voice57.watch(r,{room:'우리 집',q:'어릴 적 살던 집',ch:1},r);detach=MBVOICE.watch56(stream,()=>{interrupted=true;halt()});timer=setTimeout(halt,180000);rec.disabled=false;rec.textContent='녹음 끝';msg.textContent='녹음 중이에요. 3분 뒤 자동으로 멈춰요.'
  }catch{tracks();if(live){idle();msg.textContent='마이크를 열 수 없어요. 브라우저 권한을 확인해 주세요. '+help}}
  }
  select(['책장으로'],()=>book(i))
@@ -10041,7 +10243,7 @@ function writeStory(i){
  try{
  if(blob&&!await MBVOICE.put(vid,blob))throw Error()
  if(!live){if(vid)MBVOICE.backupBatch([[vid]],true).catch(()=>{});return}
- if(window.mbHomeStory({a,vid,id,len}))book()
+ if(window.mbHomeStory({a,vid,id,len})){Voice57.clear(r);book()}
  else{if(vid)MBVOICE.backupBatch([[vid]],true).catch(()=>{});idle();msg.textContent='저장 공간을 확인해 주세요.'}
  }catch{if(live){idle();msg.textContent='녹음을 저장하지 못했어요. 저장 공간을 확인해 주세요.'}}
  }
@@ -10849,7 +11051,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       if (text) node.scrollIntoView({block:'nearest'});
     };
     const box = $('#vDQ'); let rec = null, sec = 0, tk = null, recording = false;
-    const talk = MBTALK.make($('#vDQTalk'), { kind: 'scene', start: '말로 답하기', q: () => $('#vDQQ').textContent, keep: '이대로 남기기', hush: () => stopPanelRead(box), onkeep: (p, n) => keep('', n, p), nomic: () => { $('#vDQWrite').hidden = false; $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기'; }, onstate: s => { if(s==='idle')status(''); if (s !== 'idle') $('#vDQWrite').hidden = true; } });
+    const talk = MBTALK.make($('#vDQTalk'), { chapter:()=>prompt?.ch, kind: 'scene', start: '말로 답하기', q: () => $('#vDQQ').textContent, keep: '이대로 남기기', hush: () => stopPanelRead(box), onkeep: (p, n) => keep('', n, p), nomic: () => { $('#vDQWrite').hidden = false; $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기'; }, onstate: s => { if(s==='idle')status(''); if (s !== 'idle') $('#vDQWrite').hidden = true; } });
     const fmt = n => `${Math.floor(n / 60)}분 ${String(n % 60).padStart(2, '0')}초`;
     const mode = m => { $('#vDQAsk').hidden = m !== 'ask'; $('#vDQAfter').hidden = m !== 'after'; $('#vDQDone').hidden = m !== 'done'; };
     const fill = () => {
@@ -10921,7 +11123,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       };
       discard.onclick=()=>{
         if(!confirm('이 창의 녹음을 지울까요? 먼저 저장한 답은 그대로 남아요.'))return;
-        talk.reset();fill();
+        Voice57.clear(talk.answer?.blobP);talk.reset();fill();
       };
       node.append(save,discard);
     }
@@ -10946,6 +11148,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
         const save = () => dqStore.put(day, entry);
         committed = navigator.locks ? await navigator.locks.request('mb.dq', save) : save();
         if (!committed) return conflict56(conflict);
+        Voice57.clear(audio);
         if(text){drafts55.delete(draftId55(prompt));sync55()}
         // 질문 목록에 답변 원문을 한 번 더 저장하지 않아요.
         if (fam) {
