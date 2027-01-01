@@ -645,6 +645,10 @@
   .nhead{display:flex;gap:12px;align-items:flex-start}
   .nicon{flex:none;width:60px;height:60px;border-radius:16px;background:var(--nc);display:flex;align-items:center;justify-content:center}
   .ncat{display:inline-block;padding:2px 10px;border-radius:10px;background:var(--nc);font-size:calc(14px*var(--s)*var(--ns));font-weight:900;color:var(--ink2)}
+  .nhead>div:last-child{min-width:0}
+  .ncard{min-width:0;overflow-wrap:anywhere}
+  .ncard .nsource{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:calc(16px*var(--s)*var(--ns));color:var(--ink2);font-weight:700}
+  .nsource a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-underline-offset:3px}
   .ncard h3{margin:4px 0 2px;font-size:calc(25px*var(--s)*var(--ns));line-height:1.3;word-break:keep-all}
   .nsub{margin:0;font-size:calc(16px*var(--s)*var(--ns));color:var(--ink3);word-break:keep-all}
   .nlines{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
@@ -2339,8 +2343,8 @@ window.MBTALK = (() => {
   };
   // 뉴스방·공부방·마음 쉼터: <div data-talk data-q data-ch>를 찾아 붙여요. 「자서전에 담기」를 누르셔야 이 기기에 남아요
   // 화면을 다시 그려도 하시던 말씀이 사라지지 않게, 이미 시작한 자리는 그대로 옮겨 붙여요
-  const kept = {};
-  const mount = root => root.querySelectorAll('[data-talk]:not(.mbt)').forEach(h => { const q = h.dataset.q, ch = +h.dataset.ch, k = kept[q]; if (k && (k.dataset.st !== 'idle' || k.querySelector('.mbt-writebox textarea')?.value)) return h.replaceWith(k); kept[q] = h;
+  const kept = Object.create(null);
+  const mount = root => root.querySelectorAll('[data-talk]:not(.mbt)').forEach(h => { const q = h.dataset.q, ch = +h.dataset.ch, key = h.dataset.storyKey || q, k = kept[key]; if (k && (k.dataset.st !== 'idle' || k.querySelector('.mbt-writebox textarea')?.value)) return h.replaceWith(k); kept[key] = h;
     const news = root.id === 'nList';
     const onwrite = h.hasAttribute('data-write') && ch ? a => {
       const d = new Date(), e = { id: 'txt-' + d.getTime() + '-' + Math.random().toString(36).slice(2), ch, q, a, len: 0, when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
@@ -3663,6 +3667,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <div class="nsize"><span>글씨</span><button id="nSmaller" aria-label="글씨 작게">가-</button><button id="nBigger" aria-label="글씨 크게">가+</button></div>
     </div>
 
+    <script type="application/json" id="nSeed"></script>
     <div class="nlist" id="nList"></div>
 
     <div class="share nfoot">
@@ -6966,7 +6971,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const COLOR = { 날씨: '#E7F0F8', 생활: '#EEF5E6', 건강: '#FCEDEA', 복지: '#EEF1F8', 나눔: '#FDF0EE' };
     // 기사 문장을 옮기지 않고, 사실만 뽑아 새로 쓴 요약이에요.
-    const N = [
+    let N = [
       { cat: '날씨', title: '일요일 오후부터 눈이 와요', sub: '서울 아침 영하 12도, 월요일부터는 조금 풀려요',
         lines: ['27일 일요일 서울은 아침에 영하 12도, 낮에도 영하 3도예요.', '오후부터 서울과 경기에 눈이 와요. 많이 오는 곳은 7센티미터까지 쌓인대요.', '월요일 새벽까지 눈이 오는 곳도 있고, 그 뒤로는 추위가 조금 풀려요.'],
         tip: '월요일 아침에는 빙판길을 조심하세요. 미끄럽지 않은 신발을 신고 천천히 걸으세요.',
@@ -7002,18 +7007,85 @@ document.addEventListener("DOMContentLoaded", () => {
     const openW = new Set();
     const newsDate = $('#nDate');
     const lobbyDate = $('#nLobbyDate');
-    const issue = newsDate.dateTime;
-    const [year, month, day] = issue.split('-').map(Number);
-    const issued = new Date(year, month - 1, day);
-    const stamp = `${year}년 ${month}월 ${day}일`;
-    newsDate.textContent = `${stamp} ${days[issued.getDay()]}요일`;
-    const isPast = () => {
-      const now = new Date();
-      return issued < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const storageKey = 'mb.news.v1';
+    let issue = newsDate.dateTime, stamp, revision = '', edited = false, pending = null;
+    const todayKR = () => new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date());
+    const fullDate = d => {
+      const [y,m,day] = d.split('-').map(Number);
+      return y+'년 '+m+'월 '+day+'일';
     };
-    const edition = () => `${isPast() ? '지난 뉴스입니다. ' : ''}${newsDate.textContent}에 발행한 쉬운 뉴스입니다.`;
-    const sayText = n => `${n.title}. ${n.sub}. ${n.lines.join(' ')} ${n.tip}`;
+    const isPast = () => issue < todayKR();
+    const edition = () => N[0].published ?
+      '쉬운 뉴스입니다. ' : (isPast() ? '지난 뉴스입니다. ' : '') + newsDate.textContent + '에 발행한 쉬운 뉴스입니다.';
+    const sayText = n => n.published ?
+      (n.date < todayKR() ? '지난 뉴스입니다. ' : '') + '서울시에서 '+fullDate(n.date)+'에 전한 소식입니다. '+n.title+'. '+n.lines.join(' ') :
+      n.title+'. '+n.sub+'. '+n.lines.join(' ')+' '+n.tip;
+    const escapeNews = value => String(value).replace(/[&<>"']/g, ch => '&#'+ch.charCodeAt(0)+';');
+    const validText = v => typeof v==='string' && v.trim() && v.length<=160 && !/[<>\x00-\x1F]/.test(v);
+    function readEdition(data) {
+      const rows = data?.items;
+      if (data?.version!==1 || !Array.isArray(rows) || rows.length<3 || rows.length>5) return;
+      const seen = new Set(), questions = new Set();
+      for (const n of rows) {
+        if (!n || !Object.hasOwn(ICON,n.cat) || ![1,3].includes(n.ch) ||
+            ![n.title,n.ask,n.published,n.url].every(validText) ||
+            !/^https:\/\/news\.seoul\.go\.kr\/(env|gov|economy|welfare|culture|traffic|safe)\/archives\/\d+$/.test(n.url) ||
+            !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+09:00$/.test(n.published) ||
+            !Number.isFinite(Date.parse(n.published)) || Date.parse(n.published)>Date.now()+300000 ||
+            new Date(Date.parse(n.published)+32400000).toISOString().slice(0,10)!==n.published.slice(0,10) ||
+            !Array.isArray(n.lines) || !n.lines.length || n.lines.length>3 || !n.lines.every(validText) ||
+            !Array.isArray(n.words) || n.words.length!==2 || !n.words.every(a=>Array.isArray(a)&&a.length===2&&a.every(validText)) ||
+            seen.has(n.url) || questions.has(n.ask)) return;
+        seen.add(n.url);questions.add(n.ask);
+      }
+      return rows.map(n=>({...n,date:n.published.slice(0,10)})).sort((a,b)=>b.published.localeCompare(a.published));
+    }
+    const drafts = new Set();
+    function install(data, initial=false) {
+      const rows=readEdition(data);
+      if (!rows || rows[0].date<issue || rows[0].published<revision) return;
+      if (revision && (N.length>rows.length || rows.every((r,i)=>r.url===N[i]?.url && r.published===N[i]?.published))) return;
+      if (!initial) {
+        const unsaved = [...drafts].some(h => h.dataset.opening ||
+          (['rec','again','fin','checking'].includes(h.dataset.st) && !h.dataset.voiceId) ||
+          (h.querySelector('textarea')?.value.trim() && !h.querySelector('.mbt-write-save')?.disabled));
+        if (unsaved || $('#news.on') && (edited || $('#news .saying') || window.scrollY>100)) {
+          pending=data;
+          return;
+        }
+        drafts.clear(); pending=null;
+      }
+      N=rows; issue=N[0].date; revision=N[0].published;
+      cat='전체'; openW.clear(); $('#nList').dataset.open='0';
+      if (!initial) { render(); updateIssue(); }
+    }
+    try { install(JSON.parse($('#nSeed').textContent),true); } catch (_) {}
+    try {
+      const stored=JSON.parse(localStorage.getItem(storageKey));
+      if (!revision || stored?.items?.[0]?.published>revision) install(stored,true);
+    } catch (_) {}
+    let checked=0;
+    async function refreshNews() {
+      if (Date.now()-checked<300000 || document.hidden || location.protocol==='file:') return;
+      checked=Date.now();
+      const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),9000);
+      try {
+        const res=await fetch('./news.json',{cache:'no-store',signal:controller.signal});
+        if (!res.ok) return;
+        const body=await res.text();
+        if (body.length>40000) return;
+        const data=JSON.parse(body), rows=readEdition(data);
+        if (!rows || rows[0].published<revision || rows[0].date<issue || revision && rows.length<N.length) return;
+        install(data);
+        try { localStorage.setItem(storageKey,body); } catch (_) {}
+      } catch (_) { /* Keep the working edition and its original dates. */ }
+      finally { clearTimeout(timer); }
+    }
     function updateIssue() {
+      stamp=fullDate(issue);
+      newsDate.dateTime=issue;
+      newsDate.textContent=stamp+' '+days[new Date(issue+'T00:00:00Z').getUTCDay()]+'요일';
+      newsDate.parentElement.firstChild.textContent=revision?'최근 기사 ':'발행일 ';
       const past = isPast();
       $('#nPast').hidden = !past;
       $('#nIssueNote').textContent = past ? '발행 당시의 소식이에요. 날씨와 일정은 지금과 다를 수 있어요.' :
@@ -7022,6 +7094,11 @@ document.addEventListener("DOMContentLoaded", () => {
         lobbyDate.dateTime = issue;
         lobbyDate.textContent = ' · ' + stamp + ' 발행';
       }
+      if (revision && !past) $('#nIssueNote').textContent='기사마다 날짜를 확인해 주세요. 서울시에서 전한 소식이에요.';
+      const entry=window.__mbB?.find(b=>b.id==='news');
+      if (entry) entry.sub='쉬운 뉴스'+lobbyDate.textContent;
+      const floor=$('.wfgrid [data-go="news"] small');
+      if (floor) floor.textContent='쉬운 뉴스'+lobbyDate.textContent;
       $('#nList').querySelectorAll('[data-news-item]').forEach(btn => {
         btn.dataset.say = edition() + ' ' + sayText(N[Number(btn.dataset.newsItem)]);
       });
@@ -7029,17 +7106,18 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener('mb:new-day', updateIssue);
     updateIssue();
     function render() {
-      $('#nChips').innerHTML = ['전체', ...Object.keys(ICON)].map(c => `<button class="nchip" role="tab" aria-selected="${c === cat}" data-cat="${c}">${c}</button>`).join('');
+      $('#nChips').innerHTML = ['전체', ...Object.keys(ICON).filter(key=>N.some(n=>n.cat===key))].map(c => `<button class="nchip" role="tab" aria-selected="${c === cat}" data-cat="${c}">${c}</button>`).join('');
       $('#nList').style.setProperty('--ns', size);
       $('#nList').innerHTML = N.map((n, i) => ({ n, i })).filter(({ n }) => cat === '전체' || n.cat === cat).map(({ n, i }) => `
         <article class="ncard" style="--nc:${COLOR[n.cat]}">
-          <div class="nhead"><span class="nicon">${ICON[n.cat]}</span><div><span class="ncat">${n.cat}</span><h3>${n.title}</h3><p class="nsub">${n.sub}</p></div></div>
-          <ol class="nlines">${n.lines.map(l => `<li>${l}</li>`).join('')}</ol>
-          <div class="ntip">💡 ${n.tip}</div>
-          <div class="nact"><button class="nbtn" data-news-item="${i}" data-say="${edition()} ${sayText(n)}">🔈 들려주기</button><button class="nbtn" aria-controls="nw${i}" aria-expanded="${openW.has(i)}" data-words="${i}">📖 어려운 낱말</button></div>
-          <div class="nwords" id="nw${i}"${openW.has(i) ? '' : ' hidden'}>${n.words.map(([w, m]) => `<div><b>${w}</b><span>${m}</span></div>`).join('')}</div>
-          <div class="nask"><b>이야기 나눠요</b><p>${n.ask}</p><div data-talk="scene" data-write data-ch="${[1, 3, 1, 3, 1][i] || 8}" data-q="${n.ask}"></div></div>
-          <div class="nsrc">출처 · ${n.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}<span>쉬운 말 정리 · 모두의 복지관</span></div>
+          <div class="nhead"><span class="nicon">${ICON[n.cat]}</span><div><span class="ncat">${n.cat}</span><h3>${escapeNews(n.title)}</h3>${n.published?'':'<p class="nsub">'+n.sub+'</p>'}</div></div>
+          ${n.published ? `<div class="nsource"><time datetime="${n.date}">${fullDate(n.date)} 발행</time><a href="${n.url}" target="_blank" rel="noopener noreferrer">서울시 원문 보기 ↗</a></div>` : ''}
+          <ol class="nlines">${n.lines.map(l => `<li>${escapeNews(l)}</li>`).join('')}</ol>
+          ${n.published ? '' : '<div class="ntip">💡 '+n.tip+'</div>'}
+          <div class="nact"><button class="nbtn" data-news-item="${i}" data-say="${escapeNews(edition()+' '+sayText(n))}">🔈 들려주기</button><button class="nbtn" aria-controls="nw${i}" aria-expanded="${openW.has(i)}" data-words="${i}">📖 어려운 낱말</button></div>
+          <div class="nwords" id="nw${i}"${openW.has(i) ? '' : ' hidden'}>${n.words.map(([w, m]) => `<div><b>${escapeNews(w)}</b><span>${escapeNews(m)}</span></div>`).join('')}</div>
+          <div class="nask"><b>이야기 나눠요</b><p>${escapeNews(n.ask)}</p><div data-talk="scene" data-write data-story-key="${n.published?n.url:''}" data-ch="${n.ch || [1, 3, 1, 3, 1][i] || 8}" data-q="${escapeNews(n.ask)}"></div></div>
+          <div class="nsrc">${n.published?'서울시 소식을 쉬운 말로 정리했어요.':'출처 · '}${(n.src||[]).map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}${n.published?'':'<span>쉬운 말 정리 · 모두의 복지관</span>'}</div>
         </article>`).join('');
       MBTALK.mount($('#nList'));
     }
@@ -7099,6 +7177,25 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#nBigger').addEventListener('click', () => resize(.1));
     $('#nSmaller').addEventListener('click', () => resize(-.1));
     render();
+    news.addEventListener('click',e=>{
+      edited=true;
+      const h=e.target.closest('.mbt');
+      if (h) drafts.add(h);
+    },true);
+    news.addEventListener('input',()=>{edited=true;},true);
+    document.addEventListener('mb:screen',e=>{
+      if (e.detail==='news') refreshNews();
+      else {
+        edited=false;
+        if (pending) install(pending);
+      }
+    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden) refreshNews();});
+    document.addEventListener('mb:new-day',refreshNews);
+    if (typeof fetch==='function' && location.protocol!=='file:') {
+      refreshNews();
+      setInterval(refreshNews,30*60*1000);
+    }
     return { render };
   })();
   // ───────── 마음 쉼터 ─────────

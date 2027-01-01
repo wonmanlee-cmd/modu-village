@@ -3,21 +3,67 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Korea 07:17, 15:17. Retry in the afternoon and pick up later releases.
+    - cron: '17 22,6 * * *'
 
 permissions:
   contents: read
   pages: read
 
 jobs:
-  check:
-    if: github.ref == 'refs/heads/main'
+  collect:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-news]'))
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     outputs:
-      source: ${{ steps.pages.outputs.source }}
+      revision: ${{ steps.refresh.outputs.revision }}
+      changed: ${{ steps.refresh.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: |
+            tools
+            news.json
+          sparse-checkout-cone-mode: false
+      - run: python3 tools/test_news.py && python3 tools/news.py && python3 tools/test_news.py
+      - id: refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- news.json; then
+            echo "revision=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- news.json
+          git commit -m '뉴스방 공개 소식 갱신' -- news.json
+          gh auth setup-git
+          git push origin HEAD:main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+  check:
+    needs: collect
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+       (needs.collect.result == 'success' &&
+        (github.event_name == 'workflow_dispatch' || needs.collect.outputs.changed == 'true')))
+    runs-on: ubuntu-latest
+    outputs:
+      source: ${{ steps.pages.outputs.source }}
+      revision: ${{ steps.pages.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.collect.outputs.revision || github.sha }}
+      - run: python3 tools/test_news.py && python3 tools/news.py --embed
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -27,6 +73,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
           echo "source=$source" >> "$GITHUB_OUTPUT"
           if [ "$source" != workflow ]; then
@@ -38,7 +85,7 @@ jobs:
           path: .
   deploy:
     needs: check
-    if: needs.check.result == 'success' && needs.check.outputs.source == 'workflow'
+    if: always() && !cancelled() && needs.check.result == 'success' && needs.check.outputs.source == 'workflow'
     concurrency:
       group: village-pages
       cancel-in-progress: false
@@ -55,6 +102,7 @@ jobs:
         id: revision
         env:
           GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: ${{ needs.check.outputs.revision }}
         shell: bash
         run: |
           set -euo pipefail
@@ -63,11 +111,11 @@ jobs:
             echo "::error::Unable to verify the latest commit on main."
             exit 1
           fi
-          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+          if [[ "$latest" == "$TESTED_SHA" ]]; then
             echo "current=true" >> "$GITHUB_OUTPUT"
           else
             echo "current=false" >> "$GITHUB_OUTPUT"
-            echo "Skipped publishing $GITHUB_SHA because main is now at $latest." >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipped publishing $TESTED_SHA because main is now at $latest." >> "$GITHUB_STEP_SUMMARY"
           fi
       - id: publish
         if: steps.revision.outputs.current == 'true'
