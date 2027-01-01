@@ -3152,7 +3152,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
               <button class="secondary" id="redo" style="border-color:transparent;background:transparent;color:var(--ink3)">다시 말하기</button>
             </div>
             <button class="wtog" id="wTog" type="button">✏️ 글로 적을게요</button>
-            <div class="wbox" id="wBox" hidden><label for="wText" class="wlab">떠오르는 대로 편하게 적어 주세요</label><textarea id="wText" rows="5" maxlength="3000"></textarea><p id="wDraftStatus" class="w-draft-status" role="status" aria-atomic="true"></p><button class="primary" id="wSend" type="button">이대로 남기기</button></div>
+            <div class="wbox" id="wBox" hidden><label for="wText" class="wlab">떠오르는 대로 편하게 적어 주세요</label><textarea id="wText" rows="5" maxlength="3000"></textarea><p id="wDraftStatus" class="w-draft-status" role="status" aria-atomic="true"></p><div id="wCompare" hidden><strong>다른 창의 임시저장 글</strong><p id="wOther"></p><button type="button" class="secondary" id="wUseOther">다른 창의 글 이어 쓰기</button></div><button class="primary" id="wSend" type="button">이대로 남기기</button></div>
             <div class="qsteps" id="qSteps"></div>
           </div>
 
@@ -4004,6 +4004,10 @@ document.addEventListener('DOMContentLoaded', () => {
 #pane-mine .tfu .ok{width:100%;min-height:58px;border:2px solid #CFE0F0;border-radius:18px;background:#fff;color:var(--blue);font-size:calc(19px*var(--s));font-weight:800}
 #pane-mine .w-draft-status{margin:0;color:#2B5A52;font-size:calc(16px*var(--s,1));font-weight:700}
 #pane-mine .w-draft-status:empty{display:none}
+#wCompare{padding:14px;background:#fff8e9;border:1px solid #dbc594;border-radius:14px;color:#594422;font-size:calc(18px*var(--s))}
+#wOther{margin:8px 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto}
+#wCompare button,#wBox #wSend{white-space:normal;min-height:52px;height:auto;padding:10px;word-break:keep-all}
+#wCompare[hidden]{display:none}
 #pane-mine .tfu .no{min-height:48px;border:0;background:none;color:var(--ink2);font-size:calc(18px*var(--s));font-weight:700;text-decoration:underline;text-underline-offset:4px}
 </style>
 <style>
@@ -4646,7 +4650,25 @@ document.addEventListener("DOMContentLoaded", () => {
     [ci, qi] = lastDraft.split('-').map(Number);
     resumed = true;
   }
+  // Keep the editor's text separate from a newer draft on disk.
+  const conflicts = new Map(), touched = new Set();
+  let baseline = {...drafts};
+  const readShared = () => {
+    const value = JSON.parse(localStorage.getItem('mb.storydraft') || '{}');
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('draft');
+    return value;
+  };
   const draftStatus = k => {
+    const conflict = conflicts.has(k);
+    const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+    $('#wCompare').hidden = !conflict;
+    put('#wSend',conflict ? '이 창의 글을 자서전에 따로 남기기' : '이대로 남기기');
+    if (conflict) {
+      put('#wOther',conflicts.get(k) || '다른 창에 임시저장된 글이 없어요.');
+      put('#wUseOther',conflicts.get(k) ? '다른 창의 글 이어 쓰기' : '이 창의 초안 지우기');
+      put('#wDraftStatus','다른 창에서 글이 바뀌었어요. 위 글은 이 창에만 있어요. 창을 닫기 전에 남겨 주세요.');
+      return;
+    }
     const text = unsavedDrafts.has(k) ? '임시저장하지 못했어요. 창을 닫기 전에 글을 복사해 주세요.'
       : drafts[k]?.trim() ? '이 기기에 임시저장됐어요' : '';
     const status = $('#wDraftStatus');
@@ -4654,26 +4676,83 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   // 다른 창의 질문까지 예전 상태로 덮어쓰지 않아요.
   const pendingDrafts = () => [...unsavedDrafts].map(key => [key, drafts[key] || '']);
-  const putDraft = (k, t) => {
+  function syncDrafts(editingKey) {
+    const shared = readShared(), active = ci + '-' + qi;
+    for (const key of new Set([...Object.keys(shared),...Object.keys(baseline),...conflicts.keys()])) {
+      if (!okKey(key)) continue;
+      const other = typeof shared[key] === 'string' ? shared[key] : '';
+      const local = drafts[key] || '';
+      if (other === (baseline[key] || '') && !conflicts.has(key)) continue;
+      if (other !== local && (touched.has(key) || unsavedDrafts.has(key) || key === editingKey)) {
+        conflicts.set(key, other);
+        unsavedDrafts.delete(key);
+      } else {
+        conflicts.delete(key); touched.delete(key); unsavedDrafts.delete(key);
+        if (other) drafts[key]=other; else delete drafts[key];
+        if (key === active && key !== editingKey) $('#wText').value=other;
+      }
+    }
+    baseline = {...shared};
+    draftStatus(active);
+    return shared;
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === 'mb.storydraft' || e.key === null) {
+      try { syncDrafts(); } catch (_) {}
+    }
+  });
+  window.addEventListener('beforeunload', e => {
+    if (conflicts.size) { e.preventDefault(); e.returnValue = true; }
+  });
+  function acceptShared(k, shared) {
+    conflicts.delete(k); touched.delete(k); unsavedDrafts.delete(k);
+    if (shared[k]) drafts[k]=shared[k]; else delete drafts[k];
+    baseline = {...shared};
+    $('#wText').value = drafts[k] || '';
+    draftStatus(k);
+    document.dispatchEvent(new Event('mb:storyDraftChanged'));
+  }
+  $('#wUseOther').onclick = () => {
+    const k=ci+'-'+qi;
+    if (!conflicts.has(k)) return;
+    const other=conflicts.get(k);
+    if (!confirm(other ? '이 창에서 쓴 글을 버리고 다른 창의 글을 열까요?' : '이 창에서 쓴 글을 지울까요?')) return;
+    try {
+      const shared=syncDrafts();
+      if ((shared[k] || '') !== other) return toast('글이 다시 바뀌었어요. 내용을 확인해 주세요.');
+      acceptShared(k,shared); $('#wText').focus();
+    } catch (_) { toast('임시저장 글을 확인하지 못했어요.'); }
+  };
+  const putDraft = (k, t, committed=false) => {
+    let next;
+    try { next=syncDrafts(k); } catch (_) {}
+    if (committed && next && conflicts.has(k)) {
+      acceptShared(k,next);
+      return true;
+    }
     delete drafts[k];
     if (t) drafts[k] = t;
+    if (t) touched.add(k); else touched.delete(k);
+    if (conflicts.has(k)) {
+      if (next && (next[k] || '') === t) acceptShared(k,next);
+      draftStatus(k);
+      return false;
+    }
     unsavedDrafts.delete(k);
     unsavedDrafts.add(k);
     try {
-      const next = JSON.parse(localStorage.getItem('mb.storydraft') || '{}');
-      if (!next || typeof next !== 'object' || Array.isArray(next)) throw Error('draft');
+      if (!next) throw Error('draft');
       for (const [key, text] of pendingDrafts()) {
         delete next[key];
         if (text) next[key] = text;
       }
       localStorage.setItem('mb.storydraft', JSON.stringify(next));
-      drafts = next;
+      baseline = {...next};
       unsavedDrafts.clear();
       document.dispatchEvent(new Event('mb:storyDraftChanged'));
-    } catch (_) {
-      unsavedDrafts.add(k);
-    }
+    } catch (_) { unsavedDrafts.add(k); }
     draftStatus(k);
+    return false;
   };
   let writing = false, typed = '';
   const drawWrite = () => { const end = ci >= CH.length; $('.qcard').classList.toggle('writing', writing && !end); $('#wTog').hidden = end; $('#wBox').hidden = !writing || end; $('#wTog').textContent = writing ? '🎙️ 말로 할게요' : '✏️ 글로 적을게요'; };
@@ -4729,9 +4808,10 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
   window.MBSTORYResumeDraft = key => {
-    if (!okKey(key) || !drafts[key]?.trim()) return;
+    if (!okKey(key) || (!drafts[key]?.trim() && !conflicts.has(key))) return;
     const [chapter, question] = key.split('-').map(Number);
     if (!selectStoryQuestion(chapter, question)) return;
+    if (conflicts.has(key)) { writing=true; drawWrite(); }
     const field = $('#wText');
     field.focus({ preventScroll: true });
     field.scrollIntoView({ block: 'center' });
@@ -4938,6 +5018,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener('pagehide', () => { if (mineVisible()) pauseStory(); });
   let savingStory = false, lastSavedStory = null;
+  window.MBSTORYConflict = () => {
+    try { syncDrafts(); } catch (_) {}
+    return conflicts.keys().next().value;
+  };
   window.MBSTORYPending = () => ({
     voice: !!(recording || asking || savingStory || blobP),
     drafts: pendingDrafts()
@@ -4996,14 +5080,14 @@ document.addEventListener("DOMContentLoaded", () => {
       status.textContent = '이 기기에 저장하지 못했어요. 다시 눌러 주세요.';
       return;
     }
-    if (tx) putDraft(k, '');
+    const keptOther = tx && putDraft(k, '', true);
     resumed = false;
     blobP = null;
     after.classList.remove('on'); timer.textContent = ''; ballOff();
     renderPages();
     if (page) {
       lastSavedStory = page;
-      status.textContent = tx && unsavedDrafts.has(k)
+      status.textContent = keptOther ? '이 창의 글을 자서전에 남겼어요. 다른 창의 기록은 그대로예요.' : tx && unsavedDrafts.has(k)
         ? '이야기는 저장했지만 이전 임시저장 글이 남아 있을 수 있어요.'
         : '이야기를 저장했어요.';
       viewSaved.hidden = false;
@@ -13523,7 +13607,24 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     if (e.key === null || keys.includes(e.key) || e.key === historyKey) refreshHistory();
   });
 
+  const conflictNote = '다른 창과 내용이 다른 글이 있어요. 글 이어 쓰기를 눌러 두 글을 확인한 뒤 다시 시도해 주세요.';
+  function refreshConflictLink() {
+    if (el('Info').textContent !== conflictNote) return;
+    const key=window.MBSTORYConflict?.();
+    showDraftLink(key);
+    if (!key) say('글 확인을 마쳤어요. 백업이나 복구를 다시 시도해 주세요.');
+  }
+  document.addEventListener('mb:storyDraftChanged', refreshConflictLink);
+  window.addEventListener('storage', e => { if (e.key === draftsKey || e.key === null) refreshConflictLink(); });
+  function unresolvedDraft() {
+    const key=window.MBSTORYConflict?.();
+    if (!key) return false;
+    showDraftLink(key);
+    say(conflictNote);
+    return true;
+  }
   async function save() {
+    if (unresolvedDraft()) return;
     const excludedNews = !!window.MBTALK?.pendingNews?.();
     if (excludedNews && !confirm('뉴스방에서 아직 자서전에 담지 않은 글이나 녹음은 빠져요. 저장한 기록만 백업할까요?')) return say('백업을 취소했어요. 뉴스방에서 먼저 이야기를 담아 주세요.');
     const pending = window.MBSTORYPending?.();
@@ -13554,6 +13655,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     const len=new DataView(new ArrayBuffer(4));
     len.setUint32(0,head.length);
     const file=new Blob([len.buffer,await digest(head),head,...parts],{type:'application/octet-stream'});
+    if (unresolvedDraft()) return;
     const link=document.createElement('a');
     const created=Date.now();
     let ordinal = 1;
@@ -13579,6 +13681,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     say(downloadNotice = (pending?.drafts.length ? '현재 화면의 임시저장 변경도 반영했어요. ' : '')+counts(data)+draftCount(drafts.size)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+historyNote);
   }
   function readyToRestore() {
+    if (unresolvedDraft()) return false;
     if (window.MBTALK?.pendingNews?.()) {
       say('뉴스방에 아직 담지 않은 이야기가 있어요. 뉴스방에서 글이나 녹음을 자서전에 담은 다음 복구해 주세요.');
       return false;
