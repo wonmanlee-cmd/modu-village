@@ -1180,10 +1180,13 @@
   .bdg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
   .bdg-h b{font-size:calc(17px*var(--s));color:var(--ink)}
   .bdg-h span{font-size:calc(15px*var(--s));font-weight:800;color:#8E6A1E;white-space:nowrap;flex:none;margin-left:10px}
-  .bdg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-  @media(max-width:380px){
-    #uvart .bdg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  }
+  .bdg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .bdg-box{container-type:inline-size}
+  @container(max-width:310px){.bdg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .bdg-grid .bdg,.bdg-h b,.uvid-b span,.uvbdg1 summary b{min-width:0;overflow-wrap:anywhere}
+  .bdg-grid .bdg-svg,.bdg-grid small{max-width:100%}
+  .bdg-grid small{overflow-wrap:anywhere}
+  @supports not (container-type:inline-size){@media(max-width:450px){.bdg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}}
   .bdg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;cursor:pointer;color:var(--ink);font:inherit}
   .bdg small{font-size:calc(13px*var(--s));font-weight:700;line-height:1.2;text-align:center;word-break:keep-all}
   .bdg.off small{color:#A89F90}
@@ -1331,7 +1334,7 @@
   .libflow::before{content:'';position:absolute;left:19px;top:20px;bottom:20px;width:3px;background:#E1D6C4;border-radius:2px}
   .libflow li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 14px}
   .libflow i{flex:0 0 auto;position:relative;z-index:1;width:40px;height:40px;border-radius:50%;background:#2E5A50;color:#fff;font-style:normal;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;border:3px solid #FBF8F2}
-  .libflow div{flex:1;background:#fff;border:2px solid #E6DED0;border-radius:14px;padding:10px 14px}
+  .libflow div{flex:1;min-width:0;overflow-wrap:anywhere;background:#fff;border:2px solid #E6DED0;border-radius:14px;padding:10px 14px}
   .libflow b{display:block;font-size:calc(15px*var(--s));color:#8A5A2E}
   .libflow p{margin:2px 0 0!important}
   .libq{background:#fff;border:2px solid #E6DED0;border-radius:14px;padding:14px 16px;margin-bottom:12px}
@@ -8595,7 +8598,8 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       if (d.places.length) L.push(['🚶', `${d.places.slice(0, 4).join(', ')}${d.places.length > 4 ? ` 외 ${d.places.length - 4}곳` : ''}에 들르셨어요`]);
       if (d.told.length) L.push(['💬', `이야기 ${d.told.length}편을 들려주셨어요 · 「${d.told[0]}」${d.told.length > 1 ? ' 등' : ''}`]);
       if (d.garden) L.push(['🌷', `꽃밭에서 ${d.garden}`]);
-      if (d.lec) L.push(['🎓', `모두대학교에서 생물학 첫걸음 ${d.lec8 ? '1~8' : d.lec7 ? '1~7' : d.lec6 ? '1~6' : d.lec5 ? '1~5' : d.lec4 ? '1~4' : d.lec3 ? '1·2·3' : d.lec2 ? '1·2' : '1'}주차 수업을 들으셨어요`]);
+      const bioWeeks = [d.lec,d.lec2,d.lec3,d.lec4,d.lec5,d.lec6,d.lec7,d.lec8].flatMap((ok,i)=>ok?[i+1]:[]);
+      if (bioWeeks.length) L.push(['🎓', `모두대학교에서 생물학 첫걸음 ${bioWeeks.length===8?'1~8':bioWeeks.join('·')}주차 수업을 들으셨어요`]);
       if (d.read) L.push(['💌', `이 브라우저에 저장한 편지 ${d.read}통을 읽으셨어요`]);
       return L; };
     const html = fam => { const d = data(), L = lines(d);
@@ -9790,7 +9794,10 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
     Q.o.forEach((o,k)=>{const bt=fe2('button',null,['①','②','③','④'][k]+' '+o);bt.type='button';const choose=(restore=false)=>{if(answered)return;answered=true;posSet({q:n,choice:k});bt.classList.add(k===Q.a?'good':'bad');ch.children[Q.a].classList.add('good');fb.style.display='';ch.style.marginBottom='';fb.textContent=(k===Q.a?'맞았어요! ':'정답은 '+['①','②','③','④'][Q.a]+'입니다. ')+Q.e;if(!restore)speak(fb.textContent,null);
      foot([n<S.qs.length-1?'다음 문제 ▶':'다음 ▶',()=>{hush();if(n<S.qs.length-1){n++;draw()}else nextScene()}],null)};bt.onclick=()=>choose();ch.append(bt);if(choice===k)restoreChoice=choose});if(restoreChoice)restoreChoice(true);
     B.append(ch,fb);if(!answered){speak(Q.q,null);foot(null,null);$l('lecf').append(fe2('div','fb','답을 눌러 주세요'))}};draw(re.choice);return}
-  if(S.k==='end'){const st=fe2('div','stamp');st.innerHTML=(LD().wk||LEC.w)+'주차<br>수료';B.append(fe2('div','q','오늘의 한 줄'),fe2('div','rd',S.sum),st);if(window.__bioBadge&&LEC.w<=8){const bd=fe2('div','lecbdg');bd.innerHTML=window.__bioBadge(LEC.w,72)+'<span>「'+window.__bioBadgeName(LEC.w)+'」 배지를 받으셨어요. 학생증 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>100&&LEC.w<=108){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('phil',LEC.w-100,72)+'<span>「'+window.__lecBadgeName('phil',LEC.w-100)+'」 배지를 받으셨어요. 인문대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>200&&LEC.w<=208){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('econ',LEC.w-200,72)+'<span>「'+window.__lecBadgeName('econ',LEC.w-200)+'」 배지를 받으셨어요. 사회과학대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>300&&LEC.w<=308){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('astro',LEC.w-300,72)+'<span>「'+window.__lecBadgeName('astro',LEC.w-300)+'」 배지를 받으셨어요. 자연과학대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>800&&LEC.w<=808){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('astb',LEC.w-800,72)+'<span>「'+window.__lecBadgeName('astb',LEC.w-800)+'」 배지를 받으셨어요. 자연과학대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>900&&LEC.w<=908){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('hisb',LEC.w-900,72)+'<span>「'+window.__lecBadgeName('hisb',LEC.w-900)+'」 배지를 받으셨어요. 인문대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>400&&LEC.w<=408){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('hist',LEC.w-400,72)+'<span>「'+window.__lecBadgeName('hist',LEC.w-400)+'」 배지를 받으셨어요. 인문대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>500&&LEC.w<=508){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('anth',LEC.w-500,72)+'<span>「'+window.__lecBadgeName('anth',LEC.w-500)+'」 배지를 받으셨어요. 사회과학대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>600&&LEC.w<=608){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('arth',LEC.w-600,72)+'<span>「'+window.__lecBadgeName('arth',LEC.w-600)+'」 배지를 받으셨어요. 예술대학 배지함에 담겼어요.</span>';B.append(bd)}B.append(fe2('div','fb',(S.icon||'📅')+' '+S.next));
+  if(S.k==='end'){const st=fe2('div','stamp');st.innerHTML=(LD().wk||LEC.w)+'주차<br>수료';B.append(fe2('div','q','오늘의 한 줄'),fe2('div','rd',S.sum),st);if(window.__bioBadge&&LEC.w<=8){const bd=fe2('div','lecbdg');bd.innerHTML=window.__bioBadge(LEC.w,72)+'<span>「'+window.__bioBadgeName(LEC.w)+'」 배지를 받으셨어요. 학생증 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>100&&LEC.w<=108){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('phil',LEC.w-100,72)+'<span>「'+window.__lecBadgeName('phil',LEC.w-100)+'」 배지를 받으셨어요. 인문대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>200&&LEC.w<=208){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('econ',LEC.w-200,72)+'<span>「'+window.__lecBadgeName('econ',LEC.w-200)+'」 배지를 받으셨어요. 사회과학대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>300&&LEC.w<=308){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('astro',LEC.w-300,72)+'<span>「'+window.__lecBadgeName('astro',LEC.w-300)+'」 배지를 받으셨어요. 자연과학대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>800&&LEC.w<=808){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('astb',LEC.w-800,72)+'<span>「'+window.__lecBadgeName('astb',LEC.w-800)+'」 배지를 받으셨어요. 자연과학대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>900&&LEC.w<=908){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('hisb',LEC.w-900,72)+'<span>「'+window.__lecBadgeName('hisb',LEC.w-900)+'」 배지를 받으셨어요. 인문대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>400&&LEC.w<=408){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('hist',LEC.w-400,72)+'<span>「'+window.__lecBadgeName('hist',LEC.w-400)+'」 배지를 받으셨어요. 인문대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>500&&LEC.w<=508){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('anth',LEC.w-500,72)+'<span>「'+window.__lecBadgeName('anth',LEC.w-500)+'」 배지를 받으셨어요. 사회과학대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>600&&LEC.w<=608){const bd=fe2('div','lecbdg');bd.innerHTML=window.__lecBadge('arth',LEC.w-600,72)+'<span>「'+window.__lecBadgeName('arth',LEC.w-600)+'」 배지를 받으셨어요. 예술대학 배지함에 담겼어요.</span>';B.append(bd)}else if(window.__lecBadge&&LEC.w>700&&LEC.w<=708){
+    const bd=fe2('div','lecbdg');
+    bd.innerHTML=window.__lecBadge('mus',LEC.w-700,72)+'<span>「'+window.__lecBadgeName('mus',LEC.w-700)+'」 배지를 음악대학 배지함에 담았어요.</span>';B.append(bd)
+   }B.append(fe2('div','fb',(S.icon||'📅')+' '+S.next));
    try{if(!LS.getItem(LK())){LS.setItem(LK(),String(Date.now()));LEC.newCompletion=true}}catch(e){}speak('오늘의 한 줄. '+S.sum+' '+S.next+' 수고 많으셨습니다.',null);
    foot(['🎓 강의실 나가기',lecClose],['처음부터 다시',()=>{LEC.i=0;render()}]);return}}
  /* 듣던 곳 기억하기: 장면(i), 문장(k), 음악(m초). 첫 장면에서는 더 뒤에 남겨 둔 자리가 없을 때만 적고, 마무리까지 가면 지운다 */
@@ -10152,7 +10159,8 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (soon) live = card(`${soon.h * 60 + soon.m - t}분 뒤 시작`, 'soon', `${esc(at(soon))}에서 「${esc(soon.name)}」`, `${tm(soon)} 시작 · ${esc(soon.who || '')}`, soon);
       else if (next) live = card('다음 프로그램', 'next', `${tm(next)} · ${esc(at(next))} 「${esc(next.name)}」`, esc(next.note || next.who || ''), next);
       else live = card('오늘 일정 시간 종료', 'done', '지금도 즐길 수 있는 활동이 있어요', tomorrow ? `내일은 ${tm(tomorrow)} 「${esc(tomorrow.name)}」부터 시작해요` : '', null); }
-    const N = window.__mbNews ? window.__mbNews() : null, stp = stamps().length, lec = !!uvLS('lec-bio1-w1'), lec2 = !!uvLS('lec-bio1-w2'), lec3 = !!uvLS('lec-bio1-w3'), lec4 = !!uvLS('lec-bio1-w4'), lec5 = !!uvLS('lec-bio1-w5'), lec6 = !!uvLS('lec-bio1-w6'), lec7 = !!uvLS('lec-bio1-w7'), lec8 = !!uvLS('lec-bio1-w8');
+    const N = window.__mbNews ? window.__mbNews() : null, stp = stamps().length;
+    const classesDone = COURSES.reduce((n,o)=>n+cDone(o.c).filter(Boolean).length,0);
     let gp = {}; try { gp = JSON.parse(LS.getItem('garden2') || '{}'); } catch (_) {}
     const wet = gp.crop && gp.last === today();
     const tiles = [
@@ -10160,7 +10168,7 @@ document.addEventListener('DOMContentLoaded', () => {
       N ? ['❓', '오늘의 질문', N.dq ? '오늘은 남기셨어요' : N.fam ? '이 브라우저에 저장한 질문이 있어요' : '아직 안 남기셨어요', N.dq ? '' : 'hot', 'v:dq'] : null,
       ['🌷', '내 꽃밭', !gp.crop ? '꽃씨를 심어 보세요' : gp.stage >= 5 ? '꽃이 활짝 피었어요' : wet ? '오늘 물을 주셨어요' : '오늘 물 줄 차례예요', gp.crop && !wet && gp.stage < 5 ? 'hot' : '', 'garden'],
       ['🧺', '시장 도장', `오늘 ${stp} / 6`, stp >= 6 ? 'ok' : '', 'market'],
-      ['🎓', '대학 수업', lec8 ? '생물학 첫걸음 8주 모두 수료' : lec7 ? '7주차 수료 · 8주차 열림' : lec6 ? '6주차 수료 · 7주차 열림' : lec5 ? '5주차 수료 · 6주차 열림' : lec4 ? '4주차 수료 · 5주차 열림' : lec3 ? '3주차 수료 · 4주차 열림' : lec2 ? '2주차 수료 · 3주차 열림' : lec ? '1주차 수료 · 2주차 열림' : '생물학 1주차 듣기 전', lec ? 'ok' : '', 'uvsci'],
+      ['🎓', '대학 수업', classesDone ? `강의 ${classesDone}개 수료` : '대학 본관으로 가기', classesDone ? 'ok' : '', 'uvmain'],
     ].filter(Boolean);
     const news = `<h2 class="r2h">오늘 소식</h2>${live}<div class="wfnews">${tiles.map(([e, n, v, c, to]) => `<button type="button" class="${c}" data-news="${to}"><span class="e">${e}</span><b>${n}</b><small>${v}</small></button>`).join('')}</div>`;
     $('#wfList').innerHTML = news + todayHtml + grp.map(([t, f]) => `<h2 class="r2h">${t}</h2><div class="wfgrid">${L.filter(f).map(b => `<button type="button" data-go="${b.id}"><i style="background:${b.key}"></i><b>${esc(b.name)}</b><small>${esc(b.sub || '')}</small></button>`).join('')}</div>`).join('');
@@ -10335,7 +10343,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ['파도', '동서의 만남', '#1E4A7A', '<path d="M-38 30 C-30 4 -10 -16 14 -20 C30 -22 36 -12 30 -4 C24 4 12 -2 16 -10 C2 -8 -10 6 -14 30Z"/><path d="M-40 34 H40" fill="none" stroke-width="5"/>'],
     ['팔레트', '인상파의 빛', '#6A5A2A', '<path d="M2 -34 C-24 -34 -38 -14 -36 6 C-34 26 -16 36 4 34 C14 33 14 24 8 18 C2 12 8 4 18 6 C30 8 38 0 36 -12 C34 -26 20 -34 2 -34Z"/><g fill="#6A5A2A" stroke="none"><circle cx="-18" cy="-12" r="5"/><circle cx="-2" cy="-22" r="5"/><circle cx="16" cy="-18" r="5"/><circle cx="-20" cy="12" r="5"/></g>']
   ];
-  const BCOURSE = { bio: { L: BDG, key: 'lec-bio1-w', name: '생물학 첫걸음' }, phil: { L: PBDG, key: 'lec-phil1-w', name: '철학 첫걸음' }, econ: { L: EBDG, key: 'lec-econ1-w', name: '경제학 첫걸음' }, astro: { L: ABDG, key: 'lec-astro1-w', name: '별과 하늘 첫걸음' }, astb: { L: A2BDG, key: 'lec-astro2-w', name: '별과 하늘 심화: 태양계 구석구석' }, hist: { L: HBDG, key: 'lec-hist1-w', name: '한국사 첫걸음' }, hisb: { L: H2BDG, key: 'lec-hist2-w', name: '한국사 심화: 삼국 통일 이야기' }, anth: { L: NBDG, key: 'lec-anth1-w', name: '문화인류학·민속학 첫걸음' }, arth: { L: RBDG, key: 'lec-arth1-w', name: '미술사 첫걸음' } };
+  const musicBadges = ['아리아','봄','교향곡 40번','월광','핑갈의 동굴','녹턴','교향곡 3번','아라베스크'].map((label,i) => [
+    label, window['LEC_W'+(701+i)].sub,
+    ['#714767','#38795C','#3C5A87','#4B467B','#2E6878','#694683','#784636','#36665A'][i],
+    '<path d="M-15 10V-19L16-26V4M-15-10L16-17" fill="none" stroke-width="5"/><ellipse cx="-22" cy="12" rx="10" ry="7"/><ellipse cx="9" cy="6" rx="10" ry="7"/><text x="0" y="36" stroke="none" text-anchor="middle" font-size="18" font-weight="bold">'+(i+1)+'</text>'
+  ]);
+  const BCOURSE = { bio: { L: BDG, key: 'lec-bio1-w', name: '생물학 첫걸음' }, phil: { L: PBDG, key: 'lec-phil1-w', name: '철학 첫걸음' }, econ: { L: EBDG, key: 'lec-econ1-w', name: '경제학 첫걸음' }, astro: { L: ABDG, key: 'lec-astro1-w', name: '별과 하늘 첫걸음' }, astb: { L: A2BDG, key: 'lec-astro2-w', name: '별과 하늘 심화: 태양계 구석구석' }, hist: { L: HBDG, key: 'lec-hist1-w', name: '한국사 첫걸음' }, hisb: { L: H2BDG, key: 'lec-hist2-w', name: '한국사 심화: 삼국 통일 이야기' }, anth: { L: NBDG, key: 'lec-anth1-w', name: '문화인류학·민속학 첫걸음' }, arth: { L: RBDG, key: 'lec-arth1-w', name: '미술사 첫걸음' }, mus: { L: musicBadges, key: 'lec-mus1-w', name: '클래식 음악 첫걸음' } };
   let bdgN = 0;
   const lecBadge = (c, w, px) => {
     const B = (BCOURSE[c] || {}).L && BCOURSE[c].L[w - 1]; if (!B) return ''; const id = 'bg' + (++bdgN);
@@ -10494,10 +10507,18 @@ document.addEventListener('DOMContentLoaded', () => {
     { c: 'hist', e: '🏯', t: '한국사 첫걸음', at: '인문대학', room: 'uvhum' },
     { c: 'hisb', e: '👑', t: '한국사 심화: 삼국 통일 이야기', at: '인문대학', room: 'uvhum' },
     { c: 'anth', e: '🥢', t: '문화인류학·민속학 첫걸음', at: '사회과학대학', room: 'uvsoc' },
-    { c: 'arth', e: '🖼️', t: '미술사 첫걸음', at: '예술대학', room: 'uvart' }
+    { c: 'arth', e: '🖼️', t: '미술사 첫걸음', at: '예술대학', room: 'uvart' },
+    { c:'mus', e:'🎵', t:'클래식 음악 첫걸음', at:'음악대학', room:'uvlang' }
   ];
   const cDone = c => BCOURSE[c].L.map((_, i) => !!uvLS(BCOURSE[c].key + (i + 1)));
   const cLast = c => { let m = 0; BCOURSE[c].L.forEach((_, i) => { const v = +uvLS(BCOURSE[c].key + (i + 1)) || 0; if (v > m) m = v; }); if (!m) return ''; const d = new Date(m); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  const pendingWeeks = c => cDone(c).flatMap((done,i) => !done && window.lecPos?.(LBASE[c]+i+1) ? [i+1] : []);
+  const studentRecord = () => COURSES.map(o=>{
+    const weeks = cDone(o.c).flatMap((done,i)=>done?[i+1]:[]);
+    if(!weeks.length)return '';
+    const label = weeks.length===8 ? '1~8주차 (전 과정)' : weeks.join('·')+'주차';
+    return `<span>수료 ${o.e} ${o.t} ${label}</span>`;
+  }).join('') || '<span>아직 수료한 수업이 없어요.</span>';
   let meTab = 'me';
   (() => {
     const sec = document.createElement('section'); sec.className = 'screen lib r2'; sec.id = 'myinfo';
@@ -10509,20 +10530,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const B = document.getElementById('myinfoBody'); if (!B) return;
     document.querySelectorAll('[data-metab]').forEach(b => { const on = b.dataset.metab === meTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     const me = window.__mbMe ? window.__mbMe() : { nick: '나', look: 0 };
-    const C = COURSES.map(o => { const d = cDone(o.c); return Object.assign({ n: d.filter(Boolean).length, last: cLast(o.c) }, o); });
-    const mine = C.filter(o => o.n), rest = C.filter(o => !o.n), total = C.reduce((s, o) => s + o.n, 0);
+    const C = COURSES.map(o => { const d = cDone(o.c); return Object.assign({ n: d.filter(Boolean).length, pending: pendingWeeks(o.c), next: d.indexOf(false)+1, last: cLast(o.c) }, o); });
+    const mine = C.filter(o => o.n || o.pending.length), rest = C.filter(o => !o.n && !o.pending.length), total = C.reduce((s, o) => s + o.n, 0);
     if (meTab === 'bdg') {
       B.innerHTML = `<div class="r2card mesum"><b>모은 배지 ${total}개</b><span>받은 배지는 또렷하게, 아직 받지 않은 배지는 흐리게 보여요. 배지를 누르면 어떤 수업의 배지인지 알려 드려요.</span></div>`
         + mine.concat(rest).map(o => bdgBox(o.c)).join('');
       return;
     }
-    const st = o => o.n === 8 ? '🎉 8주 모두 수료' : `${o.n}주 수료 · ${o.n + 1}주차 차례`;
+    const st = o => o.n === 8 ? '🎉 8주 모두 수료' : (o.n ? `${o.n}강 수료 · ` : '') + (o.pending.length ? o.pending.join('·')+'주차 듣는 중' : `다음 추천은 ${o.next}주차`);
     B.innerHTML = `<div class="r2card meprof"><svg class="meav" viewBox="-44 -72 88 84" aria-hidden="true">${avatar(0, 0, me.look, me.nick, 'me', 'stand')}</svg>
 <div class="meinfo"><small>내 별명</small><b>${esc(me.nick)}</b><span>마을에서 이 별명과 모습으로 보여요.</span>${window.MBME && MBME.name() ? `<span class="menm">성함 ${esc(MBME.name())} · 이 기기에만 남아요</span>` : ''}</div></div>`
-      + (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}</div></div></div>`
+      + (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${studentRecord()}</div></div></div>`
         : `<div class="r2card"><h2>학생증이 아직 없어요</h2><p class="r2p">대학 본관에서 학생증을 받으시면 들은 수업과 수료 도장이 모여요.</p><div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 대학 본관으로 가기</button></div></div>`)
       + `<h2 class="r2h">듣고 있는 과목</h2>`
-      + (mine.length ? mine.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>${st(o)}${o.last ? ` · 마지막 수업 ${o.last}` : ''}</span><div class="mebar" aria-hidden="true"><i style="width:${o.n / 8 * 100}%"></i></div></div><em>🏅 ${o.n}개</em></button>`).join('')
+      + (mine.length ? mine.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>${st(o)}${o.last ? ` · 최근 수료일 ${o.last}` : ''}</span><div class="mebar" aria-hidden="true"><i style="width:${o.n / 8 * 100}%"></i></div></div><em>🏅 ${o.n}개</em></button>`).join('')
         : `<p class="r2p">아직 들은 수업이 없어요. 아래 과목 중 하나를 골라 첫 수업을 들어 보세요.</p>`)
       + (rest.length ? `<h2 class="r2h">들을 수 있는 과목</h2>` + rest.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>8주 과정 · 아직 시작 전이에요</span></div><em>강의실 가기</em></button>`).join('') : '')
       + `<div class="r2btns"><button type="button" class="r2main" data-metab="bdg">🏅 내 배지 모아 보기 (${total}개)</button></div>`
@@ -10761,7 +10782,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const U = UV[id], B = document.getElementById(id + 'Body'); if (!B) return;
     const me = window.__mbMe ? window.__mbMe() : { nick: '나' };
     if (id === 'uvmain') {
-      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${!done() && (phDone(1) || ecDone(1) || stDone(1) || sbDone(1) || hsDone(1) || hbDone(1) || anDone(1) || arDone(1)) ? '' : `<span>수료 ${done8() ? '🔬 생물학 첫걸음 1~8주차 (전 과정)' : done7() ? '🔬 생물학 첫걸음 1~7주차' : done6() ? '🔬 생물학 첫걸음 1~6주차' : done5() ? '🔬 생물학 첫걸음 1~5주차' : done4() ? '🔬 생물학 첫걸음 1~4주차' : done3() ? '🔬 생물학 첫걸음 1·2·3주차' : done2() ? '🔬 생물학 첫걸음 1·2주차' : done() ? '🔬 생물학 첫걸음 1주차' : '아직 없어요'}</span>`}${phDone(1) ? `<span>수료 📜 철학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).join('·') + '주차'}</span>` : ''}${ecDone(1) ? `<span>수료 ⚖️ 경제학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).join('·') + '주차'}</span>` : ''}${stDone(1) ? `<span>수료 ✨ 별과 하늘 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(stDone).join('·') + '주차'}</span>` : ''}${sbDone(1) ? `<span>수료 🌞 별과 하늘 심화: 태양계 구석구석 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(sbDone).join('·') + '주차'}</span>` : ''}${hsDone(1) ? `<span>수료 🏯 한국사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).join('·') + '주차'}</span>` : ''}${hbDone(1) ? `<span>수료 👑 한국사 심화: 삼국 통일 이야기 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(hbDone).join('·') + '주차'}</span>` : ''}${anDone(1) ? `<span>수료 🥢 문화인류학·민속학 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).join('·') + '주차'}</span>` : ''}${arDone(1) ? `<span>수료 🖼️ 미술사 첫걸음 ${[1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length === 8 ? '1~8주차 (전 과정)' : [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).join('·') + '주차'}</span>` : ''}</div></div></div>`
+      B.innerHTML = (uvId ? `<div class="r2card"><div class="uvid"><div class="uvid-h">🎓 모두 대학교 학생증</div><div class="uvid-b"><b>${esc(me.nick)}</b><span>학번 ${uvId.no}</span><span>입학 ${uvId.d}</span>${xwStamps()}${studentRecord()}</div></div></div>`
         : `<div class="r2card"><h2>학생증을 받으시겠어요?</h2><p class="r2p">학생증이 있으면 들은 수업과 수료 도장이 여기에 모여요. 별명으로 만들어 드려요.</p><div class="r2btns"><button type="button" class="r2main" data-uv="getid">🎓 학생증 받기</button></div></div>`)
         + `<h2 class="r2h">칠판 특강</h2><p class="r2p">궁금한 것 하나를 그림으로 그려 가며 풀어 드려요.</p>${BOARD.map(x => boardCard(x)).join('')}`
         + `<h2 class="r2h">캠퍼스 건물</h2><div class="r2soon uvbld">${['uvsci', 'uvhum', 'uvsoc', 'uvlang', 'uvart', 'uvlib', 'uvpractice', 'uvdailychk', 'uvsafechk', 'uvartchk'].filter(k => UV[k]).map(k => [k, UV[k]]).map(([k, u]) => u.soon ? `<div><span>${u.e}</span><b>${u.t}</b><small>곧 열려요</small></div>` : `<button type="button" class="go" data-go="${k}"><span>${u.e}</span><b>${u.t}</b><small>${k === 'uvlib' ? '낱말 퍼즐과 강의 노트' : k === 'uvpractice' ? '1강부터 4강까지 들을 수 있어요' : '지금 들을 수 있어요'}</small><i>들어가기 ›</i></button>`).join('')}</div>`
@@ -10769,8 +10790,8 @@ document.addEventListener('DOMContentLoaded', () => {
           return `<h2 class="r2h" id="uvSchedule" tabindex="-1">이번 주 대학 수업</h2><div class="r2tt"><table><tr><th>요일</th><th>시간</th><th>수업</th></tr>${rows.join('')}</table></div><p class="r2p">다른 마을 프로그램은 광장 게시판 「이번 주 프로그램」에 함께 있어요.</p>`; })()
         + (uvId ? (() => {
           // 듣기 시작한 과목(한 주라도 마쳤거나 생각 질문에 답을 남긴 과목)은 위로 올려 펼쳐 두고, 아직 안 들은 과목은 접어 둬요
-          const ks = ['bio', 'phil', 'econ', 'astro', 'astb', 'hist', 'hisb', 'anth', 'arth'].filter(k => BCOURSE[k]);
-          const on = k => [1, 2, 3, 4, 5, 6, 7, 8].some(w => uvLS(BCOURSE[k].key + w) || uvLS(BCOURSE[k].key + w + '-ans') || uvLS(BCOURSE[k].key + w + '-ansv'));
+          const ks = COURSES.map(o=>o.c);
+          const on = k => pendingWeeks(k).length || [1, 2, 3, 4, 5, 6, 7, 8].some(w => uvLS(BCOURSE[k].key + w) || uvLS(BCOURSE[k].key + w + '-ans') || uvLS(BCOURSE[k].key + w + '-ansv'));
           const A = ks.filter(on), Z = ks.filter(k => !on(k));
           return `<details class="uvbdg"${A.length ? ' open' : ''}><summary>🏅 과목별 배지함 보기</summary><p class="uvbdg-note">흐린 배지는 아직 받지 않은 배지예요. 수업을 마치면 또렷해지고, 배지를 누르면 받은 날을 알려 드려요.</p>${A.map(k => bdgBox(k, { quiet: true })).join('')}${Z.length ? `${A.length ? '<p class="uvbdg-sub">아직 듣지 않은 과목</p>' : ''}${Z.map(k => `<details class="uvbdg1"><summary><b>🏅 ${BCOURSE[k].name}</b><span style="white-space:nowrap">0 / 8</span></summary>${bdgBox(k, { quiet: true, nohead: true })}</details>`).join('')}` : ''}</details>`;
         })() : '');
@@ -10785,40 +10806,40 @@ document.addEventListener('DOMContentLoaded', () => {
         <button type="button" class="r2cls" data-uv="bio6"><span class="e">❤️</span><div><small>생물학 첫걸음 · 6주차</small><b>피는 어떻게 온몸을 돌까</b><span>약 16분 · 심장의 네 방, 피가 도는 두 갈래 길, 하비와 말피기가 찾아낸 이야기를 함께 봐요.</span></div><em>${done6() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
         <button type="button" class="r2cls" data-uv="bio7"><span class="e">🫁</span><div><small>생물학 첫걸음 · 7주차</small><b>숨은 어떻게 쉴까</b><span>약 14분 · 숨이 지나는 길, 숨을 들이쉬게 하는 가로막, 라부아지에가 밝힌 숨의 비밀을 함께 봐요.</span></div><em>${done7() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
         <button type="button" class="r2cls" data-uv="bio8"><span class="e">🍚</span><div><small>생물학 첫걸음 · 8주차 · 마지막</small><b>밥은 어떻게 힘이 될까</b><span>약 14분 · 밥이 지나는 길, 양분을 빨아들이는 융털, 위 속을 들여다본 보몬트 이야기를 함께 봐요.</span></div><em>${done8() ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>
-        <div class="r2card uvnext"><b>${done8() ? '🎉 생물학 첫걸음 여덟 주를 모두 마치셨어요' : '생물학 첫걸음은 8주차가 마지막이에요'}</b><span>${done8() ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
+        <div class="r2card uvnext"><b>${cDone('bio').every(Boolean) ? '🎉 생물학 첫걸음 여덟 주를 모두 마치셨어요' : '생물학 첫걸음은 8주차가 마지막이에요'}</b><span>${cDone('bio').every(Boolean) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`
         + BOARD.filter(x => x[4] === 'uvsci' && x[3] < 300).map(x => boardCard(x, true)).join('')
         + `<h2 class="r2h" id="sciAstro">✨ 별과 하늘 첫걸음</h2>` + bdgBox('astro') + ASTRO.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="astro${w}"><span class="e">${e}</span><div><small>별과 하늘 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${stDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(stDone) ? '🎉 별과 하늘 첫걸음 여덟 주를 모두 마치셨어요' : '별과 하늘 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(stDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
+        + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(stDone) ? '🎉 별과 하늘 첫걸음 여덟 주를 모두 마치셨어요' : '별과 하늘 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(stDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`
         + BOARD.filter(x => x[4] === 'uvsci' && x[3] >= 300 && x[3] < 800).map(x => boardCard(x, true)).join('')
         + `<h2 class="r2h" id="sciAstb">🌞 별과 하늘 심화: 태양계 구석구석</h2>` + bdgBox('astb') + ASTB.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="astb${w}"><span class="e">${e}</span><div><small>별과 하늘 심화: 태양계 구석구석 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${sbDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + `<div class="r2card uvnext"><b>${ASTBNEXT || ([1, 2, 3, 4, 5, 6, 7, 8].every(sbDone) ? '🎉 별과 하늘 심화: 태양계 구석구석 여덟 주를 모두 마치셨어요' : '별과 하늘 심화: 태양계 구석구석은 8주차가 마지막이에요')}</b><span>${ASTBNEXT ? '한 주에 한 곳씩, 모두 여덟 번 찾아가요.' : [1, 2, 3, 4, 5, 6, 7, 8].every(sbDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
+        + `<div class="r2card uvnext"><b>${ASTBNEXT || ([1, 2, 3, 4, 5, 6, 7, 8].every(sbDone) ? '🎉 별과 하늘 심화: 태양계 구석구석 여덟 주를 모두 마치셨어요' : '별과 하늘 심화: 태양계 구석구석은 8주차가 마지막이에요')}</b><span>${ASTBNEXT ? '한 주에 한 곳씩, 모두 여덟 번 찾아가요.' : [1, 2, 3, 4, 5, 6, 7, 8].every(sbDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`
         + BOARD.filter(x => x[4] === 'uvsci' && x[3] >= 800).map(x => boardCard(x, true)).join('');
       return;
     }
     if (id === 'uvlang') {
-      B.innerHTML = `<div class="r2grid r2jg">${jumpCard('musClassic', '🎻', '클래식 음악 첫걸음', MUSC.length, MUSC.map(x => x[0]).filter(muDone).length)}</div><h2 class="r2h" id="musClassic">🎻 클래식 음악 첫걸음</h2>` + MUSC.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="mus${w}"><span class="e">${e}</span><div><small>클래식 음악 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${muDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + (MUNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${MUNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(muDone) ? '🎉 클래식 음악 첫걸음 여덟 주를 모두 마치셨어요' : '클래식 음악 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(muDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`)
+      B.innerHTML = `<div class="r2grid r2jg">${jumpCard('musClassic', '🎻', '클래식 음악 첫걸음', MUSC.length, MUSC.map(x => x[0]).filter(muDone).length)}</div><h2 class="r2h" id="musClassic">🎻 클래식 음악 첫걸음</h2>` + bdgBox('mus') + MUSC.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="mus${w}"><span class="e">${e}</span><div><small>클래식 음악 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${muDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
+        + (MUNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${MUNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(muDone) ? '🎉 클래식 음악 첫걸음 여덟 주를 모두 마치셨어요' : '클래식 음악 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(muDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`)
         + BOARD.filter(x => x[4] === 'uvlang').map(x => boardCard(x, true)).join('');
       return;
     }
     if (id === 'uvhum') {
       B.innerHTML = `<div class="r2grid r2jg">${jumpCard('humPhil', '📜', '철학 첫걸음', PHIL.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(phDone).length)}${jumpCard('humHist', '🏯', '한국사 첫걸음', HIST.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(hsDone).length)}${jumpCard('humHisb', '👑', '한국사 심화: 삼국 통일 이야기', HISB.length, HISB.filter(x => hbDone(x[0])).length)}</div><h2 class="r2h" id="humPhil">📜 철학 첫걸음</h2>` + bdgBox('phil') + PHIL.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="phil${w}"><span class="e">${e}</span><div><small>철학 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${phDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(phDone) ? '🎉 철학 첫걸음 여덟 주를 모두 마치셨어요' : '철학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(phDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
+        + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(phDone) ? '🎉 철학 첫걸음 여덟 주를 모두 마치셨어요' : '철학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(phDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`
         + BOARD.filter(x => x[4] === 'uvhum' && x[3] < 400).map(x => boardCard(x, true)).join('')
         + `<h2 class="r2h" id="humHist">🏯 한국사 첫걸음</h2>` + bdgBox('hist') + HIST.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="hist${w}"><span class="e">${e}</span><div><small>한국사 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${hsDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + (HSNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${HSNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(hsDone) ? '🎉 한국사 첫걸음 여덟 주를 모두 마치셨어요' : '한국사 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(hsDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`)
+        + (HSNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${HSNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(hsDone) ? '🎉 한국사 첫걸음 여덟 주를 모두 마치셨어요' : '한국사 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(hsDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`)
         + BOARD.filter(x => x[4] === 'uvhum' && x[3] >= 400 && x[3] < 900).map(x => boardCard(x, true)).join('')
         + `<h2 class="r2h" id="humHisb">👑 한국사 심화: 삼국 통일 이야기</h2>` + bdgBox('hisb') + HISB.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="hisb${w}"><span class="e">${e}</span><div><small>한국사 심화: 삼국 통일 이야기 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${hbDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + `<div class="r2card uvnext"><b>${HISBNEXT || ([1, 2, 3, 4, 5, 6, 7, 8].every(hbDone) ? '🎉 한국사 심화: 삼국 통일 이야기 여덟 주를 모두 마치셨어요' : '한국사 심화: 삼국 통일 이야기는 8주차가 마지막이에요')}</b><span>${HISBNEXT ? '모두 여덟 번에 걸쳐 들려드려요.' : [1, 2, 3, 4, 5, 6, 7, 8].every(hbDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
+        + `<div class="r2card uvnext"><b>${HISBNEXT || ([1, 2, 3, 4, 5, 6, 7, 8].every(hbDone) ? '🎉 한국사 심화: 삼국 통일 이야기 여덟 주를 모두 마치셨어요' : '한국사 심화: 삼국 통일 이야기는 8주차가 마지막이에요')}</b><span>${HISBNEXT ? '모두 여덟 번에 걸쳐 들려드려요.' : [1, 2, 3, 4, 5, 6, 7, 8].every(hbDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`
         + BOARD.filter(x => x[4] === 'uvhum' && x[3] >= 900).map(x => boardCard(x, true)).join('');
       return;
     }
     if (id === 'uvsoc') {
       B.innerHTML = `<div class="r2grid r2jg">${jumpCard('socEcon', '⚖️', '경제학 첫걸음', ECON.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(ecDone).length)}${jumpCard('socAnth', '🥢', '문화인류학·민속학 첫걸음', ANTH.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(anDone).length)}</div><h2 class="r2h" id="socEcon">⚖️ 경제학 첫걸음</h2>` + bdgBox('econ') + ECON.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="econ${w}"><span class="e">${e}</span><div><small>경제학 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${ecDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(ecDone) ? '🎉 경제학 첫걸음 여덟 주를 모두 마치셨어요' : '경제학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(ecDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`
+        + `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(ecDone) ? '🎉 경제학 첫걸음 여덟 주를 모두 마치셨어요' : '경제학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(ecDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`
         + BOARD.filter(x => x[4] === 'uvsoc' && x[3] < 500).map(x => boardCard(x, true)).join('')
         + `<h2 class="r2h" id="socAnth">🥢 문화인류학·민속학 첫걸음</h2>` + bdgBox('anth') + ANTH.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="anth${w}"><span class="e">${e}</span><div><small>문화인류학·민속학 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${anDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + (ANNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${ANNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(anDone) ? '🎉 문화인류학·민속학 첫걸음 여덟 주를 모두 마치셨어요' : '문화인류학·민속학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(anDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`)
+        + (ANNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${ANNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(anDone) ? '🎉 문화인류학·민속학 첫걸음 여덟 주를 모두 마치셨어요' : '문화인류학·민속학 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(anDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`)
         + BOARD.filter(x => x[4] === 'uvsoc' && x[3] >= 500).map(x => boardCard(x, true)).join('');
       return;
     }
@@ -10842,7 +10863,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (id === 'uvart') {
       B.innerHTML = `<div class="r2grid r2jg">${jumpCard('artHist', '🖼️', '미술사 첫걸음', ARTH.length, [1, 2, 3, 4, 5, 6, 7, 8].filter(arDone).length)}</div><h2 class="r2h" id="artHist">🖼️ 미술사 첫걸음</h2>` + bdgBox('arth') + ARTH.map(([w, e, t, d]) => `<button type="button" class="r2cls" data-uv="arth${w}"><span class="e">${e}</span><div><small>미술사 첫걸음 · ${w}주차</small><b>${t}</b><span>${d}</span></div><em>${arDone(w) ? '✅ 수료 · 다시 듣기' : '▶ 수업 듣기'}</em></button>`).join('')
-        + (ARNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${ARNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(arDone) ? '🎉 미술사 첫걸음 여덟 주를 모두 마치셨어요' : '미술사 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(arDone) ? '언제든 다시 들으실 수 있어요.' : '8주차까지 들으시면 전 과정 수료예요.'}</span></div>`)
+        + (ARNEXT ? `<div class="r2card uvnext"><b>다음 수업</b><span>${ARNEXT}</span></div>` : `<div class="r2card uvnext"><b>${[1, 2, 3, 4, 5, 6, 7, 8].every(arDone) ? '🎉 미술사 첫걸음 여덟 주를 모두 마치셨어요' : '미술사 첫걸음은 8주차가 마지막이에요'}</b><span>${[1, 2, 3, 4, 5, 6, 7, 8].every(arDone) ? '언제든 다시 들으실 수 있어요.' : '여덟 강의를 모두 들으시면 전 과정 수료예요.'}</span></div>`)
         + BOARD.filter(x => x[4] === 'uvart').map(x => boardCard(x, true)).join('');
       return;
     }
