@@ -2726,6 +2726,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <dialog id="vDrawer" aria-labelledby="vDrawerTitle"></dialog>
       <div id="vQuick" class="vgo">
         <div class="vdHead"><h2 id="vDrawerTitle">바로 들어가기</h2><button class="vtool" id="vDrawerClose" type="button" autofocus>닫기</button></div>
+        <button type="button" id="vHomeQuick" data-vgo="my-home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 11L12 2L22 11M5 9V21H10V14H14V21H19V9"/></svg>우리 집</button>
         <div class="grid" id="vQuickList"></div>
       </div>
       <div class="vwho" id="vWho"><span class="dot"></span><span id="vWhoText">마을에 들어오는 중이에요</span></div>
@@ -3931,6 +3932,7 @@ body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:
 #village #vHiPop{bottom:54px;max-height:min(270px,calc(100dvh - 196px));overflow:auto}
 #village #vWrap{container-type:inline-size}
 #village #vSay,#vDrawer:not([open]),#village .vbottom>:is(#vQuick,#vWho,#vFamPrev){display:none}
+#vQuick #vHomeQuick{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 24px);margin:12px 12px 0;min-height:50px;padding:9px 12px;border-radius:14px;background:#165948;color:#fff;font-size:clamp(18px,calc(18px * var(--s)),22px);font-weight:800;border:0;cursor:pointer}
 #vQuick h2{margin:0;line-height:1.25;font-size:22px;color:var(--blue)}
 #vQuick .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #vQuick :is(#vGoList,#vQuickList) button{display:grid;grid-template-columns:10px minmax(0,1fr);min-width:0;padding:10px 8px;align-items:center;column-gap:7px;row-gap:2px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;font-size:clamp(16px,calc(17px * var(--s)),20px);text-align:left}
@@ -8267,7 +8269,9 @@ return yard;}
     const canopy=el('g',{transform:matrix,'pointer-events':'none'},top);
     canopy.innerHTML=frontArt;
     const hit=el('g',{transform:matrix,role:'button',tabindex:0,'aria-label':'주택가 골목으로 걸어서 우리 집 가기',style:'cursor:pointer;pointer-events:all'},top);
-    hit.innerHTML=sign(309,298,'↖ 주택가',80)+'<rect x="263" y="244" width="92" height="56" fill="transparent"/><polyline points="'+path.slice(0,-14).join(' ')+'" stroke="transparent" fill="none" stroke-width="22"/>';
+    // Only the painted sign is interactive. The post and footpath stay on the map.
+    el('rect',{x:307,y:268,width:4,height:30,fill:'#835736',transform:matrix,'pointer-events':'none'},base.parentNode);
+    hit.innerHTML='<rect x="269" y="253" width="80" height="24" rx="7" fill="#165948" stroke="#ffe0a6" stroke-width="2"/><text x="309" y="270" text-anchor="middle" font-size="14" font-weight="800" fill="white" pointer-events="none">↖ 주택가</text>';
     const grid=([x,y])=>[(x-954)/48+(y+42)/24-.5,(y+42)/24-(x-954)/48-.5];
     const track=[gate,...path.filter((_,i)=>i>0&&i%5===0).map(grid),grid(path[path.length-1])];
     const dlg=document.createElement('dialog');
@@ -8291,22 +8295,23 @@ return yard;}
     @media(max-width:560px){#mbAlley .choices{grid-template-columns:1fr 1fr}#mbAlley .row button{font-size:16px;padding:7px}}
     `;document.head.append(css);
     const scene=i=>'<div class="view" role="img" aria-label="'+names[i]+' 거실" style="background-image:url(a/home/rooms.webp);background-position:'+(i%2?'100%':'0')+' '+(i>1?'100%':'0')+'"></div>';
+    let arriving=false;
     function show(view){
       cancelAnimationFrame(anim);mode=view;
       const choose=view==='pick',yard=view==='yard';
       dlg.innerHTML='<div class="row"><strong>'+(choose?'우리 집 고르기':names[selected]+(yard?' 마당':' 거실'))+'</strong><button data-exit>마을로 나가기</button></div>'+
         (choose?'<div class="choices">'+names.map((name,i)=>'<button data-choice="'+i+'" aria-pressed="'+(i===selected)+'"><img alt="" src="'+art(i)+'">'+name+'</button>').join('')+'</div>'+scene(selected)+'<p>선택한 집은 이 기기에 저장돼요.</p>':yard?'<svg class="view" viewBox="1180 217 482 321"></svg>':scene(selected))+
         '<div class="row">'+(choose?(saved()>=0?'<button data-cancel>취소</button>':''):'<button data-edit>집 바꾸기</button>')+'<button class="primary action" data-next>'+(choose?'이 집으로 정하기':yard?'거실 들어가기':'마당으로')+'</button></div>';
-      if(yard)yardWalk(false);
+      if(yard){yardWalk(false,!arriving);arriving=false;}
       if(!dlg.open)dlg.showModal();
       dlg.scrollTop=0;
     }
-    function yardWalk(reverse){
+    function yardWalk(reverse,still=false){
       const from=reverse?yardProgress:0;const host=dlg.querySelector('svg');cancelAnimationFrame(anim);
       host.innerHTML=yardArt(selected);
       const avatar=el('g',{},host),r=person(avatar,me.look),start=performance.now();
       function draw(now){
-        const u=reduce?1:Math.max(0,Math.min(1,(now-start)/(2350*(reverse?Math.max(.01,from):1))));yardProgress=reverse?from*(1-u):u;
+        const u=still||reduce?1:Math.max(0,Math.min(1,(now-start)/(2350*(reverse?Math.max(.01,from):1))));yardProgress=reverse?from*(1-u):u;
         const [x,y]=yardPath[Math.round(yardProgress*(yardPath.length-1))];
         avatar.setAttribute('transform','translate('+x+' '+y+') scale(.84)');
         const a=u===1?0:Math.sin(u*34);
@@ -8340,6 +8345,21 @@ return yard;}
       if(mode==='pick'){store.set('myHouse',files[selected]);if(saved()!==selected)dlg.querySelector('p').textContent='저장하지 못했어요. 이 기기의 저장 공간을 확인해 주세요.';if(saved()!==selected)return;}
       show(mode==='yard'?'room':'yard');
     };
+    function openHome(){
+      phase='away';I.hidden=true;share();
+      selected=Math.max(0,saved());
+      show(saved()<0?'pick':'yard');
+    }
+    function shortcut(){
+      if(here!=='village'||dlg.open)return;
+      if(guide.busy)guide.stop(true);
+      tut.tapped();firstCam=false;followMe=true;manual=null;
+      I.path=[];goingTo=null;arriving=false;
+      setDest(null);dotsG.replaceChildren();dotsFor=-1;
+      for(const sel of ['#vEnter','#vGuide','#vProg'])$(sel).hidden=true;
+      [I.gx,I.gy]=track[track.length-1];
+      openHome();
+    }
     function walk(){
       if(phase||here!=='village')return;
       if(guide.busy)guide.stop(true);tut.tapped();manual=null;firstCam=false;followMe=true;
@@ -8348,7 +8368,7 @@ return yard;}
     hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walk()}});
     function arrive(){
       if(goingTo===goal){goingTo=null;phase='in';I.path=track.slice(1);share();return}
-      if(phase==='in'){phase='away';I.hidden=true;share();show(saved()<0?'pick':'yard')}
+      if(phase==='in'){arriving=true;openHome()}
       else if(phase==='out'){phase='';share()}
     }
     function sync(p,s){
@@ -8375,7 +8395,7 @@ return yard;}
       if(phase)[I.gx,I.gy]=gate;
       cancelAnimationFrame(anim);dlg.close();phase='';goingTo=null;I.hidden=false;I.path=[];setDest(null);$('#vGuide').hidden=true;
     }
-    return {hit,walk,goal,arrive,sync,labelAt,stop,get phase(){return phase},gate};
+    return {hit,walk,shortcut,goal,arrive,sync,labelAt,stop,get phase(){return phase},gate};
   })();
 
   let goingTo = null;
@@ -8470,10 +8490,11 @@ return yard;}
     if(e.detail==='lobby')$('#lobby .rooms').append(extras,familyPreview);
     if(e.detail==='village'&&!quick.contains(extras))placeShortcuts();
   });
-  $('#vQuickList').innerHTML='<button type="button" data-vgo="my-home"><i style="background:#165948"></i>우리 집</button>'+B.map(b=>`<button type="button" data-vgo="${b.id}"><i style="background:${b.key}"></i>${b.name}<em data-cnt="${b.id}"></em></button>`).join('');
+  $('#vHomeQuick').addEventListener('click',()=>{closeDrawer();alley.shortcut()});
+  $('#vQuickList').innerHTML=B.map(b=>`<button type="button" data-vgo="${b.id}"><i style="background:${b.key}"></i>${b.name}<em data-cnt="${b.id}"></em></button>`).join('');
   $('#vQuickList').addEventListener('click',e=>{
     const b=e.target.closest('[data-vgo]');if(!b)return;
-    closeDrawer();if(b.dataset.vgo==='my-home')return alley.walk();enter(b.dataset.vgo);
+    closeDrawer();enter(b.dataset.vgo);
   });
   $('#vGoList').innerHTML = `<button data-vgo="mail" class="mlgo"><i style="background:#C4402A"></i>가족 우체통<em id="mailGoDot"></em></button><button data-vgo="week" class="wkgo"><i style="background:#8A5C38"></i>이번 주 프로그램</button><button data-vgo="dq" class="dqgo"><i style="background:#E08A1E"></i>오늘의 질문<em id="dqGoDot"></em></button>`;
   $('#vGoList').addEventListener('click', e => { const b = e.target.closest('[data-vgo]'); if (!b) return; closeDrawer(); if (!$('#village.on')) window.go('village'); if (['dq', 'week', 'mail'].includes(b.dataset.vgo)) window.scrollTo({ top: 0, behavior: 'auto' }); if (b.dataset.vgo === 'dq') dq.open(); else if (b.dataset.vgo === 'week') week.open(); else if (b.dataset.vgo === 'mail') mail.open(); else enter(b.dataset.vgo); });
