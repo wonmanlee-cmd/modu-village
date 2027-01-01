@@ -2683,6 +2683,8 @@ window.MBTALK = (() => {
 #storyBodyEdit textarea{display:block;box-sizing:border-box;width:100%;min-height:9em;margin:6px 0 12px;padding:10px 12px;border:2px solid #b9cadb;border-radius:12px;background:#fff;color:var(--ink);font:inherit;line-height:1.6;resize:vertical}
 #storyBodyEditQuestion,#storyBodyEditHelp{color:var(--ink2)}
 #storyBodyEditError{color:#85382e}
+#storySeparate{width:100%;white-space:normal;min-height:52px;margin-bottom:14px}
+#storySeparate[hidden],#storyBodyEditForm button[type=submit][hidden]{display:none}
 #storyBodyEditListen,#bkLeaf .bkedit{min-height:46px;margin:0 0 12px;padding:6px 14px;border:1px solid #b9cadb;border-radius:12px;background:#fff;color:var(--blue);font:inherit;font-weight:800;cursor:pointer}
 #storyRenameHelp,#storyRenameQuestion,.story-original-question{color:var(--ink2)}
 #storyRenameError{color:#85382e}
@@ -3285,6 +3287,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <label for="storyBodyEditInput">이야기 본문</label>
     <textarea id="storyBodyEditInput" rows="6" aria-describedby="storyBodyEditHelp"></textarea>
     <p id="storyBodyEditError" role="alert" hidden></p>
+    <button type="button" class="primary" hidden id="storySeparate">이 본문을 새 글로 따로 저장하기</button>
     <div class="story-delete-actions">
       <button type="button" id="storyBodyEditCancel" class="secondary">취소</button>
       <button type="submit" class="primary">저장하기</button>
@@ -5164,6 +5167,8 @@ document.addEventListener("DOMContentLoaded", () => {
     stopPlay();
     try { SAY.stop(); } catch (_) {}
     pendingBodyEdit = {page, onSaved};
+    separate.hidden = true;
+    bodyDialog.querySelector('[type=submit]').hidden = false;
     $('#storyBodyEditQuestion').textContent = question;
     bodyInput.value = page.mine ? page.a : page.source?.a || '';
     bodyInput.maxLength = page.mine ? 3000 : 100000;
@@ -5184,6 +5189,45 @@ document.addEventListener("DOMContentLoaded", () => {
     stopPlay();
     pendingBodyEdit = null;
   });
+  const separate = $('#storySeparate');
+  separate.onclick = () => {
+    if (separate.hidden || !pendingBodyEdit?.page.mine || !bodyDialog.open) return;
+    const page = pendingBodyEdit.page, a = bodyInput.value.trim();
+    if (!a || a.length > 3000) {
+      bodyError.textContent = '한 글자부터 3,000자까지 적어 주세요.';
+      bodyInput.focus();
+      return;
+    }
+    const date = new Date(), id = 't' + date.getTime().toString(36) + Math.random().toString(36).slice(2,8);
+    const copy = {mine:true, id, k:page.k, ch:page.ch, q:page.q, a, title:'', vid:'', len:0,
+      when:(date.getMonth()+1)+'월 '+date.getDate()+'일'};
+    let latest;
+    try { latest = readLatestPage(page); }
+    catch (_) {
+      bodyError.textContent = '저장한 글을 읽지 못했어요. 먼저 본문을 복사해 두세요.';
+      return;
+    }
+    if (!saveStory(copy, true)) {
+      bodyError.textContent = '새 글을 저장하지 못했어요. 창을 닫지 말고 글을 복사해 두세요.';
+      return;
+    }
+    separate.hidden = true;
+    bodyDialog.close();
+    const index = pages.indexOf(page);
+    if (latest) {
+      if (page.vid !== (latest.vid || '')) page.url = null;
+      Object.assign(page,{a:latest.a || '', title:readStoryTitle(latest.title), vid:latest.vid || '', len:latest.len || 0, when:latest.when});
+    } else if (index >= 0) pages.splice(index,1);
+    pages.unshift(copy);
+    answered.add(copy.k);
+    if ($('#mybook').classList.contains('on')) go('library');
+    renderPages();
+    toast('본문을 새 글로 따로 저장했어요.');
+  };
+  function readLatestPage(page) {
+    const rows = JSON.parse(localStorage.getItem('mb.story') || '{}').pages || [];
+    return rows.find(r => r.k === page.k && (r.id || r.vid) === page.id);
+  }
   $('#storyBodyEditForm').onsubmit = event => {
     event.preventDefault();
     if (!pendingBodyEdit) return;
@@ -5196,8 +5240,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     try { updateStoryRecord(page, {a: text}); }
-    catch (_) {
-      bodyError.textContent = '본문을 저장하지 못했어요. 다시 눌러 주세요.';
+    catch (err) {
+      if (err instanceof StoryChanged) {
+        bodyError.textContent = '다른 창에서 이 이야기를 고쳤거나 지웠어요. ' +
+          (page.mine ? '지금 쓴 본문만 새 글로 남길 수 있어요. 제목과 녹음은 복사되지 않아요.' :
+          '지금 쓴 글을 복사해 두고 최신 내용을 다시 열어 주세요.');
+        separate.hidden = !page.mine;
+        bodyDialog.querySelector('[type=submit]').hidden = page.mine;
+      } else bodyError.textContent = '본문을 저장하지 못했어요. 다시 눌러 주세요.';
       bodyError.hidden = false;
       return;
     }
@@ -5228,6 +5278,7 @@ document.addEventListener("DOMContentLoaded", () => {
   deleteDialog.addEventListener('close', () => { pendingDeletion = null; });
   $('#storyDeleteCancel').onclick = () => deleteDialog.close();
 
+  class StoryChanged extends Error {}
   function updateStoryRecord(page, changes) {
     const removing = changes === undefined;
     const mine = JSON.parse(localStorage.getItem('mb.story') || '{"done":[],"pages":[]}');
@@ -5243,20 +5294,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (page.mine) {
       const index = mine.pages.findIndex(record => (record.id ? record.id === page.id : true) &&
         (record.vid || '') === page.vid && (record.a || '') === page.a && record.k === page.k && record.when === page.when && readStoryTitle(record.title) === (page.title || ''));
-      if (index < 0) throw Error('기록이 바뀌었어요');
+      if (index < 0) throw new StoryChanged();
       if (removing) {
         mine.pages.splice(index, 1);
         if (!mine.pages.some(record => record.k === page.k)) mine.done = mine.done.filter(k => k !== page.k);
       } else mine.pages[index] = withChanges(mine.pages[index]);
       key = 'mb.story'; next = mine;
     } else if (page.day) {
-      if (!sameSource(daily[page.day])) throw Error('기록이 바뀌었어요');
+      if (!sameSource(daily[page.day])) throw new StoryChanged();
       if (removing) delete daily[page.day];
       else updated = daily[page.day] = withChanges(daily[page.day]);
       key = 'mb.dq'; next = daily;
     } else {
       const index = talks.findIndex(sameSource);
-      if (index < 0) throw Error('기록이 바뀌었어요');
+      if (index < 0) throw new StoryChanged();
       if (removing) talks.splice(index, 1);
       else updated = talks[index] = withChanges(talks[index]);
       key = 'mb.talks'; next = talks;
@@ -5299,9 +5350,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const visibleAnchor = pages.find(other => storyRows.get(other) === neighbor);
       let result;
       try { result = updateStoryRecord(page); }
-      catch (_) {
+      catch (err) {
         const error = $('#storyDeleteError');
-        error.textContent = '이 기기에서 이야기를 지우지 못했어요. 다시 눌러 주세요.';
+        error.textContent = err instanceof StoryChanged ? '다른 창에서 이 이야기를 고쳤거나 지웠어요. 지우지 않았어요. 취소한 뒤 최신 내용을 확인해 주세요.' : '이 기기에서 이야기를 지우지 못했어요. 다시 눌러 주세요.';
         error.hidden = false;
         return;
       }
@@ -5360,9 +5411,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!pendingTitle) return;
     const {page, position} = pendingTitle;
     try { updateStoryRecord(page, {title: readStoryTitle($('#storyRenameInput').value)}); }
-    catch (_) {
+    catch (err) {
       const error = $('#storyRenameError');
-      error.textContent = '제목을 저장하지 못했어요. 다시 눌러 주세요.';
+      error.textContent = err instanceof StoryChanged ? '다른 창에서 이 이야기를 고쳤거나 지웠어요. 제목을 복사해 두고 취소한 뒤 최신 내용을 확인해 주세요.' : '제목을 저장하지 못했어요. 다시 눌러 주세요.';
       error.hidden = false;
       return;
     }
