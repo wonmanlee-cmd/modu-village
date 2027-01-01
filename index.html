@@ -4005,9 +4005,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   const backSelector = '.back[data-go], #air-back, #fBack';
   let welfareRoom = '', welfareTop = 0;
+  // 본관의 캠퍼스 목록에서 들어온 경우에만 본관을 한 단계 거쳐 돌아갑니다.
+  let campusRoom = '', campusTop = 0;
   let relabeledBack = null, previousLabel = null;
   const backTarget = (screen, button) => {
     const fallback = button?.dataset.go;
+    if (campusRoom && screen?.id === campusRoom && (!fallback || fallback === 'lobby')) return 'uvmain';
     return welfareRoom && screen?.id === welfareRoom && (!fallback || fallback === 'lobby') ? 'welfare' : fallback;
   };
   const labelBack = () => {
@@ -4017,17 +4020,26 @@ document.addEventListener("DOMContentLoaded", () => {
       relabeledBack = null;
     }
     const screen = $('.screen.on'), button = screen?.querySelector(backSelector);
-    if (!button || backTarget(screen, button) !== 'welfare') return;
+    const dest = backTarget(screen, button);
+    if (!button || (dest !== 'welfare' && dest !== 'uvmain')) return;
     relabeledBack = button;
     previousLabel = button.getAttribute('aria-label');
-    button.setAttribute('aria-label', '복지관 1층 안내로 돌아가기');
+    button.setAttribute('aria-label', dest === 'uvmain' ? '대학 본관으로 돌아가기' : '복지관 1층 안내로 돌아가기');
   };
   const go = (id, returnTop) => {
     if (id === 'lobby' && window.__viewMode !== 'list') id = 'village';
     // 마을에서 새로 들어간 방은 뒤로 갈 때 현재 보던 마을로 돌아옵니다.
     if (id === 'village') window.__viewMode = 'village';
     const from = $('.screen.on')?.id;
-    const restoreTop = id === 'welfare' && welfareRoom ? welfareTop : 0;
+    const restoreTop = id === 'uvmain' && from === campusRoom ? campusTop :
+      id === 'welfare' && welfareRoom ? welfareTop : 0;
+    if (from === 'uvmain' && Array.from(document.querySelectorAll('#uvmain .uvbld [data-go]')).some(b => b.dataset.go === id)) {
+      campusRoom = id;
+      campusTop = window.scrollY;
+    } else if (['village','lobby','welfare','uvmain'].includes(id)) {
+      campusRoom = '';
+      campusTop = 0;
+    }
     if (id === 'lobby' || id === 'village' || id === 'welfare') {
       welfareRoom = '';
       welfareTop = 0;
@@ -4043,7 +4055,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (restoreTop > 0) {
       window.scrollTo(0, restoreTop);
       requestAnimationFrame(() => {
-        if ($('#welfare.screen.on')) window.scrollTo(0, restoreTop);
+        if ($('.screen.on')?.id === id) window.scrollTo(0, restoreTop);
       });
     }
   };
@@ -4057,9 +4069,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const room = link.closest('.screen')?.id;
     try {
       sessionStorage.removeItem(activityReturnKey);
-      if (room === welfareRoom) {
-        sessionStorage.setItem(activityReturnKey, JSON.stringify({ room, path: url.pathname, top: welfareTop }));
-      }
+      const viaMain = room === campusRoom;
+      sessionStorage.setItem(activityReturnKey, JSON.stringify({
+        room, path: url.pathname, mode: window.__viewMode, roomTop: window.scrollY,
+        mainTop: viaMain ? campusTop : null,
+        top: welfareRoom === (viaMain ? 'uvmain' : room) ? welfareTop : null
+      }));
     } catch (_) {}
   });
   const openActivityRoom = key => {
@@ -4072,8 +4087,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!room) return false;
     const referrer = document.referrer ? new URL(document.referrer) : null;
     if (previous?.room === room && referrer?.origin === location.origin &&
-        referrer.pathname === previous.path && Number.isFinite(previous.top) && previous.top >= 0) {
-      go(room, previous.top);
+        referrer.pathname === previous.path) {
+      if (previous.mode === 'village' || previous.mode === 'list') window.__viewMode = previous.mode;
+      if (Number.isFinite(previous.mainTop) && previous.mainTop >= 0) {
+        campusRoom = room;
+        campusTop = previous.mainTop;
+      }
+      if (Number.isFinite(previous.top) && previous.top >= 0) {
+        welfareRoom = campusRoom ? 'uvmain' : room;
+        welfareTop = previous.top;
+      }
+      go(room);
+      if (previous.roomTop > 0 && Number.isFinite(previous.roomTop)) {
+        requestAnimationFrame(() => {
+          if ($('.screen.on')?.id === room) window.scrollTo(0, previous.roomTop);
+        });
+      }
     } else {
       window.__viewMode = 'list';
       go('lobby');
