@@ -2299,10 +2299,26 @@ window.MBTALK = (() => {
     if (keep) keep.onclick = () => { quiet(); if (blobP) o.onkeep(blobP, len, keep); };
     if (form) {
       const saveText = el('write-save'), message = el('write-status');
+      const separate = document.createElement('button');
+      if (inNews) {
+        separate.type = 'submit';
+        separate.className = 'mbt-write-copy';
+        separate.textContent = '새 이야기로 따로 담기';
+        separate.hidden = true;
+        saveText.after(separate);
+      }
+      const refreshButtons = () => {
+        const changed = !!draft.value.trim() && draft.value.trim() !== savedText;
+        saveText.disabled = !changed;
+        if (!inNews) return;
+        const editing = !!host.dataset.textId;
+        saveText.textContent = editing ? '기존 글 고쳐 저장하기' : '📖 자서전에 담기';
+        separate.hidden = !editing || !changed;
+      };
       write.onclick = () => { request++; stopRead(); put(''); mode('write'); draft.focus(); };
       el('write-back').onclick = () => { mode('idle'); mic.focus(); };
       draft.oninput = () => {
-        saveText.disabled = !draft.value.trim() || draft.value.trim() === savedText;
+        refreshButtons();
         message.textContent = '';
       };
       if (inNews) host.addEventListener('news:sync', event => {
@@ -2311,13 +2327,20 @@ window.MBTALK = (() => {
           const record = entries.find(v => v.id === host.dataset.textId);
           const unchanged = draft.value.trim() === savedText;
           if (!record || record.a !== savedText) {
+            if (record && !unchanged && record.a !== draft.value.trim()) {
+              delete host.dataset.textId;
+              savedText = '';
+              message.textContent = '다른 곳에서 글이 바뀌었어요. 지금 쓰신 글은 새 이야기로 담을 수 있어요.';
+              refreshButtons();
+              return;
+            }
             savedText = record?.a || '';
             if (!record) delete host.dataset.textId;
             if (unchanged) {
               draft.value = savedText;
               message.textContent = record ? '자서전에서 고친 글이에요.' : '자서전에서 지운 글이에요. 새로 적을 수 있어요.';
             }
-            saveText.disabled = !draft.value.trim() || draft.value.trim() === savedText;
+            refreshButtons();
           }
         }
         if (host.dataset.voiceId && !entries.some(v => v.vid === host.dataset.voiceId)) {
@@ -2331,13 +2354,21 @@ window.MBTALK = (() => {
         e.preventDefault();
         const text = draft.value.trim();
         if (!text || text === savedText) return;
-        if (!o.onwrite(text)) {
+        const editing = inNews && host.dataset.textId && e.submitter !== separate;
+        if (editing) {
+          const change = {id: host.dataset.textId, before: savedText, text, saved: false};
+          document.dispatchEvent(new CustomEvent('mb:reviseNewsStory', {detail: change}));
+          if (!change.saved) {
+            message.textContent = '기존 글을 고치지 못했어요. 자서전을 확인하거나 새 이야기로 따로 담아 주세요.';
+            return;
+          }
+        } else if (!o.onwrite(text)) {
           message.textContent = '이 기기에 담지 못했어요. 다시 눌러 주세요.';
           return;
         }
         savedText = text;
-        saveText.disabled = true;
-        message.textContent = '자서전에 담았어요.';
+        refreshButtons();
+        message.textContent = editing ? '자서전의 글을 고쳤어요.' : '자서전에 담았어요.';
       };
     }
     mode(o.prev ? 'old' : 'idle'); if (o.prev) put('지난번에 들려주신 답이 있어요'); return me;
@@ -3924,6 +3955,8 @@ document.addEventListener('DOMContentLoaded', () => {
 .mbt-writebox label{display:grid;gap:6px;font-size:calc(18px*var(--s,1));font-weight:750}
 .mbt-writebox textarea{box-sizing:border-box;width:100%;padding:10px 12px;border:2px solid #C6D8E8;border-radius:12px;background:#fff;color:#1F2329;font:inherit;font-weight:400;resize:vertical}
 .mbt .mbt-write-save{min-height:52px;padding:8px 15px;border:2px solid #CFE0F0;border-radius:14px;background:#fff;color:#0F559B;font-size:calc(18px*var(--s,1));font-weight:750}
+.mbt .mbt-write-copy{min-height:52px;padding:8px 12px;border:2px solid currentColor;border-radius:14px;background:transparent;color:#23574b;font:inherit;font-size:calc(18px*var(--s,1));font-weight:750;white-space:normal}
+.mbt .mbt-write-copy[hidden]{display:none}
 .mbt .mbt-write-save:disabled{opacity:.65;cursor:default}
 .mbt .mbt-write-status{margin:0;color:#2B5A52;font-weight:750}
 .mbt .mbt-write-status:empty{display:none}
@@ -5072,6 +5105,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const keepVoice = [...mine.pages, ...talks, ...Object.values(daily)].some(record => record?.vid === page.vid);
     return { keepVoice, done: mine.done };
   }
+
+  document.addEventListener('mb:reviseNewsStory', event => {
+    const change = event.detail;
+    const page = pages.find(p => p.id === change.id && !p.mine && !p.day && !p.vid);
+    if (!page || page.source?.a !== change.before || !change.text?.trim()) return;
+    try { updateStoryRecord(page, {a: change.text}); }
+    catch (_) { return; }
+    change.saved = true;
+    renderPages();
+  });
 
   $('#storyDeleteConfirm').onclick = async () => {
     if (!pendingDeletion || deletingStory) return;
