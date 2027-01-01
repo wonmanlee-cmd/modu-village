@@ -1972,6 +1972,28 @@ window.MBWORKS = (() => {
 <script>
 /* 목소리 보관함: 남기신 녹음을 이 기기 안(IndexedDB)에만 저장해요. 밖으로 보내지 않아요. */
 window.MBVOICE = (() => {
+  // 앱 전환과 음성 입력 중단은 하나의 녹음에 대해 한 번만 처리한다.
+  let epoch56=0;
+  const away56=()=>{epoch56++};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)away56()},true);
+  window.addEventListener('pagehide',away56,true);
+  function watch56(stream,stop){
+    const tracks=stream.getAudioTracks();
+    let done=false;
+    const cut=()=>{if(done)return;detach();stop()};
+    const hide=()=>{if(document.hidden)cut()};
+    function detach(){
+      done=true;
+      document.removeEventListener('visibilitychange',hide,true);
+      window.removeEventListener('pagehide',cut,true);
+      for(const t of tracks){t.removeEventListener('mute',cut);t.removeEventListener('ended',cut)}
+    }
+    document.addEventListener('visibilitychange',hide,true);
+    window.addEventListener('pagehide',cut,true);
+    for(const t of tracks){t.addEventListener('mute',cut);t.addEventListener('ended',cut)}
+    if(document.hidden||tracks.some(t=>t.muted||t.readyState==='ended'))queueMicrotask(cut);
+    return detach;
+  }
   let dbp = null;
   const db = () => dbp || (dbp = new Promise((ok, no) => {
     const q = indexedDB.open('mb-voice', 1);
@@ -1985,6 +2007,7 @@ window.MBVOICE = (() => {
   const urls = {};
   return {
     // 저장이 되면 true. blob 대신 바이트로 넣어야 아이폰에서도 안전해요
+    watch56, get epoch56(){return epoch56},
     readVoice: id => run('readonly', s => s.get(id)),
     backupBatch: (rows, remove=false) => run('readwrite', s => {
       for (const [id, value] of rows) {
@@ -2001,6 +2024,7 @@ window.MBVOICE = (() => {
     },
     clear: () => run('readwrite', s => s.clear()).catch(() => {}),
     help: name => {
+      if (name === 'Interrupted56') return '화면을 떠나 마이크를 껐어요. 준비되면 다시 눌러 주세요.';
       if (name === 'NotAllowedError' || name === 'SecurityError')
         return '마이크 사용이 막혀 있어요. 브라우저에서 이 사이트의 마이크를 「허용」으로 바꾼 뒤 다시 눌러 주세요.';
       if (name === 'NotFoundError') return '마이크를 찾지 못했어요. 마이크가 연결되어 있는지 확인해 주세요.';
@@ -2015,14 +2039,18 @@ window.MBVOICE = (() => {
       }
       let stream;
       try {
+        const startEpoch=epoch56;
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if(document.hidden||epoch56!==startEpoch){
+          stream.getTracks().forEach(t=>t.stop());onFailure('Interrupted56');return null;
+        }
         let r;
         try { r = new MediaRecorder(stream, { audioBitsPerSecond: 48000 }); }
         catch (_) { r = new MediaRecorder(stream); }
         const parts = []; r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
         const done = new Promise(ok => { r.onstop = () => { stream.getTracks().forEach(t => t.stop()); ok(new Blob(parts, { type: r.mimeType || 'audio/webm' })); }; });
         MBSOUND.started();
-        r.start();
+        r.start(1000);
         return { done, stream, pause: () => { try { r.pause(); } catch (_) {} }, resume: () => { try { r.resume(); } catch (_) {} }, stop: () => { if (r.state !== 'inactive') r.stop(); return done; } };
       } catch (error) {
         stream?.getTracks().forEach(t => t.stop());
@@ -2185,6 +2213,7 @@ window.MBTALK = (() => {
   player.addEventListener('ended', quiet);
   document.addEventListener('mb:screen', e => { if (playRoom && e.detail !== playRoom) quiet(); });
   window.addEventListener('pagehide', quiet);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
   const make = (host, o) => {
     const [goal, ask] = KIND[o.kind || 'scene'], Q = () => typeof o.q === 'function' ? o.q() : o.q, stopRead = o.hush || hush;
     host.classList.add('mbt'); host.innerHTML = `<canvas class="mbt-ball" hidden role="img" aria-label="말씀하시는 동안 차오르는 이야기 물결"></canvas><p class="mbt-w" aria-live="polite"></p><div class="mbt-again" hidden></div><button type="button" class="mbt-mic"></button><div class="mbt-end" hidden><button type="button" class="mbt-play">다시 듣기</button>${o.keep ? `<button type="button" class="mbt-keep">${o.keep}</button>` : ''}<button type="button" class="mbt-redo">다시 말하기</button></div>`;
@@ -2218,13 +2247,14 @@ window.MBTALK = (() => {
       put(message);
       if (offerText && o.nomic) o.nomic();
     };
-    const finish = () => {
+    const finish = (interrupted=false) => {
       if (!rec) return;
       if (rest) { held += Date.now() - rest; rest = 0; }
       len = Math.max(1, Math.round((Date.now() - t0 - held) / 1000));
       clearInterval(tk);
       stopRead();
       const r = rec;
+      r.detach56?.();
       rec = null;
       if (cur === me) cur = null;
       ball.rest();
@@ -2232,25 +2262,22 @@ window.MBTALK = (() => {
       url = null;
       const p = blobP;
       const ready = () => {
-        put(inNews ? '녹음이 끝났어요. 「자서전에 담기」를 누르면 저장돼요.' : host.id === 'vDQTalk' ? '녹음이 끝났어요. 「이대로 남기기」를 누르면 저장돼요.' : host.closest('#mTalk') ? '녹음이 끝났어요. 자서전에 담기를 누르면 저장돼요.' : '들려주신 이야기를 잘 담았어요');
+        if(interrupted)put('녹음이 멈췄어요. 여기까지 녹음한 내용을 들어 보세요.');
+        else put(inNews ? '녹음이 끝났어요. 「자서전에 담기」를 누르면 저장돼요.' : host.id === 'vDQTalk' ? '녹음이 끝났어요. 「이대로 남기기」를 누르면 저장돼요.' : host.closest('#mTalk') ? '녹음이 끝났어요. 자서전에 담기를 누르면 저장돼요.' : '들려주신 이야기를 잘 담았어요');
         if (keep) { keep.disabled = false; keep.textContent = o.keep; }
         mode('fin');
       };
-      if (write) {
-        mode('checking');
-        put('녹음을 확인하고 있어요');
-      } else {
-        ready();
-      }
+      mode('checking');
+      put('녹음을 확인하고 있어요');
       p.then(b => {
         if (p !== blobP) return;
-        if (write && !b.size) {
+        if (!b?.size) {
           blobP = null;
           retry('소리가 녹음되지 않았어요. 다시 말하거나 글로 답해 주세요.');
           return;
         }
         url = URL.createObjectURL(b);
-        if (write) ready();
+        ready();
       });
     };
     const more = () => { const q0 = ball.said < 1; asked = true; rec.pause(); rest = Date.now(); ball.hold(); put('');
@@ -2273,16 +2300,18 @@ window.MBTALK = (() => {
       const r = await MBVOICE.open(name => { why = name; });
       busy = false;
       if (inNews) delete host.dataset.opening;
-      if (attempt !== request || !seen() || st === 'write') { r?.stop(); return; }
+      if (attempt !== request || document.hidden || !seen() || st === 'write') { r?.stop(); return; }
       if (!r) { retry(MBVOICE.help(why), true); return; }
       host.removeAttribute('data-mic-retry');
       if (cur) cur.finish();
       if (inNews) delete host.dataset.voiceId;
       rec = r; cur = me; asked = false; held = rest = 0; t0 = Date.now(); blobP = null; if (!ball) ball = MBBALL(cv); mode('rec'); put('듣고 있어요'); ball.start(r.stream, goal);
       ball.onword = f => { if (st === 'rec') put(f >= 1 ? '넉넉히 담겼어요. 더 하셔도 좋아요' : f >= .3 ? '이야기가 차오르고 있어요' : '듣고 있어요'); };
-      r.stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => { if (rec === r) finish(); }));
+      const cut56=()=>{if(rec===r)finish(true)};
+      r.detach56=MBVOICE.watch56(r.stream,cut56);
+      r.done.then(cut56);
       tk = setInterval(() => { if (!seen()) { finish(); if (o.onleave) o.onleave(); me.kill(); } }, 500); try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} };
-    const me = { finish, get st() { return st; }, get answer() { return blobP ? { blobP, len } : null; }, kill: () => { finish(); if (pbtn === play) quiet(); if (ball) ball.end(); }, reset: () => { request++; me.kill(); blobP = url = null; host.removeAttribute('data-mic-retry'); put(''); mode('idle'); } };
+    const me = { finish, get st() { return st; }, get answer() { return blobP ? { blobP, len } : null; }, kill: () => { request++; finish(); if (pbtn === play) quiet(); if (ball) ball.end(); }, reset: () => { request++; me.kill(); blobP = url = null; host.removeAttribute('data-mic-retry'); put(''); mode('idle'); } };
     mic.onclick = () => st !== 'rec' ? start() : (!asked && (ball.said < 1 || ball.said < ask)) ? more() : finish();
     play.onclick = async () => {
       if (pbtn === play) return quiet();
@@ -2303,7 +2332,10 @@ window.MBTALK = (() => {
       player.src = u;
       MBSOUND.play(player).catch(() => { if (attempt === playRequest) quiet(); });
     };
-    el('redo').onclick = () => { me.reset(); start(); };
+    el('redo').onclick = () => {
+      if(host.id==='vDQTalk' && blobP && !confirm('지금 녹음한 내용을 지우고 다시 말씀하시겠어요?'))return;
+      me.reset(); start();
+    };
     if (keep) keep.onclick = () => { quiet(); if (blobP) o.onkeep(blobP, len, keep); };
     if (form) {
       const saveText = el('write-save'), message = el('write-status');
@@ -2969,6 +3001,11 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 #vDQ .keep55 p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;user-select:text}
 #vDQ .keep55 button{display:block;font:inherit;min-height:48px;border:1px solid #a7664a;background:white;color:#7c321e;border-radius:10px;padding:6px 12px}
 #vDQ #vDQAsk,#vDQ #vDQWrite,#vDQ .keep55{flex-shrink:0}
+</style>
+<style id="interrupt56">
+#vDQStatus button{display:block;min-height:48px;width:100%;font:inherit;font-weight:700;border:2px solid #246656;color:#155443;background:white;border-radius:12px;margin-top:8px}
+#vDQStatus button+button{border-color:#924225;color:#843c26}
+#vDQTalk .mbt-w{text-wrap:balance;text-align:center}
 </style>
 </head>
 <body>
@@ -5309,14 +5346,19 @@ function seal(n,got,market,large=false){
     recording = true; sec = 0;
     mic.classList.add('rec'); micText.textContent = '다 말했어요'; timer.textContent = '듣고 있어요';
     asked = false; fuN = 0; held = 0; t0 = Date.now(); tick = setInterval(() => { if (!restAt) sec = Math.round((Date.now() - t0 - held) / 1000); }, 500);
-    tball.hidden = false; card.classList.add('talk'); ball.start(recorder.stream, GOAL[qi]); const rc = recorder; rc.stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => { if (recording && recorder === rc) stopRec(); })); // 전화가 오는 등 마이크가 끊기면 그때까지 하신 말씀을 담아 둬요
+    tball.hidden = false; card.classList.add('talk'); ball.start(recorder.stream, GOAL[qi]); const rc = recorder; const cut56=()=>{if(recording&&recorder===rc)stopRec(true)};
+    rc.detach56=MBVOICE.watch56(rc.stream,cut56);rc.done.then(cut56); // 전화가 오는 등 마이크가 끊기면 그때까지 하신 말씀을 담아 둬요
     ball.onword = f => { const w = f >= 1 ? '넉넉히 담겼어요.\n더 하셔도 좋아요' : f >= .3 ? '이야기가 차오르고 있어요' : '듣고 있어요'; if (timer.textContent !== w) timer.textContent = w; };
     if (!$('#library').classList.contains('on')) stopRec();
   };
-  const stopRec = () => {
+  const stopRec = (interrupted=false) => {
+    if(!recording)return;
+    const captured=recorder;
+    captured.detach56?.();
+    sec=Math.max(1,Math.round(((restAt||Date.now())-t0-held)/1000));
     recording = false; clearInterval(tick); restAt = 0; tfu.hidden = true; ball.rest(); card.classList.remove('fu', 're'); card.classList.add('fin');
     mic.classList.remove('rec'); micText.textContent = '말로 답하기';
-    const finished = blobP = Promise.resolve().then(() => recorder.stop()).catch(() => null);
+    const finished = blobP = Promise.resolve().then(() => captured.stop()).catch(() => null);
     finished.then(blob => {
       if (blobP !== finished) return;
       if (!blob?.size) {
@@ -5325,7 +5367,7 @@ function seal(n,got,market,large=false){
         return;
       }
       lastUrl = URL.createObjectURL(blob);
-      timer.textContent = '녹음을 마쳤어요. 듣거나 자서전에 남길 수 있어요.';
+      timer.textContent = interrupted?'녹음이 멈췄어요. 여기까지 녹음한 내용을 들어 보세요.':'녹음을 마쳤어요. 듣거나 자서전에 남길 수 있어요.';
       card.classList.add('hasvoice');
       after.classList.add('on');
     });
@@ -5414,7 +5456,7 @@ function seal(n,got,market,large=false){
     micRequest++;
     stopPlay();
     SAY.stop();
-    if (recording) stopRec();
+    if (recording) stopRec(true);
   }
   document.addEventListener('mb:screen', e => { if (e.detail !== 'library' && (asking || recording)) pauseStory(); else stopPlay(); });
   document.addEventListener('visibilitychange', () => {
@@ -9936,7 +9978,7 @@ function outside(){
  let reset=document.createElement('button');reset.textContent='현재 계절과 시간으로';reset.style.width='100%';reset.onclick=()=>{pref=null;[s,t]=current();save(key,null);update()};body.append(reset);update()
 }
 let releaseVoice=()=>{},pauseVoice=()=>{}
-window.addEventListener('pagehide',()=>releaseVoice())
+window.addEventListener('pagehide',e=>e.persisted?pauseVoice():releaseVoice())
 async function playStory(id){
  const a=document.createElement('audio');a.controls=true;body.append(a)
  releaseVoice=()=>a.pause()
@@ -9977,17 +10019,18 @@ function writeStory(i){
  if(r?.state==='recording'){halt();return}
  audio.pause();say.disabled=act.disabled=rec.disabled=true;msg.textContent='마이크 사용을 허용해 주세요.'
  try{
- MBSOUND.started();stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!live||!dlg.open||document.hidden){tracks();if(live){idle();msg.textContent='다시 녹음을 눌러 주세요.'}return}
+ const epoch=MBVOICE.epoch56;MBSOUND.started();stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!live||!dlg.open||document.hidden||epoch!==MBVOICE.epoch56){tracks();if(live){idle();msg.textContent='다시 녹음을 눌러 주세요.'}return}
  let chunks=[];r=new MediaRecorder(stream)
+ let interrupted=false,detach=()=>{}
  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
  r.onstop=()=>{
- tracks();if(!live)return;idle()
+ detach();clearTimeout(timer);tracks();if(!live)return;idle()
  if(!chunks.length){msg.textContent='녹음되지 않았어요. 다시 시도해 주세요.';return}
  len=Math.max(1,Math.round((Date.now()-startedAt)/1000));blob=new Blob(chunks,{type:r.mimeType||chunks[0].type})
  if(url)URL.revokeObjectURL(url);audio.onplay=()=>MBSOUND.started();audio.src=url=URL.createObjectURL(blob);audio.hidden=false
- rec.textContent='다시 녹음';msg.textContent='녹음을 들어 보세요. 글 없이도 책장에 담을 수 있어요.'
+ rec.textContent='다시 녹음';msg.textContent=interrupted?'녹음이 멈췄어요. 여기까지 녹음한 내용을 들어 보세요.':'녹음을 들어 보세요. 글 없이도 책장에 담을 수 있어요.'
  }
- startedAt=Date.now();r.start();timer=setTimeout(halt,180000);rec.disabled=false;rec.textContent='녹음 끝';msg.textContent='녹음 중이에요. 3분 뒤 자동으로 멈춰요.'
+ startedAt=Date.now();r.start(1000);detach=MBVOICE.watch56(stream,()=>{interrupted=true;halt()});timer=setTimeout(halt,180000);rec.disabled=false;rec.textContent='녹음 끝';msg.textContent='녹음 중이에요. 3분 뒤 자동으로 멈춰요.'
  }catch{tracks();if(live){idle();msg.textContent='마이크를 열 수 없어요. 브라우저 권한을 확인해 주세요. '+help}}
  }
  select(['책장으로'],()=>book(i))
@@ -10806,10 +10849,14 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       if (text) node.scrollIntoView({block:'nearest'});
     };
     const box = $('#vDQ'); let rec = null, sec = 0, tk = null, recording = false;
-    const talk = MBTALK.make($('#vDQTalk'), { kind: 'scene', start: '말로 답하기', q: () => $('#vDQQ').textContent, keep: '이대로 남기기', hush: () => stopPanelRead(box), onkeep: (p, n) => keep('', n, p), nomic: () => { $('#vDQWrite').hidden = false; $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기'; }, onstate: s => { if (s !== 'idle') $('#vDQWrite').hidden = true; } });
+    const talk = MBTALK.make($('#vDQTalk'), { kind: 'scene', start: '말로 답하기', q: () => $('#vDQQ').textContent, keep: '이대로 남기기', hush: () => stopPanelRead(box), onkeep: (p, n) => keep('', n, p), nomic: () => { $('#vDQWrite').hidden = false; $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기'; }, onstate: s => { if(s==='idle')status(''); if (s !== 'idle') $('#vDQWrite').hidden = true; } });
     const fmt = n => `${Math.floor(n / 60)}분 ${String(n % 60).padStart(2, '0')}초`;
     const mode = m => { $('#vDQAsk').hidden = m !== 'ask'; $('#vDQAfter').hidden = m !== 'after'; $('#vDQDone').hidden = m !== 'done'; };
     const fill = () => {
+      if(prompt && talk.answer){
+        box.scrollTop=0;
+        return;
+      }
       const t = todayQ(), d = new Date();
       const field = $('#vDQText');
 
@@ -10856,6 +10903,28 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       $('#vDQWriteBtn').textContent = writing ? '말로 답하기로 돌아가기' : ($('#vDQText').value.trim() ? '이어서 글쓰기' : '글로 답하기');
       if (writing) $('#vDQText').focus();
     });
+    function conflict56(message){
+      status(message);
+      const clip=talk.answer;
+      if(!clip)return;
+      const node=$('#vDQStatus');
+      const save=document.createElement('button'),discard=document.createElement('button');
+      save.type=discard.type='button';
+      save.textContent='녹음 파일 내려받기';discard.textContent='이 녹음만 지우기';
+      save.onclick=async()=>{
+        const blob=await clip.blobP;
+        if(!blob?.size)return;
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(blob);
+        link.download='오늘의질문-'+prompt.day+(/mp4/.test(blob.type)?'.m4a':/ogg/.test(blob.type)?'.ogg':'.webm');
+        link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      };
+      discard.onclick=()=>{
+        if(!confirm('이 창의 녹음을 지울까요? 먼저 저장한 답은 그대로 남아요.'))return;
+        talk.reset();fill();
+      };
+      node.append(save,discard);
+    }
     const keep = async (text, len, audio = null) => {
       if (saving || !prompt || box.hidden || !$('#vDQDone').hidden) return;
       const {day, when, q, ch, fam} = prompt;
@@ -10866,7 +10935,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       let vid = '', committed = false;
       const conflict = '다른 창에 먼저 저장한 답이 있어요. 지금 답은 저장되지 않았어요.';
       try {
-        if (dqStore.read()[day]) return status(conflict);
+        if (dqStore.read()[day]) return conflict56(conflict);
         if (audio) {
           const blob = await audio;
           if (!blob?.size) return status('녹음된 소리가 없어요. 다시 녹음해 주세요.');
@@ -10876,7 +10945,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
         const entry = {ch, q, a:text, len:len || 0, when, fam:fam ? FAM.name : '', vid};
         const save = () => dqStore.put(day, entry);
         committed = navigator.locks ? await navigator.locks.request('mb.dq', save) : save();
-        if (!committed) return status(conflict);
+        if (!committed) return conflict56(conflict);
         if(text){drafts55.delete(draftId55(prompt));sync55()}
         // 질문 목록에 답변 원문을 한 번 더 저장하지 않아요.
         if (fam) {
@@ -10903,6 +10972,9 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     $('#vDQKeep').addEventListener('click', () => keep('', sec, blobP));
     $('#vDQSend').addEventListener('click', () => { const v = $('#vDQText').value.trim().slice(0, 600); if (!v) { $('#vDQText').focus(); return; } keep(v, 0); });
     const panel = villagePanel(box, () => { if (recording) stopRec(); talk.kill(); });
+    window.addEventListener('beforeunload',e=>{
+      if(talk.answer||['rec','again'].includes(talk.st)){e.preventDefault();e.returnValue=true}
+    });
     $('#vDQX').addEventListener('click', panel.close);
     $('#vDQClose').addEventListener('click', panel.close);
     $('#vDQBook').addEventListener('click', () => {
