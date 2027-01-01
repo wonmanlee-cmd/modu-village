@@ -583,6 +583,16 @@
   .mbtn:disabled{opacity:.6}
   .msleep{padding-top:8px;border-top:2px dashed #E2EEE7}.msleep .msub{margin-bottom:8px}.msleep-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .mslp{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;padding:10px 4px;border:3px solid #E2EEE7;border-radius:16px;background:#FBFEFC;font-family:inherit;font-size:calc(17px*var(--s));font-weight:800;color:var(--ink);cursor:pointer;word-break:keep-all}.mslp span{font-size:34px}.mslp[aria-pressed="true"]{border-color:#2F7A5B;background:#E6F4EC}
+  #mind .mrecord-note{font-size:calc(16px*var(--s));line-height:1.5;color:#365949;margin:0;overflow-wrap:anywhere}
+  #mind #mSave.warn{color:#8E381B;font-weight:700}
+  #mHistory{border:2px solid #CFE6D9;border-radius:16px;background:#F3FAF6;color:#1F5C43}
+  #mHistory summary{padding:13px 10px;min-height:52px;cursor:pointer;font-size:calc(18px*var(--s));font-weight:800}
+  #mRecords{padding:0 12px 4px;font-size:calc(17px*var(--s));line-height:1.5}
+  #mRecords article{border-top:1px solid #BEDBCD;padding:10px 0;overflow-wrap:anywhere}
+  #mRecords p{margin:2px 0;color:#273E35}
+  #mind .mweek{gap:2px}
+  #mind .mday{min-width:0;font-size:calc(14px*var(--s))}
+  #mind .mday svg,#mind .mday .mnone{width:min(100%,34px);height:auto;aspect-ratio:1}
   .mweek{display:flex;gap:6px;justify-content:space-between;padding-top:6px;border-top:2px dashed #E2EEE7}
   .mday{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(15px*var(--s));color:var(--ink3)}
   .mday svg{width:34px;height:34px}
@@ -2637,7 +2647,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 }
 /* 가게와 수면 선택지는 글자 길이에 맞게 줄 배치 */
 @media (max-width:520px) { #market #mkShops{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(136px * var(--s) + 12px)),1fr))} }
-@media (max-width:380px) {
+@media (max-width:520px) {
   #mind #mSleep{grid-template-columns:1fr}
   #mind #mSleep .mslp{flex-direction:row;min-height:60px;padding:6px 12px;gap:12px}
 }
@@ -3551,10 +3561,14 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <section class="mcard">
       <div class="mtitle"><span class="mnum">1</span><h3>오늘의 마음 날씨</h3></div>
       <p class="msub">지금 마음이 어떤 날씨와 비슷한지 하나만 골라 주세요.</p>
+      <p class="mrecord-note">마음 날씨와 잠에 대한 답은 이 기기의 브라우저에만 저장돼요. 함께 쓰는 기기에서는 다른 사람도 볼 수 있어요.</p>
       <div class="mweather" id="mWeather"></div>
       <div class="mreply" id="mReply" hidden></div>
-      <div class="mweek" id="mWeek"></div>
+
       <div class="msleep"><p class="msub"><b>지난밤 잠은 어떠셨어요?</b></p><div class="msleep-row" id="mSleep"></div></div>
+      <p id="mSave" class="mrecord-note" role="status" hidden></p>
+      <div class="mweek" id="mWeek"></div>
+      <details id="mHistory"><summary>최근 7일 기록</summary><div id="mRecords"></div></details>
     </section>
 
     <section class="mcard" id="swCard">
@@ -4016,9 +4030,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let welfareRoom = '', welfareTop = 0;
   // 본관의 캠퍼스 목록에서 들어온 경우에만 본관을 한 단계 거쳐 돌아갑니다.
   let campusRoom = '', campusTop = 0;
+  let mindActivity = '', mindTop = 0;
   let relabeledBack = null, previousLabel = null;
   const backTarget = (screen, button) => {
     const fallback = button?.dataset.go;
+    if (mindActivity && screen?.id===mindActivity && (!fallback||fallback==='lobby')) return 'mind';
     if (campusRoom && screen?.id === campusRoom && (!fallback || fallback === 'lobby')) return 'uvmain';
     return welfareRoom && screen?.id === welfareRoom && (!fallback || fallback === 'lobby') ? 'welfare' : fallback;
   };
@@ -4030,18 +4046,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const screen = $('.screen.on'), button = screen?.querySelector(backSelector);
     const dest = backTarget(screen, button);
-    if (!button || (dest !== 'welfare' && dest !== 'uvmain')) return;
+    if (!button || (dest !== 'welfare' && dest !== 'uvmain' && dest !== 'mind')) return;
     relabeledBack = button;
     previousLabel = button.getAttribute('aria-label');
-    button.setAttribute('aria-label', dest === 'uvmain' ? '대학 본관으로 돌아가기' : '복지관 1층 안내로 돌아가기');
+    button.setAttribute('aria-label', dest === 'mind' ? '마음 쉼터로 돌아가기' : dest === 'uvmain' ? '대학 본관으로 돌아가기' : '복지관 1층 안내로 돌아가기');
   };
   const go = (id, returnTop) => {
     if (id === 'lobby' && window.__viewMode !== 'list') id = 'village';
     // 마을에서 새로 들어간 방은 뒤로 갈 때 현재 보던 마을로 돌아옵니다.
     if (id === 'village') window.__viewMode = 'village';
     const from = $('.screen.on')?.id;
-    const restoreTop = id === 'uvmain' && from === campusRoom ? campusTop :
+    const returningToMind = id === 'mind' && from === mindActivity && !!mindActivity;
+    const restoreTop = returningToMind ? mindTop : id === 'uvmain' && from === campusRoom ? campusTop :
       id === 'welfare' && welfareRoom ? welfareTop : 0;
+    if (from==='mind' && (id==='radio'||id==='hall')) {
+      mindActivity=id; mindTop=window.scrollY;
+    } else if (id!==mindActivity) {
+      mindActivity='';mindTop=0;
+    }
     if (from === 'uvmain' && Array.from(document.querySelectorAll('#uvmain .uvbld [data-go]')).some(b => b.dataset.go === id)) {
       campusRoom = id;
       campusTop = window.scrollY;
@@ -6750,10 +6772,47 @@ document.addEventListener("DOMContentLoaded", () => {
         reply: '마음이 무거운 날이시군요. 말씀해 주셔서 고마워요.', ask: true },
     };
     const wxKey = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), '일월화수목금토'[d.getDay()]]; };
-    let wxLog = {}; try { wxLog = JSON.parse(localStorage.getItem('mb.mindwx') || '{}') || {}; } catch (_) {}
-    const DAYS = [5, 4, 3, 2, 1, 0].map(n => wxKey(n)[1]), TD = DAYS[5];
-    const week = {}; [5, 4, 3, 2, 1, 0].forEach(n => { const [k, d] = wxKey(n); week[d] = W[wxLog[k]] ? wxLog[k] : null; });
-    const wxSave = v => { const keep = {}; [5, 4, 3, 2, 1].forEach(n => { const k = wxKey(n)[0]; if (wxLog[k]) keep[k] = wxLog[k]; }); keep[wxKey(0)[0]] = v; wxLog = keep; try { localStorage.setItem('mb.mindwx', JSON.stringify(keep)); } catch (_) {} };
+    const wxStore='mb.mindwx', sleepStore='mb.mindsleep';
+    const offsets=[6,5,4,3,2,1,0];
+    let DAYS=[],TD,week={},entries=[],dayKey='';
+    const pending=new Map();
+    const loadLog=key=>{
+      if(pending.has(key))return pending.get(key);
+      const log=JSON.parse(localStorage.getItem(key)||'{}');
+      if(!log||typeof log!=='object'||Array.isArray(log))throw Error('invalid log');
+      return log;
+    };
+    const status=(text,warn=false)=>{
+      const box=$('#mSave');box.hidden=!text;box.classList.toggle('warn',warn);box.textContent=text;
+    };
+    const loadDays=()=>{
+      dayKey=wxKey(0)[0];
+      let failed=false;
+      const read=key=>{try{return loadLog(key)}catch(_){failed=true;return {}}};
+      const moods=read(wxStore), nights=read(sleepStore);
+      entries=offsets.map(n=>{
+        const [key,day]=wxKey(n),[,m,d]=key.split('-');
+        const mood=Object.keys(W).includes(moods[key])?moods[key]:null;
+        const rest=SLEEP.some(([,v])=>v===nights[key])?nights[key]:null;
+        return {key,day,label:m+'월 '+d+'일 ('+day+')'+(n===0?' · 오늘':''),mood,rest};
+      });
+      DAYS=entries.map(x=>x.day);TD=DAYS[6];week=Object.fromEntries(entries.map(x=>[x.day,x.mood]));
+      sleep=entries[6].rest;
+      status(failed?'기록을 읽지 못했어요. 브라우저의 저장 설정을 확인해 주세요.':pending.size?'저장하지 못한 답이 있어요. 창을 닫거나 새로고침하면 사라질 수 있어요.':'',failed||pending.size>0);
+      return !failed;
+    };
+    const record=(key,value)=>{
+      let log;
+      try{log=loadLog(key)}catch(_){status('기존 기록을 읽지 못해 답을 저장하지 않았어요.',true);return}
+      const updated={};
+      for(const n of offsets){const k=wxKey(n)[0];if(log[k])updated[k]=log[k]}
+      updated[wxKey(0)[0]]=value;
+      try{localStorage.setItem(key,JSON.stringify(updated));pending.delete(key)}catch(_){pending.set(key,updated)}
+      const ok=loadDays();drawWeather();drawStaff();
+      if(key===wxStore||!week[TD])drawReply();
+      if(ok&&!pending.size) status('오늘 기록을 저장했어요. 다시 고르면 바뀌어요.');
+      if (ok && !pending.size && key===sleepStore) toast('알려 주셔서 고마워요');
+    };
     let told = false;
     const Q = [
       '요즘 누구랑 제일 자주 이야기 나누세요?',
@@ -6769,7 +6828,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const drawWeather = () => {
       $('#mWeather').innerHTML = Object.keys(W).map(k => `<button class="mw" data-mw="${k}" aria-pressed="${week[TD] === k}">${W[k].svg}<span>${k}</span></button>`).join('');
       $('#mSleep').innerHTML = SLEEP.map(([e, t]) => `<button class="mslp" data-msleep="${t}" aria-pressed="${sleep === t}"><span>${e}</span>${t}</button>`).join('');
-      $('#mWeek').innerHTML = DAYS.map(d => `<div class="mday${d === TD ? ' today' : ''}">${week[d] ? W[week[d]].svg : '<span class="mnone"></span>'}<span>${d === TD ? '오늘' : d}</span></div>`).join('');
+      $('#mWeek').innerHTML=entries.map(x=>`<div class="mday${x.day===TD?' today':''}" role="img" aria-label="${x.label} 마음 날씨 ${x.mood||'기록 없음'}">${x.mood?W[x.mood].svg:'<span class="mnone"></span>'}<span>${x.day===TD?'오늘':x.day}</span></div>`).join('');
+      $('#mRecords').innerHTML=entries.slice().reverse().map(x=>`<article><b>${x.label}</b><p>마음 날씨 · ${x.mood||'기록 없음'}</p><p>지난밤 잠 · ${x.rest||'기록 없음'}</p></article>`).join('');
     };
     const drawReply = () => {
       const k = week[TD], r = $('#mReply');
@@ -6793,7 +6853,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const drawStaff = () => {
       const cnt = {}; DAYS.forEach(d => { if (week[d]) cnt[week[d]] = (cnt[week[d]] || 0) + 1; });
       $('#mStaff').innerHTML = `<div class="mstaff-box">
-        <div class="srow"><span>${MBME.fill('{n} 어르신', '어르신')} · 이번 주 마음 날씨</span><b>${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(' · ') || '-'}</b></div>
+        <div class="srow"><span>${MBME.fill('{n} 어르신', '어르신')} · 최근 7일 마음 날씨</span><b>${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(' · ') || '-'}</b></div>
         <div class="srow"><span>오늘 잠</span><b>${sleep || '-'}</b></div>
         <div class="srow"><span>마음 날씨를 고르지 않은 날</span><b>${DAYS.filter(d => !week[d]).map(d => d === TD ? '오늘' : d).join(', ') || '없음'}</b></div>
         <div class="srow"><span>안부를 전해 달라고 하셨어요</span><b>${told ? '오늘 · 연락 필요' : '없음'}</b></div>
@@ -6803,8 +6863,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $('#mind').addEventListener('click', e => {
       const t = e.target;
-      const w = t.closest('[data-mw]'); if (w) { week[TD] = w.dataset.mw; wxSave(w.dataset.mw); drawWeather(); drawReply(); drawStaff(); return; }
-      const sl = t.closest('[data-msleep]'); if (sl) { sleep = sl.dataset.msleep; drawWeather(); drawStaff(); return toast(sleep === '잘 못 잤어요' ? '오늘은 낮에 잠깐씩 쉬어 가세요' : '알려 주셔서 고마워요'); }
+      const w = t.closest('[data-mw]'); if (w) return record(wxStore,w.dataset.mw);
+      const sl = t.closest('[data-msleep]'); if (sl) {record(sleepStore,sl.dataset.msleep);return;}
       if (t.closest('[data-mteacher]')) { told = true; drawReply(); drawStaff(); const b = $('.mteach'); b.firstChild.textContent = '✓ 담당 선생님께 안부를 전했어요'; return toast('사회복지사 선생님께 전했어요. 곧 연락드릴 거예요'); }
       if (t.closest('[data-mno]')) { $('#mReply').querySelector('.mrow').remove(); return toast('네, 천천히 쉬어 가세요'); }
       if (t.closest('#mNextQ')) { qi = (qi + 1) % Q.length; talked = false; return drawTalk(); }
@@ -6822,7 +6882,23 @@ document.addEventListener("DOMContentLoaded", () => {
         else { clearInterval(trec); trec = null; jar.unshift('(오늘) 말씀하신 고마운 일이 여기에 글로 적혀요'); drawJar(); toast('고마운 일 바구니에 담았어요'); } return; }
       if (t.closest('#mStaffTog')) { const s = $('#mStaff'), b = $('#mStaffTog'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', !s.hidden); b.textContent = s.hidden ? '직원 화면 미리보기 ▾' : '직원 화면 닫기 ▴'; }
     });
-    all();
+    let midnight;
+    const refreshDay=()=>{
+      clearTimeout(midnight);
+      if(!$('#mind').classList.contains('on'))return;
+      if(dayKey!==wxKey(0)[0])told=false;
+      loadDays();drawWeather();drawReply();drawStaff();
+      const now=new Date(),next=new Date(now);next.setHours(24,0,0,50);
+      midnight=setTimeout(refreshDay,Math.max(100,next-now));
+    };
+    document.addEventListener('mb:screen',ev=>{
+      if(ev.detail!=='mind'&&!mindActivity)$('#mHistory').open=false;
+      refreshDay();
+    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
+    window.addEventListener('pageshow',refreshDay);
+    window.addEventListener('storage',ev=>{if(!ev.key||[wxStore,sleepStore].includes(ev.key))refreshDay()});
+    loadDays();all();
     return { all };
   })();
 
