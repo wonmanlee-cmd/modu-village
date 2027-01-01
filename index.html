@@ -2674,6 +2674,11 @@ window.MBTALK = (() => {
 #pane-mine #todayQ:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 </style>
 <style>
+#storyLeave{box-sizing:border-box;width:min(420px,calc(100% - 28px));border:2px solid #dfd3bf;border-radius:20px;padding:20px;background:#fffdf7;color:#233449;font:inherit;word-break:keep-all}
+#storyLeave::backdrop{background:#1e242980}
+#storyLeave h2{font-size:1.2em;margin:0}
+#storyLeave button{display:block;width:100%;font:inherit;font-weight:800;min-height:54px;border-radius:14px;margin-top:12px;padding:10px;cursor:pointer;border:2px solid #b9cadb;color:#783529;background:white}
+#storyLeave #storyContinue{background:#204b7d;color:white;border-color:#204b7d}
 #storyRename,#storyBodyEdit{box-sizing:border-box;width:min(calc(100% - 28px),420px);max-height:85dvh;padding:18px;border:2px solid #e5d8c3;border-radius:20px;background:#fffdf7;color:var(--ink);font:inherit}
 #storyRename::backdrop,#storyBodyEdit::backdrop{background:#1e2429a8}
 #storyRename h2,#storyBodyEdit h2{margin:0 0 8px;font-size:calc(22px*var(--s))}
@@ -3263,6 +3268,12 @@ body:has(#vFirstVisit[open]){overflow:hidden}
   </div>
 </dialog>
 
+<dialog id="storyLeave" aria-labelledby="storyLeaveHeading" aria-describedby="storyLeaveNote">
+  <h2 id="storyLeaveHeading">수정을 그만할까요?</h2>
+  <p id="storyLeaveNote">지금 닫으면 방금 고친 내용은 사라져요.</p>
+  <button type="button" id="storyContinue" autofocus>계속 고치기</button>
+  <button type="button" id="storyDiscard">저장하지 않고 닫기</button>
+</dialog>
 <dialog id="storyRename" aria-labelledby="storyRenameHeading">
   <form id="storyRenameForm">
     <h2 id="storyRenameHeading">이야기 제목</h2>
@@ -5175,7 +5186,7 @@ document.addEventListener("DOMContentLoaded", () => {
     bodyListen.hidden = !(page.vid || page.url);
     bodyListen.textContent = '원본 녹음 듣기';
     bodyError.hidden = true;
-    bodyDialog.showModal();
+    showBodyEdit();
     $('#storyBodyEditHeading').focus();
   }
 
@@ -5183,7 +5194,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const edit = pendingBodyEdit;
     if (edit) playStorySource(edit.page, bodyListen, '원본 녹음 듣기', () => bodyDialog.open && pendingBodyEdit === edit);
   };
-  $('#storyBodyEditCancel').onclick = () => bodyDialog.close();
+  const leave = $('#storyLeave');
+  const edits = new Map();
+  function guardEdit(dialog, input, cancel) {
+    const changed = () => dialog.open && input.value !== edits.get(dialog);
+    const requestExit = () => {
+      if (!changed()) { dialog.close(); return; }
+      if (leave.open) return;
+      $('#storyContinue').onclick = () => { leave.close(); input.focus(); };
+      $('#storyDiscard').onclick = () => { leave.close(); dialog.close(); };
+      leave.showModal();
+    };
+    cancel.onclick = requestExit;
+    dialog.addEventListener('cancel', event => { event.preventDefault(); requestExit(); });
+    dialog.addEventListener('close', () => { if (!dialog.open) edits.delete(dialog); });
+    window.addEventListener('beforeunload', event => {
+      if (changed()) { event.preventDefault(); event.returnValue = true; }
+    });
+    return () => { edits.set(dialog, input.value); dialog.showModal(); };
+  }
+  const showBodyEdit = guardEdit(bodyDialog, bodyInput, $('#storyBodyEditCancel'));
   bodyDialog.addEventListener('close', () => {
     if (bodyDialog.open) return;
     stopPlay();
@@ -5402,9 +5432,9 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#storyRenameQuestion').textContent = (row.querySelector('.story-original-question') || row.querySelector('.story-heading')).textContent;
     $('#storyRenameInput').value = page.title || '';
     $('#storyRenameError').hidden = true;
-    renameDialog.showModal();
+    showTitleEdit();
   }
-  $('#storyRenameCancel').onclick = () => renameDialog.close();
+  const showTitleEdit = guardEdit(renameDialog, $('#storyRenameInput'), $('#storyRenameCancel'));
   renameDialog.addEventListener('close', () => { pendingTitle = null; });
   $('#storyRenameForm').onsubmit = event => {
     event.preventDefault();
