@@ -4422,11 +4422,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const status = $('#wDraftStatus');
     if (status.textContent !== text) status.textContent = text;
   };
+  // 다른 창의 질문까지 예전 상태로 덮어쓰지 않아요.
+  const pendingDrafts = () => [...unsavedDrafts].map(key => [key, drafts[key] || '']);
   const putDraft = (k, t) => {
     delete drafts[k];
     if (t) drafts[k] = t;
+    unsavedDrafts.delete(k);
+    unsavedDrafts.add(k);
     try {
-      localStorage.setItem('mb.storydraft', JSON.stringify(drafts));
+      const next = JSON.parse(localStorage.getItem('mb.storydraft') || '{}');
+      if (!next || typeof next !== 'object' || Array.isArray(next)) throw Error('draft');
+      for (const [key, text] of pendingDrafts()) {
+        delete next[key];
+        if (text) next[key] = text;
+      }
+      localStorage.setItem('mb.storydraft', JSON.stringify(next));
+      drafts = next;
       unsavedDrafts.clear();
       document.dispatchEvent(new Event('mb:storyDraftChanged'));
     } catch (_) {
@@ -4525,12 +4536,25 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
   const readStoryTitle = value => typeof value === 'string' ? value.trim().slice(0, 60) : '';
   const pages = (Array.isArray(story.pages) ? story.pages : []).filter(p => p && okKey(p.k) && (p.vid || p.a)).map(p => ({ mine: true, title: readStoryTitle(p.title), id: String(p.id || p.vid || 't' + Math.random().toString(36).slice(2, 10)), k: p.k, vid: p.vid ? String(p.vid) : '', a: String(p.a || '').slice(0, 3000), len: +p.len || 0, when: String(p.when || '').replace(/[<>&"]/g, ''), ch: +p.k[0] + 1, get q() { return CH[+p.k[0]].q[+p.k[2]]; } }));
-  const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ id, k, vid, a, len, when, title }) => ({ id, k, vid, a, len, when, title: title || undefined })) })); document.dispatchEvent(new Event('mb:storyChanged')); return true; } catch (_) { return false; } };
+  // 새 이야기만 추가해 다른 창에서 추가·수정·삭제한 기록을 보존해요.
+  const saveStory = (page, complete = false) => {
+    try {
+      const current = JSON.parse(localStorage.getItem('mb.story') || '{"done":[],"pages":[]}');
+      if (!Array.isArray(current.pages) || !Array.isArray(current.done)) return false;
+      const {id, k, vid, a, len, when, title} = page;
+      if (current.pages.some(p => p.id === id)) return false;
+      current.pages.unshift({ id, k, vid, a, len, when, title: title || undefined });
+      if (complete && !current.done.includes(k)) current.done.push(k);
+      localStorage.setItem('mb.story', JSON.stringify(current));
+      document.dispatchEvent(new Event('mb:storyChanged'));
+      return true;
+    } catch (_) { return false; }
+  };
   window.mbHomeStory = ({a,vid,id,len}) => {
     const now=new Date(), k='0-0';
     const page={mine:true,a,vid:vid||'',id,len,title:'어릴 적 살던 집',q:CH[0].q[0],k,ch:1,when:(now.getMonth()+1)+'월 '+now.getDate()+'일'};
     pages.unshift(page);
-    if(!saveStory()){pages.shift();return false}
+    if(!saveStory(page)){pages.shift();return false}
     renderPages();return true
   };
   const fmt = s => `${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
@@ -4684,6 +4708,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener('pagehide', () => { if (mineVisible()) pauseStory(); });
   let savingStory = false, lastSavedStory = null;
+  window.MBSTORYPending = () => ({
+    voice: !!(recording || asking || savingStory || blobP),
+    drafts: pendingDrafts()
+  });
   const storyRows = new WeakMap();
   const status = $('#storySaveStatus'), viewSaved = $('#storySaveView');
   const scrollToStory = element => element.scrollIntoView({
@@ -4701,7 +4729,7 @@ document.addEventListener("DOMContentLoaded", () => {
     scrollToStory(row);
   });
   $('#keep').addEventListener('click', async () => {
-    if (savingStory || ci >= CH.length) return;
+    if (savingStory || ci >= CH.length || (!typed && !blobP)) return;
     stopPlay();
     const k = ci + '-' + qi, tx = typed, bp = tx ? null : blobP;
     typed = '';
@@ -4731,7 +4759,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     answered.add(k);
     if (page) pages.unshift(page);
-    if (!saveStory()) {
+    if (!saveStory(page, true)) {
       if (page) pages.shift();
       if (!wasAnswered) answered.delete(k);
       if (bp) MBVOICE.backupBatch([[id]], true).catch(() => {});
@@ -4745,7 +4773,9 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPages();
     if (page) {
       lastSavedStory = page;
-      status.textContent = '이야기를 저장했어요.';
+      status.textContent = tx && unsavedDrafts.has(k)
+        ? '이야기는 저장했지만 이전 임시저장 글이 남아 있을 수 있어요.'
+        : '이야기를 저장했어요.';
       viewSaved.hidden = false;
       if ($('#library').classList.contains('on') && $('#pane-mine').classList.contains('on')) {
         scrollToStory($('#storySaveNotice'));
@@ -5200,7 +5230,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (b.hasAttribute('data-bktook')) { const k = L[at].k; set.to = $('#bkToIn').value.trim(); set.from = $('#bkFromIn').value.trim(); if (!save()) return; shut(); L = leaves(); const n = L.findIndex(x => x.k === (k === 'letter' ? k : set.to ? 'ded' : 'cover')); at = Math.max(0, n); draw(true); }
       else if (b.hasAttribute('data-bkown')) { const v = $('#bkOwn').value.trim(); if (!v) { toast('제목을 적어 주세요'); return $('#bkOwn').focus(); } set.t = v; if (!save()) return; shut(); draw(); }
       else if (b.dataset.bkh !== undefined) { set.hl[L[at].c] = b.dataset.bkh; if (!save()) return; shut(); draw(); }
-      else if (b.dataset.bkoff !== undefined) { const id = b.dataset.bkoff, i = set.off.indexOf(id); if (i < 0) set.off.push(id); else set.off.splice(i, 1); if (!save()) return; saveStory(); const y = $('#bkPickIn').scrollTop; const keep = from; draw(); pickOff(); from = keep; $('#bkPickIn').scrollTop = y; const nb = [...box.querySelectorAll('[data-bkoff]')].find(n => n.dataset.bkoff === id); if (nb) nb.focus({ preventScroll: true }); }
+      else if (b.dataset.bkoff !== undefined) { const id = b.dataset.bkoff, i = set.off.indexOf(id); if (i < 0) set.off.push(id); else set.off.splice(i, 1); if (!save()) return; const y = $('#bkPickIn').scrollTop; const keep = from; draw(); pickOff(); from = keep; $('#bkPickIn').scrollTop = y; const nb = [...box.querySelectorAll('[data-bkoff]')].find(n => n.dataset.bkoff === id); if (nb) nb.focus({ preventScroll: true }); }
     });
     document.addEventListener('keydown', e => { if (!$('#mybook').classList.contains('on') || bodyDialog.open) return; if (!box.hidden) { if (e.key === 'Escape') shut(); return; } if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
     $('#bkPrev').addEventListener('click', () => turn(-1)); $('#bkNext').addEventListener('click', () => turn(1));
@@ -12241,7 +12271,13 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   });
 
   async function save() {
+    const pending = window.MBSTORYPending?.();
+    if (pending?.voice && !confirm('아직 남기지 않은 녹음은 백업에 들어가지 않아요. 저장된 기록만 백업할까요?')) return say('백업을 취소했어요. 먼저 녹음을 남겨 주세요.');
     const raw = snapshot(), drafts = readDrafts(raw[3]);
+    for (const [key, text] of pending?.drafts || []) {
+      drafts.delete(key);
+      if (text.trim()) { check(validDraft([key, text])); drafts.set(key, text); }
+    }
     const data=read(raw), audio=[], parts=[], missing=new Set();
     if (!all(data).length && !drafts.size) return say('아직 백업할 이야기가 없어요.');
     const signature = await storySignature(data, drafts);
@@ -12280,9 +12316,16 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       }));
       showBackupHistory();
     } catch (_) { historyNote = ' 백업 날짜를 이 기기에 기록하지 못했어요.'; }
-    say(counts(data)+draftCount(drafts.size)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.' + historyNote);
+    say((pending?.drafts.length ? '현재 화면의 임시저장 변경도 반영했어요. ' : '')+counts(data)+draftCount(drafts.size)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.' + historyNote);
+  }
+  function readyToRestore() {
+    const pending = window.MBSTORYPending?.();
+    if (pending?.voice) { say('녹음을 먼저 마치고 이대로 남기기를 눌러 주세요.'); return false; }
+    if (pending?.drafts.length) { say('저장하지 못한 글이 있어요. 먼저 글을 복사하거나 백업 파일을 만들어 주세요.'); return false; }
+    return true;
   }
   async function restore(file) {
+    if (!readyToRestore()) return;
     const n=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
     check(n<=32*1024*1024 && n+68<=file.size);
     const head=await file.slice(68,68+n).arrayBuffer();
@@ -12315,7 +12358,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       const buf=await file.slice(pos,pos+size).arrayBuffer(); pos+=size;
       check(await digest(buf)===hash);
       let key=id, old=await MBVOICE.readVoice(key);
-      if ((old && await digest(old.buf)!==hash) || (added.has(key) && await digest(added.get(key).buf)!==hash) || !/^(s[a-z0-9]+|tk-\d+|dq-\d{4}-\d\d-\d\d|copy-[a-f0-9]{64})$/.test(key)) {
+      if ((old && await digest(old.buf)!==hash) || (added.has(key) && await digest(added.get(key).buf)!==hash) || !/^(s[a-z0-9]+|home[0-9]+|tk-\d+|dq-\d{4}-\d\d-\d\d|copy-[a-f0-9]{64})$/.test(key)) {
         key='copy-'+hash;
         old=await MBVOICE.readVoice(key);
         check(!old || await digest(old.buf)===hash);
@@ -12350,10 +12393,11 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     }
     const next = [...current.map(v=>JSON.stringify(v)), draftsImported ? JSON.stringify(Object.fromEntries(drafts)) : before[3]];
     const changed = keys.flatMap((key,i) => next[i] === before[i] ? [] : [{ key, i }]);
+    if (!readyToRestore()) return;
     if (added.size) await MBVOICE.backupBatch(added);
     const written = [];
     try {
-      check(snapshot().every((v,i)=>v===before[i]));
+      check(readyToRestore() && snapshot().every((v,i)=>v===before[i]));
       for (const { key, i } of changed) {
         localStorage.setItem(key, next[i]);
         written.push(i);
@@ -12372,12 +12416,15 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     } catch (_) {}
     location.reload();
   }
+  let working = false;
   async function work(fn) {
+    if (working) return;
+    working = true;
     el('Save').disabled=el('Load').disabled=true;
     say('기록을 확인하고 있어요. 잠시 기다려 주세요.');
     try { await fn(); }
     catch(e) { say(e.name==='QuotaExceededError'?'저장 공간이 부족해요. 공간을 확보한 뒤 다시 시도하세요.':'처리하지 못했어요. 복지관 백업 파일과 기기 저장 공간을 확인해 주세요.'); }
-    finally { el('Save').disabled=el('Load').disabled=false; }
+    finally { working = false; el('Save').disabled=el('Load').disabled=false; }
   }
   function showDraftLink(key) {
     const button = el('ContinueDraft');
@@ -12385,7 +12432,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     button.onclick = () => window.MBSTORYResumeDraft?.(key);
   }
   el('Save').onclick=()=>work(save);
-  el('Load').onclick=()=>el('File').click();
+  el('Load').onclick=()=>{if (readyToRestore()) el('File').click();};
   el('File').onchange=e=>{
     const file=e.target.files[0]; e.target.value='';
     if(file) work(()=>restore(file));
