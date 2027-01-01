@@ -2780,6 +2780,7 @@ window.MBTALK = (() => {
 <link rel="stylesheet" href="a/home/rooms-16.css">
 <link rel="stylesheet" href="a/home/design-17.css">
 <link rel="stylesheet" href="a/home/student-card.css">
+<link rel="stylesheet" href="a/uni21/certificate.css">
 </head>
 <body>
 
@@ -9633,7 +9634,7 @@ $('view').style.backgroundPosition=(i%2?'100%':'0')+' '+(i>1?'100%':'0')
  mark.style.setProperty('--direction',Math.atan2(y-gy,x-gx)+'rad')
  b.append(mark)
  b.style.cssText='left:'+x/7.68+'%;top:'+y/5.12+'%;width:'+w/7.68+'%;height:'+h/5.12+'%'
- b.onclick=()=>{roomGuides(false);openItem(j)};$('room').append(b)
+ b.onclick=()=>{roomGuides(false);if(j===2&&window.mu21?.fromWall(()=>travel(2)))return;openItem(j)};$('room').append(b)
  let t=document.createElement('button');t.innerHTML='<b>'+(j+1)+'</b>'+labels[j];t.onclick=b.onclick;$('tools').append(t)
  })}
 function crop(j,w){
@@ -9694,7 +9695,7 @@ async function travel(j){
 }
 function openItem(j){[()=>radio(channel),()=>book(),()=>travel(2),()=>travel(3),plant,()=>outside()][j]()}
 function mount(i){
- render(i);paint();$('toggle').onclick=()=>roomGuides(!$('room').classList.contains('with-guides'))
+ render(i);paint();window.mu21?.mount(i);$('toggle').onclick=()=>roomGuides(!$('room').classList.contains('with-guides'))
  ;[...$('tools').children].forEach((b,j)=>b.insertAdjacentHTML('beforeend','<small>'+['마을 방송','내 자서전','여행 앨범','기념품','물 주기','사계절'][j]+'</small>'))
 
 }
@@ -12550,6 +12551,7 @@ function drawSpace(id,w,box){
     return `<div class="bdg-box" data-course="${c}"${o.quiet?' data-quiet':''}${o.nohead?' data-nohead':''}>${o.nohead ? '' : `<div class="bdg-h"><b>🏅 ${C.name}${o.quiet ? '' : ' 배지함'}</b><span>${n} / 8</span></div>`}
 <div class="bdg-grid">${C.L.map((B, i) => `<button type="button" class="bdg${got[i] ? '' : ' off'}" data-bdg="${c}:${i + 1}" aria-label="${i + 1}주차 ${B[0]} 배지${got[i] ? '' : ' (아직)'}">${lecBadge(c, i + 1, 64, got[i])}<small>${B[0]}</small></button>`).join('')}</div>
 ${courseMedal(c,n)}
+${n===8?`<button type="button" class="mu21-open" data-cert="${c}"><span class="mu21-thumb" aria-hidden="true"></span><span><b>수료증 보기</b><small>우리 집에 걸 수 있어요</small></span><span aria-hidden="true">›</span></button>`:''}
 <p class="bdg-d" aria-live="polite">${n === 8 ? '🎉 여덟 개를 모두 모으셨어요! 배지를 누르면 받은 날을 알려 드려요.' : o.quiet ? '' : '은회색 배지는 아직 받지 않은 배지예요. 배지를 눌러 수업 내용을 확인해 보세요.'}</p></div>`;
   };
   document.addEventListener('click', e => {
@@ -12731,6 +12733,139 @@ ${courseMedal(c,n)}
     <path d="M281 24q4-2 7 2 2-5 7-5M268 31q3-2 5 1 2-3 5-3M39 83h240M8 86h314"/></svg>`;
   })();
   const muStamp = `<svg aria-hidden="true" viewBox="0 0 42 42" class="mu-stamp"><circle cx="21" cy="21" r="19" stroke="currentColor" stroke-width="2.1" fill="#fff8ef"/><circle cx="21" cy="21" r="16" fill="none" stroke="currentColor" stroke-dasharray="1.6 2.1"/><path d="M12.6 12.8h6.3c-.5-1-1-1.4-1-2.5 0-3.7 6.3-3.7 6.3 0 0 1.1-.6 1.8-1 2.5h6.1v6.1c.9-.5 1.5-1 2.5-1 3.6 0 3.6 6.2 0 6.2-1 0-1.6-.6-2.5-1v6.1h-6.2c.5-1 1.1-1.4 1.1-2.5 0-3.6-6.3-3.6-6.3 0 0 1.1.5 1.5 1 2.5h-6.3v-6.1c1 .5 1.6 1 2.6 1 3.7 0 3.7-6.2 0-6.2-1 0-1.6.6-2.6 1z" fill="currentColor" transform="rotate(-16 21 21)"/></svg>`;
+  // 8주 수료증과 거실 액자
+  (()=>{
+const corner=`<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 78V38Q2 24 17 24H24V17Q24 2 38 2H78M7 62V33Q7 29 12 29H29V12Q29 7 33 7H62M2 2H19V19H2Z"/><path fill="currentColor" d="M5 5Q15 5 16 16Q5 15 5 5M32 32Q46 33 49 49Q33 46 32 32M36 27Q52 16 61 27Q48 36 36 27M27 36Q16 52 27 61Q36 48 27 36"/><path d="M12 52Q12 23 37 37Q23 12 52 12"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>`;
+// Render once at a fixed resolution, independent of WebView text scaling.
+const artCache=new Map();
+function asset(src){
+ if(!artCache.has(src)){
+  const img=new Image(); img.src=src;
+  artCache.set(src,img.decode().then(()=>img).catch(()=>{artCache.delete(src);return null}))
+ }
+ return artCache.get(src)
+}
+function ornament(svg){
+ return asset('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" ').replaceAll('currentColor','#a67a27')))
+}
+async function draw(k,name,date){
+ const c=BCOURSE[k];
+ const [crest,leaf,medal]=await Promise.all([ornament(muCrest),ornament(corner),asset('a/uni20/'+k+'-final-1.webp'),document.fonts.load('700 30px CertBook').catch(()=>{}),document.fonts.load('700 24px "Noto Sans KR Village"').catch(()=>{})]);
+ 
+ const tile=document.createElement('canvas');
+ tile.width=1200;tile.height=1512;
+ const p=tile.getContext('2d');p.scale(2,2);
+ p.fillStyle='#fffaf0';p.fillRect(0,0,600,756);
+ p.strokeStyle='#ae812e';
+ for(const n of [4,13,24]){p.lineWidth=n===13?5:2;p.strokeRect(n,n,600-n*2,756-n*2)}
+ if(leaf)for(const [x,y,a] of [[24,24,0],[576,24,1],[576,732,2],[24,732,3]]){
+  p.save();p.translate(x,y);p.rotate(a*Math.PI/2);p.drawImage(leaf,0,0,100,100);p.restore()
+ }
+ if(crest)p.drawImage(crest,256,40,88,88);
+ function line(s,y,size,max=490,family='"Noto Sans KR Village"',color='#172f4d',x=300){
+  p.font='700 '+size+'px '+family+', sans-serif';p.fillStyle=color;p.textAlign='center';p.textBaseline='middle';p.fillText(s,x,y,max)
+ }
+ line('수 료 증',175,65,400,'CertBook');
+ line(COURSES.find(o=>o.c===k).at,246,26,400,'"Noto Sans KR Village"','#785520');
+ const names=c.name.split(': ');
+ names.forEach((s,i)=>line(s,names.length>1?285+34*i:300,names.length>1?30:36,478,'CertBook'));
+ line(name,383,42,404);
+ p.fillStyle='#b7934d';p.fillRect(145,415,310,2);
+ const lines=['모두 대학교에서 이 과목의','8주 과정을 모두 마쳤기에','수료증을 드립니다.'];
+ lines.forEach((s,i)=>line(s,452+i*34,24));
+ line(date,570,24);
+ line('모두 대학교',625,34,220,'CertBook');
+ p.save();p.translate(468,626);p.rotate(-.08);p.strokeStyle='#ad3020';p.lineWidth=5;p.strokeRect(-43,-34,86,68);
+ line('모두대',-15,26,76,'CertBook','#ad3020',0);line('학교인',15,26,76,'CertBook','#ad3020',0);p.restore();
+ if(medal)p.drawImage(medal,264,651,72,78);
+ p.fillStyle='#ac8123';p.fillRect(132,690,116,2);p.fillRect(352,690,116,2);
+ return tile;
+}
+ const KEY='mb.university.frame.v1';
+ const saved=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
+ const label=k=>{
+   if(!Object.hasOwn(BCOURSE,k))return null;
+   const c=BCOURSE[k],dates=c.L.map((_,i)=>Number(uvLS(c.key+(i+1))));
+   if(!dates.every(d=>d>0&&Number.isFinite(new Date(d).getTime())))return null;
+   const last=new Date(Math.max(...dates));
+   return {k,name:String(window.__mbMe?.().nick||'나'),date:new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(last)};
+ };
+ function paintCert(node,info,large=false){
+   const {k,name,date}=info;
+   const key=JSON.stringify([k,name,date]);
+   if(node.dataset.rendered===key)return;
+   node.dataset.rendered=key;
+   draw(k,name,date).then(tile=>{
+     if(!node.isConnected||node.dataset.rendered!==key)return;
+     if(!large){
+       const small=document.createElement('canvas');small.width=360;small.height=454;
+       const ctx=small.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(tile,0,0,360,454);tile=small
+     }
+     tile.setAttribute('role','img');
+     tile.setAttribute('aria-label',BCOURSE[k].name+' 8주 수료증 · '+name+' · '+date+' · 모두 대학교');
+     node.replaceChildren(tile);
+   }).catch(()=>{if(node.isConnected){node.removeAttribute('data-rendered');node.textContent='수료증을 다시 열어 주세요.'}})
+ }
+ function updateButton(btn){
+   const info=label(btn.dataset.cert);
+   if(!info)return;
+   paintCert(btn.querySelector('.mu21-thumb'),info);
+   btn.querySelector('small').textContent=saved()===info.k?'우리 집에 걸려 있어요':'우리 집에 걸 수 있어요';
+ }
+ const observer=new MutationObserver(entries=>{
+   for(const entry of entries)for(const el of entry.addedNodes){
+     if(el.nodeType!==1||el.tagName==='CANVAS')continue;
+     if(el.matches('.mu21-open'))updateButton(el);
+     el.querySelectorAll('.mu21-open').forEach(updateButton)
+   }
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+ const dlg=document.createElement('dialog');dlg.id='mu21';dlg.setAttribute('aria-label','모두 대학교 수료증');
+ dlg.innerHTML='<div class="mu21-sheet"></div><div class="mu21-controls"><button type="button" data-close21>닫기</button><button type="button" data-hang21></button></div><button type="button" data-album21 hidden>여행 앨범 보기</button><p role="status"></p>';
+ document.body.append(dlg);
+ const sheet=dlg.querySelector('.mu21-sheet'),action=dlg.querySelector('[data-hang21]'),album=dlg.querySelector('[data-album21]'),msg=dlg.querySelector('p');
+ let active='',roomIndex=-1;
+ function sync(){
+   document.querySelectorAll('.mu21-open').forEach(updateButton);
+   const room=document.getElementById('lf-room');
+   if(room&&roomIndex>=0){
+     const spot=room.querySelectorAll('.lf-spot')[2],tool=document.querySelector('#lf-tools button:nth-child(3)');
+     const info=label(saved());
+     room.querySelector('.mu21-wall')?.remove();
+     if(spot&&tool){
+       spot.setAttribute('aria-label',info?'3번 수료증 확대':'3번 사진 액자');
+       tool.innerHTML=info?'<b>3</b>수료증<small>확대 · 여행 앨범</small>':'<b>3</b>사진 액자<small>여행 앨범</small>';
+       if(info){
+         const wall=document.createElement('div');wall.className='mu21-wall wall'+roomIndex;wall.setAttribute('aria-hidden','true');
+         room.insertBefore(wall,room.querySelector('.lf-spot'));paintCert(wall,info)
+       }
+     }
+   }
+   action.textContent=saved()===active?'액자 내리기':label(saved())?'이 수료증으로 바꾸기':'우리 집에 걸어 보기';
+ }
+ function open(k,travel){
+   const info=label(k);if(!info)return false;
+   active=k;msg.textContent='';album.hidden=!travel;
+   album.onclick=()=>{dlg.close();travel?.()};
+   sheet.replaceChildren();delete sheet.dataset.rendered;paintCert(sheet,info,true);
+   sync();dlg.showModal();dlg.scrollTop=0;return true
+ }
+ action.onclick=()=>{
+   const remove=saved()===active;
+   if(!label(active)){msg.textContent='수료 기록을 확인해 주세요.';return}
+   try{
+     if(remove)localStorage.removeItem(KEY);else localStorage.setItem(KEY,active);
+     if(saved()!==(remove?null:active))throw Error();
+   }catch{msg.textContent='액자를 저장하지 못했어요. 이 기기의 저장 공간을 확인해 주세요.';return}
+   sync();msg.textContent=remove?'수료증을 내렸어요.': '우리 집 거실에 걸었어요. 액자를 누르면 크게 볼 수 있어요.';
+ };
+ dlg.querySelector('[data-close21]').onclick=()=>dlg.close();
+ dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+ document.addEventListener('click',e=>{const btn=e.target.closest('.mu21-open');if(btn)open(btn.dataset.cert)});
+ window.mu21={mount(i){roomIndex=i;sync()},fromWall(travel){return open(saved(),travel)}};
+ window.addEventListener('storage',e=>{if(e.key===KEY)sync()});
+
+  })();
   const studentCard = me => {
     const look = (window.__mbLooks || [])[me.look] || {};
     const photo = roomScenery.person('uvmain',look,false).replace('class="mb-neighbor"','class="mu-me"').replace('viewBox="0 0 52 65"','viewBox="3 -2 46 55"');
@@ -12899,7 +13034,7 @@ ${courseMedal(c,n)}
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#mu21[open]','[data-close21]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
