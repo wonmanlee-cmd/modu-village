@@ -2126,6 +2126,14 @@ window.MBTALK = (() => {
     let savedText = '', request = 0;
     const put = t => { if (word.textContent !== t) word.textContent = t; };
     const mode = s => { st = s; host.dataset.st = s; cv.hidden = s === 'idle' || s === 'old' || s === 'write'; if (write) { write.hidden = s !== 'idle'; form.hidden = s !== 'write'; } again.hidden = s !== 'again'; mic.hidden = s !== 'idle' && s !== 'rec'; end.hidden = s !== 'fin' && s !== 'old'; mic.innerHTML = s === 'rec' ? '다 말했어요' : `<span aria-hidden="true">🎙️</span> ${s === 'idle' && host.hasAttribute('data-mic-retry') ? '다시 말하기' : idle}`; if (o.onstate) o.onstate(s); };
+    if (host.closest('#mTalk')) host.addEventListener('mind:pause', () => {
+      request++;
+      if (busy) put('');
+      const active=rec;
+      finish();
+      if (active) active.stream.getTracks().forEach(t=>t.stop());
+      quiet();
+    });
     const seen = () => host.isConnected && host.getClientRects().length > 0;
     const retry = (message, offerText = false) => {
       host.setAttribute('data-mic-retry', '');
@@ -2147,7 +2155,7 @@ window.MBTALK = (() => {
       url = null;
       const p = blobP;
       const ready = () => {
-        put('들려주신 이야기를 잘 담았어요');
+        put(host.closest('#mTalk') ? '녹음이 끝났어요. 자서전에 담기를 누르면 저장돼요.' : '들려주신 이야기를 잘 담았어요');
         if (keep) { keep.disabled = false; keep.textContent = o.keep; }
         mode('fin');
       };
@@ -2250,8 +2258,22 @@ window.MBTALK = (() => {
       page(e);
       return true;
     } : null;
-    make(h, { kind: h.dataset.talk || 'scene', q, onwrite, keep: ch ? '📖 자서전에 담기' : '', onkeep: (p, len, b) => { b.disabled = true; const d = new Date(), e = { ch, q, len, vid: 'tk-' + Date.now(), when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
-      p.then(x => MBVOICE.put(e.vid, x)).then(ok => { if (!ok || !store.add(e)) { b.disabled = false; b.textContent = '이 기기에 담지 못했어요. 다시 눌러 주세요'; return; } page(e); b.textContent = '✓ 자서전에 담았어요'; }); } }); });
+    make(h, { kind: h.dataset.talk || 'scene', q, onwrite, keep: ch ? '📖 자서전에 담기' : '', onkeep: (p, len, b) => { b.disabled = true; const d = new Date(), e = { ch, q, len, vid: 'tk-' + Date.now() + '-' + Math.random().toString(36).slice(2), when: `${d.getMonth() + 1}월 ${d.getDate()}일` };
+      const redo=h.querySelector('.mbt-redo');
+      redo.disabled=true;
+      b.textContent='저장하고 있어요…';
+      p.then(x=>MBVOICE.put(e.vid,x)).then(async ok=>{
+        if(!ok)throw new Error('voice');
+        if(!store.add(e)){
+          try{await MBVOICE.removeVoice(e.vid)}catch(_){
+            b.disabled=false;b.textContent='저장에 실패했어요. 기기에 녹음이 남아 있을 수 있어요.';return;
+          }
+          throw new Error('entry');
+        }
+        page(e); b.textContent='✓ 자서전에 담았어요';
+        if(h.closest('#mTalk'))h.querySelector('.mbt-w').textContent='내 자서전에서 다시 들을 수 있어요.';
+      }).catch(()=>{b.disabled=false;b.textContent='이 기기에 담지 못했어요. 다시 눌러 주세요'}).finally(()=>{redo.disabled=false});
+    } }); });
   return { make, mount, restore: () => store.all().forEach(page), KIND };
 })();
 
@@ -3752,7 +3774,7 @@ document.addEventListener('DOMContentLoaded', () => {
 .btov :focus-visible{outline:3px solid #F2B53A;outline-offset:2px}
 @media (min-width:700px) and (min-height:640px){.btpan{margin-bottom:24px;border-radius:26px;padding:24px 32px}}
 @media (max-height:680px){.btpan{padding:14px 16px calc(12px + env(safe-area-inset-bottom));gap:9px}.bth{font-size:calc(22px*var(--s))}.btp{font-size:calc(18px*var(--s))}.btn1{min-height:58px}.btn2{min-height:48px}.btnote{font-size:calc(15px*var(--s));padding-top:9px}}
-@media (orientation:landscape) and (max-height:560px){.btov{display:grid;grid-template:auto 1fr/1fr 1fr}.bttop{grid-column:1/-1}.btpan{max-height:none;border-radius:20px;margin:0 12px 12px;align-self:end}}
+@media (orientation:landscape) and (max-height:560px){.btov{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.bttop{grid-column:1/-1}.btpan{width:calc(100% - 24px);max-height:calc(100% - 12px);min-height:0;border-radius:20px;margin:0 12px 12px;align-self:end}}
 .btov.kb .btnote,.btov.kb .bth{display:none}
 </style>
 <script type="text/plain" id="snd-brook">a/snd-brook.mp3</script>
@@ -6839,7 +6861,14 @@ document.addEventListener("DOMContentLoaded", () => {
         ? '<div class="mrow"><button class="mbtn" disabled>✓ 선생님께 전했어요</button></div>'
         : '<br>혼자 견디지 마시고 가까운 분이나 상담 전화에 이야기해 보세요. 상담 전화는 밤에도 받아요.<div class="mrow"><a class="mbtn" href="tel:1577-0199">1577-0199 전화하기</a><button class="mbtn ghost" data-mno>괜찮아요</button></div>') : '');
     };
+    const stopMindTalk=()=>$('#mTalk .mbt')?.dispatchEvent(new Event('mind:pause'));
+    $('#btOpen').addEventListener('click',stopMindTalk,true);
+    let inMind=false;
+    document.addEventListener('mb:screen',ev=>{if(inMind && ev.detail!=='mind')stopMindTalk();inMind=ev.detail==='mind'});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden && $('#mind').classList.contains('on'))stopMindTalk()});
+    window.addEventListener('pagehide',()=>{if($('#mind').classList.contains('on'))stopMindTalk()});
     const drawTalk = () => {
+      stopMindTalk();
       $('#mQ').textContent = Q[qi];
       $('#mTalk').innerHTML = talked
         ? '<div class="qans"><b>내 이야기</b><p>(말씀하신 이야기가 여기에 글로 적혀요)</p><div class="qafter"><button class="restart" data-mbook>📖 자서전에 담기</button></div></div>'
@@ -6930,7 +6959,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         if (me !== ask || ov.hidden) { s.getTracks().forEach(k => k.stop()); return null; }
         mic = s; mctx = new (window.AudioContext || window.webkitAudioContext)(); if (mctx.state === 'suspended') mctx.resume().catch(() => {}); an = mctx.createAnalyser(); an.fftSize = 1024; mbuf = new Uint8Array(an.fftSize); mctx.createMediaStreamSource(s).connect(an); floor = .01; return true;
-      } catch (_) { return me === ask ? false : null; } };
+      } catch (_) { if(me!==ask)return null;micOff();return false; } };
     const loud = dt => { if (!an) { const k = t % 7.5; return k > 6.4 ? 0 : .3 + .22 * Math.sin(t * 2.3) * Math.sin(t * .9 + 1); }
       an.getByteTimeDomainData(mbuf); let s = 0; for (let i = 0; i < mbuf.length; i++) { const v = (mbuf[i] - 128) / 128; s += v * v; } const q = Math.sqrt(s / mbuf.length);
       floor = q < floor ? L(floor, q, Math.min(1, dt * 6)) : L(floor, Math.min(q, .05), Math.min(1, dt * .12)); const v = q - Math.max(.008, floor * 1.8); return v <= 0 ? 0 : Math.min(1, Math.sqrt(v / .16)); };
@@ -7003,8 +7032,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const panel = () => { let h = '';
       if (stage === 'intro') h = `<h2 class="bth" tabindex="-1">마음에 걸리는 일이 있으세요?</h2><p class="btp">종이배에 실어 잠시 내려놓아 보세요.</p><button class="btn1" data-bt="talk">말로 하기</button><button class="btn2" data-bt="type">글로 적기</button>${say}`;
       else if (stage === 'ask') h = `<h2 class="bth" tabindex="-1">마이크를 써도 될까요?</h2><p class="btp">물어보는 창이 뜨면 「허용」을 눌러 주세요.<br>소리 크기만 보고, 녹음하지 않아요.</p><button class="btn2" data-bt="nomic">마이크 없이 하기</button>`;
-      else if (stage === 'talk') h = `<h2 class="bth" tabindex="-1">편하게 말씀하세요</h2><p class="btp">${an ? '목소리가 고운 빛깔이 되어 종이를 물들여요.' : '말씀하시는 동안 종이가 고운 빛깔로 물들어요.'}</p><button class="btn1" data-bt="done">다 말했어요</button><p class="btnote">녹음하지 않아서 아무도 들을 수 없어요.<br>${CALL}</p>`;
-      else if (stage === 'type') h = `<h2 class="bth" tabindex="-1">편하게 적어 보세요</h2><button class="btn1" data-bt="done" disabled>다 적었어요</button><p class="btnote">적으신 글은 남지 않아서 아무도 볼 수 없어요.<br>${CALL}</p>`;
+      else if (stage === 'talk') h = `<h2 class="bth" tabindex="-1">편하게 말씀하세요</h2><p class="btp">${an ? '목소리가 고운 빛깔이 되어 종이를 물들여요.' : '마이크 없이 말씀하셔도 돼요. 종이는 저절로 물들어요.'}</p><button class="btn1" data-bt="done">다 말했어요</button><p class="btnote">종이배에서는 목소리를 녹음하지 않아요.<br>${CALL}</p>`;
+      else if (stage === 'type') h = `<h2 class="bth" tabindex="-1">편하게 적어 보세요</h2><button class="btn1" data-bt="done" disabled>다 적었어요</button><p class="btnote">적으신 글은 종이배를 접을 때만 보이고 저장되지 않아요.<br>${CALL}</p>`;
       else if (stage === 'fold') h = '<h2 class="bth" tabindex="-1">종이배를 접고 있어요</h2>';
       else if (stage === 'sail') h = '<h2 class="bth" tabindex="-1">종이배가 냇물을 따라가요</h2><p class="btp">배가 멀어지는 동안 숨을 천천히 쉬어 보세요.</p><button class="btn3" data-bt="skip">바로 마무리하기</button>';
       else h = `<h2 class="bth" tabindex="-1">잠시 내려놓으셨어요</h2><p class="btp">걱정이 다시 떠오르면 언제든 또 띄워 보내세요.</p><button class="btn1" data-bt="close">마치기</button><div class="btrow"><button class="btn2" data-bt="again">하나 더 띄우기</button><button class="btn2" data-bt="calm">숨 고르기</button></div>${say}<p class="btnote">${CALL}</p>`;
@@ -7012,8 +7041,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const intro = () => { text = ''; bc = pat = null; keep = null; set('intro'); panel(); };
     const end = () => { text = ''; bc = pat = null; set('end'); panel(); };
     const speak = () => { paperNew(); text = ''; set('talk'); panel(); };
-    const talk = async () => { text = ''; set('ask'); let ok = false; try { const q = navigator.permissions && await navigator.permissions.query({ name: 'microphone' }); ok = q && q.state !== 'prompt'; } catch (_) {} if (ov.hidden || stage !== 'ask') return; if (!ok) panel(); const m = await micOn(); if (m === null || stage !== 'ask') return; speak(); };
-    const type = () => { set('type'); panel(); mid.innerHTML = '<textarea id="btTx" maxlength="120" autocomplete="off" spellcheck="false" aria-label="마음에 걸리는 일 적기" placeholder="여기를 눌러 적어 주세요"></textarea>'; const x = $('#btTx'); x.addEventListener('input', () => { pan.querySelector('[data-bt="done"]').disabled = !x.value.trim(); }); x.focus({ preventScroll: true }); };
+    const talk = async () => { text = ''; set('ask'); const token=++ask; let ok = false; try { const q = navigator.permissions && await navigator.permissions.query({ name: 'microphone' }); ok = q && q.state !== 'prompt'; } catch (_) {} if (token!==ask || ov.hidden || stage !== 'ask') return; if (!ok) panel(); const m = await micOn(); if (m === null || stage !== 'ask') return; speak(); };
+    const type = () => { micOff(); set('type'); panel(); mid.innerHTML = '<textarea id="btTx" maxlength="120" autocomplete="off" spellcheck="false" aria-label="마음에 걸리는 일 적기" placeholder="여기를 눌러 적어 주세요"></textarea>'; const x = $('#btTx'); x.addEventListener('input', () => { pan.querySelector('[data-bt="done"]').disabled = !x.value.trim(); }); x.focus({ preventScroll: true }); };
     const open = () => { from = document.activeElement; ov.hidden = false; paint(); wet = true; wbtn.textContent = '물소리 끄기'; wbtn.setAttribute('aria-pressed', 'true'); intro(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
     const close = quiet => { if (ov.hidden) return; SAY.stop(); micOff(); soundOff(); cancelAnimationFrame(raf); text = ''; bc = pat = null; mid.innerHTML = ''; pan.innerHTML = ''; stage = ''; ov.hidden = true; bg = null; cv.width = cv.height = 1; if (!quiet && from && from.isConnected) from.focus({ preventScroll: true }); };
     $('#btOpen').addEventListener('click', open);
@@ -7028,7 +7057,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // 휴대폰 글자판이 올라오면 남은 높이에 맞춰요
     const fit = () => { if (ov.hidden) return; const v = window.visualViewport, h = v ? v.height : innerHeight, kb = innerHeight - h > 120; ov.classList.toggle('kb', kb); ov.style.height = kb ? h + 'px' : ''; ov.style.top = kb ? v.offsetTop + 'px' : ''; paint(); };
     addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
-    document.addEventListener('visibilitychange', () => { if (ov.hidden) return; if (document.hidden) { if (mic) { micOff(); set('talk'); panel(); } soundOff(); } else soundOn(); });
+    window.addEventListener('pagehide',()=>close(true));
+    document.addEventListener('visibilitychange', () => { if (ov.hidden) return; if (document.hidden) { if (mic || stage==='ask') { micOff(); speak(); } soundOff(); } else if(wetStage()) soundOn(); });
     document.addEventListener('mb:screen', () => close(true));
   })();
   // ───────── 마음 살피기 (삶의 만족 척도 5문항) · 답만 적어 두고 합치거나 견주어 풀이하지 않아요 ─────────
