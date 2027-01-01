@@ -2010,12 +2010,19 @@ window.Voice57 = (() => {
     const row={id,at:Date.now(),...info,n:0,len:1};
     let failed=false,closed=false,release,chain=Promise.resolve();
     own.add(id);
+    let stopped=false;
+    rec.addEventListener('stop',()=>{stopped=true},{once:true});
+    pending58.set(id,async()=>{
+      if(!stopped||closed)throw Error('busy58');
+      await chain;
+      if(failed||!row.n)throw Error('draft58');
+    });
     const held=new Promise(ok=>release=ok);
     lock(id,()=>held).catch(()=>{});
     const session={close(){
       if(closed)return;
       closed=true;
-      chain.then(()=>erase(id)).catch(()=>warn('임시 녹음을 지우지 못했어요. 다음에 다시 확인해 주세요.')).finally(()=>{own.delete(id);release()});
+      chain.then(()=>erase(id)).catch(()=>warn('임시 녹음을 지우지 못했어요. 다음에 다시 확인해 주세요.')).finally(()=>{pending58.delete(id);own.delete(id);release()});
     }};
     sessions.set(key,session);
     rec.addEventListener('dataavailable',e=>{
@@ -2147,7 +2154,41 @@ window.Voice57 = (() => {
     document.addEventListener('visibilitychange',()=>{if(document.hidden)dialog.querySelector('audio')?.pause()});
     scan(true);
   });
-  return {watch,clear};
+  // 임시 녹음은 완성된 녹음과 분리해서 옮긴다. 기존 키에는 쓰지 않는다.
+  const pending58=new Map();
+  async function export58(){
+    for(const state of pending58.values())await state();
+    const out=[];
+    for(const row of await list()){
+      const take=async()=>{
+        if(saved(row.id))return true;
+        const parts=await run('readonly',(_,p)=>p.getAll(range(row.id)));
+        if(!parts.length||parts.length!==row.n)throw Error('draft58');
+        out.push({row,buf:await new Blob(parts).arrayBuffer()});
+        return true;
+      };
+      if(own.has(row.id)){
+        await pending58.get(row.id)?.();
+        await take();
+      }else if(!await lock(row.id,take))throw Error('busy58');
+    }
+    return out;
+  }
+  const available58=async items=>{
+    const result=[];
+    for(const item of items){
+      if(!saved(item.id)&&!own.has(item.id)&&!await read(item.id))result.push(item);
+    }
+    return result;
+  };
+  const import58=items=>run('readwrite',(index,parts)=>{
+    for(const {id,at,q,room,ch,len,type,buf} of items){
+      if(saved(id)||own.has(id))throw Error('busy58');
+      parts.add(buf,[id,0]);
+      index.add({id,at,q,room,ch,len,type,n:1},id);
+    }
+  });
+  return {watch,clear,export58,available58,import58};
 })();
 
 window.MBVOICE = (() => {
@@ -2700,8 +2741,8 @@ window.MBTALK = (() => {
   };
   document.addEventListener('mb:storyChanged', syncNews);
   window.addEventListener('storage', e => { if (e.key === 'mb.talks' || e.key === null) syncNews(); });
-  const pendingNews = () => Object.values(kept).some(h => h.dataset.storyKey && (
-    h.dataset.opening || (['rec','again','fin','checking'].includes(h.dataset.st) && !h.dataset.voiceId) ||
+  const pendingNews = (onlyText=false) => Object.values(kept).some(h => h.dataset.storyKey && (
+    (!onlyText && (h.dataset.opening || (['rec','again','fin','checking'].includes(h.dataset.st) && !h.dataset.voiceId))) ||
     (h.querySelector('textarea')?.value.trim() && !h.querySelector('.mbt-write-save')?.disabled)));
   return { make, mount, pendingNews, restore: () => store.all().forEach(page), KIND };
 })();
@@ -3630,12 +3671,16 @@ body:has(#vFirstVisit[open]){overflow:hidden}
               </div>
               <dl class="memo-scope">
                 <dt>백업에 들어가요</dt>
-                <dd>자서전에 담은 글과 녹음, 자서전에서 임시저장한 글을 옮길 수 있어요. 뉴스방에서 쓴 글과 녹음은 먼저 자서전에 담아 주세요.</dd>
+                <dd>자서전에 담은 글과 녹음, 자서전에서 임시저장한 글을 옮길 수 있어요. 뉴스방에서 쓴 글은 먼저 자서전에 담아 주세요.</dd>
                 <dt>백업에 들어가지 않아요</dt>
                 <dd>책 제목, 표지, 글씨 크기 같은 꾸미기 설정은 이 기기에만 남아요.</dd>
               </dl>
               <label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:52px"><input id="memoEdits" type="checkbox" autocomplete="off" style="width:26px;height:26px;flex:none">고치던 본문과 제목도 포함하기</label>
               <p>선택하면 다른 창의 임시본과 수정 전 내용도 파일에 들어가요. 나만 볼 수 있게 보관하세요.</p>
+              <section id="memoVoiceBox" style="padding:14px;border:1px solid #93b9ac;border-radius:16px;background:#eff7f2;color:#164b41;margin:14px 0">
+                <label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:52px"><input id="memoVoiceDrafts" type="checkbox" autocomplete="off" style="width:26px;height:26px;flex:none">임시 녹음도 포함하기</label>
+                <p>선택하면 아직 자서전에 담지 않은 녹음도 함께 옮겨요. 새 기기에서 먼저 들어 보고 담을 수 있어요.</p>
+              </section>
               <button type="button" class="bkopen" id="memoSave">백업 파일 만들기</button>
               <p>파일에 글과 목소리가 암호화 없이 들어 있어요. 나만 볼 수 있는 곳에 보관하세요.</p>
               <button type="button" class="bkopen" id="memoLoad">백업에서 복구하기</button>
@@ -14895,6 +14940,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       .map(k=>JSON.parse(localStorage.getItem(k))));
   }
   const editIdentity = item => JSON.stringify([item.version,item.title,item.value]);
+  const voiceCount=n=>n?', 임시 녹음 '+n+'개':'';
   const draftCount = n => n ? ', 임시저장 ' + n + '개' : '';
   function chooseDraft(key, local, backup) {
     const [chapter, question] = key.split('-').map(Number);
@@ -14971,7 +15017,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     }
     const stamp = backupStamp(record.created,record.ordinal);
     el('Last').textContent = '마지막 백업 요청 · ' + stamp.label + '\n' +
-      '글 ' + record.texts + '개, 녹음 ' + record.voices + '개' + draftCount(record.drafts)+editCount(record.edits);
+      '글 ' + record.texts + '개, 녹음 ' + record.voices + '개' + draftCount(record.drafts)+editCount(record.edits)+voiceCount(record.tempCount);
     if (record.timed) el('Filename').textContent = '요청한 파일명 · ' + stamp.file;
     const omitted = (record.missing ? '찾지 못한 녹음 ' + record.missing + '개는 빠졌어요. ' : '') +
       (record.excludedNews ? '자서전에 담지 않은 뉴스방 이야기는 빠졌어요. ' : '') +
@@ -14980,8 +15026,9 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     try {
       const raw = snapshot();
       const current = await storySignature(read(raw), Number.isInteger(record.drafts) ? currentDrafts(raw[3], window.MBSTORYPending?.()) : null, record.withEdits ? readEdits() : null);
+      const changed58=record.tempStamp && record.tempStamp!==await tempStamp(await window.Voice57.export58());
       if (request !== historyRequest) return;
-      el('Changes').textContent = (omitted + (current !== record.signature ?
+      el('Changes').textContent = (omitted + (changed58 || current !== record.signature ?
         '백업한 뒤 바뀐 이야기가 있어요. 새 백업 파일을 만들어 주세요.' : '다운로드 폴더에서 파일을 확인해 주세요.')).trim();
     } catch (_) {
       if (request === historyRequest) el('Changes').textContent = omitted + '현재 기록과 백업을 비교하지 못했어요.';
@@ -15010,17 +15057,25 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     say(conflictNote);
     return true;
   }
+  const tempStamp=items=>digest(enc.encode(JSON.stringify(items.map(({row,buf})=>[row.id,buf.byteLength]))));
   async function save() {
     if (unresolvedDraft()) return;
-    const excludedNews = !!window.MBTALK?.pendingNews?.();
-    if (excludedNews && !confirm('뉴스방에서 아직 자서전에 담지 않은 글이나 녹음은 빠져요. 저장한 기록만 백업할까요?')) return say('백업을 취소했어요. 뉴스방에서 먼저 이야기를 담아 주세요.');
+    const withVoice=!!el('VoiceDrafts').checked;
+    const excludedNews = !!window.MBTALK?.pendingNews?.(withVoice);
+    if (excludedNews && !confirm(withVoice?'뉴스방에서 아직 담지 않은 글은 빠져요. 계속할까요?':'뉴스방에서 아직 자서전에 담지 않은 글이나 녹음은 빠져요. 저장한 기록만 백업할까요?')) return say('백업을 취소했어요. 뉴스방에서 먼저 이야기를 담아 주세요.');
     const pending = window.MBSTORYPending?.();
-    if (pending?.voice && !confirm('아직 남기지 않은 녹음은 백업에 들어가지 않아요. 저장된 기록만 백업할까요?')) return say('백업을 취소했어요. 먼저 녹음을 남겨 주세요.');
+    if (!withVoice && pending?.voice && !confirm('아직 남기지 않은 녹음은 백업에 들어가지 않아요. 저장된 기록만 백업할까요?')) return say('백업을 취소했어요. 먼저 녹음을 남겨 주세요.');
+    let temp=[];
+    if(withVoice){
+      try{temp=await window.Voice57.export58()}
+      catch(e){return say(e.message==='busy58'?'녹음을 끝내고 다른 녹음 창은 닫은 뒤 다시 눌러 주세요.':'임시 녹음을 모두 읽지 못해 백업을 멈췄어요. 이 기기의 기록은 그대로예요.')}
+    }
+    const stamp58=withVoice?await tempStamp(temp):null;
     const withEdits = el('Edits').checked;
     const edits = withEdits ? readEdits() : [];
     const raw = snapshot(), drafts = currentDrafts(raw[3],pending);
     const data=read(raw), audio=[], parts=[], missing=new Set();
-    if (!all(data).length && !drafts.size && !edits.length) return say('아직 백업할 이야기가 없어요.');
+    if (!all(data).length && !drafts.size && !edits.length && !temp.length) return say(withVoice?'아직 백업할 이야기가 없어요.':'백업할 이야기가 없어요. 임시 녹음만 옮기려면 ‘임시 녹음도 포함하기’를 선택해 주세요.');
     const signature = await storySignature(data, drafts, edits);
     for (const id of vids(data)) {
       const v=await MBVOICE.readVoice(id);
@@ -15037,9 +15092,15 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       data[1]=data[1].filter(keep);
       for(const [day,p] of Object.entries(data[2])) if(!keep(p)) delete data[2][day];
       data[0].done=data[0].done.filter(k=>data[0].pages.some(p=>p.k===k));
-      if(!all(data).length && !drafts.size && !edits.length) return say('남은 기록이 없어 파일을 만들지 않았어요.');
+      if(!all(data).length && !drafts.size && !edits.length && !temp.length) return say('남은 기록이 없어 파일을 만들지 않았어요.');
     }
-    const head=enc.encode(JSON.stringify({format:'modu-story-1',data,audio,drafts:[...drafts],edits:edits.length?edits:undefined}));
+    const voiceDrafts=[];
+    for(const {row,buf} of temp){
+      const {id,type,at,room,q,ch,len}=row;
+      const meta={id,type,at,room,q,ch,len,size:buf.byteLength,hash:await digest(buf)};
+      validate58(meta);voiceDrafts.push(meta);parts.push(new Blob([buf]));
+    }
+    const head=enc.encode(JSON.stringify({format:'modu-story-1',voiceDrafts:temp.length?voiceDrafts:undefined,data,audio,drafts:[...drafts],edits:edits.length?edits:undefined}));
     check(head.length<=32*1024*1024);
     const len=new DataView(new ArrayBuffer(4));
     len.setUint32(0,head.length);
@@ -15055,19 +15116,19 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     } catch (_) {}
     link.download=backupStamp(created,ordinal).file;
     link.href=URL.createObjectURL(file);
-    document.body.append(link); link.click(); link.remove(); el('Edits').checked=false;
+    document.body.append(link); link.click(); link.remove(); el('Edits').checked=false;el('VoiceDrafts').checked=false;
     setTimeout(()=>URL.revokeObjectURL(link.href),120000);
     let historyNote = '';
     try {
       localStorage.setItem(historyKey, JSON.stringify({
-        created, ordinal, timed:true, excludedNews, excludedVoice:!!pending?.voice, signature, texts: all(data).filter(p => p.a).length,
+        created, ordinal, timed:true, excludedNews, excludedVoice:!withVoice&&!!pending?.voice,tempStamp:stamp58,tempCount:temp.length, signature, texts: all(data).filter(p => p.a).length,
         withEdits, edits:edits.length, voices: audio.length, drafts: drafts.size, missing: missing.size
       }));
       showBackupHistory();
     } catch (_) {
       historyNote = ' 이번 백업 내역을 저장하지 못했어요. 다운로드 폴더에서 파일을 확인해 주세요.';
     }
-    say(downloadNotice = (pending?.drafts.length ? '현재 화면의 임시저장 변경도 반영했어요. ' : '')+counts(data)+draftCount(drafts.size)+editCount(edits.length)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+historyNote);
+    say(downloadNotice = (pending?.drafts.length ? '현재 화면의 임시저장 변경도 반영했어요. ' : '')+counts(data)+draftCount(drafts.size)+editCount(edits.length)+voiceCount(temp.length)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+historyNote);
   }
   function readyToRestore() {
     if (unresolvedDraft()) return false;
@@ -15081,6 +15142,15 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     return true;
   }
   // Validate the complete file before requesting any restore decisions.
+  function validate58(v){
+    check(v && validId(v.id) && /^r57-\d{10,16}-[a-z0-9]+$/.test(v.id) &&
+      mime(v.type) && typeof v.q==='string' && v.q.length<=10000 &&
+      typeof v.room==='string' && v.room.length<=80 &&
+      Number.isInteger(v.ch) && v.ch>=1 && v.ch<=8 &&
+      Number.isSafeInteger(v.at) && v.at>0 && v.at<=253402268399999 &&
+      Number.isSafeInteger(v.len) && v.len>0 && v.len<1e7 &&
+      Number.isSafeInteger(v.size) && v.size>0 && /^[0-9a-f]{64}$/.test(v.hash));
+  }
   async function readBackup(file) {
     check(file.size >= 68);
     const n=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
@@ -15091,7 +15161,10 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     check(m.format==='modu-story-1' && Array.isArray(m.audio) && m.data.length===3);
     const data=normalize(m.data), wanted=vids(data), incomingDrafts=fileDrafts(m.drafts);
     const incomingEdits=validateEdits(m.edits===undefined?[]:m.edits);
-    check(wanted.size===m.audio.length && (all(data).length || incomingDrafts.size || incomingEdits.length));
+    const temp=m.voiceDrafts===undefined?[]:m.voiceDrafts;
+    check(Array.isArray(temp));
+    const ids58=new Set(wanted);
+    check(wanted.size===m.audio.length && (all(data).length || incomingDrafts.size || incomingEdits.length || temp.length));
     const recordings=[];
     let pos=68+n;
     for (const {id,size,type,hash} of m.audio) {
@@ -15100,8 +15173,16 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       check(await digest(buf)===hash);
       recordings.push({id,buf,type,hash});
     }
+    const clips=[];
+    for(const v of temp){
+      validate58(v);
+      check(!ids58.has(v.id) && pos+v.size<=file.size);
+      ids58.add(v.id);
+      const buf=await file.slice(pos,pos+v.size).arrayBuffer();pos+=v.size;
+      check(await digest(buf)===v.hash);clips.push({...v,buf});
+    }
     check(pos===file.size && !wanted.size);
-    return {data,incomingDrafts,recordings,incomingEdits};
+    return {data,incomingDrafts,recordings,incomingEdits,clips};
   }
   async function restore(file) {
     if (!readyToRestore()) return;
@@ -15113,7 +15194,10 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     }
     if (!readyToRestore()) return;
     const {data,incomingDrafts,recordings,incomingEdits} = parsed;
-    if (!confirm(counts(data)+draftCount(incomingDrafts.size)+editCount(incomingEdits.length)+'를 복구할까요? 같은 질문에 다른 임시저장 글이 있으면 남길 글을 고를 수 있어요.')) return say('복구를 취소했어요.');
+    const clips=parsed.clips.length?await window.Voice57.available58(parsed.clips):[];
+    const summary58=all(data).length?counts(data)+voiceCount(parsed.clips.length):parsed.clips.length?'임시 녹음 '+parsed.clips.length+'개':counts(data);
+    const note58=parsed.clips.length?' 이미 있는 임시 녹음은 그대로 남아요.':'';
+    if (!confirm(summary58+draftCount(incomingDrafts.size)+editCount(incomingEdits.length)+'를 복구할까요?'+note58+(incomingDrafts.size?' 같은 질문에 다른 임시저장 글이 있으면 남길 글을 고를 수 있어요.':''))) return say('복구를 취소했어요.');
     const before=snapshot(), current=read(before), [story,talks,daily]=current;
     const drafts = readDrafts(before[3]);
     const resumeKey = [...incomingDrafts.keys()].at(-1);
@@ -15133,7 +15217,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     const added=new Map(), names=new Map();
     for (const {id,buf,type,hash} of recordings) {
       let key=id, old=await MBVOICE.readVoice(key);
-      if ((old && await digest(old.buf)!==hash) || (added.has(key) && await digest(added.get(key).buf)!==hash) || !/^(s[a-z0-9]+|home[0-9]+|tk-\d+(?:-[a-z0-9]+)?|dq-\d{4}-\d\d-\d\d|copy-[a-f0-9]{64})$/.test(key)) {
+      if ((old && await digest(old.buf)!==hash) || (added.has(key) && await digest(added.get(key).buf)!==hash) || !/^(s[a-z0-9]+|r57-\d{10,16}-[a-z0-9]+|home[0-9]+|tk-\d+(?:-[a-z0-9]+)?|dq-\d{4}-\d\d-\d\d|copy-[a-f0-9]{64})$/.test(key)) {
         key='copy-'+hash;
         old=await MBVOICE.readVoice(key);
         check(!old || await digest(old.buf)===hash);
@@ -15240,12 +15324,14 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       if (!seen.has(identity)) { seen.add(identity); insert.push(item); }
     }
     const completedNote = completed ? '이미 저장한 내용과 같은 임시본 '+completed+'개는 다시 가져오지 않았어요.' : '';
-    if (!count && !added.size && !draftsImported && !insert.length) {
+    if (!count && !added.size && !draftsImported && !insert.length && !clips.length) {
       showDraftLink(resumeKey);
       if (completed) return say('이 기기의 기록은 그대로예요. '+completedNote);
+      if(parsed.clips.length&&!skipped)return say('이미 이 기기에 있는 녹음이에요. 중복해서 가져오지 않았어요.');
       return say(skipped ? '이 기기의 글을 그대로 남겼어요. 다른 기록은 모두 같아요.' : '새로 가져올 기록이 없어요. 이 기기의 기록은 그대로예요.');
     }
     const next = [...current.map(v=>JSON.stringify(v)), draftsImported ? JSON.stringify(Object.fromEntries(drafts)) : before[3]];
+    if(!all(data).length && !data[0].done.length)for(let i=0;i<3;i++)next[i]=before[i];
     const changed = keys.flatMap((key,i) => next[i] === before[i] ? [] : [{ key, i }]);
     if (!readyToRestore()) return;
     if (!snapshot().every((v,i)=>v===before[i])) return say('복구 중에 자서전이 바뀌었어요. 최근 글을 확인하고 다시 시도해 주세요.');
@@ -15264,6 +15350,8 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
         localStorage.setItem(key,raw);
         newKeys.set(key,raw);
       }
+      // 마지막에 단일 트랜잭션으로 추가한다. 실패하면 앞에서 쓴 글과 음성도 되돌린다.
+      if(clips.length)await window.Voice57.import58(clips);
     } catch(e) {
       let incomplete=false;
       for (const [key,raw] of newKeys) {
@@ -15287,7 +15375,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       throw e;
     }
     try {
-      sessionStorage.setItem('mb.copyResult','복구했어요. 이야기 '+count+'개, 녹음 '+added.size+'개'+draftCount(draftsImported)+editCount(insert.length)+'를 가져왔어요.'+(completedNote ? ' '+completedNote : ''));
+      sessionStorage.setItem('mb.copyResult','복구했어요. 이야기 '+count+'개, 녹음 '+added.size+'개'+draftCount(draftsImported)+editCount(insert.length)+voiceCount(clips.length)+'를 가져왔어요.'+(completedNote ? ' '+completedNote : ''));
       if (resumeKey) sessionStorage.setItem('mb.copyDraftResume', resumeKey);
       else sessionStorage.removeItem('mb.copyDraftResume');
     } catch (_) {}
