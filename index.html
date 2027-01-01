@@ -4526,6 +4526,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const readStoryTitle = value => typeof value === 'string' ? value.trim().slice(0, 60) : '';
   const pages = (Array.isArray(story.pages) ? story.pages : []).filter(p => p && okKey(p.k) && (p.vid || p.a)).map(p => ({ mine: true, title: readStoryTitle(p.title), id: String(p.id || p.vid || 't' + Math.random().toString(36).slice(2, 10)), k: p.k, vid: p.vid ? String(p.vid) : '', a: String(p.a || '').slice(0, 3000), len: +p.len || 0, when: String(p.when || '').replace(/[<>&"]/g, ''), ch: +p.k[0] + 1, get q() { return CH[+p.k[0]].q[+p.k[2]]; } }));
   const saveStory = () => { try { localStorage.setItem('mb.story', JSON.stringify({ done: [...answered], pages: pages.filter(p => p.mine).map(({ id, k, vid, a, len, when, title }) => ({ id, k, vid, a, len, when, title: title || undefined })) })); document.dispatchEvent(new Event('mb:storyChanged')); return true; } catch (_) { return false; } };
+  window.mbHomeStory = ({a,vid,id,len}) => {
+    const now=new Date(), k='0-0';
+    const page={mine:true,a,vid:vid||'',id,len,title:'어릴 적 살던 집',q:CH[0].q[0],k,ch:1,when:(now.getMonth()+1)+'월 '+now.getDate()+'일'};
+    pages.unshift(page);
+    if(!saveStory()){pages.shift();return false}
+    renderPages();return true
+  };
   const fmt = s => `${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
   let asking = false, blobP = null;
   const micHelp = $('#storyMicHelp'), micMessage = $('#storyMicMessage'), micRetry = $('#storyMicRetry');
@@ -6771,8 +6778,10 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   // ───────── 마을 공항 (들어올 때 lib/air.js를 불러와요) ─────────
-  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=10'; s.onload = MBNAV.labelBack; s.onerror = () => { on = 0; s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
-    document.addEventListener('mb:screen', e => { if (e.detail === 'airport') load(); });
+  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=11'; s.onload = () => { ready(window.mbHomeTravel); MBNAV.labelBack() }; s.onerror = () => { on = 0; ready(null); pending=null; if(!$('#airport').classList.contains('on')){s.remove();return} s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
+    let ready,pending;
+    window.mbLoadTravel=()=>pending||(pending=new Promise(resolve=>{ready=resolve;load()}));
+    document.addEventListener('mb:screen', e => { if (e.detail === 'airport') window.mbLoadTravel(); });
     document.addEventListener('mb:airstamp', markAttendance); })();
 
   // ───────── 뉴스방 ─────────
@@ -8481,6 +8490,16 @@ return yard;}
     #mbAlley .view{display:block;border-radius:15px;width:100%;background-size:203% 203%;aspect-ratio:1.5;margin:12px auto}
     #mbAlley .choices+.view{max-width:min(100%,48vh)}
 
+#mbFurniture .selection{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin:10px 0}
+#mbFurniture [aria-pressed=true]{color:#174537;background:#e1f2e6;border-color:#206450}
+#mbFurniture audio,#mbFurniture textarea{width:100%;font:inherit}#mbFurniture textarea{border-radius:10px;padding:12px}
+#mbFurniture .lf-book{white-space:pre-wrap;overflow-wrap:anywhere}
+#mbFurniture .lf-top{position:sticky;top:0;background:#fffaf1;z-index:4}
+#mbAlley #lf-tools button{flex-wrap:wrap}
+#mbAlley #lf-tools small{display:block;font-weight:500;font-size:15px;color:#47655c}
+@media(max-height:680px),(orientation:portrait) and (max-width:680px){#mbAlley #lf-tools small{display:none}}
+#mbAlley #lf-panel p{color:#52645c}#mbAlley .row strong{white-space:nowrap}
+#mbFurniture button[hidden],#mbFurniture audio[hidden]{display:none} #mbFurniture #say,#mbFurniture #rec:only-child{background:#16624e;color:white;border-color:#16624e} #mbFurniture #status{font-size:17px;margin:8px 0;color:#1b5947} #mbFurniture button:disabled{opacity:.6} #mbFurniture .selection:has([hidden]){grid-template-columns:1fr}
     #lf-panel{margin:10px 0}
     #lf-panel .lf-top,#mbFurniture .lf-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
     #lf-panel .lf-top{font-size:clamp(15px,2.5vw,18px);margin-bottom:8px}
@@ -8561,12 +8580,144 @@ return yard;}
     const scene=i=>'<div class="view" role="img" aria-label="'+names[i]+' 거실" style="background-image:url(a/home/living.webp);background-size:200% 200%;background-position:'+(i%2?'100%':'0')+' '+(i>1?'100%':'0')+'"></div>';
     // 가구별 상세 창은 거실 위에 한 겹만 띄운다.
     const living=(()=>{
-      const dlg=document.createElement('dialog');
+// Coordinates on the 480 × 320 room artwork. Keep beams and indoor objects clear.
+const panes=[
+[[155,57,344,57,344,216,303,216,293,190,276,192,266,222,242,222,233,209,218,209,210,222,155,222]],
+[[215,39,342,39,342,167,215,167],...[43,70,102,137].flatMap((y,i)=>[198,349].map(x=>[x,y,x+(x===198?11:16),y,x+(x===198?11:16),[66,98,133,161][i],x,[66,98,133,161][i]]))],
+[[115,88,181,88,181,158,165,158,155,142,142,137,129,139,115,151],[192,86,309,86,309,197,278,197,267,206,192,206],[319,86,354,86,354,154,330,158,330,187,319,187],[360,86,387,86,387,112,370,116,360,116],[115,67,182,34,182,67],[189,31,245,1,245,67,189,67],[257,1,312,28,312,67,257,67],[319,32,391,67,319,67]],
+[[142,63,165,63,165,149,142,149],[170,63,204,63,204,186,196,186,188,154,170,142],[210,63,350,63,350,211,292,211,288,183,268,173,251,178,244,198,210,198],[357,63,390,63,390,127,357,121],[357,181,390,181,390,189,357,189],[396,63,406,63,406,78,396,78]]
+]
+const art=new Image()
+const seasonNames=['봄','여름','가을','겨울'], timeNames=['아침','낮','저녁','밤']
+function current(){let d=new Date(),h=d.getHours();return [Math.floor((d.getMonth()+10)%12/3),h<6||h>=20?3:h<10?0:h<17?1:2]}
+function scene(i,s,t){
+ const cv=document.createElement('canvas');cv.width=768;cv.height=512
+ const ctx=cv.getContext('2d');ctx.drawImage(art,-768*(i%2),i>1?-512:0,1536,1024)
+ ctx.scale(1.6,1.6);ctx.beginPath()
+ for(let p of panes[i]){ctx.moveTo(p[0],p[1]);for(let n=2;n<p.length;n+=2)ctx.lineTo(p[n],p[n+1]);ctx.closePath()}
+ ctx.clip()
+ let img=ctx.getImageData(0,0,768,512),data=img.data
+ for(let k=0;k<data.length;k+=4){
+ let r=data[k],g=data[k+1],b=data[k+2],l=(r*3+g*6+b)/10
+ let green=Math.min(1,Math.max(0,Math.min(g-b+4,g-r+29)/24))
+ if(s===0){r+=green*35;g+=green*15;b+=green*24}
+ if(s===1){g+=green*16;r-=green*13}
+ if(s===2){r+=green*85;g-=green*32;b-=green*15}
+ if(s===3){let snow=Math.min(1,Math.max(0,(l-60)/104));r=l*.74+snow*64;g=l*.8+snow*65;b=l*.84+snow*71}
+ if(t===0){r=r*1.03+17;g=g*.96+10;b=b*.91+9}
+ if(t===2){r=r*.97+24;g=g*.61+12;b=b*.55+20}
+ if(t===3){r=r*.13+4;g=g*.21+10;b=b*.34+27}
+ data[k]=r;data[k+1]=g;data[k+2]=b
+ }
+ const layer=document.createElement('canvas');layer.width=768;layer.height=512;layer.getContext('2d').putImageData(img,0,0);ctx.drawImage(layer,0,0,480,320)
+ let seed=724;const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ if(t===2||t===0){let glow=ctx.createRadialGradient(280,70,1,280,70,130);glow.addColorStop(0,'#fff2aa99');glow.addColorStop(1,'#ff914400');ctx.fillStyle=glow;ctx.fillRect(0,0,480,320)}
+ for(let n=0;n<470;n++){
+ const x=105+rand()*300,y=rand()*220,r=.45+rand()*1.45
+ if(t===3&&i===3&&y>110&&y<150){ctx.fillStyle='#ffde90';ctx.fillRect(x,y,1.8,1)}
+ if(s===1||s===2&&n%4||s===0&&n%2)continue
+ ctx.fillStyle=['#ffc7ded9','','#ed8d2cde','#ffffffdc'][s]
+ ctx.beginPath();ctx.ellipse(x,y,r,s===3?r:r*.54,rand()*3,0,Math.PI*2);ctx.fill()
+ }
+ return cv
+}
+function paint(){
+ if(!art.naturalWidth||!$('view'))return
+ const pref=read('home.view.'+house,null),[s,t]=pref||current(),cv=scene(house,s,t)
+ cv.style='width:100%;height:100%;display:block;pointer-events:none'
+ $('view').replaceChildren(cv)
+ $('room').querySelectorAll('button')[5]?.setAttribute('aria-label','6번 창밖 보기 · '+seasonNames[s]+' '+timeNames[t])
+ let detail=document.querySelector('#windowScene')
+ if(detail){let [x,y]=spots[house][5],w=[351,291,340,340][house],h=w/1.6
+ detail.getContext('2d').drawImage(cv,x-w/2,y-h/2,w,h,0,0,640,400)}
+}
+function outside(){
+ const key='home.view.'+house
+ show(names[house]+' 창밖','<canvas id="windowScene" width="640" height="400" style="display:block;width:100%;border-radius:14px;margin:8px 0"></canvas><b id="lf-choice" role="status"></b><p>고르면 거실 창밖도 바로 바뀌어요.</p>','거실에서 보기')
+ let pref=read(key,null),[s,t]=pref||current()
+ function update(){
+ $('choice').textContent=seasonNames[s]+' · '+timeNames[t]+(pref?'':' · 현재 계절과 시간')
+ body.querySelectorAll('.selection button').forEach((b,n)=>b.setAttribute('aria-pressed',n===s||n===4+t));paint()
+ }
+ function pick(a,b){pref=[s=a,t=b];save(key,pref);update()}
+ select(seasonNames,a=>pick(a,t),s);select(timeNames,b=>pick(s,b),t)
+ let reset=document.createElement('button');reset.textContent='현재 계절과 시간으로';reset.style.width='100%';reset.onclick=()=>{pref=null;[s,t]=current();save(key,null);update()};body.append(reset);update()
+}
+let releaseVoice=()=>{},pauseVoice=()=>{}
+window.addEventListener('pagehide',()=>releaseVoice())
+async function playStory(id){
+ const a=document.createElement('audio');a.controls=true;body.append(a)
+ releaseVoice=()=>a.pause()
+ a.onplay=()=>MBSOUND.started()
+ const src=await MBVOICE.url(id)
+ if(a.isConnected){if(src)a.src=src;else a.replaceWith('녹음을 불러오지 못했어요.')}
+}
+function writeStory(i){
+ show('내 이야기 쓰기','<label for="memory">어릴 적 살던 집은 어땠나요?</label><div class="selection"><button id="say">말로 쓰기</button><button id="rec">목소리 녹음</button></div><div id="status" role="status"></div><audio controls hidden></audio><textarea id="memory" rows="4" maxlength="1500" placeholder="말씀하시거나 직접 적어 주세요."></textarea><small>받아쓰기는 브라우저 음성 인식 서비스를 사용해요. 글과 녹음은 이 기기에 저장돼요.</small>','책장에 담기',keep)
+ let [say,rec]=body.querySelectorAll('button'),field=body.querySelector('textarea'),msg=body.querySelector('#status'),audio=body.querySelector('audio')
+ let startedAt,len=0;let SR=window.SpeechRecognition||window.webkitSpeechRecognition,live=true,sr,r,stream,blob,url,timer
+ function idle(){say.textContent='말로 쓰기';rec.textContent=blob?'다시 녹음':'목소리 녹음';field.readOnly=false;say.disabled=rec.disabled=act.disabled=false;clearTimeout(timer)}
+ function tracks(){stream?.getTracks().forEach(t=>t.stop())}
+ function halt(){if(r?.state==="recording"){rec.disabled=true;r.stop()};tracks()}
+ pauseVoice=()=>{audio.pause();if(sr)sr.stop();halt()};releaseVoice=()=>{pauseVoice=()=>{};live=false;clearTimeout(timer);sr?.abort();halt();audio.pause();if(url)URL.revokeObjectURL(url);releaseVoice=()=>{}}
+ const help='키보드의 마이크를 누르거나 직접 적어 주세요.'
+ msg.textContent='말로 쓰기를 누르면 말씀이 글로 바뀌어요.'
+ if(!SR){say.hidden=true;msg.textContent='이 브라우저에서는 목소리 녹음을 이용해 주세요. '+help}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){rec.hidden=true;if(!SR)msg.textContent=help}
+ say.onclick=()=>{
+ if(sr){say.disabled=true;sr.stop();return}
+ audio.pause()
+ let before=field.value.trim(),failed=false
+ try{
+ sr=new SR();sr.lang='ko-KR';sr.interimResults=true;sr.continuous=true
+ sr.onresult=e=>{
+ if(!live)return
+ let text=Array.from(e.results,v=>v[0].transcript.trim()).join(' ')
+ field.value=[before,text].filter(Boolean).join(' ').slice(0,1500);field.scrollTop=field.scrollHeight
+ if(field.value.length===1500)sr.stop()
+ }
+ sr.onerror=e=>{failed=true;msg.textContent=e.error==='not-allowed'?'브라우저에서 마이크를 허용해 주세요. '+help:'받아쓰기가 어려워요. 목소리 녹음이나 키보드 마이크를 이용해 주세요.'}
+ sr.onend=()=>{sr=null;if(!live)return;idle();if(!failed)msg.textContent=field.value.trim()===before?'다시 말씀해 주세요.':'받아쓴 글을 확인하고 고칠 수 있어요.'}
+ MBSOUND.started();sr.start();field.readOnly=true;rec.disabled=act.disabled=true;say.textContent='말하기 끝';msg.textContent='듣고 있어요. 다 말씀하시면 말하기 끝을 눌러 주세요.'
+ }catch{sr=null;idle();msg.textContent=help}
+ }
+ rec.onclick=async()=>{
+ if(r?.state==='recording'){halt();return}
+ audio.pause();say.disabled=act.disabled=rec.disabled=true;msg.textContent='마이크 사용을 허용해 주세요.'
+ try{
+ MBSOUND.started();stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!live||!dlg.open||document.hidden){tracks();if(live){idle();msg.textContent='다시 녹음을 눌러 주세요.'}return}
+ let chunks=[];r=new MediaRecorder(stream)
+ r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+ r.onstop=()=>{
+ tracks();if(!live)return;idle()
+ if(!chunks.length){msg.textContent='녹음되지 않았어요. 다시 시도해 주세요.';return}
+ len=Math.max(1,Math.round((Date.now()-startedAt)/1000));blob=new Blob(chunks,{type:r.mimeType||chunks[0].type})
+ if(url)URL.revokeObjectURL(url);audio.onplay=()=>MBSOUND.started();audio.src=url=URL.createObjectURL(blob);audio.hidden=false
+ rec.textContent='다시 녹음';msg.textContent='녹음을 들어 보세요. 글 없이도 책장에 담을 수 있어요.'
+ }
+ startedAt=Date.now();r.start();timer=setTimeout(halt,180000);rec.disabled=false;rec.textContent='녹음 끝';msg.textContent='녹음 중이에요. 3분 뒤 자동으로 멈춰요.'
+ }catch{tracks();if(live){idle();msg.textContent='마이크를 열 수 없어요. 브라우저 권한을 확인해 주세요. '+help}}
+ }
+ select(['책장으로'],()=>book(i))
+ async function keep(){
+ let a=field.value.trim();if(!a&&!blob){msg.textContent='먼저 말씀하시거나 글을 적어 주세요.';return}
+ const id='home'+Date.now(),vid=blob?id:undefined
+ act.disabled=say.disabled=rec.disabled=true
+ try{
+ if(blob&&!await MBVOICE.put(vid,blob))throw Error()
+ if(!live){if(vid)MBVOICE.backupBatch([[vid]],true).catch(()=>{});return}
+ if(window.mbHomeStory({a,vid,id,len}))book()
+ else{if(vid)MBVOICE.backupBatch([[vid]],true).catch(()=>{});idle();msg.textContent='저장 공간을 확인해 주세요.'}
+ }catch{if(live){idle();msg.textContent='녹음을 저장하지 못했어요. 저장 공간을 확인해 주세요.'}}
+ }
+}
+art.onload=()=>{if(document.getElementById('lf-panel'))paint()};art.src='a/home/living.webp'
+const dlg=document.createElement('dialog');
       dlg.id='mbFurniture';dlg.setAttribute('aria-labelledby','lf-name');
       dlg.innerHTML='<div class="lf-top"><h2 id="lf-name"></h2><button id="lf-close">닫기</button></div><div id="lf-content"></div><button id="lf-action"></button>';
       document.body.appendChild(dlg);
       const $=id=>document.getElementById('lf-'+id);
-      const markup='<section id="lf-panel"><div class="lf-top"><span>물건이나 번호를 눌러 보세요.</span><button id="lf-toggle">번호 숨기기</button></div><div id="lf-stage"><div id="lf-room"><div id="lf-view"></div></div></div><div id="lf-tools"></div><p>라디오 사연과 자서전, 가족사진, 진열품은 체험용 예시예요.</p></section>';
+      const markup='<section id="lf-panel"><div class="lf-top"><span>물건이나 번호를 눌러 보세요.</span><button id="lf-toggle">번호 숨기기</button></div><div id="lf-stage"><div id="lf-room"><div id="lf-view"></div></div></div><div id="lf-tools"></div><p>집을 바꿔도 내 글과 여행 기록은 그대로예요.</p></section>';
       const labels=['라디오','책장','사진 액자','진열장','화분','창밖 보기']
 const spots=[
 [[56,257,100,98],[719,118,89,84],[59,145,100,124],[726,198,80,70],[638,330,118,127],[401,211,304,223]],
@@ -8580,11 +8731,7 @@ const stories=[
 ['이사 첫날','짐을 다 풀기도 전에 아이가 베란다로 달려갔다. 강 건너까지 불이 하나둘 켜지고 있었다.','상자 위에 신문지를 깔고 자장면을 먹었다. 그날 밤 우리 집 식탁에서 보던 강이 아직도 눈에 선하다.']]
 const views=['돌담 위로 감이 주렁주렁 열렸어요.','텃밭 너머로 초록 들판이 펼쳐져요.','햇살이 드는 테라스와 꽃이 핀 정원이에요.','베란다에서 강 건너 도시가 한눈에 보여요.']
 const flowers=['노란 국화','분홍 수국','보랏빛 수국','동백나무']
-const items=[['파리에서 온 에펠탑','여행을 다녀오면 이곳에 기념품을 모을 수 있어요.'],['모두대학교 수료증','배움을 끝까지 이어 온 소중한 기록이에요.']]
-let house=0,speaking=null,watered=new Set()
-const synth=window.speechSynthesis
-function quiet(){if(speaking){speaking.onend=speaking.onerror=null;speaking=null;synth.cancel()}}
-dlg.onclose=quiet;$('close').onclick=()=>dlg.close()
+let house=2;
 function render(i){house=i;
 $('view').style.backgroundPosition=(i%2?'100%':'0')+' '+(i>1?'100%':'0')
  $('tools').replaceChildren()
@@ -8599,48 +8746,66 @@ function crop(j,w){
  let left=Math.max(2,Math.min(766-w,x-w/2))+house%2*768,top=Math.max(2,Math.min(510-h,y-h/2))+(house>1?512:0)
  return '<div class="lf-crop"><div class="lf-detail" style="--size:'+153600/w+'% auto;--pos:'+100*left/(1536-w)+'% '+100*top/(1024-h)+'%"></div></div>'
 }
-function openItem(j){
- const body=$('content'),act=$('action'),title=$('name'),story=stories[house]
- title.textContent=labels[j];act.disabled=false;act.textContent='거실로 돌아가기';act.onclick=()=>dlg.close()
- let page=0
- if(j===0){
- title.textContent='라디오 사랑방'
- let message='안녕하세요. 라디오 사랑방입니다. 오늘은 '+story[0]+' 이야기예요. '+story[1]+' '+story[2]
- body.innerHTML=crop(0,255)+'<p>'+message+'</p><small id="lf-state" role="status">기기 음성으로 사연을 읽어 드려요.</small>'
- function idle(){quiet();act.textContent='사연 듣기'}
- idle();act.onclick=()=>{
- if(speaking){idle();$('state').textContent='재생을 멈췄어요.';return}
- if(!synth){$('state').textContent='이 기기에서는 글로 읽어 주세요.';return}
- let v=speaking=new SpeechSynthesisUtterance(message);v.lang='ko-KR';v.rate=.9
- v.onend=()=>{idle();$('state').textContent='사연을 다 들었어요.'}
- v.onerror=()=>{idle();$('state').textContent='한국어 음성을 사용할 수 없어요. 위의 글로 읽어 주세요.'}
- act.textContent='듣기 멈추기';$('state').textContent='사연을 읽고 있어요.';MBSOUND.speak(v)}
- }else if(j===1){
- title.textContent='책장 · 나의 자서전'
- function read(){body.innerHTML='<section class="lf-book"><small>예시 자서전　'+(page+1)+' / 2쪽</small><h3>'+story[0]+'</h3><p>'+story[page+1]+'</p></section>';act.textContent=page?'첫 장으로':'다음 장 읽기'}
- act.onclick=()=>{page=1-page;read()};read()
- }else if(j===2){
- title.textContent='우리 가족사진';body.innerHTML=crop(2,244)+'<p>액자 속 가족사진을 크게 펼쳤어요.</p>'
- }else if(j===3){
- function shelf(){let [name,desc]=items[page];body.innerHTML=crop(3,236)+'<small>진열 예시　'+(page+1)+' / 2</small><h3>'+name+'</h3><p>'+desc+'</p>';act.textContent=page?'기념품 보기':'수료증 보기'}
- act.onclick=()=>{page=1-page;shelf()};shelf()
- }else if(j===4){
- title.textContent=flowers[house]+' 돌보기';let key='mb.home.water-'+house+'-'+new Date().toLocaleDateString('sv-SE')
- let done=watered.has(key);try{done=done||localStorage.getItem(key)==='yes'}catch{}
- body.innerHTML=crop(4,266)+'<p id="lf-plant" role="status">화분에 물을 줄까요?</p>'
- function finish(){$('plant').textContent='오늘은 물을 줬어요. 내일 다시 만나요!';act.textContent='거실로 돌아가기';act.onclick=()=>dlg.close()}
- if(done)finish();else{act.textContent='물 주기';act.onclick=()=>{watered.add(key);try{localStorage.setItem(key,'yes')}catch{}body.querySelector('.lf-crop').insertAdjacentHTML('beforeend','<span class="lf-drop">💧</span>');finish()}}
- }else{title.textContent=names[house]+' 창밖';body.innerHTML=crop(5,[351,291,340,340][house])+'<p>'+views[house]+'</p>'}
- dlg.showModal();dlg.scrollTop=0;document.dispatchEvent(new Event('mb:drawer-open'))
+const body=$('content'),act=$('action'),title=$('name'),close=()=>dlg.close()
+const read=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}}
+const save=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v));return true}catch{alert('저장 공간을 확인해 주세요.');return false}}
+function show(name,html,label='거실로 돌아가기',fn=close){
+ releaseVoice();act.disabled=false
+ title.textContent=name;body.innerHTML=html;act.textContent=label;act.onclick=fn
+ if(!dlg.open){dlg.showModal();document.dispatchEvent(new Event('mb:drawer-open'))};dlg.scrollTop=0
+}
+const select=(arr,fn,chosen=-1)=>{
+ const box=document.createElement('div');box.className='selection'
+ arr.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML=s;b.onclick=()=>fn(i);if(chosen>=0)b.setAttribute('aria-pressed',i===chosen);box.append(b)})
+ body.append(box)
+}
+let player,channel=0
+const stop=()=>player?.pause()
+$('close').onclick=close;dlg.onclose=()=>{releaseVoice();stop()};window.addEventListener('pagehide',stop)
+function radio(i){
+ stop();channel=i
+ show('라디오 사랑방',crop(0,235)+'<h3>'+['요즘 말 한마디 · 내돈내산','AI가 뭐길래 · 챗지피티'][i]+'</h3><p>최상호 · 박다은</p><audio controls preload="metadata"></audio><small role="status"></small>')
+ const a=player=body.querySelector('audio'),key='home.radio.'+i
+ a.src=document.getElementById(i?'radio-ai':'radio-word').textContent.trim()
+ a.onloadedmetadata=()=>{if(!a.currentTime)a.currentTime=Math.min(read(key,0),a.duration)}
+ a.onpause=()=>{save(key,a.ended?0:a.currentTime);if(a===player&&a.isConnected)act.textContent='이어서 듣기'}
+ a.onended=()=>{save(key,0);act.textContent='다시 듣기'}
+ a.onplay=()=>{MBSOUND.started();if(a===player)act.textContent='잠시 멈추기'}
+ act.textContent=read(key,0)?'이어서 듣기':'방송 듣기'
+ act.onclick=()=>a.paused?a.play().catch(()=>body.querySelector('small').textContent='재생 버튼을 다시 눌러 주세요.'):a.pause()
+ select(['요즘 말 한마디','AI가 뭐길래'],radio,i)
+}
+function book(i=0){
+ const data=read('mb.story',{done:[],pages:[]}),pages=data.pages.filter(p=>p.a||p.vid),p=pages[i],story=stories[house]
+ show('책장 · 내 자서전','<section class="lf-book"><small>'+(p?(i+1)+' / '+pages.length+'쪽':'예시 글 · 아직 내 글이 없어요')+'</small><h3></h3><p></p></section>','내 이야기 쓰기',()=>writeStory(i))
+ if(p?.vid)playStory(p.vid)
+ body.querySelector('h3').textContent=p?p.title||'내 이야기':story[0];body.querySelector('p').textContent=p?p.a||"":story.slice(1).join(' ')
+ if(pages.length>1)select(['이전 장','다음 장'],j=>book((i+(j?1:-1)+pages.length)%pages.length))
+}
+function plant(){
+ let date=new Date().toLocaleDateString('sv-SE'),k='home.growth.'+house,days=read(k,localStorage.getItem('mb.home.water-'+house+'-'+date)==='yes'?[date]:[]),done=days.includes(date)
+ show(flowers[house]+' 돌보기',crop(4,265)+'<b>'+['새싹','새잎','꽃봉오리','활짝 핀 꽃'][Math.min(3,Math.floor(days.length/2))]+' · '+days.length+'일 돌봤어요</b><p>'+(done?'오늘은 물을 줬어요. 내일 또 만나요!':'오늘도 물을 줄까요?')+'</p>')
+ if(!done){act.textContent='물 주기';act.onclick=()=>{if(save(k,[...days,date])){plant();body.querySelector('.lf-crop').insertAdjacentHTML('beforeend','<span class="lf-drop">💧</span>')}}}
 }
 
-      function mount(i){
-        $('toggle').onclick=()=>{$('toggle').textContent=$('room').classList.toggle('lf-hidden')?'번호 보기':'번호 숨기기'};
-        render(i);
-      }
-      function stop(){quiet();if(dlg.open)dlg.close()}
-      window.addEventListener('pagehide',quiet);
-      return {markup,mount,stop}
+let request=0
+async function travel(j){
+ const ticket=++request
+ show(j===2?'나만의 여행 앨범':'내 진열장','<p>잠시만 기다려 주세요.</p>')
+ const open=await window.mbLoadTravel()
+ if(ticket!==request||!dlg.open||title.textContent!==(j===2?'나만의 여행 앨범':'내 진열장'))return
+ if(!open){body.textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';return}
+ close();open(j)
+}
+function openItem(j){[()=>radio(channel),()=>book(),()=>travel(2),()=>travel(3),plant,()=>outside()][j]()}
+function mount(i){
+ render(i);paint();$('toggle').onclick=()=>{$('toggle').textContent=$('room').classList.toggle('lf-hidden')?'번호 보기':'번호 숨기기'}
+ ;[...$('tools').children].forEach((b,j)=>b.insertAdjacentHTML('beforeend','<small>'+['마을 방송','내 자서전','여행 앨범','기념품','물 주기','사계절'][j]+'</small>'))
+
+}
+function shutdown(){request++;releaseVoice();stop();if(dlg.open)dlg.close()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();pauseVoice();body.querySelector('audio')?.pause()}})
+return {markup,mount,stop:shutdown}
     })();
     let arriving=false;
     function show(view){
