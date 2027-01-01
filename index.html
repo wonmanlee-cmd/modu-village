@@ -5932,29 +5932,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ── 상태 ──
     let jumpNow = false, prog = 'gym', idx = 0, running = false, paused = false, token = 0, target = P({}), tAnim = null;
-    const setTarget = (p, dur) => { tAnim = { from: Object.assign({}, teacher.pose), to: p, t0: performance.now(), dur: dur * 1000 }; target = p; };
+    let held = 0, pauseAt = 0, resumeVoice = false;
+    const hallTime = () => (paused ? pauseAt : performance.now()) - held;
+    const setTarget = (p, dur) => { tAnim = { from: Object.assign({}, teacher.pose), to: p, t0: hallTime(), dur: dur * 1000 }; target = p; };
     const wait = (ms, my) => new Promise(res => {
-      let last = performance.now(), left = ms;
-      const tick = now => { if (my !== token) return res(false); if (!paused) left -= now - last; last = now; if (left <= 0) res(true); else requestAnimationFrame(tick); };
+      const until = hallTime() + ms;
+      const tick = now => { if (my !== token) return res(false); if (!paused && hallTime() >= until) res(true); else requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     });
     const say = (id, my) => new Promise(async res => {
       const src = clip(id);
       $('#hallTip').textContent = T[id];
       if (!src) { await wait(Math.max(1800, T[id].length * 125), my); return res(); }
-      const own = voice._own = {}; voice.src = src; voice.currentTime = 0;
-      const done = () => { if (voice._own === own) voice.onended = null; clearInterval(h); res(); };
-      voice.onended = done;
-      const h = setInterval(() => { if (my !== token) { if (voice._own === own) voice.pause(); done(); } }, 200);
-      const go2 = async () => {
+      const own = voice._own = {};
+      let settled = false, fallback = false, started = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        if (voice._own === own) voice.onended = voice.onerror = voice.oncanplaythrough = null;
+        clearInterval(h); clearTimeout(timer); res();
+      };
+      const fail = () => {
+        if (settled || fallback || my !== token || voice._own !== own) return;
+        fallback = true; resumeVoice = false; voice.pause();
+        wait(Math.max(1800, T[id].length * 125), my).then(done);
+      };
+      const begin = async () => {
+        if (started || settled || fallback || my !== token) return;
+        started = true;
         if (paused && !await wait(1, my)) return;
-        if (my !== token) return;
-        MBSOUND.play(voice).catch(() => { wait(T[id].length * 125, my).then(done); });
-      }; if (voice.readyState >= 3) go2(); else { let ok = false; const f = () => { if (ok) return; ok = true; voice.removeEventListener('canplaythrough', f); if (my === token) go2(); }; voice.addEventListener('canplaythrough', f); setTimeout(f, 4000); }
+        if (my !== token || fallback || settled) return;
+        MBSOUND.play(voice).catch(err => { if (err.name !== 'AbortError' || !paused && voice.paused) fail(); });
+      };
+      const h = setInterval(() => { if (my !== token) done(); }, 200);
+      const timer = setTimeout(begin, 4000);
+      voice.onended = done; voice.onerror = fail; voice.oncanplaythrough = begin;
+      voice.src = src;
+      if (voice.readyState >= 3) begin();
     });
     const big = $('#hallBig'), num = $('#hallNum'), breathC = $('#hallBreath');
     const showNum = n => { big.className = 'bignum pop'; big.textContent = n; num.textContent = n; setTimeout(() => big.classList.remove('pop'), 150); };
-    const clearNum = () => { big.className = 'bignum'; big.textContent = ''; num.textContent = ''; big.style.transform = ''; };
+    const clearNum = () => { big.style.transition = ''; breathC.style.transition = ''; big.className = 'bignum'; big.textContent = ''; num.textContent = ''; big.style.transform = ''; };
     const playNum = i => { const s = numA[i]; if (s) { voice.onended = null; voice.src = s; voice.currentTime = 0; MBSOUND.play(voice).catch(() => {}); } };
 
     function renderList() {
@@ -5967,14 +5985,14 @@ document.addEventListener("DOMContentLoaded", () => {
     function setPlayUI() {
       const b = $('#hallPlay');
       b.innerHTML = running && !paused ? '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg>';
-      b.setAttribute('aria-label', running && !paused ? '잠깐 멈추기' : '따라 하기');
+      b.setAttribute('aria-label', !running ? '따라 하기' : paused ? '이어서 하기' : '잠깐 멈추기');
       $('#hallPlayLabel').textContent = !running ? '따라 하기' : paused ? '이어서 하기' : '잠깐 멈추기';
       $('#hallNow').classList.toggle('on', running && !paused);
       $('#hallLiveText').textContent = !running ? (idx ? '다 마쳤어요' : '시작 전') : paused ? '잠깐 쉬는 중' : '지금 진행 중';
-      $('#hallHint').classList.toggle('off', running);
+      $('#hallHint').classList.toggle('off', running || idx > 0);
     }
     function reset(kind) {
-      token++; running = false; paused = false; idx = 0; voice.pause(); closeUp(null);
+      token++; jumpNow = resumeVoice = false; running = false; paused = false; idx = 0; voice.pause(); closeUp(null);
       if (kind) prog = kind;
       buildTeacher(prog); teacher.pose = P({}); target = P({}); tAnim = null; apply(teacher, teacher.pose);
       clearNum(); breathC.setAttribute('opacity', 0); breathC.style.r = '18px'; $('#hallDim').setAttribute('opacity', 0); $('#hallSpot').setAttribute('opacity', .55);
@@ -6033,8 +6051,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (set > 0) { clearNum(); setTarget(P({}), .8); if (!await wait(1500, my)) return; await say('g12', my); if (my !== token) return; $('#hallTip').textContent = s.tip; if (!await wait(1200, my)) return; }
             if (MOVEFN[s.move]) { setTarget(MOVEFN[s.move](0), 1); if (!await wait(1000, my)) return; }
             for (let c = 0; c < 8; c++) {
-              if (MOVEFN[s.move]) tAnim = { fn: MOVEFN[s.move], a: c, b: c + 1, t0: performance.now(), dur: s.tempo * 1000 }; else { setTarget(fr[c], s.lin ? s.tempo : s.tempo * .8); if (s.lin) tAnim.lin = true; } showNum(NUMS[c]); playNum(c);
-              if (s.move === 'clap' && c % 2 === 0) setTimeout(() => clapAt(teacherHands(), false, true), s.tempo * 600);
+              if (MOVEFN[s.move]) tAnim = { fn: MOVEFN[s.move], a: c, b: c + 1, t0: hallTime(), dur: s.tempo * 1000 }; else { setTarget(fr[c], s.lin ? s.tempo : s.tempo * .8); if (s.lin) tAnim.lin = true; } showNum(NUMS[c]); playNum(c);
+              if (s.move === 'clap' && c % 2 === 0) wait(s.tempo * 600, my).then(ok => { if (ok) clapAt(teacherHands(), false, true); });
               if (!await wait(s.tempo * 1000, my)) return;
             }
           }
@@ -6060,7 +6078,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const t = el('text', { x: x + (Math.random() * 24 - 12), y, 'text-anchor': 'middle', 'font-size': mine ? 34 : small ? 22 : 24, 'font-weight': 900, fill: mine ? '#C4502A' : '#7A5A3A', class: 'clapfx' }, $('#hallClaps'));
       t.textContent = '짝짝'; setTimeout(() => t.remove(), 1700);
     };
-    const othersClap = n => { for (let k = 0; k < n; k++) setTimeout(() => { const p = people.filter(q => !q.me)[Math.floor(Math.random() * (people.length - 1))]; clapAt(p.xy, false); }, k * 260 + Math.random() * 200); };
+    const othersClap = n => { for (let k = 0; k < n; k++) wait(k * 260 + Math.random() * 200, token).then(ok => { if (!ok || !running) return; const p = people.filter(q => !q.me)[Math.floor(Math.random() * (people.length - 1))]; clapAt(p.xy, false); }); };
     $('#hallClap').addEventListener('click', () => { const me = people.find(p => p.me); clapAt(me.xy, true); me.clap = performance.now(); });
 
     // ── 매 프레임 ──
@@ -6078,7 +6096,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (let set = 0; set < s.sets; set++) {
         if (set > 0) { clearNum(); HC.num(''); cuA = null; HC.pose(s.mv, 0, set); if (!await wait(1200, my)) return false; await say('g12', my); if (my !== token) return false; $('#hallTip').textContent = s.tip2 || s.tip; if (!await wait(1200, my)) return false; }
         for (let c = 0; c < s.n; c++) {
-          cuA = { mv: s.mv, set, a: c, t0: performance.now(), dur: s.tempo * 1000 };
+          cuA = { mv: s.mv, set, a: c, t0: hallTime(), dur: s.tempo * 1000 };
           const lab = s.vow ? VOW[c] : NUMS[s.seq ? s.seq[c] : c]; showNum(lab); HC.num(lab);
           if (s.vow) { const u = clip('y' + (c + 1)); if (u) { voice.onended = null; voice.src = u; voice.currentTime = 0; MBSOUND.play(voice).catch(() => {}); } } else playNum(s.seq ? s.seq[c] : c);
           if (!await wait(s.tempo * 1000, my)) return false;
@@ -6090,16 +6108,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const loop = now => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      if (cuA) { if (paused) cuA.t0 += dt * 1000; else HC.pose(cuA.mv, cuA.a + Math.min(1, Math.max(0, (now - cuA.t0) / cuA.dur)), cuA.set); }
+      const clock = hallTime();
+      if (cuA && !paused) { HC.pose(cuA.mv, cuA.a + Math.min(1, Math.max(0, (clock - cuA.t0) / cuA.dur)), cuA.set); }
       if (cuKind === 'sleep' && teacher) HC.sleep(teacher.pose, paused ? 0 : dt);
       if ($('#hall').classList.contains('on') && teacher) {
         if (tAnim && !paused) {
-          const t = Math.min(1, (now - tAnim.t0) / tAnim.dur);
+          const t = Math.min(1, (clock - tAnim.t0) / tAnim.dur);
           teacher.pose = tAnim.fn ? tAnim.fn(tAnim.a + (tAnim.b - tAnim.a) * t) : lerp(tAnim.from, tAnim.to, tAnim.lin ? t : ease(t));
           if (t >= 1) tAnim = null;
-        } else if (tAnim && paused) { tAnim.t0 += dt * 1000; }
+        }
         apply(teacher, teacher.pose);
-        people.forEach(p => {
+        if (!paused) people.forEach(p => {
           const k = 1 - Math.exp(-dt * p.rate);
           const goal = running ? teacher.pose : P({});
           KEYS.forEach(key => { const g = key === 'eyes' ? 0 : (REST[key] + (goal[key] - REST[key]) * p.amp); p.pose[key] += (g - p.pose[key]) * k; });
@@ -6114,7 +6133,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ── 중간으로 옮겨 가기 ──
     const jumpTo = i => {
       const n = PROG[prog].steps.length; i = Math.max(0, Math.min(n - 1, i));
-      token++; voice.pause(); clearNum(); tAnim = null; cuA = null; HC.num(''); breathC.style.transition = ''; breathC.setAttribute('opacity', 0); breathC.style.r = '18px';
+      token++; paused = resumeVoice = false; voice.pause(); clearNum(); tAnim = null; cuA = null; HC.num(''); breathC.style.transition = ''; breathC.setAttribute('opacity', 0); breathC.style.r = '18px';
       setTarget(P({}), .5); idx = i; jumpNow = true; $('#hallStep').textContent = PROG[prog].steps[i].title; $('#hallTip').textContent = PROG[prog].steps[i].tip || ''; $('#hallDim').setAttribute('opacity', 0); $('#hallSpot').setAttribute('opacity', .55); paused = false; running = false; $('#hallDone').hidden = true; run();
     };
     $('#hallList').addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) jumpTo(+li.dataset.i); });
@@ -6124,15 +6143,24 @@ document.addEventListener("DOMContentLoaded", () => {
     $('#hallTrack').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); jumpTo(Math.floor((e.clientX - r.left) / r.width * PROG[prog].steps.length)); });
 
     // ── 버튼 ──
+    const pauseHall = () => {
+      if (!running || paused) return;
+      pauseAt = performance.now(); paused = true;
+      resumeVoice = !voice.paused && !voice.ended;
+      voice.pause();
+      for (const el of [breathC, big]) el.getAnimations().forEach(anim => anim.pause());
+      setPlayUI();
+    };
     $('#hallPlay').addEventListener('click', () => {
       if (!running) { if (idx >= PROG[prog].steps.length) reset(); run(); }
+      else if (!paused) pauseHall();
       else {
-        paused = !paused;
-        if (paused) voice.pause();
-        else {
-          pauseRadio();
-          if (voice.src && !voice.ended && voice.currentTime > 0) MBSOUND.play(voice).catch(() => {});
-        }
+        held += performance.now() - pauseAt; paused = false;
+        pauseRadio();
+        for (const el of [breathC, big]) el.getAnimations().forEach(anim => anim.play());
+        const fail = voice.onerror;
+        if (resumeVoice && !voice.ended) MBSOUND.play(voice).catch(err => { if (!paused && err.name !== 'AbortError') fail?.(); });
+        resumeVoice = false;
         setPlayUI();
       }
     });
@@ -6141,8 +6169,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const fitView = () => svg.setAttribute('viewBox', innerWidth < 600 ? '140 24 740 556' : '0 0 1000 600');
     fitView(); addEventListener('resize', fitView);
     reset('gym');
-    $('#hall').addEventListener('click', e => { if (e.target.closest('[data-go]')) { if (running) { paused = true; voice.pause(); setPlayUI(); } } });
-    return { reset, rig, apply, P, stop: () => { if (running) { paused = true; voice.pause(); setPlayUI(); } } };
+    document.addEventListener('mb:screen', e => { if (e.detail !== 'hall') pauseHall(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pauseHall(); });
+    window.addEventListener('pagehide', pauseHall);
+    return { reset, rig, apply, P, stop: pauseHall };
   })();
 
   // ───────── 우리 동네 방 ─────────
