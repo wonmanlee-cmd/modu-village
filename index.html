@@ -1946,6 +1946,7 @@ window.MBVOICE = (() => {
         catch (_) { r = new MediaRecorder(stream); }
         const parts = []; r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
         const done = new Promise(ok => { r.onstop = () => { stream.getTracks().forEach(t => t.stop()); ok(new Blob(parts, { type: r.mimeType || 'audio/webm' })); }; });
+        MBSOUND.started();
         r.start();
         return { done, stream, pause: () => { try { r.pause(); } catch (_) {} }, resume: () => { try { r.resume(); } catch (_) {} }, stop: () => { if (r.state !== 'inactive') r.stop(); return done; } };
       } catch (error) {
@@ -2073,7 +2074,7 @@ window.MBSOUND = (() => {
   const room = () => document.querySelector('.screen.on')?.id;
   const started = () => {
     const here = room();
-    if (here && here !== 'radio' && here !== 'airport') document.dispatchEvent(new Event('mb:room-sound'));
+    if (here) document.dispatchEvent(new Event('mb:room-sound'));
   };
   const watched = new WeakSet();
   return {
@@ -5303,6 +5304,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // 음성: 파일 안에 담아 둔 mp3 (id: radio-news, radio-word, radio-ai)
   const audio = new Audio();
   audio.volume = .8;
+  // 같은 방문 중에만 방송별로 듣던 곳을 기억해요.
+  const radioPositions = new Map();
+  const positionNow = () => pendingSeek ? pendingSeek.at : audio.ended ? 0 : audio.currentTime;
   let pendingSeek = null, playAttempt = 0, playFailed = false;
   const cancelSeek = () => {
     if (pendingSeek) audio.removeEventListener('loadedmetadata', pendingSeek);
@@ -5315,12 +5319,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     pendingSeek = () => { pendingSeek = null; audio.currentTime = position; };
+    pendingSeek.at = position;
     audio.addEventListener('loadedmetadata', pendingSeek, { once: true });
   };
   // 다른 공간에서 소리가 시작돼도 정상 방송의 재생 위치는 남겨요.
   function pauseRadio() {
     playAttempt++;
-    cancelSeek();
     audio.pause();
   }
   document.addEventListener('mb:board', pauseRadio);
@@ -5345,13 +5349,14 @@ document.addEventListener("DOMContentLoaded", () => {
     toast('방송을 재생하지 못했어요. 다시 누르면 새로 불러와요.');
   };
   const playKey = (k, offset = null) => {
+    SAY.stop();
     const same = nowKey === k;
     const retry = same && (playFailed || audio.error);
     if (same && !retry && !audio.paused && offset === null) return pauseRadio();
     if (!same || retry) {
       const src = srcOf(k);
       if (!src) { toast('이 방송은 아직 소리를 넣는 중이에요'); return; }
-      const resumeAt = retry ? audio.currentTime : 0;
+      const resumeAt = retry ? positionNow() : radioPositions.get(PG) || 0;
       cancelSeek();
       nowKey = k;
       playFailed = false;
@@ -5397,7 +5402,9 @@ document.addEventListener("DOMContentLoaded", () => {
     syncMiniRadio();
     const playing = !audio.paused && !playFailed;
     $('#allPlay').innerHTML = (nowKey === 'all' && playing) ? PAUSE : PLAY;
-    $('#allPlay').setAttribute('aria-label', (nowKey === 'all' && playing) ? '멈추기' : '방송 듣기');
+    const label = playFailed ? '다시 시도' : playing ? '멈추기' : audio.ended ? '다시 듣기' : positionNow() > 0 ? '이어서 듣기' : '방송 듣기';
+    $('#allPlay').setAttribute('aria-label', label);
+    $('#hotRadio').setAttribute('aria-label', '라디오 ' + label);
     const pct = audio.duration ? (audio.currentTime / audio.duration * 100) : 0;
     if (nowKey === 'all') { $('#allTrack b').style.width = pct + '%'; $('#allCur').textContent = mm(audio.currentTime); $('#allDur').textContent = audio.duration ? mm(audio.duration) : PROGS[PG].dur; }
     $$('.rnew').forEach((b, i, a) => { const t = audio.currentTime, on = PG === 'news' && nowKey === 'all' && playing && t >= +b.dataset.at && (!a[i + 1] || t < +a[i + 1].dataset.at); b.toggleAttribute('data-on', on); });
@@ -5409,12 +5416,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
   ['play','timeupdate','loadedmetadata'].forEach(ev => audio.addEventListener(ev, refresh));
   audio.addEventListener('error', () => { if (audio.error) failRadio(); });
-  const seek = (el, k) => el.addEventListener('click', e => { if (nowKey !== k || !audio.duration) return; const r = el.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; });
+  const seek = (el, k) => el.addEventListener('click', e => { if (nowKey !== k || !audio.duration) return; const r = el.getBoundingClientRect(); seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * audio.duration); });
   seek($('#allTrack'), 'all');
   $('#allPlay').addEventListener('click', () => playKey('all'));
   // 방송 고르기: 누르면 바로 바뀌어 나옴. 지금 방송을 다시 누르면 멈추거나 이어 들음
   const pickPg = k => { if (k === PG) return playKey('all');
-    pauseRadio(); nowKey = null; PG = k; const p = PROGS[k], two = p.host.includes('박다은');
+    if (nowKey === 'all') radioPositions.set(PG, positionNow());
+    pauseRadio(); cancelSeek(); nowKey = null; PG = k; const p = PROGS[k], two = p.host.includes('박다은');
     $('#rTag').textContent = p.tag; $('#rTtl').textContent = p.t; $('#rHost').textContent = '진행 ' + p.host; $('#allDur').textContent = p.dur; $('#allCur').textContent = '0:00'; $('#allTrack b').style.width = 0;
     $('#rb1').textContent = p.tag; $('#rb2').textContent = p.t; $('#rb3').textContent = '진행 ' + p.host; $('#boothN').textContent = p.host;
     $('#boothD').style.display = two ? '' : 'none'; $('#boothS').setAttribute('transform', two ? 'translate(80 120)' : 'translate(112 120)');
@@ -5432,7 +5440,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const syncScene = () => { const on = nowKey === 'all' && radioPlaying && !audio.paused && !audio.ended && !playFailed; scene.classList.toggle('playing', on); $('.onair').classList.toggle('on', on); if (on) $('#tapHint').classList.add('off'); };
   const hot = (id, fn) => { const el = $(id); el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
   hot('#hotRadio', () => playKey('all'));
-  hot('#hotBoard', () => { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(PROGS[PG].say + ' 라디오를 누르시면 들으실 수 있어요.'); u.lang = 'ko-KR'; u.rate = 0.85; MBSOUND.speak(u); } toast(PROGS[PG].tag + ' · ' + PROGS[PG].t); });
+  hot('#hotBoard', () => { if (window.speechSynthesis) { SAY.stop(); const u = new SpeechSynthesisUtterance(PROGS[PG].say + ' 라디오를 누르시면 들으실 수 있어요.'); u.lang = 'ko-KR'; u.rate = 0.85; MBSOUND.speak(u); } toast(PROGS[PG].tag + ' · ' + PROGS[PG].t); });
   // 다 같이 박수: 모든 자리 위로 박수 표시가 올라감
   const NS = 'http://www.w3.org/2000/svg';
   const seatsXY = {"me": [530, 428], "others": [[215, 267.0], [275, 267.0], [760, 261.0], [822, 261.0], [884, 261.0], [315, 319.0], [425, 331.0], [640, 325.0], [230, 420.5], [770, 420.5], [910, 425.0], [95, 425.0]]};
@@ -6988,7 +6996,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const micOn = async () => { const me = ++ask; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
       try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         if (me !== ask || ov.hidden) { s.getTracks().forEach(k => k.stop()); return null; }
-        mic = s; mctx = new (window.AudioContext || window.webkitAudioContext)(); if (mctx.state === 'suspended') mctx.resume().catch(() => {}); an = mctx.createAnalyser(); an.fftSize = 1024; mbuf = new Uint8Array(an.fftSize); mctx.createMediaStreamSource(s).connect(an); floor = .01; return true;
+        MBSOUND.started(); mic = s; mctx = new (window.AudioContext || window.webkitAudioContext)(); if (mctx.state === 'suspended') mctx.resume().catch(() => {}); an = mctx.createAnalyser(); an.fftSize = 1024; mbuf = new Uint8Array(an.fftSize); mctx.createMediaStreamSource(s).connect(an); floor = .01; return true;
       } catch (_) { if(me!==ask)return null;micOff();return false; } };
     const loud = dt => { if (!an) { const k = t % 7.5; return k > 6.4 ? 0 : .3 + .22 * Math.sin(t * 2.3) * Math.sin(t * .9 + 1); }
       an.getByteTimeDomainData(mbuf); let s = 0; for (let i = 0; i < mbuf.length; i++) { const v = (mbuf[i] - 128) / 128; s += v * v; } const q = Math.sqrt(s / mbuf.length);
@@ -10037,7 +10045,7 @@ function enFinish(texts){if(!enOpen)return;EN.listening=false;clearTimeout(EN.tm
 function enListen(){if(EN.listening){enStop();return}enHush();EN.live='';EN.cur=null;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const finals=[];
  const useDict=EN.dict&&!(SR&&EN.webOk===true);
- if(useDict){EN.engine='dict';const d=EN.dict;EN.listening=true;enRender();let p;try{p=d.start()}catch(e){p=Promise.reject(e)}
+ if(useDict){MBSOUND.started();EN.engine='dict';const d=EN.dict;EN.listening=true;enRender();let p;try{p=d.start()}catch(e){p=Promise.reject(e)}
   p.catch(e=>{EN.listening=false;const r=String(e&&(e.code||e.message||e));if(/not_granted/.test(r)){EN.dict=null;EN.noMic=!SR;EN.live=SR?'다시 한번 눌러 주세요.':'마이크를 쓸 수 없어요.'}else EN.live='다시 한번 눌러 주세요.';enRender()});
   if(!EN.dictWired){EN.dictWired=true;d.onPartial(({text})=>{if(EN.engine==='dict'&&EN.listening){EN.live=text;const l=$('enlive');if(l)l.textContent='🎧 '+text}});d.onFinal(({text})=>{if(EN.engine==='dict')EN.finals.push(text)});
    d.onState(({state})=>{if(EN.engine!=='dict')return;if(state==='idle'&&EN.waitIdle){EN.waitIdle=false;enFinish([EN.finals.join(' '),EN.live])}})}
@@ -10047,7 +10055,7 @@ function enListen(){if(EN.listening){enStop();return}enHush();EN.live='';EN.cur=
  r.onresult=e=>{let live='';alts=[];for(let k=0;k<e.results.length;k++){const R=e.results[k];live+=R[0].transcript;if(R.isFinal)for(let a=0;a<R.length;a++)alts.push(R[a].transcript)}EN.live=live;const l=$('enlive');if(l)l.textContent='🎧 '+live};
  r.onerror=e=>{const er=e&&e.error;if(er==='not-allowed'||er==='service-not-allowed'){EN.webOk=false;if(EN.dict){EN.live='다시 한번 눌러 주세요.'}else EN.noMic=true}else if(er==='no-speech')EN.live='잘 안 들렸어요. 다시 한번 눌러 말씀해 주세요.';EN.listening=false;EN.failed=true;enRender()};
  r.onend=()=>{if(EN.failed){EN.failed=false;return}EN.webOk=true;enFinish(alts.length?alts:[EN.live])};
- try{EN.failed=false;r.start();EN.listening=true;enRender();clearTimeout(EN.tm);EN.tm=setTimeout(()=>{try{r.stop()}catch(e){}},8000)}catch(e){EN.noMic=!EN.dict;enRender()}}
+ try{EN.failed=false;MBSOUND.started();r.start();EN.listening=true;enRender();clearTimeout(EN.tm);EN.tm=setTimeout(()=>{try{r.stop()}catch(e){}},8000)}catch(e){EN.noMic=!EN.dict;enRender()}}
 function enRender(){const B=$('enbody');B.innerHTML='';const H=fe('div','fm-h','🗣️ '+EN_L[EN.lang].name+' 따라 말하기');H.append(fe('small',null,'언어관 '+EN_L[EN.lang].name+' 코너'+(EN.round?' · 오늘 '+EN.round+'판':'')));B.append(H);
  const PG=enPg(EN.lang);
  if(EN.view==='map'){const allDone=PG.st.every(x=>x>0);B.append(fe('div','fm-bub',allDone?'🏆 네 단계를 모두 깨셨어요! 별 세 개에 도전해 보세요.':'쉬운 것부터 한 단계씩 깨 보세요. 평균 70점을 넘으면 다음 단계가 열려요!'));
@@ -10128,7 +10136,7 @@ function agStartRec(){const A=AG.a;try{speechSynthesis.cancel()}catch(e){}
   AG.rec=rec;AG.chunks=[];AG.sec=0;AG.mode='rec';rec.ondataavailable=e=>{if(e.data&&e.data.size)AG.chunks.push(e.data)};
   rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(AG.tk);const bl=new Blob(AG.chunks,{type:rec.mimeType||'audio/webm'});AG.mode=null;if(!agOpen)return;
    if(bl.size<800){AG.note='소리가 잘 안 들어갔어요. 다시 해 볼까요?';agRender();return}const fr=new FileReader();fr.onload=()=>{agSave(A,{a:fr.result});AG.saved=true;agRender();fmSay('목소리를 잘 담았어요. 고맙습니다.')};fr.readAsDataURL(bl)};
-  rec.start();agRender();AG.tk=setInterval(()=>{AG.sec++;const e=document.querySelector('#ag .ag-rec');if(e)e.innerHTML='<i></i> 녹음 중… '+AG.sec+'초';if(AG.sec>=60)agStopRec()},1000)})
+  MBSOUND.started();rec.start();agRender();AG.tk=setInterval(()=>{AG.sec++;const e=document.querySelector('#ag .ag-rec');if(e)e.innerHTML='<i></i> 녹음 중… '+AG.sec+'초';if(AG.sec>=60)agStopRec()},1000)})
  .catch(()=>{AG.mode='text';AG.note='마이크를 쓸 수 없어서 글로 남겨 주세요.';agRender()})}
 function agDict(){const d=EN.dict;if(!d)return;if(AG.dictOn){d.stop().catch(()=>{});return}AG.dictOn=true;agRender();let p;try{p=d.start()}catch(e){p=Promise.reject(e)}p.catch(()=>{AG.dictOn=false;agRender()});
  if(!AG.dw){AG.dw=true;d.onFinal(({text})=>{if(agOpen&&AG.dictOn){AG.text=((AG.text||'')+' '+text).trim();const ta=document.querySelector('#ag textarea');if(ta)ta.value=AG.text}});d.onState(({state})=>{if(state==='idle'&&AG.dictOn){AG.dictOn=false;if(agOpen&&AG.mode==='text')agRender()}})}}
