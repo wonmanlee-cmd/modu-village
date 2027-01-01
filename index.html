@@ -7335,8 +7335,8 @@ document.addEventListener('DOMContentLoaded', () => {
     T.forEach(([x, y]) => { if (block.has(x + ',' + y)) return; el('polygon', { points: pts([P(x + .06, y + .1), P(x + .94, y + .1), P(x + .94, y + .9), P(x + .06, y + .9)]), fill: '#D8C092', stroke: '#BFA06C', 'stroke-width': 1.4 }, tg); });
     T.forEach(([x, y], i) => { if (i % 2) return; for (const side of [-.2, 1.15]) { if (block.has(x + ',' + Math.round(y + side - .5))) continue; const [px, py] = P(x + .5, y + side); for (let k = 0; k < 4; k++) el('circle', { cx: px - 12 + k * 8, cy: py - 2 + (k % 2) * 3, r: 3, fill: ['#F49AC1', '#F6D04D', '#FFFFFF', '#E86A6A'][(i + k) % 4] }, tg); } }); }
   // 마을 텃밭 (시장·공부방 남쪽): 이랑마다 다른 채소, 허수아비 하나
-  { const tb = el('g', {}, marks); const VEG = ['cab', 'let', 'pep', 'rad', 'cab', 'let'];
-    for (let y = 28; y <= 30; y++) for (let x = 2; x <= 9; x++) block.add(x + ',' + y);
+  { const tb = el('g', {transform:'translate(-64 32)',id:'vVeg'}, marks); const VEG = ['cab', 'let', 'pep', 'rad', 'cab', 'let'];
+    for (let y = 30; y <= 32; y++) for (let x = 2; x <= 9; x++) block.add(x + ',' + y);
     const [a, b, c, d] = [P(1.9, 27.9), P(10.1, 27.9), P(10.1, 31.1), P(1.9, 31.1)];
     el('polygon', { points: pts([a, b, c, d]), fill: '#C9A27A', stroke: '#A97F55', 'stroke-width': 2 }, tb);
     for (let k = 0; k < 6; k++) { const yy = 28.15 + k * .5; const s = P(2.1, yy), e = P(9.9, yy), s2 = P(2.1, yy + .32), e2 = P(9.9, yy + .32);
@@ -7347,7 +7347,7 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (v === 'pep') { el('path', { d: `M${px} ${py} V${py - 10}`, stroke: '#4E8C3A', 'stroke-width': 1.6 }, tb); el('ellipse', { cx: px - 3, cy: py - 8, rx: 3, ry: 1.6, fill: '#5E9F45' }, tb); el('ellipse', { cx: px + 2, cy: py - 5, rx: 1.4, ry: 3.2, fill: i % 2 ? '#D9452F' : '#3F8A3A' }, tb); }
         else { el('ellipse', { cx: px, cy: py - 2, rx: 2.6, ry: 3, fill: '#F4F0E6', stroke: '#E3D9C6' }, tb); el('path', { d: `M${px} ${py - 4} l-3 -6 M${px} ${py - 4} l3 -6`, stroke: '#5E9F45', 'stroke-width': 2, 'stroke-linecap': 'round' }, tb); } } }
     // 허수아비
-    { const [sx, sy] = P(10.6, 29.5); el('path', { d: `M${sx} ${sy} V${sy - 46} M${sx - 16} ${sy - 30} H${sx + 16}`, stroke: '#8A5E3C', 'stroke-width': 3, 'stroke-linecap': 'round' }, tb); el('rect', { x: sx - 9, y: sy - 34, width: 18, height: 18, rx: 4, fill: '#5B8FC9' }, tb); el('circle', { cx: sx, cy: sy - 42, r: 7, fill: '#F2D7A6' }, tb); el('path', { d: `M${sx - 12} ${sy - 46} q12 -10 24 0 z`, fill: '#E6B655' }, tb); el('path', { d: `M${sx - 3} ${sy - 41} h1 M${sx + 2} ${sy - 41} h1`, stroke: '#3a2a1a', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, tb); block.add('10,29'); } }
+    { const [sx, sy] = P(10.6, 29.5); el('path', { d: `M${sx} ${sy} V${sy - 46} M${sx - 16} ${sy - 30} H${sx + 16}`, stroke: '#8A5E3C', 'stroke-width': 3, 'stroke-linecap': 'round' }, tb); el('rect', { x: sx - 9, y: sy - 34, width: 18, height: 18, rx: 4, fill: '#5B8FC9' }, tb); el('circle', { cx: sx, cy: sy - 42, r: 7, fill: '#F2D7A6' }, tb); el('path', { d: `M${sx - 12} ${sy - 46} q12 -10 24 0 z`, fill: '#E6B655' }, tb); el('path', { d: `M${sx - 3} ${sy - 41} h1 M${sx + 2} ${sy - 41} h1`, stroke: '#3a2a1a', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, tb); block.add('10,31'); } }
   // 대학교 북쪽 잔디밭 가운데 작은 분수
   { const fg = el('g', {}, marks); block.add('32,6'); block.add('33,6'); const [cx, cy] = P(33, 6.5);
     el('ellipse', { cx, cy: cy + 4, rx: 46, ry: 23, fill: '#D9D2C4' }, fg); el('ellipse', { cx, cy: cy + 1, rx: 40, ry: 20, fill: '#CFC6B5' }, fg); el('ellipse', { cx, cy, rx: 34, ry: 16, fill: '#8CC4E6' }, fg);
@@ -7371,6 +7371,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let i = 0; i < 7; i++) { const [px, py] = P(x + .1 + rn() * .8, y + .1 + rn() * .8); const c = MC[mi][rn() < .6 ? 0 : 1];
         el('path', { d: `M${px} ${py} v-7`, stroke: '#6FA05A', 'stroke-width': 1.6 }, marks); el('circle', { cx: px, cy: py - 8, r: 3.2, fill: c }, marks); } } });
   }
+  marks.appendChild($('#vVeg'));
   { // 뒷산
     const [hx, hy] = P(HILL[0], HILL[1]); const R = HILL[2] * TW / 2 * 1.35;
     el('ellipse', { cx: hx, cy: hy + 8, rx: R, ry: R * .5, fill: 'rgba(40,70,30,.18)' }, marks);
@@ -8213,8 +8214,169 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   };
 
   // ── 걷기 ──
+  // 주택가는 마을의 길까지만 공유한다. 집과 마당은 이 브라우저에만 남긴다.
+  const alley = (() => {
+    const gate=[8,26], goal={name:'주택가',door:gate};
+    const files=['hanok','rural','villa','apt'], names=['한옥집','시골집','전원주택','아파트'];
+    const art=i=>'a/home/'+files[i]+'.webp';
+    const saved=()=>files.indexOf(store.get('myHouse',''));
+    let selected=Math.max(0,saved()), anim=0, yardProgress=0, mode='', phase='';
+    const line=(pts,w,c)=>'<polyline points="'+pts+'" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
+function bend(points){
+ const e=document.createElementNS('http://www.w3.org/2000/svg','path')
+ e.setAttribute('d',points)
+ const len=e.getTotalLength(),out=[]
+ for(let i=0;i<=Math.ceil(len/3);i++){const p=e.getPointAtLength(Math.min(len,i*3));out.push([p.x,p.y])}return out
+}
+function lane(p){
+ let seed=1831,r=()=>((seed=seed*16807%2147483647)/2147483647)
+ let l=[],u=[],marks='',verge=''
+ p.forEach(([x,y],i)=>{
+ let a=p[Math.max(0,i-1)],b=p[Math.min(i+1,p.length-1)],angle=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=-Math.sin(angle),ny=Math.cos(angle)
+ const width=10.7+Math.sin(i*.12)*1.1+Math.cos(i*.29)*.5
+ for(let k of [-1,1]){
+ let d=k*(width+r()*1.35),xx=x+nx*d,yy=y+ny*d
+ ;(k===1?l:u).push([xx,yy])
+ if(r()<.65)verge+='<ellipse cx="'+xx+'" cy="'+yy+'" rx="'+(1+r()*2.5)+'" ry="'+(1+r()*1.6)+'" fill="'+(r()<.6?'#b3cb86':'#d7ca97')+'" opacity=".65"/>'
+ if(r()<.12)verge+='<path d="M'+xx+' '+yy+'l-2 -3m2 3l1 -4m-1 4l3 -2" stroke="#85ab61" fill="none" stroke-width=".9"/>'
+ }
+ let d=(r()-.5)*17
+ marks+='<ellipse cx="'+(x+nx*d)+'" cy="'+(y+ny*d)+'" rx="'+(.4+r()*2)+'" ry="'+(.4+r()*.65)+'" fill="'+(r()>.5?'#b69a73':'#fff2ce')+'" opacity=".42"/>'
+ })
+ return '<polygon points="'+l.concat(u.reverse()).join(' ')+'" fill="#dec79f"/><g opacity=".53">'+line(p,15,'#ecd8b6')+'</g>'+marks+verge
+}
+function tree(x,y,s,c='#669955',l='#94bd63'){
+return `<g transform="translate(${x},${y}) scale(${s})"><ellipse rx="19" ry="6" fill="#335333" opacity=".2"/><path d="M-3 0L-2 -26H3L4 0Z" fill="#79533a"/><path d="M0 -10l-10 -13M0 -13L11 -25" stroke="#79533a" stroke-width="3"/><g fill="${c}"><circle cy="-37" r="19"/><circle cx="-10" cy="-28" r="14"/><circle cx="10" cy="-29" r="15"/></g><g fill="${l}"><circle cx="-4" cy="-40" r="15"/><circle cx="-13" cy="-32" r="11"/><circle cx="9" cy="-35" r="10"/></g><circle cx="-8" cy="-46" r="6" fill="#fff" opacity=".2"/></g>`}
+function wall(x,y,k,dir=1){let a='';for(let i=0;i<k;i++)a+=`<g transform="translate(${x+12*i},${y+dir*i*6}) skewY(${dir*26.565})"><rect y="-11" width="12.3" height="11" fill="#a7947d"/><path d="M1 -3H6M8 -3H11M1 -8H3M5 -8H11" stroke="#d8c7a6" stroke-width="4"/><rect y="-14" width="12.3" height="4" fill="#525d63"/><path d="M0 -14H12M2 -14v3M8 -14v3" stroke="#839098"/></g>`;return a}
+function sign(x,y,label,w=92){return `<g transform="translate(${x},${y})"><rect x="-2" y="-30" height="30" width="4" fill="#835736"/><rect x="${-w/2}" y="-45" width="${w}" height="24" rx="7" fill="#165948" stroke="#ffe0a6" stroke-width="2"/><text y="-28" text-anchor="middle" font-size="14" fill="white">${label}</text></g>`}
+let path=bend('M522 377 C498 389 478 403 449 396 S390 370 354 353 S301 314 277 301 C238 280 206 303 161 312'),yardPath=bend('M1260 483 C1300 460 1335 420 1364 439 S1420 478 1450 460 L1520 425')
+const roadArt=lane(path.slice(4))+wall(205,284,4,-1)+wall(253,260,5)+tree(186,282,.76)+tree(159,280,.95)
+const frontArt=wall(179,339,4,-1)+tree(144,327,1.22)+tree(176,339,1.42,'#578650','#8cba61')+tree(201,331,1.05)+tree(224,321,.55,'#bd863f','#e2ac51')
+function yardArt(n){
+let yard='<rect x="800" y="-300" width="1400" height="1500" fill="#b8d899"/>'
+for(let i=0;i<460;i++){let x=1070+(i*137%800),y=175+(i*83%550);yard+='<ellipse cx="'+x+'" cy="'+y+'" rx="3.5" ry="2" fill="'+['#a1c879','#d2e697','#fff5c6','#e7a29d'][i%4]+'"/>'}
+yard+=lane(yardPath)+wall(1240,466,9,-1)+wall(1440,444,4,-1)+wall(1548,452,10)+tree(1335,396,1.5)+tree(1400,369,1.75)+tree(1606,396,2)+tree(1643,434,1.3)+tree(1361,497,.9,'#d18d42','#efb551')+tree(1290,520,1.5)+'<image href="'+art(n)+'" x="1388" y="262" width="300" height="166" />'+sign(1600,444,'우리 집',74)
+return yard;}
+    const matrix='matrix(1.333333333 0 0 1.333333333 -1272 56)';
+    const base=el('g',{transform:matrix},marks);
+    base.innerHTML=roadArt;
+    const canopy=el('g',{transform:matrix,'pointer-events':'none'},top);
+    canopy.innerHTML=frontArt;
+    const hit=el('g',{transform:matrix,role:'button',tabindex:0,'aria-label':'주택가 골목으로 걸어서 우리 집 가기',style:'cursor:pointer;pointer-events:all'},top);
+    hit.innerHTML=sign(309,298,'↖ 주택가',80)+'<rect x="263" y="244" width="92" height="56" fill="transparent"/><polyline points="'+path.slice(0,-14).join(' ')+'" stroke="transparent" fill="none" stroke-width="22"/>';
+    const grid=([x,y])=>[(x-954)/48+(y+42)/24-.5,(y+42)/24-(x-954)/48-.5];
+    const track=[gate,...path.filter((_,i)=>i>0&&i%5===0).map(grid),grid(path[path.length-1])];
+    const dlg=document.createElement('dialog');
+    dlg.id='mbAlley';dlg.setAttribute('aria-label','우리 집');
+    document.body.appendChild(dlg);
+    const css=document.createElement('style');
+    css.textContent=`
+    #mbAlley{background:#faf7ef;color:#243e34;border:0;border-radius:22px;width:min(92vw,700px);max-width:96vw;max-height:92dvh;margin:auto;padding:clamp(12px,3vw,24px);font-size:clamp(17px,2vw,21px);box-shadow:0 12px 48px #14271f40;word-break:keep-all}
+    #mbAlley::backdrop{background:#10271e99}
+    #mbAlley button{background:white;color:#17495a;border:2px solid #adc4bd;border-radius:15px;min-height:50px;font:inherit;font-weight:750;padding:8px 12px;cursor:pointer}
+    #mbAlley .primary{background:#0d5499;border-color:#0d5499;color:white}
+    #mbAlley .row{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    #mbAlley .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+    #mbAlley .choices button{padding:4px 0 6px;overflow:hidden}
+    #mbAlley [aria-pressed=true]{background:#ecf7e9;border-color:#196143;color:#165333}
+    #mbAlley [aria-pressed=true]::after{content:' ✓'}
+    #mbAlley img{display:block;width:100%;height:clamp(64px,12vh,115px);object-fit:contain}
+    #mbAlley .view{display:block;border-radius:15px;width:100%;background-size:203% 203%;aspect-ratio:1.5;margin:12px auto}
+    #mbAlley .choices+.view{max-width:min(100%,48vh)}
+    #mbAlley .action{flex:1 1 auto}
+    @media(max-width:560px){#mbAlley .choices{grid-template-columns:1fr 1fr}#mbAlley .row button{font-size:16px;padding:7px}}
+    `;document.head.append(css);
+    const scene=i=>'<div class="view" role="img" aria-label="'+names[i]+' 거실" style="background-image:url(a/home/rooms.webp);background-position:'+(i%2?'100%':'0')+' '+(i>1?'100%':'0')+'"></div>';
+    function show(view){
+      cancelAnimationFrame(anim);mode=view;
+      const choose=view==='pick',yard=view==='yard';
+      dlg.innerHTML='<div class="row"><strong>'+(choose?'우리 집 고르기':names[selected]+(yard?' 마당':' 거실'))+'</strong><button data-exit>마을로 나가기</button></div>'+
+        (choose?'<div class="choices">'+names.map((name,i)=>'<button data-choice="'+i+'" aria-pressed="'+(i===selected)+'"><img alt="" src="'+art(i)+'">'+name+'</button>').join('')+'</div>'+scene(selected)+'<p>선택한 집은 이 기기에 저장돼요.</p>':yard?'<svg class="view" viewBox="1180 217 482 321"></svg>':scene(selected))+
+        '<div class="row">'+(choose?(saved()>=0?'<button data-cancel>취소</button>':''):'<button data-edit>집 바꾸기</button>')+'<button class="primary action" data-next>'+(choose?'이 집으로 정하기':yard?'거실 들어가기':'마당으로')+'</button></div>';
+      if(yard)yardWalk(false);
+      if(!dlg.open)dlg.showModal();
+      dlg.scrollTop=0;
+    }
+    function yardWalk(reverse){
+      const from=reverse?yardProgress:0;const host=dlg.querySelector('svg');cancelAnimationFrame(anim);
+      host.innerHTML=yardArt(selected);
+      const avatar=el('g',{},host),r=person(avatar,me.look),start=performance.now();
+      function draw(now){
+        const u=reduce?1:Math.max(0,Math.min(1,(now-start)/(2350*(reverse?Math.max(.01,from):1))));yardProgress=reverse?from*(1-u):u;
+        const [x,y]=yardPath[Math.round(yardProgress*(yardPath.length-1))];
+        avatar.setAttribute('transform','translate('+x+' '+y+') scale(.84)');
+        const a=u===1?0:Math.sin(u*34);
+        r.body.setAttribute('transform','translate(0 '+(-Math.abs(a)*2.6)+')');
+        r.fl.setAttribute('cy',-2+a*2);r.fr.setAttribute('cy',-2-a*2);
+        if(u<1)anim=requestAnimationFrame(draw);else if(reverse)leave();
+      }draw(start);
+    }
+    function leave(){
+      cancelAnimationFrame(anim);mode='';dlg.close();
+      phase='out';I.hidden=false;I.path=track.slice().reverse();manual=null;goingTo=null;share();
+    }
+    function exit(){
+      if(mode==='leaving')return leave();
+      if(mode==='pick'&&saved()<0)return leave();
+      if(saved()>=0)selected=saved();
+      if(mode!=='yard'){show('yard');yardProgress=1}mode='leaving';dlg.querySelector('[data-next]').textContent='바로 나가기';yardWalk(true);
+    }
+    dlg.oncancel=e=>{e.preventDefault();exit()};
+    dlg.onclick=e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(mode==='leaving')return leave();
+      if(b.hasAttribute('data-exit'))return exit();
+      if(b.hasAttribute('data-choice')){
+        selected=+b.dataset.choice;
+        dlg.querySelectorAll('[data-choice]').forEach((v,i)=>v.setAttribute('aria-pressed',String(i===selected)));
+        dlg.querySelector('.view').outerHTML=scene(selected);return;
+      }
+      if(b.hasAttribute('data-edit'))return show('pick');
+      if(b.hasAttribute('data-cancel')){selected=saved();return show('yard')}
+      if(mode==='pick'){store.set('myHouse',files[selected]);if(saved()!==selected)dlg.querySelector('p').textContent='저장하지 못했어요. 이 기기의 저장 공간을 확인해 주세요.';if(saved()!==selected)return;}
+      show(mode==='yard'?'room':'yard');
+    };
+    function walk(){
+      if(phase||here!=='village')return;
+      if(guide.busy)guide.stop(true);tut.tapped();manual=null;firstCam=false;followMe=true;
+      walkMe(gate,goal);
+    }
+    hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walk()}});
+    function arrive(){
+      if(goingTo===goal){goingTo=null;phase='in';I.path=track.slice(1);share();return}
+      if(phase==='in'){phase='away';I.hidden=true;share();show(saved()<0?'pick':'yard')}
+      else if(phase==='out'){phase='';share()}
+    }
+    function sync(p,s){
+      const dir=['in','out','away'].includes(s.alley)?s.alley:'';
+      if(!dir){if(p.lane){p.path=[];[p.gx,p.gy]=gate;p.lane=''}return false}
+      if(p.lane!==dir){
+        p.lane=dir;p.path=[];
+        if(dir==='in')p.path=(findPath([Math.round(p.gx),Math.round(p.gy)],gate)||[]).concat(track.slice(1));
+        else{[p.gx,p.gy]=track[track.length-1];if(dir==='out')p.path=track.slice().reverse()}
+      }
+      p.room='';p.hidden=dir==='away';return true;
+    }
+    function labelAt(p,x){
+      const active=p===I?phase:p.lane;
+      if(!active&&!p._inLane)return;
+      p._inLane=!!active;
+      const dim=active&&x<-680?'0':'1';
+      if(p.ov)p.ov.style.opacity=dim;
+      if(p===I)meTop.style.opacity=dim;
+      p.g.style.opacity=active?String(Math.max(0,Math.min(1,(x+1050)/24))):'1';
+    }
+    function stop(){
+      if(!phase&&goingTo!==goal)return;
+      if(phase)[I.gx,I.gy]=gate;
+      cancelAnimationFrame(anim);dlg.close();phase='';goingTo=null;I.hidden=false;I.path=[];setDest(null);$('#vGuide').hidden=true;
+    }
+    return {hit,walk,goal,arrive,sync,labelAt,stop,get phase(){return phase},gate};
+  })();
+
   let goingTo = null;
   const walkMe = (t, building) => {
+    if(alley.phase)return;
     const path = findPath([Math.round(I.gx), Math.round(I.gy)], t);
     if (!path) { toast('그쪽으로는 갈 수 없어요'); return; }
     I.path = path; manual = null; goingTo = building || null; setDest(path[path.length - 1]); dotsFor = -1; flash(t[0], t[1]); $('#vEnter').hidden = true; if (building) $('#vProg').hidden = true; if (building && $('#vTut').hidden) { const n = building.name, j = (n.charCodeAt(n.length - 1) - 0xAC00) % 28; $('#vGuide').textContent = `${n}${j && j !== 8 ? '으로' : '로'} 걸어가고 있어요`; $('#vGuide').hidden = false; } else $('#vGuide').hidden = true;
@@ -8234,6 +8396,8 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // ── 누르기 ──
   svg.addEventListener('click', e => {
     if (moved) { moved = false; return; }
+    if(alley.phase)return;
+    if(alley.hit.contains(e.target))return alley.walk();
     if (e.target.closest('[data-mail]')) { if (guide.busy) guide.stop(true); const at = Math.hypot(I.gx - MAIL_FRONT[0], I.gy - MAIL_FRONT[1]) < .6; if (at) mail.open(); else { walkMe(MAIL_FRONT, MAIL_OBJ); tut.tapped(); } return; }
     if (e.target.closest('[data-stand]')) { if (guide.busy) guide.stop(true); const at = Math.round(I.gx) === STAND_FRONT[0] && Math.round(I.gy) === STAND_FRONT[1]; if (at) dq.open(); else { walkMe(STAND_FRONT, STAND_OBJ); tut.tapped(); } return; }
     const bg = e.target.closest('[data-b]'); if (bg) { if (guide.busy) guide.stop(true); const b = B.find(x => x.id === bg.dataset.b); const at = Math.round(I.gx) === b.door[0] && Math.round(I.gy) === b.door[1]; if (at) showEnter(b); else walkMe(b.door, b); tut.tapped(); return; }
@@ -8302,10 +8466,10 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     if(e.detail==='lobby')$('#lobby .rooms').append(extras,familyPreview);
     if(e.detail==='village'&&!quick.contains(extras))placeShortcuts();
   });
-  $('#vQuickList').innerHTML=B.map(b=>`<button type="button" data-vgo="${b.id}"><i style="background:${b.key}"></i>${b.name}<em data-cnt="${b.id}"></em></button>`).join('');
+  $('#vQuickList').innerHTML='<button type="button" data-vgo="my-home"><i style="background:#165948"></i>우리 집</button>'+B.map(b=>`<button type="button" data-vgo="${b.id}"><i style="background:${b.key}"></i>${b.name}<em data-cnt="${b.id}"></em></button>`).join('');
   $('#vQuickList').addEventListener('click',e=>{
     const b=e.target.closest('[data-vgo]');if(!b)return;
-    closeDrawer();enter(b.dataset.vgo);
+    closeDrawer();if(b.dataset.vgo==='my-home')return alley.walk();enter(b.dataset.vgo);
   });
   $('#vGoList').innerHTML = `<button data-vgo="mail" class="mlgo"><i style="background:#C4402A"></i>가족 우체통<em id="mailGoDot"></em></button><button data-vgo="week" class="wkgo"><i style="background:#8A5C38"></i>이번 주 프로그램</button><button data-vgo="dq" class="dqgo"><i style="background:#E08A1E"></i>오늘의 질문<em id="dqGoDot"></em></button>`;
   $('#vGoList').addEventListener('click', e => { const b = e.target.closest('[data-vgo]'); if (!b) return; closeDrawer(); if (!$('#village.on')) window.go('village'); if (['dq', 'week', 'mail'].includes(b.dataset.vgo)) window.scrollTo({ top: 0, behavior: 'auto' }); if (b.dataset.vgo === 'dq') dq.open(); else if (b.dataset.vgo === 'week') week.open(); else if (b.dataset.vgo === 'mail') mail.open(); else enter(b.dataset.vgo); });
@@ -8673,6 +8837,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // ── 화면이 바뀔 때 ──
   let here = 's1';
   document.addEventListener('mb:screen', e => {
+    if(e.detail!=='village')alley.stop();
     here = e.detail;
     const ins = B.find(b => b.id === here) || null;
     if (here === 'village') setTimeout(() => { try { checkProg(); } catch (_) {} if (window.__bake) window.__bake(); }, 400);
@@ -8717,8 +8882,8 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // ── 함께 있기 (room) ──
   const share = () => {
     if (!room) return;
-    const to = I.path.length ? I.path[I.path.length - 1] : [Math.round(I.gx), Math.round(I.gy)];
-    try { room.presence({ v: 1, look: me.look, nick: me.nick, nn: me.nick === -1 ? me.own : '', fx: Math.round(I.gx), fy: Math.round(I.gy), tx: to[0], ty: to[1], room: inRoom || (here === 'village' ? '' : 'x'), say: mySay, sayAt: mySayAt }); } catch (_) {}
+    const to = alley.phase ? alley.gate : I.path.length ? I.path[I.path.length - 1] : [Math.round(I.gx), Math.round(I.gy)];
+    try { room.presence({ v: 1, look: me.look, nick: me.nick, nn: me.nick === -1 ? me.own : '', fx: alley.phase ? to[0] : Math.round(I.gx), fy: alley.phase ? to[1] : Math.round(I.gy), tx: to[0], ty: to[1], alley: alley.phase, room: alley.phase==='away'?'x':inRoom || (here === 'village' ? '' : 'x'), say: mySay, sayAt: mySayAt }); } catch (_) {}
   };
   const okInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   const onPeers = change => {
@@ -8732,6 +8897,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
       const pn = s.nick === -1 ? cleanNick(s.nn) : NICKS[s.nick];
       if (!p) { p = mk('peer', s.look, pn); p.gx = okInt(s.fx, LO, N - 1) ? s.fx : s.tx; p.gy = okInt(s.fy, LY, NY - 1) ? s.fy : s.ty; p.speed = 2.3; peers.set(key, p); }
       else if (p.look !== s.look || p.nick !== pn) { p.look = s.look; p.nick = pn; p.g.innerHTML = ''; p.r = person(p.g, s.look); p.lab = label(p.g, p.nick, 'peer'); p.bubble = null; lastLabK = 0; }
+      if(alley.sync(p,s))return;
       const last = p.path.length ? p.path[p.path.length - 1] : [Math.round(p.gx), Math.round(p.gy)];
       if (last[0] !== s.tx || last[1] !== s.ty) p.path = findPath([Math.round(p.gx), Math.round(p.gy)], [s.tx, s.ty]) || [];
       p.room = typeof s.room === 'string' ? s.room.slice(0, 12) : '';
@@ -8777,7 +8943,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   // 화면이 한가할 때만 조금씩 굳혀요 (들어오자마자 끊기지 않게)
   const idle = (ms = 300) => new Promise(r => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 40); });
   // 한 번 굳힌 그림은 기기에 보관해 두고 다음에 바로 씀 (판이 바뀌면 새로)
-  const BVER = 'garden-20270101-v2|' + Math.min(2, window.devicePixelRatio || 1) + '|';
+  const BVER = 'garden-20270101-v2-alley1|' + Math.min(2, window.devicePixelRatio || 1) + '|';
   let dbp = null; const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('mb-bake', 1); q.onupgradeneeded = () => q.result.createObjectStore('b'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (_) { r(null); } }));
   const cacheGet = async k => { try { const d = await db(); if (!d) return null; return await new Promise(r => { const q = d.transaction('b').objectStore('b').get(BVER + k); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } };
   const cachePut = async (k, v) => { try { const d = await db(); if (!d) return; d.transaction('b', 'readwrite').objectStore('b').put(v, BVER + k); } catch (_) {} };
@@ -8915,8 +9081,9 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     if (now - last < 30) { requestAnimationFrame(frame); return; }
     const dt = Math.min(.08, (now - last) / 1000); last = now;
     // 나
-    const arrived = step(I, dt); if (I.path.length) drawDots(); else if (dotsFor !== -1 || arrived) { setDest(null); $('#vGuide').hidden = true; }
-    if (arrived && goingTo) { const b = goingTo; goingTo = null; store.set('pos3', b.door); if (b.mail) mail.open(); else if (b.stand) dq.open(); else showEnter(b); share(); }
+    const arrived = step(I, dt); if (I.path.length && !alley.phase) drawDots(); else if (dotsFor !== -1 || arrived) { setDest(null); $('#vGuide').hidden = true; }
+    if(arrived && (goingTo===alley.goal||alley.phase))alley.arrive();
+    else if (arrived && goingTo) { const b = goingTo; goingTo = null; store.set('pos3', b.door); if (b.mail) mail.open(); else if (b.stand) dq.open(); else showEnter(b); share(); }
     else if (!I.path.length && !goingTo) { /* 서 있음 */ }
     // 이웃
     npcs.forEach(p => {
@@ -8931,6 +9098,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     people.forEach(p => {
       { const v = p.hidden ? 'hidden' : 'visible'; if (p.g._vis !== v) { p.g._vis = v; p.g.setAttribute('visibility', v); if (p.ov) p.ov.setAttribute('visibility', v); } }
       const [x, y] = P(p.gx + .5, p.gy + .5); const moving = p.path.length > 0;
+      alley.labelAt(p,x);
       p.ph += dt * (moving ? 10 : 2);
       const bob = moving && !reduce ? Math.abs(Math.sin(p.ph)) * -3 : 0;
       const setT = (n, v) => { if (n._t !== v) { n._t = v; n.setAttribute('transform', v); } };
@@ -10649,7 +10817,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
