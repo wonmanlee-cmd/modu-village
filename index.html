@@ -2913,6 +2913,47 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 }
 #hk #sk .scroll53{position:absolute;left:14px;top:10px;max-width:calc(100% - 110px);font-size:16px;line-height:44px;font-weight:700;color:#205444}
 </style>
+<style id="answer8">
+/* 8단계: 답변 선택. 녹음 구슬의 크기와 제어 상태는 원래 규칙을 따른다. */
+#village #vDQ{border:2px solid #7aa99a;background:white;color:#173852;gap:14px}
+#vDQ .vdq-head{border-bottom:1px solid #d4e6dc;padding-bottom:12px}
+#vDQ .vdq-head b{color:#105c50}
+#vDQ #vDQX{border:1px solid #bacbc6;border-radius:12px;text-decoration:none;color:#364f4b;background:#fff;min-height:44px;font-weight:700}
+#vDQ #vDQQ{color:#173852;font-weight:820}
+#vDQ #vDQAsk,#mTalk .mbt,#news .nask .mbt{gap:12px}
+#vDQ #vDQTalk[data-st=idle] .mbt-w:empty,#mTalk .mbt-w:empty,#news .nask .mbt-w:empty{display:none}
+#news .nask,#mind :has(>#mQ),#library #pane-mine .qcard{background:#fff;border:2px solid #86b0a4;border-radius:20px;color:#173852}
+#news .nask>b,#library #qKicker{color:#105c50}
+#news .nask>p,#mind #mQ,#library #todayQ{color:#173852;line-height:1.48}
+#library #pane-mine .qcard #wTog{margin-top:12px}
+:is(#library #pane-mine,#vDQ #vDQAsk,#mind #mTalk,#news .nask) :is(#wTog,#mic,#vDQWriteBtn,button.mbt-mic,button.mbt-write,button.mbt-write-back,button.mbt-quiet-write,button.mbt-play,button.mbt-keep,button.mbt-redo,#wSend,#vDQSend,.mbt-write-save){
+ box-sizing:border-box;width:min(420px,100%);max-width:100%;min-width:0;height:auto;min-height:66px;flex-shrink:0;
+ font:800 calc(21px * var(--s,1))/1.4 "Noto Sans KR Village","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
+ padding:10px 8px;text-align:center;justify-content:center;align-items:center;gap:10px;text-decoration:none;
+ color:#155b4b!important;border-radius:16px!important;border:2px solid #226c60!important;background:#fff!important;box-shadow:none!important;
+ --m7size:34px
+}
+:is(#library #pane-mine,#vDQ #vDQAsk,#mind #mTalk,#news .nask) :is(#mic,button.mbt-mic,button.mbt-keep,#wSend,#vDQSend,.mbt-write-save):not(:disabled){
+ color:white!important;background:#116354!important;border-color:#116354!important
+}
+:is(#library #pane-mine,#vDQ #vDQAsk,#mind #mTalk,#news .nask) :is(#mic.rec,.mbt[data-st=rec] button.mbt-mic){
+ background:#9b382b!important;border-color:#9b382b!important;color:white!important
+}
+:is(#library #pane-mine,#vDQ #vDQAsk,#mind #mTalk,#news .nask) :is(#wSend,#vDQSend,.mbt-write-save,.mbt-keep):disabled{
+ background:#e5ebe8!important;border-color:#c7d4cf!important;color:#4a5d56!important
+}
+:is(#library #pane-mine,#vDQ #vDQAsk,#mind #mTalk,#news .nask) :is(#wTog,#mic,#vDQWriteBtn,.mbt-write,.mbt-write-back,.mbt-mic)[data-m7kind=prefix]::before,
+:is(#vDQ #vDQAsk,#mind #mTalk,#news .nask) .mbt-mic>span[data-m7kind=glyph]::before{
+ --m7size:34px;flex:none;margin:0;background-color:#fff6db!important;border-radius:50%!important;background-size:80%!important
+}
+#library #pane-mine .qcard :is(#mic,#wTog)::before{translate:0 1.5px}
+#vDQ #vDQWrite,#library #wBox{max-width:100%}
+@media(max-width:720px),(max-height:620px){
+ :is(#library #pane-mine,#vDQ #vDQAsk,#mind #mTalk,#news .nask) :is(#wTog,#mic,#vDQWriteBtn,button.mbt-mic,button.mbt-write,button.mbt-write-back,button.mbt-quiet-write,button.mbt-play,button.mbt-keep,button.mbt-redo,#wSend,#vDQSend,.mbt-write-save){min-height:60px;font-size:calc(19px * var(--s,1));padding:8px 5px;gap:8px}
+}
+#library #pane-mine .qcard #mic{flex-direction:row}
+.qcard .wtog:not([hidden]){display:flex}
+</style>
 </head>
 <body>
 
@@ -3071,15 +3112,15 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <div class="vguide" id="vGuide" hidden></div>
       <div class="vprog" id="vProg" hidden><span id="vProgText"></span><button class="vprog-go" id="vProgGo">같이 가기</button><button class="vprog-x" id="vProgX" aria-label="닫기">닫기</button></div>
       <div class="vdq" id="vDQ" role="dialog" aria-label="오늘의 질문" hidden>
-        <div class="vdq-head"><svg width="44" height="40" viewBox="-30 -60 64 62" aria-hidden="true"><g transform="translate(-10 0) scale(.8)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#4C8FD6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><path d="M-10 -42 Q-10 -52 0 -52 Q10 -52 10 -42 Z" fill="#F6C54E"/></g><g transform="translate(14 2) scale(.72)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#E58BA6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><circle cx="0" cy="-53" r="4.5" fill="#2F2A27"/><path d="M-10 -40 Q-10 -51 0 -51 Q10 -51 10 -40 Q5 -45 0 -45 Q-5 -45 -10 -40 Z" fill="#2F2A27"/></g></svg><div><b id="vDQWho">오늘의 질문</b><small id="vDQDate"></small></div><button class="vdq-x" id="vDQX">닫기</button></div>
+        <div class="vdq-head"><svg width="42" height="42" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="#203e50" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.45"><path d="M4 21Q4 6 24 6Q44 6 44 21Q44 36 23 36L11 43 13 34Q4 31 4 21" fill="#6cc7b7"/><circle cx="15" cy="21" r="1.6" fill="#203e50"/><circle cx="24" cy="21" r="1.6" fill="#203e50"/><circle cx="33" cy="21" r="1.6" fill="#203e50"/></svg><div><b id="vDQWho">오늘의 질문</b><small id="vDQDate"></small></div><button class="vdq-x" id="vDQX">닫기</button></div>
         <p class="vdq-q" id="vDQQ"></p>
         
         <p id="vDQStatus" role="status" class="vdq-example" hidden></p>
         <div id="vDQAsk">
           <div id="vDQTalk"></div>
-          <button class="vdq-mic" id="vDQMic" hidden style="display:none"><span class="dot"></span><span id="vDQMicT">눌러서 말씀하기</span></button>
+          <button class="vdq-mic" id="vDQMic" hidden style="display:none"><span class="dot"></span><span id="vDQMicT">말로 답하기</span></button>
           <div class="vdq-timer" id="vDQTimer"></div>
-          <button class="vdq-link" id="vDQWriteBtn">말 대신 글로 적을게요</button>
+          <button class="vdq-link" id="vDQWriteBtn">글로 답하기</button>
           <div id="vDQWrite" hidden><p id="vDQResume51" class="vdq-example" role="status" hidden>쓰던 답이에요. 자서전에 담으려면 ‘이대로 남기기’를 눌러 주세요.</p><textarea aria-label="오늘의 질문에 쓸 답" id="vDQText" rows="3" maxlength="600" placeholder="여기에 적어 주세요"></textarea><button class="vdq-send" id="vDQSend">이대로 남기기</button></div>
         </div>
         <div class="vrow" id="vDQAfter" hidden><button class="secondary" id="vDQRedo">다시 할게요</button><button class="primary" id="vDQKeep">이대로 남기기</button></div>
@@ -3287,7 +3328,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
             <p class="q" id="todayQ" tabindex="-1"></p>
             <p class="qtip" id="qTip" hidden></p>
             <button class="listen" style="margin:0" id="qListen" type="button" aria-pressed="false">🔈 질문 듣기</button>
-            <button class="mic" id="mic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="micText">눌러서 말씀하기</span></button>
+            <button class="mic" id="mic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0"/><path d="M12 18 V21"/></svg><span id="micText">말로 답하기</span></button>
             <canvas class="tball" id="tBall" hidden role="img" aria-label="말씀하시는 동안 차오르는 이야기 물결"></canvas>
             <div class="timer" id="timer"></div>
             <div class="tfu" id="tFu" hidden></div>
@@ -3301,7 +3342,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
               <button class="primary" id="keep">이대로 남기기</button>
               <button class="secondary" id="redo" style="border-color:transparent;background:transparent;color:var(--ink3)">다시 말하기</button>
             </div>
-            <button class="wtog" id="wTog" type="button">✏️ 글로 적을게요</button>
+            <button class="wtog" id="wTog" type="button">글로 답하기</button>
             <div class="wbox" id="wBox" hidden><label for="wText" class="wlab">떠오르는 대로 편하게 적어 주세요</label><textarea id="wText" rows="5" maxlength="3000"></textarea><p id="wDraftStatus" class="w-draft-status" role="status" aria-atomic="true"></p><div id="wCompare" hidden><strong>다른 창의 임시저장 글</strong><p id="wOther"></p><button type="button" class="secondary" id="wUseOther">다른 창의 글 이어 쓰기</button></div><button class="primary" id="wSend" type="button">이대로 남기기</button></div>
             <div class="qsteps" id="qSteps"></div>
           </div>
@@ -5096,7 +5137,7 @@ function seal(n,got,market,large=false){
     return false;
   };
   let writing = false, typed = '';
-  const drawWrite = () => { const end = ci >= CH.length; $('.qcard').classList.toggle('writing', writing && !end); $('#wTog').hidden = end; $('#wBox').hidden = !writing || end; $('#wTog').textContent = writing ? '🎙️ 말로 할게요' : '✏️ 글로 적을게요'; };
+  const drawWrite = () => { const end = ci >= CH.length; $('.qcard').classList.toggle('writing', writing && !end); $('#wTog').hidden = end; $('#wBox').hidden = !writing || end; $('#wTog').textContent = writing ? '🎙️ 말로 할게요' : '글로 답하기'; };
   const isDone = (c, q) => answered.has(c + '-' + q);
   const ORD = ['첫째', '둘째', '셋째'];
   const unansweredIn = chapter => ORD.map((_, i) => i).filter(i => !isDone(chapter, i));
@@ -5258,7 +5299,7 @@ function seal(n,got,market,large=false){
   };
   const stopRec = () => {
     recording = false; clearInterval(tick); restAt = 0; tfu.hidden = true; ball.rest(); card.classList.remove('fu', 're'); card.classList.add('fin');
-    mic.classList.remove('rec'); micText.textContent = '눌러서 말씀하기';
+    mic.classList.remove('rec'); micText.textContent = '말로 답하기';
     const finished = blobP = Promise.resolve().then(() => recorder.stop()).catch(() => null);
     finished.then(blob => {
       if (blobP !== finished) return;
@@ -10701,7 +10742,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       if (text) node.scrollIntoView({block:'nearest'});
     };
     const box = $('#vDQ'); let rec = null, sec = 0, tk = null, recording = false;
-    const talk = MBTALK.make($('#vDQTalk'), { kind: 'scene', start: '눌러서 말씀하기', q: () => $('#vDQQ').textContent, keep: '이대로 남기기', hush: () => stopPanelRead(box), onkeep: (p, n) => keep('', n, p), nomic: () => { $('#vDQWrite').hidden = false; $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기'; }, onstate: s => { if (s !== 'idle') $('#vDQWrite').hidden = true; } });
+    const talk = MBTALK.make($('#vDQTalk'), { kind: 'scene', start: '말로 답하기', q: () => $('#vDQQ').textContent, keep: '이대로 남기기', hush: () => stopPanelRead(box), onkeep: (p, n) => keep('', n, p), nomic: () => { $('#vDQWrite').hidden = false; $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기'; }, onstate: s => { if (s !== 'idle') $('#vDQWrite').hidden = true; } });
     const fmt = n => `${Math.floor(n / 60)}분 ${String(n % 60).padStart(2, '0')}초`;
     const mode = m => { $('#vDQAsk').hidden = m !== 'ask'; $('#vDQAfter').hidden = m !== 'after'; $('#vDQDone').hidden = m !== 'done'; };
     const fill = () => {
@@ -10720,7 +10761,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       $('#vDQResume51').hidden = !resume || !!done;
       if (!resume || done) field.value = '';
       if (done) { $('#vDQThanks').textContent = `고마워요, ${honor()}! 들려주신 이야기는 자서전에 담았어요. 내일 또 새 질문 갖고 올게요.`; $('#vDQMine').textContent = done.a ? `“${done.a}”` : `${fmt(done.len || 0)} 동안 말씀해 주셨어요`; mode('done'); }
-      else { talk.reset(); mode('ask'); $('#vDQWriteBtn').textContent = '말 대신 글로 적을게요'; $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = ''; $('#vDQWrite').hidden = !resume;
+      else { talk.reset(); mode('ask'); $('#vDQWriteBtn').textContent = '글로 답하기'; $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '말로 답하기'; $('#vDQTimer').textContent = ''; $('#vDQWrite').hidden = !resume;
         if (resume) $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기';
       }
     };
@@ -10731,7 +10772,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       recording = true; sec = 0; $('#vDQMic').classList.add('rec'); $('#vDQMicT').textContent = '다 말씀하시면 누르기'; $('#vDQTimer').textContent = '0분 00초';
       const t0 = Date.now(); tk = setInterval(() => { sec = Math.round((Date.now() - t0) / 1000); $('#vDQTimer').textContent = fmt(sec); }, 1000);
       if (box.hidden) stopRec(); };
-    const stopRec = () => { recording = false; clearInterval(tk); blobP = rec.stop(); $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = `${fmt(sec)} 동안 말씀하셨어요`; mode('after'); };
+    const stopRec = () => { recording = false; clearInterval(tk); blobP = rec.stop(); $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '말로 답하기'; $('#vDQTimer').textContent = `${fmt(sec)} 동안 말씀하셨어요`; mode('after'); };
     $('#vDQMic').addEventListener('click', () => recording ? stopRec() : startRec());
     $('#vDQRedo').addEventListener('click', () => { mode('ask'); $('#vDQTimer').textContent = ''; });
     $('#vDQText').addEventListener('input', () => { $('#vDQResume51').hidden = true; });
@@ -10739,7 +10780,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       stopPanelRead(box);
       const writing = $('#vDQWrite').hidden;
       $('#vDQWrite').hidden = !writing;
-      $('#vDQWriteBtn').textContent = writing ? '말로 답하기로 돌아가기' : '말 대신 글로 적을게요';
+      $('#vDQWriteBtn').textContent = writing ? '말로 답하기로 돌아가기' : '글로 답하기';
       if (writing) $('#vDQText').focus();
     });
     const keep = async (text, len, audio = null) => {
