@@ -4321,10 +4321,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const screen = $('.screen.on'), button = screen?.querySelector(backSelector);
     const dest = backTarget(screen, button);
-    if (!button || (dest !== 'welfare' && dest !== 'uvmain' && dest !== 'mind')) return;
+    if (!button || (dest !== 'lobby' && dest !== 'welfare' && dest !== 'uvmain' && dest !== 'mind')) return;
     relabeledBack = button;
     previousLabel = button.getAttribute('aria-label');
-    button.setAttribute('aria-label', dest === 'mind' ? '마음 쉼터로 돌아가기' : dest === 'uvmain' ? '대학 본관으로 돌아가기' : '복지관 1층 안내로 돌아가기');
+    button.setAttribute('aria-label', dest === 'lobby'
+      ? (window.__viewMode === 'list' ? '목록으로 돌아가기' : '마을로 돌아가기')
+      : dest === 'mind' ? '마음 쉼터로 돌아가기' : dest === 'uvmain' ? '대학 본관으로 돌아가기' : '복지관 1층 안내로 돌아가기');
   };
   const go = (id, returnTop) => {
     if (id === 'lobby' && window.__viewMode !== 'list') id = 'village';
@@ -4435,7 +4437,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const fail = () => {
         if (my !== tok) return;
         stop();
-        toast(reader26?'소리로 읽지 못했어요. 기기의 한국어 음성 설정을 확인해 주세요.':'뉴스를 소리로 읽지 못했어요. 기기의 음성 설정을 확인해 주세요.');
+        toast(reader26 || !news ?'소리로 읽지 못했어요. 기기의 한국어 음성 설정을 확인해 주세요.':'뉴스를 소리로 읽지 못했어요. 기기의 음성 설정을 확인해 주세요.');
       };
       texts.forEach((s, i) => {
         if (my !== tok) return;
@@ -4443,11 +4445,10 @@ document.addEventListener("DOMContentLoaded", () => {
           const u = new SpeechSynthesisUtterance(s);
           u.lang = 'ko-KR'; u.rate = rate;
           if (i === texts.length - 1) u.onend = () => { if (my === tok) reset(); };
-          u.onerror = (news || reader26) ? fail : u.onend;
+          u.onerror = fail;
           MBSOUND.speak(u);
         } catch (e) {
-          if (news || reader26) fail();
-          else throw e;
+          fail();
         }
       });
       return true;
@@ -13400,7 +13401,14 @@ async function draw(k,name,date){
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#reply26[open]','[data-cancel26]'], ['#stampZoom24[open]','.x24'], ['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const storyLayers = [
+    ['#storyLeave[open]', '#storyContinue'],
+    ['#storyBodyEdit[open]', '#storyBodyEditCancel'],
+    ['#storyRename[open]', '#storyRenameCancel'],
+    ['#storyDelete[open]', '#storyDeleteCancel'],
+    ['#memoDraftDialog[open]', '#memoCancelRestore']
+  ];
+  const HL = [...storyLayers, ['#reply26[open]','[data-cancel26]'], ['#stampZoom24[open]','.x24'], ['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
@@ -13428,6 +13436,11 @@ async function draw(k,name,date){
     hSync(); });
   if (history.state && history.state.mbg) hN = history.state.mbg;
   document.addEventListener('mb:drawer-open',hSync);
+  const storyObserver = new MutationObserver(hSync);
+  for (const [q] of storyLayers) {
+    const dialog = document.querySelector(q.split('[')[0]);
+    if (dialog) storyObserver.observe(dialog, { attributes:true, attributeFilter:['open'] });
+  }
   const hSoon = () => setTimeout(hSync, 30);
   document.addEventListener('click', hSoon, true); document.addEventListener('mb:screen', hSoon); setInterval(() => { if (!document.hidden) hSync(); }, 400); hSoon();
   const gameShut = () => {
