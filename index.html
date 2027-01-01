@@ -8367,7 +8367,7 @@ return yard;}
     #mbAlley img{display:block;width:100%;height:clamp(64px,12vh,115px);object-fit:contain}
     #mbAlley .view{display:block;border-radius:15px;width:100%;background-size:203% 203%;aspect-ratio:1.5;margin:12px auto}
     #mbAlley .choices+.view{max-width:min(100%,48vh)}
-    #mbAlley:has(#lf-panel){width:min(96vw,810px);padding:clamp(10px,2vw,18px)}
+
     #lf-panel{margin:10px 0}
     #lf-panel .lf-top,#mbFurniture .lf-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
     #lf-panel .lf-top{font-size:clamp(15px,2.5vw,18px);margin-bottom:8px}
@@ -8395,6 +8395,53 @@ return yard;}
     #mbFurniture .lf-drop{position:absolute;left:50%;font-size:38px;animation:lfWater 1.3s both}
     @keyframes lfWater{from{top:-20%}to{top:65%;opacity:0}}
     #mbAlley #lf-panel + .row .action{flex:1 1 0;min-width:110px}
+    /* 거실은 화면 전체를 쓰고, 마당과 집 선택은 기존 창을 유지한다. */
+    #mbAlley.lf-full[open]{
+      position:fixed;inset:0;box-sizing:border-box;margin:0;width:100%;height:100vh;height:100dvh;
+      max-width:none;max-height:none;border-radius:0;box-shadow:none;overflow:hidden;
+      padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+      display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+    }
+    #mbAlley.lf-full>.row{padding:8px clamp(10px,3vw,32px);background:#fffcf5;flex-wrap:nowrap;gap:8px}
+    #mbAlley.lf-full>.row:first-child{border-bottom:1px solid #ddd7c7}
+    #mbAlley.lf-full>.row:last-child{border-top:1px solid #ddd7c7}
+    #mbAlley.lf-full>.row strong{font-size:clamp(18px,4.9vw,26px)}
+    #mbAlley.lf-full>.row button{white-space:nowrap;min-height:46px;padding:6px 12px;font-size:clamp(16px,4.5vw,20px)}
+    #mbAlley.lf-full #lf-panel{margin:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;gap:clamp(6px,1.4dvh,14px);padding:8px 0}
+    #lf-panel>:is(.lf-top,#lf-tools,p){width:calc(100% - 24px);align-self:center;max-width:900px;flex:none}
+    #mbAlley #lf-panel .lf-top,#mbAlley #lf-panel p{margin:0}
+    #mbAlley #lf-panel p{font-size:clamp(14px,2.3vw,16px);line-height:1.35;text-align:center}
+    #mbAlley #lf-tools{margin:0;flex:1 0 auto;grid-template-columns:repeat(2,minmax(0,1fr));max-height:228px}
+    #mbAlley #lf-tools button{min-height:45px;font-size:clamp(16px,4.65vw,21px)}
+    #lf-stage{display:grid;place-items:center;container-type:size;flex:1 0 min(66.667vw,48dvh);min-height:0}
+    #mbAlley #lf-room{margin:0;width:100%;width:min(100cqw,150cqh);max-width:100%;border-radius:0;aspect-ratio:1.5}
+    @media(max-height:660px) and (orientation:portrait){
+      #mbAlley #lf-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+      #mbAlley #lf-tools button{font-size:16px;gap:3px}
+      #mbAlley.lf-full #lf-panel{padding:4px 0;gap:5px}
+      #mbAlley.lf-full>.row{padding-block:5px}
+    }
+    @media(orientation:landscape),(min-width:950px){
+      #mbAlley.lf-full #lf-panel{display:grid;grid-template-columns:minmax(0,1fr) clamp(254px,26vw,390px);grid-template-rows:auto minmax(min-content,1fr) auto;padding:8px 0;gap:10px 0;align-content:center}
+      #lf-stage{grid-area:1/1/4/2;height:100%;min-height:180px}
+      #mbAlley #lf-panel>:is(.lf-top,#lf-tools,p){justify-self:center}
+      #mbAlley #lf-panel .lf-top{flex-direction:column;font-size:16px}
+      #mbAlley #lf-toggle{width:100%}
+      #mbAlley #lf-tools{grid-template-columns:1fr;max-height:450px;height:100%;grid-auto-rows:minmax(46px,1fr)}
+      #mbAlley #lf-tools button{font-size:clamp(16px,1.65vw,22px);justify-content:flex-start;padding-inline:12%;gap:12px}
+      #mbAlley #lf-room{border-radius:12px}
+      #mbAlley.lf-full #lf-panel + .row .action{flex:0 1 40%;min-width:130px}
+    }
+    @media(orientation:landscape) and (max-height:590px){
+      #mbAlley.lf-full>.row{padding-block:3px}
+      #mbAlley.lf-full>.row button{min-height:42px;font-size:16px}
+      #mbAlley.lf-full #lf-panel{grid-template-columns:minmax(0,1fr) clamp(240px,34vw,320px);padding:3px 0;gap:4px 0}
+      #mbAlley #lf-panel .lf-top span{display:none}
+      #mbAlley #lf-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:184px;grid-auto-rows:minmax(40px,1fr)}
+      #mbAlley #lf-tools button{justify-content:center;gap:3px;min-height:40px;font-size:16px;padding:4px 1px}
+      #mbAlley #lf-panel p{font-size:14px}
+      #mbAlley #lf-toggle{min-height:38px;padding:4px}
+    }
     #mbAlley .action{flex:1 1 auto}
     @media(max-width:560px){#mbAlley .choices{grid-template-columns:1fr 1fr}#mbAlley .row button{font-size:16px;padding:7px}}
     `;document.head.append(css);
@@ -8406,7 +8453,7 @@ return yard;}
       dlg.innerHTML='<div class="lf-top"><h2 id="lf-name"></h2><button id="lf-close">닫기</button></div><div id="lf-content"></div><button id="lf-action"></button>';
       document.body.appendChild(dlg);
       const $=id=>document.getElementById('lf-'+id);
-      const markup='<section id="lf-panel"><div class="lf-top"><span>물건이나 번호를 눌러 보세요.</span><button id="lf-toggle">번호 숨기기</button></div><div id="lf-room"><div id="lf-view"></div></div><div id="lf-tools"></div><p>라디오 사연과 자서전, 가족사진, 진열품은 체험용 예시예요.</p></section>';
+      const markup='<section id="lf-panel"><div class="lf-top"><span>물건이나 번호를 눌러 보세요.</span><button id="lf-toggle">번호 숨기기</button></div><div id="lf-stage"><div id="lf-room"><div id="lf-view"></div></div></div><div id="lf-tools"></div><p>라디오 사연과 자서전, 가족사진, 진열품은 체험용 예시예요.</p></section>';
       const labels=['라디오','책장','사진 액자','진열장','화분','창밖 보기']
 const spots=[
 [[56,257,100,98],[719,118,89,84],[59,145,100,124],[726,198,80,70],[638,330,118,127],[401,211,304,223]],
@@ -8484,7 +8531,7 @@ function openItem(j){
     })();
     let arriving=false;
     function show(view){
-      cancelAnimationFrame(anim);mode=view;
+      cancelAnimationFrame(anim);mode=view;dlg.classList.toggle('lf-full',view==='room');
       const choose=view==='pick',yard=view==='yard';
       dlg.innerHTML='<div class="row"><strong>'+(choose?'우리 집 고르기':names[selected]+(yard?' 마당':' 거실'))+'</strong><button data-exit>마을로 나가기</button></div>'+
         (choose?'<div class="choices">'+names.map((name,i)=>'<button data-choice="'+i+'" aria-pressed="'+(i===selected)+'"><img alt="" src="'+art(i)+'">'+name+'</button>').join('')+'</div>'+scene(selected)+'<p>선택한 집은 이 기기에 저장돼요.</p>':yard?'<svg class="view" viewBox="1180 217 482 321"></svg>':living.markup)+
