@@ -14169,11 +14169,16 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     el('DraftQuestion').textContent = `${chapter + 1}장 · ${question + 1}번째 질문` + (questionText ? ' · ' + questionText : '');
     return compareText(local, backup, false);
   }
-  function compareText(local, backup, saved) {
+  function compareText(local, backup, saved, revisiting = false) {
     const dialog = el('DraftDialog');
     el('DraftHeading').textContent = saved ? '같은 이야기의 내용이 달라요' : '어느 글을 남길까요?';
     el('KeepLocal').textContent = saved ? '이 기기의 글만 유지' : '이 기기의 글 유지';
     el('UseBackup').textContent = saved ? '두 글 모두 남기기' : '백업의 글 가져오기';
+    if (revisiting) {
+      el('DraftHeading').textContent = '전에 복구한 글을 고치셨어요';
+      el('KeepLocal').textContent = '고친 글 유지하기';
+      el('UseBackup').textContent = '예전 글을 한 편 더 추가하기';
+    }
     el('DraftLocal').textContent = local;
     el('DraftBackup').textContent = backup;
     dialog.scrollTop = 0;
@@ -14429,25 +14434,35 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
           const original = JSON.stringify(p);
           const index = dst.findIndex(v => v.id === p.id);
           const local = dst[index];
-          const sameTextStory = !p.vid && !local.vid && (mine ? p.k === local.k :
-            p.ch === local.ch && p.q === local.q && (p.newsKey || '') === (local.newsKey || ''));
+          const sameSource = candidate => !p.vid && !candidate.vid && (mine ? p.k === candidate.k :
+            p.ch === candidate.ch && p.q === candidate.q && (p.newsKey || '') === (candidate.newsKey || ''));
+          const sameTextStory = sameSource(local);
           p.id = 'merge-' + await digest(enc.encode(original));
           if (seen.has(JSON.stringify(p))) {
             if (sameTextStory) connectCopy(row,p,mine);
             continue;
           }
           if (sameTextStory) {
+            // 이미 복구한 사본이 있으면 그 글과 비교하고 처음부터 있던 원본은 건드리지 않는다.
+            let prior = null;
+            for (let i = 1; ids.has(p.id) && !seen.has(JSON.stringify(p)); i++) {
+              const candidate = dst.find(v => v.id === p.id);
+              if (candidate && sameSource(candidate)) prior = candidate;
+              p.id = 'merge-' + await digest(enc.encode(original+'#'+i));
+            }
+            if (seen.has(JSON.stringify(p))) { connectCopy(row,p,mine); continue; }
             const label = v => (v.title ? v.title + '\n' : '') + v.a;
             el('DraftQuestion').textContent = (mine ? window.MBSTORYQuestion?.(p.k) : p.q) || '자서전에 담은 이야기';
-            const choice = await compareText(label(local), label(p), true);
-            if (choice === 'local') { skipped++; continue; }
+            const choice = await compareText(label(prior || local), label(p), true, !!prior);
+            if (choice === 'local') {
+              if (prior) connectCopy(row,prior,mine);
+              skipped++;
+              continue;
+            }
             if (choice !== 'backup') return say('복구를 취소했어요. 이 기기의 기록은 그대로예요.');
             // The news editor opens the last saved entry first.
             if (p.newsKey) insertAt = index;
-            for (let i = 1; ids.has(p.id) && !seen.has(JSON.stringify(p)); i++)
-              p.id = 'merge-' + await digest(enc.encode(original+'#'+i));
             connectCopy(row,p,mine);
-            if (seen.has(JSON.stringify(p))) continue;
           }
         }
         check(!p.id || !ids.has(p.id));
