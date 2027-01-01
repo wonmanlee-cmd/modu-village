@@ -1114,6 +1114,61 @@
   .r2 .uvnext span{font-size:calc(15px*var(--s));color:var(--ink2)}
   .r2 .uvsoonlist{margin:0 0 12px;padding-left:22px;font-size:calc(18px*var(--s));line-height:1.8}
 
+/* 한 장의 배경 그림을 함께 사용한다. 창가나 작품은 위에, 이름표는 그림 밖에 놓는다. */
+.mb-place{container-type:inline-size;width:100%;background:#fff9ed;color:#3e3429;isolation:isolate;overflow:hidden;box-sizing:border-box}
+.mb-place *{box-sizing:border-box}
+.mb-mural{background-image:url(a/home/interiors-15.webp);background-color:#f4e9d0;background-size:100% 505.2%;background-position:50% calc(0.125% + .9975 * var(--floor-position));background-repeat:no-repeat}
+.mb-place .mb-mural{position:relative;width:100%;aspect-ratio:2.525}
+.mb-place .mb-companions{position:relative;display:flex;justify-content:space-around;align-items:flex-start;min-height:34px;padding:4px .8%;background:linear-gradient(#ead5b5,#faedd6 16%,#fff5e4);border-top:1px solid #b88a55}
+.mb-place .mb-companion{position:relative;flex:1;min-width:0;display:flex;justify-content:center;max-width:35%;padding:0 1px}
+.mb-place .mb-companions .mb-neighbor{position:absolute;bottom:calc(100% + 1.6cqw);left:50%;transform:translateX(-50%);width:clamp(39px,13.4cqw,104px);height:auto;max-height:none;display:block;overflow:visible;filter:drop-shadow(0 1px 1px #623d2450)}
+.mb-place[data-place=club] .mb-neighbor{width:clamp(37px,12.25cqw,96px)}
+.mb-place[data-n="2"] .mb-companions{padding-inline:7%}
+.mb-place[data-n="3"] .mb-companions{padding-inline:4%}
+.mb-place[data-n="4"] .mb-companions{padding-inline:1.6%}
+.mb-place[data-n="1"] .mb-companion{flex:none;width:40%}
+.mb-place .mb-name{display:inline-block;position:relative;line-height:1.35;letter-spacing:-.025em;font-family:inherit;font-weight:750;color:#3c362c;background:#fffefb;box-shadow:inset 0 0 0 1px #89663749,0 1px 2px #652e1212;max-width:100%;text-align:center;font-size:clamp(14px,3.6cqw,18px);border-radius:12px;padding:3px clamp(5px,1.65cqw,14px);word-break:keep-all;overflow-wrap:anywhere}
+.mb-place [data-kind="me"] .mb-name{background:#b34120;box-shadow:none;color:white}
+.mb-place [data-kind="peer"] .mb-name{background:#146644;box-shadow:none;color:white}
+.mb-place:is([data-n="5"],[data-n="6"]) .mb-name{padding-inline:3px;font-size:clamp(13px,3.3cqw,17px)}
+/* 조명 아래 청록색 벽 안쪽. 표지판의 아래는 그림 높이의 38.75%, 모니터의 위는 약 44%다. */
+.mb-place .mb-desk-sign{position:absolute;top:22.35%;left:49.52%;width:20.1%;height:16.4%;display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:.65cqw;background:linear-gradient(165deg,#195859,#0c3e42);box-shadow:0 .27cqw .4cqw #31261466,inset 0 0 0 .24cqw #ebc181;line-height:1;font-size:3.38cqw;letter-spacing:-.02em;color:#fffde8;font-weight:800;text-shadow:0 .1cqw .2cqw #172f28}
+[data-hero].mb-decorated,.lib.fitc [data-hero].mb-decorated{max-width:680px;min-width:0;width:100%;margin:0 auto;overflow:visible;background:none;border:0;display:block;flex-shrink:0}
+.r2strip .mb-decorated .mb-illustration,.r2 .mb-decorated .mb-illustration{overflow:hidden;border-radius:15px;box-shadow:0 0 0 1px #86633b30}
+.mb-decorated .mb-scene-tools{display:flex;justify-content:center;gap:8px;margin:9px 0 0}
+.mb-decorated .mb-scene-tools button,#mbSpaceZoom button{display:flex;align-items:center;justify-content:center;flex:1;gap:6px;min-height:44px;background:white;border:1.5px solid #bbcfc6;color:#224c42;font-size:clamp(16px,calc(16px * var(--s)),20px);border-radius:13px;cursor:pointer;padding:5px 2px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+.mb-decorated .mb-scene-tools button svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mb-decorated .mb-scene-tools button:active{background:#e6f1eb}
+.mb-decorated .mb-scene-tools button:focus-visible,#mbSpaceZoom button:focus-visible{outline:3px solid #c77413;outline-offset:2px}
+.mb-decorated .mb-place .mb-companions .mb-neighbor{height:auto;max-width:none}
+.mb-decorated .mb-place .mb-name{line-height:1.35}
+.mb-decorated+.r2who{min-width:0}
+.r2strip:has(.mb-decorated){margin:0}
+#welfare .r2hero.mb-decorated{margin-bottom:0}
+#mbSpaceZoom{padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100vh;height:100dvh;overflow:hidden;border:none;background:#101b19;color:#fff;overscroll-behavior:contain}
+#mbSpaceZoom[open]{display:flex;flex-direction:column}
+#mbSpaceZoom .mb-bar{display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 4% 8px;font-size:clamp(18px,5vw,24px)}
+#mbSpaceZoom .mb-bar button{flex:none;padding:6px 20px;font-size:18px}
+#mbSpaceZoom .mb-pano{margin:auto 0;overflow:auto;overscroll-behavior:contain;max-width:100%}
+#mbSpaceZoom .mb-wide{width:min(100vw,calc((100dvh - 116px) * 2.525));margin:auto}
+#mbSpaceZoom p{display:none}
+@media(orientation:portrait) and (max-width:850px){
+ #mbSpaceZoom .mb-wide{width:min(190vw,155dvh)}
+ #mbSpaceZoom p{display:block;text-align:center;font-size:17px;line-height:1.45;padding:10px 8px calc(24px + env(safe-area-inset-bottom));margin:0}
+}
+@media(orientation:landscape) and (max-height:580px){
+ #mbSpaceZoom .mb-bar{padding-block:3px}
+ #mbSpaceZoom .mb-wide{width:100%}
+}
+@media(orientation:landscape) and (min-width:1100px) and (min-height:680px), (orientation:landscape) and (min-width:640px) and (max-height:520px){
+ .r2strip .r2strip-pic.mb-decorated{margin:0;flex:0 0 min(570px,51%)}
+}
+@media(max-width:520px){
+ .mb-decorated .mb-scene-tools{margin-top:7px}
+ .mb-decorated .mb-scene-tools button{font-size:clamp(16px,calc(16px * var(--s)),18px)}
+ .r2strip:has(.mb-decorated) .r2who,#welfare .mb-decorated+.r2who{margin-bottom:0;line-height:1.4}
+}
+
   .r2strip{margin:2px 0 14px}
   .r2strip-pic{max-width:520px;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#fff}
   .r2strip-pic svg{display:block;width:100%;height:auto;font-family:"Noto Sans KR",system-ui,sans-serif}
@@ -11337,10 +11392,143 @@ document.addEventListener('DOMContentLoaded', () => {
     (NPC[id] || []).forEach(([n, l]) => { if (list.length < 6) list.push({ nick: n, look: l, kind: 'npc' }); });
     return { list, real: peers.length };
   };
+// 방마다 다른 풍경을 보여 주되, 접속자 명단과 옷차림은 마을에서 받은 값을 쓴다.
+const roomScenery=(()=>{
+ const rooms={
+  mind:['마음 쉼터','숲과 돌다리가 보이는 창가에서 차를 마시는 쉼터',0],
+  news:['뉴스방','세계 지도와 벽시계, 나무 신문대가 있는 뉴스방',1],
+  hall:['강당','붉은 무대 커튼과 피아노, 산 위로 해가 뜨는 무대',2],
+  club:['전시관','그림 네 점과 이젤, 달항아리가 있는 전시관',3],
+  welfare:['복지관 1층 안내','마을로 이어지는 유리문과 나무 안내 데스크',4]
+ }
+ const elem=(tag,cl)=>{const node=document.createElement(tag);node.className=cl;return node}
+ const paint=(str,fallback)=>/^#[0-9a-f]{6}$/i.test(str)?str:fallback
+ const hair={
+  cap:`<path fill="var(--hair)" d="M13 20Q13 6 26 6Q40 5 39 20L36 21L35 15H17L16 21Z"/><path fill="var(--hat)" d="M12 15Q12 4.5 24 4Q36 3 39 14L37 16H12Z"/><path fill="#4c211c" opacity=".18" d="M23 4Q35 5 34 15H39Q38 4 23 4"/><path d="M16 15Q29 11 43 15Q44 17 40 17H16Z" fill="#9e3823"/><path d="M24 6Q20 8 20 12" stroke="#ffd296" stroke-width="1.2" opacity=".58" fill="none"/>`,
+  fedora:`<path d="M13 15V21L16 21L18 15H34L36 21L39 21V15" fill="#ece0cd"/><path fill="var(--hat)" d="M14 14L16 4Q18 2 21 3L25 4Q32 2 35 3L38 14Z"/><path d="M15 11Q26 13 37 11L38 15H14Z" fill="#95694e"/><path d="M8 14Q26 16 44 14Q47 17 42 18Q23 20 9 17Q6 16 8 14" fill="var(--hat)"/>`,
+  curls:`<g fill="var(--hair)" stroke="#b7a895" stroke-width=".65"><path d="M13 23Q7 20 11 15Q8 10 14 8Q14 3 20 4Q25 -1 30 4Q36 2 38 8Q45 9 41 15Q45 19 39 23L36 19Q37 15 33 14Q27 16 25 12Q19 16 17 14L16 21Z"/></g><path d="M14 10Q16 6 20 8M25 7Q27 5 30 7M34 9Q37 8 37 11" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>`,
+  bun:`<circle cx="26" cy="6" r="5.8" fill="var(--hair)"/><path d="M13 21Q9 7 26 6Q43 6 39 22L36 21Q35 14 32 12Q24 16 17 16L16 21Z" fill="var(--hair)"/><path d="M17 13Q23 12 27 9" fill="none" stroke="#cfb59f" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="6" r="2.3" fill="#e5a448"/>`,
+  bob:`<path d="M13 23Q8 5 26 5Q42 6 39 23L36 22Q35 15 31 13Q24 16 17 15L16 22Z" fill="var(--hair)"/><path d="M15 14Q16 10 21 9" stroke="#fff9e9" stroke-width="1.8" fill="none" opacity=".7" stroke-linecap="round"/>`,
+  short:`<path fill="var(--hair)" stroke="#ae9f8a" stroke-width=".7" d="M14 22Q10 13 16 10Q18 6 25 7Q34 5 36 11Q41 13 38 22L36 21L34 15Q29 11 23 14L17 16L16 22Z"/>`
+ }
+ const person=(room,l,flip)=>{
+  let kind=l.style||'short',tee=paint(l.top,'#58815d'),h=paint(l.hair,'#b8ab91'),cap=paint(l.cap,'#7c4438')
+  let seated=room==='mind'||room==='news',glasses=kind==='fedora'||kind==='short'||kind==='bun'
+  let arms=room==='hall'?'M18 37L11 30L5 21M34 37L41 30L47 21':seated?'M18 37L14 45L22 43M34 37L38 45L31 43':room==='club'?'M18 37L14 45L19 43M34 37L38 45L33 43':'M17 36L14 46M35 36L38 46'
+  return `<svg class="mb-neighbor" viewBox="0 0 52 65" aria-hidden="true" style="--jacket:${tee};--hair:${h};--hat:${cap}">
+   <g transform="${flip?'translate(52 0) scale(-1 1)':'translate(0 0)'}" stroke-linecap="round" stroke-linejoin="round">
+   <ellipse cx="26" cy="61.7" rx="21" ry="2.8" fill="#6b401e" opacity=".27"/>
+   ${seated?'<path stroke="#73472b" stroke-width="3.4" d="M12 48L11 60M40 48L41 60"/><rect x="10" y="31" width="32" height="21" rx="4" fill="#b67840" stroke="#784424"/><rect x="9" y="48" width="34" height="4.2" rx="2" fill="#754028"/>':''}
+   <path stroke="#43505b" stroke-width="7" d="${seated?'M23 46L19 51L19 58M29 46L33 51L33 58':'M21 45L21 58M31 45L31 58'}" fill="none"/>
+   <path stroke="#302922" stroke-width="4.7" d="${seated?'M19 59H15M33 59H37':'M21 59H17M31 59H35'}"/>
+   <rect x="15.6" y="30.5" width="20.8" height="18.5" rx="6" fill="var(--jacket)" stroke="#543827" stroke-opacity=".27"/>
+   <path d="M17 45Q24 48 35 44L34 48H18Z" fill="#332519" opacity=".14"/>
+   <path d="M20 31L26 38L32 31" fill="#fff0d7"/><path d="M26 38V47" stroke="#ffe7c4" opacity=".53"/>
+   <path d="${arms}" fill="none" stroke="var(--jacket)" stroke-width="6.4"/>
+   ${kind==='bob'?'<path d="M13 16L11 28Q13 31 22 31H32Q39 31 41 28L39 17Z" fill="var(--hair)"/>':''}
+   <g fill="#f0bb91"><circle cx="14.4" cy="22.2" r="3"/><circle cx="37.6" cy="22.2" r="3"/></g>
+   <ellipse cx="26" cy="21" rx="11.8" ry="11.5" fill="#ffdbaf" stroke="#ae7646" stroke-width=".65"/>
+   ${hair[kind]||hair.short}
+   <g fill="#db8568" opacity=".5"><ellipse cx="19" cy="24" rx="2.5" ry="1.55"/><ellipse cx="33" cy="24" rx="2.5" ry="1.55"/></g>
+   <path stroke="#3e2e26" stroke-width="2.3" d="M22 21.3v.65m8-.65v.65"/>
+   ${glasses?'<g stroke="#5b4c3a" stroke-width="1" fill="none"><circle cx="21.5" cy="21.6" r="3.5"/><circle cx="30.5" cy="21.6" r="3.5"/><path d="M25 21h2"/></g>':''}
+   <path d="M23.5 26.2Q26 28.8 28.5 26.2" fill="none" stroke="#a35337" stroke-width="1.35"/>
+   ${room==='news'?'<g stroke="#918b7f" stroke-width=".75"><path fill="#fffcf2" d="M11 36L26 38L41 36L40 48L26 50L12 48Z"/><path d="M26 38V50M15 39L22 40M15 42L22 43M15 45L22 46M29 45L37 44M29 47L37 46"/><rect x="29" y="39" width="7" height="4" fill="#95b2ba"/></g>':room==='club'?'<path d="M13 37Q18 35 26 39Q33 35 39 37V49Q32 47 26 51Q20 48 13 49Z" fill="#f9efd6" stroke="#804728" stroke-width="1.5"/><path d="M26 39V51" stroke="#9c7349"/><path d="M16 40L23 41V46L16 45Z" fill="#85ad90"/><path d="M29 41L36 40M29 44L36 43M29 46L34 45" stroke="#b29173" stroke-width="1.1"/>':room==='mind'?'<circle cx="32" cy="42" r="3" stroke="#fff9eb" stroke-width="2.2" fill="none"/><rect x="20" y="38" width="12" height="9" rx="3" fill="#fff9eb"/><ellipse cx="26" cy="38" rx="6" ry="1.9" fill="#c48646" stroke="#fffee7"/><path d="M22 42L30 42" stroke="#589b8b" stroke-width="1.6"/>':''}
+   <g fill="#f9d0a1" stroke="#bf8c5b" stroke-width=".55">${(room==='mind'?[[20,44],[33,44]]:room==='news'||room==='club'?[[13,44],[39,44]]:room==='hall'?[[5,20],[47,20]]:[[14,47],[38,47]]).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3.05"/>').join('')}</g>
+   </g></svg>`
+ }
+ const setBackground=(node,index)=>{
+   node.style.setProperty('--floor-position',(index*25)+'%')
+ }
+ function draw(host,id,list,looks){
+   if(!rooms[id]||!host)return false
+   const [name,desc,index]=rooms[id]
+   const key=JSON.stringify([id,list,looks])
+   if(host.__roomKey===key&&host.querySelector('.mb-place'))return true
+   host.__roomKey=key
+   const card=elem('div','mb-place'),mural=elem('div','mb-mural')
+   setBackground(mural,index);mural.setAttribute('role','img');mural.setAttribute('aria-label',desc)
+   card.dataset.place=id;card.append(mural)
+   if(id==='welfare'){
+     const sign=elem('span','mb-desk-sign')
+     sign.textContent='안내 데스크'
+     mural.append(sign)
+   }
+   if(list.length){
+     const band=elem('div','mb-companions')
+     card.dataset.n=list.length
+     band.setAttribute('role','list');band.setAttribute('aria-label',name+'에 함께 계신 분')
+     const count=list.length
+     list.forEach((p,i)=>{
+       const item=elem('div','mb-companion'),tag=elem('span','mb-name')
+       item.setAttribute('role','listitem')
+       item.dataset.kind=p.kind==='me'?'me':p.kind==='peer'?'peer':'npc'
+       const nick=String(p.nick||'이웃').slice(0,6)
+       item.setAttribute('aria-label',(p.kind==='me'?'나':p.kind==='peer'?'함께 온 이웃':'그림 이웃')+' '+nick)
+       tag.textContent=(p.kind==='me'?'나 · ':'')+nick
+       item.innerHTML=person(id,looks[p.look]||{},i>=count/2)
+       item.append(tag);band.append(item)
+     })
+     card.append(band)
+   }
+   host.replaceChildren(card)
+   return true
+ }
+ return {draw,rooms,setBackground}
+})()
+
+// 공간별로 기존 접속자 정보와 연결한다. 숨기기는 내 화면에만 적용된다.
+const roomZoom=document.createElement('dialog')
+roomZoom.id='mbSpaceZoom'
+roomZoom.setAttribute('aria-labelledby','mbSpaceTitle')
+roomZoom.innerHTML='<div class="mb-bar"><strong id="mbSpaceTitle"></strong><button type="button" class="mb-dismiss">닫기</button></div><div class="mb-pano" tabindex="0"><div class="mb-wide"></div></div><p>그림을 좌우로 밀어 둘러보세요.</p>'
+document.body.append(roomZoom)
+const zoomContent=roomZoom.querySelector('.mb-wide')
+roomZoom.querySelector('button').onclick=()=>roomZoom.close()
+roomZoom.addEventListener('close',()=>{if(!roomZoom.open){zoomContent.replaceChildren();delete roomZoom.dataset.spaceId}})
+document.addEventListener('mb:screen',()=>{if(roomZoom.open)roomZoom.close()})
+function drawSpace(id,w,box){
+ if(!Object.hasOwn(roomScenery.rooms,id))return false
+ const host=document.querySelector('[data-hero="'+id+'"]')
+ if(!host)return false
+ if(!host.classList.contains('mb-decorated')){
+  host.classList.add('mb-decorated')
+  const panel=document.createElement('div')
+  panel.className='mb-illustration'
+  const tools=document.createElement('div')
+  tools.className='mb-scene-tools'
+  tools.innerHTML='<button type="button" class="mb-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.2 3.2 0 0 1 0 6M18 14q4 1 4 6"/></svg><span>이웃 숨기기</span></button><button type="button" class="mb-expand" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg>크게 보기</button>'
+  host.replaceChildren(panel,tools)
+  const toggle=tools.querySelector('.mb-toggle')
+  toggle.onclick=()=>{
+   const hide=toggle.getAttribute('aria-pressed')!=='true'
+   toggle.setAttribute('aria-pressed',String(hide))
+   toggle.querySelector('span').textContent=hide?'이웃 보기':'이웃 숨기기'
+   drawWho(id)
+  }
+  tools.querySelector('.mb-expand').onclick=()=>{
+   roomZoom.dataset.spaceId=id
+   roomZoom.querySelector('strong').textContent=roomScenery.rooms[id][0]
+   zoomContent.replaceChildren(panel.firstElementChild.cloneNode(true))
+   roomZoom.showModal()
+   const sc=roomZoom.querySelector('.mb-pano')
+   sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2
+   document.dispatchEvent(new Event('mb:drawer-open'))
+  }
+ }
+ const hidden=host.querySelector('.mb-toggle').getAttribute('aria-pressed')==='true'
+ const list=hidden?[]:w.list
+ roomScenery.draw(host.querySelector('.mb-illustration'),id,list,window.__mbLooks||[])
+ if(hidden)box.textContent=w.real?'지금 '+(w.real+1)+'분이 이 방에 함께 계세요.':'이웃 보기를 누르면 그림 이웃이 다시 보여요.'
+ if(roomZoom.open&&roomZoom.dataset.spaceId===id)roomScenery.draw(zoomContent,id,list,window.__mbLooks||[])
+ return true
+}
+
   const drawWho = id => {
     const box = document.querySelector(`[data-who="${id}"]`); if (!box) return;
     const w = who(id);
     box.innerHTML = w.real ? `지금 <b>${w.real + 1}분</b>이 이 방에 함께 계세요 <small>· 초록 이름표가 들어와 계신 분이에요</small>` : `지금은 <b>그림 이웃</b>들과 함께 계세요 <small>· 다른 분이 들어오시면 초록 이름표로 보여요</small>`;
+    if (drawSpace(id,w,box)) return;
     const ppl = document.querySelector(`[data-hero="${id}"] .r2ppl`); if (!ppl) return;
     ppl.innerHTML = w.list.map((p, i) => { const [x, y] = SPOTS[id][i]; return avatar(x, y, p.look, p.nick, p.kind, POSE[id]); }).join('');
   };
@@ -12092,7 +12280,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
