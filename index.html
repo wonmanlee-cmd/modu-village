@@ -2852,6 +2852,67 @@ body #vFirstVisit .vfirst-choices small,#vMail .sender span,#vMail .row26 span s
   #village.screen #vWrap :is(#vHelpBtn,#vHiBtn,#vLocate){padding-inline:4px;font-size:clamp(16px,4.4cqw,18px)}
 }
 </style>
+<style id="access53">
+/* 53차 · 보조 글자, 안내판, 오늘의 질문 */
+#lobby .bar .name .byline,#lobby #radioState,#lobby .room .badge.mindb,
+#news .nmast #nPast,body .screen .r2who small,#market #mkShops .keep .kh em,
+body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
+:is(#lobby,#resident22,#hk) .stamp24 .book24 :is(.head small,.counter,.slot small,.slot .tag,.lastcell),
+:is(#lobby,#resident22,#hk) .stamp24 p.tip{
+  font-size:max(16px,calc(16px * var(--s,1)))!important;line-height:1.45
+}
+:is(#lobby,#resident22,#hk) .stamp24 .book24 .head small{font-size:max(16px,min(4cqw,18px),calc(16px * var(--s,1)))!important}
+.stamp24 :is(.head small,.tag,.lastcell,.tip),.screen .bdg-box p.bdg-d{word-break:keep-all;text-wrap:balance;overflow-wrap:anywhere}
+#vDQ :is(.vdq-head div,#vDQQ){text-align:center}
+#vDQ .vdq-head{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;justify-items:center;gap:2px}
+#vDQ .vdq-head div{min-width:0}
+#vDQ #vDQX{padding-inline:2px;min-width:44px}
+:is(#lobby,#resident22,#hk) .stamp24 .attend .slot.now .tag{
+  padding:6px 10px;line-height:1.4;letter-spacing:normal;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;min-height:40px;max-width:100%
+}
+@container (max-width:520px){
+  :is(#lobby,#resident22,#hk) .stamp24 .book24.attend .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(#lobby,#resident22,#hk) .stamp24 .book24.attend .slot{
+    display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-content:center;
+    gap:5px 0;padding:7px 3px
+  }
+  :is(#lobby,#resident22,#hk) .stamp24 .book24.attend .ink24{width:90%;max-width:56px;margin:0;grid-area:1/1}
+  :is(#lobby,#resident22,#hk) .stamp24 .book24.attend .weekday{grid-area:1/2}
+  :is(#lobby,#resident22,#hk) .stamp24 .book24.attend .tag{grid-column:1/-1}
+  :is(#lobby,#resident22,#hk) .stamp24 .book24.attend .now .tag{width:min(100%,8em)}
+}
+@container (max-width:350px){
+  :is(#lobby,#resident22,#hk) .stamp24 .book24.fair .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.screen .mb-place .mb-companion .mb-name{font-size:clamp(16px,3.6cqw,18px);padding-inline:3px;overflow-wrap:anywhere}
+#welfare .mb-place .mb-desk-sign{font-size:max(16px,3.38cqw);width:max(20.1%,5.6em);left:59.57%;transform:translateX(-50%);min-height:1.4em}
+#vDQTimer:empty{display:none}
+#vDQ #vDQTalk{width:100%;min-width:0}
+#vDQ :is(.vdq-q,.vdq-example,#vDQDate,.mbt-mic,#vDQWriteBtn){text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+#vDQ #vDQWriteBtn,#vDQTalk.mbt button.mbt-mic{align-items:center;justify-content:center;line-height:1.4;gap:8px;max-width:100%;height:auto}
+#vDQ #vDQWriteBtn{width:min(100%,420px);border:2px solid #275884;background:white;color:#174c7c;border-radius:32px;min-height:52px;padding:8px;text-decoration:none;font-weight:700}
+#vDQWriteBtn[data-m7kind=prefix]::before,#vDQTalk.mbt .mbt-mic>span[data-m7kind=glyph]{flex:none;translate:0 1px}
+@media(max-width:370px),(max-height:650px){
+  #vDQ{padding:10px;gap:8px}
+  #vDQ .vdq-head{gap:5px}
+  #vDQ .vdq-head svg{width:32px}
+  #vDQ .vdq-x{padding-inline:4px;min-width:48px}
+  #vDQTalk.mbt button.mbt-mic{min-height:60px;padding:8px 6px}
+}
+#village .vbar .name .byline{font-size:16px}
+@container(max-width:360px){
+  #village.screen #vWrap :is(#vHelpBtn,#vHiBtn,#vLocate){font-size:16px;padding-inline:3px}
+}
+@media (min-width:500px) and (max-height:480px){
+  #stampZoom24[open]{width:min(94vw,560px);display:grid;grid-template-columns:34% minmax(0,1fr);align-items:center;gap:5px 12px;padding:18px 20px}
+  #stampZoom24 .imprint24{grid-column:1;grid-row:1/5}
+  #stampZoom24 .ink24{width:min(100%,50dvh);margin:auto}
+  #stampZoom24 h2{margin:0 32px 0 0}
+  #stampZoom24 .ok24{margin-top:0}
+}
+#hk #sk .scroll53{position:absolute;left:14px;top:10px;max-width:calc(100% - 110px);font-size:16px;line-height:44px;font-weight:700;color:#205444}
+</style>
 </head>
 <body>
 
@@ -3010,8 +3071,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <div class="vguide" id="vGuide" hidden></div>
       <div class="vprog" id="vProg" hidden><span id="vProgText"></span><button class="vprog-go" id="vProgGo">같이 가기</button><button class="vprog-x" id="vProgX" aria-label="닫기">닫기</button></div>
       <div class="vdq" id="vDQ" role="dialog" aria-label="오늘의 질문" hidden>
-        <div class="vdq-head"><svg width="44" height="40" viewBox="-30 -60 64 62" aria-hidden="true"><g transform="translate(-10 0) scale(.8)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#4C8FD6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><path d="M-10 -42 Q-10 -52 0 -52 Q10 -52 10 -42 Z" fill="#F6C54E"/></g><g transform="translate(14 2) scale(.72)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#E58BA6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><circle cx="0" cy="-53" r="4.5" fill="#2F2A27"/><path d="M-10 -40 Q-10 -51 0 -51 Q10 -51 10 -40 Q5 -45 0 -45 Q-5 -45 -10 -40 Z" fill="#2F2A27"/></g></svg><div><b id="vDQWho">예시 질문</b><small id="vDQDate"></small></div><button class="vdq-x" id="vDQX">닫기</button></div>
-        <p class="vdq-example" id="vDQExample">복지관에서 준비한 가족 질문 예시예요.</p>
+        <div class="vdq-head"><svg width="44" height="40" viewBox="-30 -60 64 62" aria-hidden="true"><g transform="translate(-10 0) scale(.8)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#4C8FD6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><path d="M-10 -42 Q-10 -52 0 -52 Q10 -52 10 -42 Z" fill="#F6C54E"/></g><g transform="translate(14 2) scale(.72)"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.12)"/><path d="M-12 -3 Q-13 -24 -8 -30 Q0 -34 8 -30 Q13 -24 12 -3 Z" fill="#E58BA6"/><circle cx="0" cy="-40" r="10" fill="#F1D2B6"/><circle cx="0" cy="-53" r="4.5" fill="#2F2A27"/><path d="M-10 -40 Q-10 -51 0 -51 Q10 -51 10 -40 Q5 -45 0 -45 Q-5 -45 -10 -40 Z" fill="#2F2A27"/></g></svg><div><b id="vDQWho">오늘의 질문</b><small id="vDQDate"></small></div><button class="vdq-x" id="vDQX">닫기</button></div>
         <p class="vdq-q" id="vDQQ"></p>
         
         <p id="vDQStatus" role="status" class="vdq-example" hidden></p>
@@ -7656,7 +7716,7 @@ function seal(n,got,market,large=false){
   })();
 
   // ───────── 마을 공항 (들어올 때 lib/air.js를 불러와요) ─────────
-  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=11'; s.onload = () => { ready(window.mbHomeTravel); MBNAV.labelBack() }; s.onerror = () => { on = 0; ready(null); pending=null; if(!$('#airport').classList.contains('on')){s.remove();return} s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
+  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=12'; s.onload = () => { ready(window.mbHomeTravel); MBNAV.labelBack() }; s.onerror = () => { on = 0; ready(null); pending=null; if(!$('#airport').classList.contains('on')){s.remove();return} s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
     let ready,pending;
     window.mbLoadTravel=()=>pending||(pending=new Promise(resolve=>{ready=resolve;load()}));
     document.addEventListener('mb:screen', e => { if (e.detail === 'airport') window.mbLoadTravel(); });
@@ -9914,11 +9974,6 @@ function roomGuides(show){
  toggle.textContent=show?'번호 숨기기':'번호 보기'
  toggle.previousElementSibling.textContent=show?'물건이나 번호를 눌러 보세요.':'그림 속 물건을 눌러 보세요.'
 }
-const stories=[
-['감 따던 날','아버지가 긴 장대 끝으로 감을 땄다. 나는 양팔로 앞치마를 벌리고 그 아래 섰다.','제일 잘 익은 감은 높은 가지에 남겨 두었다. 겨울에 새들도 먹을 게 있어야 한다고 하셨다.'],
-['여름 저녁의 평상','모깃불 냄새가 나면 동네 사람들이 평상으로 모였다. 어머니는 찬물에 담가 둔 수박을 꺼내셨다.','맨 끝에 앉아 씨를 멀리 뱉는 시합을 했다. 동생이 이기면 꼭 한 번 더 하자고 졸랐다.'],
-['첫 장작불','새집에서 맞은 첫겨울, 벽난로 앞에 의자를 두 개 놓았다. 장작 타는 소리가 방을 채웠다.','은박지에 싼 고구마를 꺼내 반으로 갈랐다. 서로 큰 쪽을 건네다가 둘 다 웃었다.'],
-['이사 첫날','짐을 다 풀기도 전에 아이가 베란다로 달려갔다. 강 건너까지 불이 하나둘 켜지고 있었다.','상자 위에 신문지를 깔고 자장면을 먹었다. 그날 밤 우리 집 식탁에서 보던 강이 아직도 눈에 선하다.']]
 const views=['돌담 위로 감이 주렁주렁 열렸어요.','텃밭 너머로 초록 들판이 펼쳐져요.','햇살이 드는 테라스와 꽃이 핀 정원이에요.','베란다에서 강 건너 도시가 한눈에 보여요.']
 const flowers=['노란 국화','분홍 수국','보랏빛 수국','동백나무']
 let house=2;
@@ -9971,10 +10026,10 @@ function radio(i){
  select(['요즘 말 한마디','AI가 뭐길래'],radio,i)
 }
 function book(i=0){
- const data=read('mb.story',{done:[],pages:[]}),pages=data.pages.filter(p=>p.a||p.vid),p=pages[i],story=stories[house]
- show('책장 · 내 자서전','<section class="lf-book"><small>'+(p?(i+1)+' / '+pages.length+'쪽':'예시 글 · 아직 내 글이 없어요')+'</small><h3></h3><p></p></section>','내 이야기 쓰기',()=>writeStory(i))
+ const data=read('mb.story',{done:[],pages:[]}),pages=data.pages.filter(p=>p.a||p.vid),p=pages[i]
+ show('책장 · 내 자서전','<section class="lf-book"><small>'+(p?(i+1)+' / '+pages.length+'쪽':'내 이야기의 첫 장')+'</small><h3></h3><p></p></section>','내 이야기 쓰기',()=>writeStory(i))
  if(p?.vid)playStory(p.vid)
- body.querySelector('h3').textContent=p?p.title||'내 이야기':story[0];body.querySelector('p').textContent=p?p.a||"":story.slice(1).join(' ')
+ body.querySelector('h3').textContent=p?p.title||'내 이야기':'어떤 이야기로 시작할까요?';body.querySelector('p').textContent=p?p.a||"":"기억에 남는 하루를 들려주세요. 여기서 다시 읽거나 들을 수 있어요."
  if(pages.length>1)select(['이전 장','다음 장'],j=>book((i+(j?1:-1)+pages.length)%pages.length))
 }
 function plant(){
@@ -10650,16 +10705,15 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     const fmt = n => `${Math.floor(n / 60)}분 ${String(n % 60).padStart(2, '0')}초`;
     const mode = m => { $('#vDQAsk').hidden = m !== 'ask'; $('#vDQAfter').hidden = m !== 'after'; $('#vDQDone').hidden = m !== 'done'; };
     const fill = () => {
-      const t = todayQ(), d = new Date(), example = $('#vDQExample');
+      const t = todayQ(), d = new Date();
       const field = $('#vDQText');
       const resume = prompt?.day === dayKey(d) && prompt.q === t.q &&
         prompt.ch === t.ch && !!prompt.fam === !!t.fam && !!field.value.trim();
       prompt = { ...t, day:dayKey(d), when:`${d.getMonth()+1}월 ${d.getDate()}일` };
       status('');
       box.scrollTop = 0;
-      $('#vDQWho').textContent = t.fam ? '이 브라우저에 저장한 질문이에요' : '예시 질문';
-      example.hidden = !!t.fam;
-      $('#vDQDate').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 오늘의 질문`;
+      $('#vDQWho').textContent = t.fam ? '가족의 질문' : '오늘의 질문';
+      $('#vDQDate').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일`;
       $('#vDQQ').textContent = t.q;
 
       const done = dqStore.all()[dayKey()];
@@ -10788,11 +10842,15 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
   };
   // 예시 표시가 도입되기 전에 이 브라우저에 저장된 편지도 알아봐요.
   const isExampleMail = m => m.example === true || (m.example !== false && m.from === exampleMail.from && m.rel === exampleMail.rel && m.at === exampleMail.at && m.text === exampleMail.text);
+  const welcome53 = '모두의복지관에 오신 걸 환영해요. 고향을 떠올리면 어떤 풍경이 가장 먼저 생각나세요? 그리운 사람이나 자주 걷던 길 이야기를 답장에 담아 보세요.';
+  const keepsLetter53 = m => isExampleMail(m) && !!m.reply26 && m.text !== welcome53;
+  const letterText53 = m => isExampleMail(m) && !keepsLetter53(m) ? welcome53 : m.text;
+  const letterInfo53 = m => isExampleMail(m) ? (keepsLetter53(m)?'마을 편지 · '+m.at:'모두의복지관') : m.at+' · 이 기기에 저장';
   const famMail = {
     all() {
       const saved = store.get('fammail', null);
       if (Array.isArray(saved)) return saved;
-      const seed = [{ ...exampleMail }];
+      const seed = [{ ...exampleMail, from:'모두의복지관', rel:'', at:'첫걸음', text:welcome53 }];
       famMail.set(seed);
       return seed;
     },
@@ -10811,7 +10869,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
     const ta=dialog.querySelector('textarea'),error=dialog.querySelector('[role=alert]');
     let current=-1, snapshot='',editing='',before='';
     const signature=m=>JSON.stringify([m.id,m.at,m.from,m.rel,m.text,m.example]);
-    const title=m=>isExampleMail(m)?(m.from||'가족')+' 님의 편지':'가족이 남긴 편지';
+    const title=m=>isExampleMail(m)?(keepsLetter53(m)?'고향 이야기':'반가워요!'):'가족이 남긴 편지';
     const render = (index) => {
       stopPanelRead(box);
       const l=famMail.all();
@@ -10827,11 +10885,11 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
         if(!famMail.set(l))toast('읽음 표시를 저장하지 못했어요. 편지는 그대로 있어요.');
       }
       list.innerHTML=`<div class="post"><h2>가족 우체통</h2>편지 ${l.length}통</div>
-      <div class="paper"><div class="sender"><span>${esc(m.at)} · ${example?'예시 편지':'이 기기에 저장'}</span><h2>${esc(title(m))}</h2><div class="stamp26" aria-hidden="true"></div></div>
-      <p class="letter">${esc(m.text)}</p>
+      <div class="paper"><div class="sender"><span>${esc(letterInfo53(m))}</span><h2>${esc(title(m))}</h2><div class="stamp26" aria-hidden="true"></div></div>
+      <p class="letter">${esc(letterText53(m))}</p>
       <div class="actions"><button class="save26" data-reply26>${icon('pen')} ${m.reply26?'답장 수정':'답장 쓰기'}</button></div>
       ${m.reply26?'<aside><b>내 답장 · 이 기기에만 저장</b><p>'+esc(m.reply26)+'</p></aside>':''}</div>
-      <h3>편지 목록</h3>${l.map((item,i)=>`<button class="row26" aria-pressed="${i===current}" data-letter26="${i}">${icon('mail')}<span><b>${isExampleMail(item)?esc(item.from)+' 님 · 예시':'가족 편지'} · ${esc(item.at)}${!item.read&&!isExampleMail(item)?' · 안 읽음':''}</b><small>${esc(item.text)}</small></span>›</button>`).reverse().join('')}`;
+      <h3>편지 목록</h3>${l.map((item,i)=>`<button class="row26" aria-pressed="${i===current}" data-letter26="${i}">${icon('mail')}<span><b>${isExampleMail(item)?esc(letterInfo53(item)):'가족 편지 · '+esc(item.at)}${!item.read&&!isExampleMail(item)?' · 안 읽음':''}</b><small>${esc(letterText53(item))}</small></span>›</button>`).reverse().join('')}`;
       refreshMail();familyChanged();
     };
     list.addEventListener('click',e=>{
@@ -10845,7 +10903,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
       const m=famMail.all()[current];
       if(!m||signature(m)!==snapshot)return toast('우체통이 바뀌었어요. 다시 열어 주세요.');
       editing=snapshot;before=ta.value=m.reply26||'';
-      $('#replyTitle26').textContent=(isExampleMail(m)?'예시 편지 · ':'')+(before?'답장 수정':'답장 쓰기');
+      $('#replyTitle26').textContent=(before?'답장 수정':'답장 쓰기');
       error.hidden=true;dialog.showModal();ta.focus();
     });
     const leaveReply=$('#replyLeave50');
@@ -10867,6 +10925,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
       const fail=message=>{error.textContent=message;error.hidden=false};
       if(!text)return fail('답장을 적어 주세요.');
       if(!m||signature(m)!==editing||(m.reply26||'')!==before)return fail('다른 창에서 편지가 바뀌었어요. 답장을 복사한 뒤 우체통을 다시 열어 주세요.');
+      if(isExampleMail(m)&&!keepsLetter53(m))Object.assign(m,{text:welcome53,from:'모두의복지관',rel:'',example:true});
       m.reply26=text;
       if(!famMail.set(l))return fail('저장하지 못했어요. 기기 저장 공간을 확인해 주세요.');
       dialog.close();render(current);list.querySelector('aside').scrollIntoView({block:'nearest'});
@@ -11877,7 +11936,15 @@ function skRender(){
  const c=fe('button','fm-btn','닫기');c.type='button';c.onclick=closeSK;b.append(c);
 }
 document.addEventListener('mb:stamp24',()=>{skBtn();if(skOpen)skRender()});
-function openSK(){skOpen=true;$('sk').classList.remove('hide');skRender();walkQ=[];walkT=null;fmSay(skGet().length>=6?'오늘 시장 한 바퀴를 완주하셨어요!':'도장 '+skGet().length+'개를 모으셨어요.')}
+const card53=$('skbody').parentElement;
+const hint53=fe('span','scroll53','아래로 내려 보세요 ↓');
+hint53.hidden=true;card53.prepend(hint53);
+function fit53(){hint53.hidden=card53.scrollHeight<=card53.clientHeight+1}
+if(window.ResizeObserver){
+ const observer53=new ResizeObserver(fit53);
+ observer53.observe(card53);observer53.observe($('skbody'));
+}
+function openSK(){skOpen=true;$('sk').classList.remove('hide');skRender();$('skbody').parentElement.scrollTop=0;walkQ=[];walkT=null;fmSay(skGet().length>=6?'오늘 시장 한 바퀴를 완주하셨어요!':'도장 '+skGet().length+'개를 모으셨어요.')}
 function closeSK(){skOpen=false;try{speechSynthesis.cancel()}catch(e){}$('sk').classList.add('hide');if(document.activeElement)document.activeElement.blur()}
 $('skbtn').onclick=openSK;$('skx').onclick=closeSK;addEventListener('keydown',e=>{if(skOpen&&e.key==='Escape')closeSK()});skBtn();
 
@@ -13831,7 +13898,7 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
         <div><small>8강</small><b>내 기억 속 고향을 그림으로 만들어요</b><p>고향 풍경을 말로 설명하고 기억에 맞게 그림을 고쳐 봐요.</p></div>
       </button>
       <h2 class="r2h">어떻게 물어볼까요?</h2>
-      <p class="r2p">궁금한 주제를 누르면 질문 예시가 나와요.</p>
+      <p class="r2p">궁금한 주제를 누르면 어떻게 물어볼지 알려드려요.</p>
       <div class="ai-examples">
         <details><summary>🍲 오늘 저녁 메뉴 정하기</summary><p>“두부 반 모랑 달걀 두 개가 있어. 이걸로 반찬 하나만 알려 줘.”</p></details>
         <details><summary>💌 고마운 마음 전하기</summary><p>“친구가 김치를 담가 줬어. 고맙다고 문자로 보낼 말을 두 줄로 써 줘.”</p></details>
