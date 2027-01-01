@@ -134,7 +134,7 @@ test('라디오 마을 멈춤·다른 소리 시작·이어듣기',()=>{
 function page(seed={}, voices=new Map(), choices=[]) {
   const storage=new Map(Object.entries(seed)), localStorage={
     getItem:k=>storage.get(k)??null, setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
-  const nodes={}, reads=[], session=new Map(), listeners={}, resumed=[];
+  const confirmations=[], nodes={}, reads=[], session=new Map(), listeners={}, resumed=[];
   let file,reloads=0;
   const node=id=>nodes[id]??={
     textContent:'',addEventListener(k,f){this[k]=f;},focus(){},
@@ -145,13 +145,13 @@ function page(seed={}, voices=new Map(), choices=[]) {
   const doc={getElementById:node,addEventListener(){},body:{append(){}},createElement:()=>({click(){},remove(){}})};
   const context={document:doc,window:{addEventListener(k,v){listeners[k]=v;},go(){},MBSTORYQuestion:()=> '가상 질문',MBSTORYResumeDraft:k=>resumed.push(k)},localStorage,
     sessionStorage:{setItem:(k,v)=>session.set(k,v),getItem:k=>session.get(k),removeItem:k=>session.delete(k)},requestAnimationFrame(){},location:{reload(){reloads++;}},
-    TextEncoder,TextDecoder,Blob,crypto:webcrypto,setTimeout(){},confirm:()=>true,
+    TextEncoder,TextDecoder,Blob,crypto:webcrypto,setTimeout(){},confirm:msg=>{confirmations.push(msg);return true;},
     URL:{createObjectURL(v){file=v;return 'blob:synthetic';},revokeObjectURL(){}},MBVOICE:{
       readVoice:async k=>voices.get(k),backupBatch:async(rows,remove)=>{for(const [k,v] of rows)remove?voices.delete(k):voices.set(k,v);}
     }};
   const s=section('// Portable autobiography v1:', '</script>');
   vm.runInNewContext(s.replace("  el('Save').onclick", "  globalThis.testBackup={save,restore};\n  el('Save').onclick"),context);
-  return {...context.testBackup,file:()=>file,storage,voices,reads,node,listeners,resumed,reloads:()=>reloads};
+  return {...context.testBackup,confirmations,localStorage,file:()=>file,storage,voices,reads,node,listeners,resumed,reloads:()=>reloads};
 }
 const record=(k,v)=>({[k]:JSON.stringify(v)});
 const draft=(x)=>record('mb.storydraft',x);
@@ -225,4 +225,55 @@ test('뉴스방 녹음 백업을 같은 기기에 복구해도 한 편 유지',a
   await src.save();await src.restore(src.file());
   assert.equal(src.voices.size,1);
   assert.equal(JSON.parse(src.storage.get('mb.talks')).length,1);
+});
+
+test('비거나 잘린 백업은 복구 확인 전에 멈추고 글, 녹음, 임시저장을 보존',async()=>{
+  const src=page({...savedStory,...draft({'0-2':'원본'})},voice);
+  await src.save();
+  const f=src.file();
+  for(const broken of [new Blob(),new Blob(['다른 파일']),f.slice(0,f.size-1),new Blob([f,'extra'])]){
+    const dst=page(draft({'0-2':'작성 중'}),new Map(voice));
+    const before=[...dst.storage];
+    await dst.restore(broken);
+    assert.equal(dst.confirmations.length,0);
+    assert.equal(dst.reads.length,0);
+    assert.deepEqual([...dst.storage],before);
+    assert.deepEqual(dst.voices,voice);
+    assert.equal(dst.reloads(),0);
+    assert.match(dst.node('memoInfo').textContent,/파일/);
+  }
+});
+test('글 저장 공간 부족 시 원래 기록으로 되돌리고 새 녹음만 정리한 뒤 재시도',async()=>{
+  const src=page({...savedStory,...draft({'0-2':'추가할 글'})},voice);
+  await src.save();
+  const prior={done:['1-0'],pages:[{id:'old',k:'1-0',a:'남길 글',len:0,when:'1월 1일'}]};
+  const existing=new Map([['keep',voice.get('stest1')]]);
+  const dst=page(record('mb.story',prior),new Map(existing));
+  const before=[...dst.storage], set=dst.localStorage.setItem;
+  dst.localStorage.setItem=(k,v)=>{
+    if(k==='mb.storydraft') throw new DOMException('full','QuotaExceededError');
+    set(k,v);
+  };
+  await dst.restore(src.file());
+  assert.deepEqual([...dst.storage],before);
+  assert.deepEqual(dst.voices,existing);
+  assert.equal(dst.reloads(),0);
+  assert.match(dst.node('memoInfo').textContent,/공간이 부족/);
+  dst.localStorage.setItem=set;
+  await dst.restore(src.file());
+  assert.equal(dst.voices.size,2);
+  assert.equal(JSON.parse(dst.storage.get('mb.story')).pages.length,2);
+  assert.equal(dst.reloads(),1);
+});
+test('되돌리기까지 실패하면 일부 복구 가능성을 안내하고 연결된 녹음을 삭제하지 않음',async()=>{
+  const src=page({...savedStory,...draft({'0-2':'추가할 글'})},voice);
+  await src.save();
+  const dst=page();
+  const set=dst.localStorage.setItem;
+  dst.localStorage.setItem=(k,v)=>{if(k==='mb.talks')throw Error('full');set(k,v)};
+  dst.localStorage.removeItem=()=>{throw Error('storage unavailable')};
+  await dst.restore(src.file());
+  assert.match(dst.node('memoInfo').textContent,/일부 기록/);
+  assert.equal(dst.voices.size,1);
+  assert.equal(dst.reloads(),0);
 });

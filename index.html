@@ -13552,8 +13552,9 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     if (pending?.drafts.length) { say('저장하지 못한 글이 있어요. 먼저 글을 복사하거나 백업 파일을 만들어 주세요.'); return false; }
     return true;
   }
-  async function restore(file) {
-    if (!readyToRestore()) return;
+  // Validate the complete file before requesting any restore decisions.
+  async function readBackup(file) {
+    check(file.size >= 68);
     const n=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
     check(n<=32*1024*1024 && n+68<=file.size);
     const head=await file.slice(68,68+n).arrayBuffer();
@@ -13562,6 +13563,27 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     check(m.format==='modu-story-1' && Array.isArray(m.audio) && m.data.length===3);
     const data=normalize(m.data), wanted=vids(data), incomingDrafts=fileDrafts(m.drafts);
     check(wanted.size===m.audio.length && (all(data).length || incomingDrafts.size));
+    const recordings=[];
+    let pos=68+n;
+    for (const {id,size,type,hash} of m.audio) {
+      check(wanted.delete(id) && mime(type) && Number.isSafeInteger(size) && size>0 && pos+size<=file.size);
+      const buf=await file.slice(pos,pos+size).arrayBuffer(); pos+=size;
+      check(await digest(buf)===hash);
+      recordings.push({id,buf,type,hash});
+    }
+    check(pos===file.size && !wanted.size);
+    return {data,incomingDrafts,recordings};
+  }
+  async function restore(file) {
+    if (!readyToRestore()) return;
+    if (!file.size) return say('빈 파일이에요. 다른 자서전 백업 파일(.mbstory)을 골라 주세요.');
+    let parsed;
+    try { parsed = await readBackup(file); }
+    catch (_) {
+      return say('백업 파일을 끝까지 읽을 수 없어요. 이 기기의 기록은 그대로예요. 다른 자서전 백업 파일(.mbstory)을 골라 주세요.');
+    }
+    if (!readyToRestore()) return;
+    const {data,incomingDrafts,recordings} = parsed;
     if (!confirm(counts(data)+draftCount(incomingDrafts.size)+'를 복구할까요? 같은 질문에 다른 임시저장 글이 있으면 남길 글을 고를 수 있어요.')) return say('복구를 취소했어요.');
     const before=snapshot(), current=read(before), [story,talks,daily]=current;
     const drafts = readDrafts(before[3]);
@@ -13580,11 +13602,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       draftsImported++;
     }
     const added=new Map(), names=new Map();
-    let pos=68+n;
-    for (const {id,size,type,hash} of m.audio) {
-      check(wanted.delete(id) && mime(type) && Number.isSafeInteger(size) && size>0 && pos+size<=file.size);
-      const buf=await file.slice(pos,pos+size).arrayBuffer(); pos+=size;
-      check(await digest(buf)===hash);
+    for (const {id,buf,type,hash} of recordings) {
       let key=id, old=await MBVOICE.readVoice(key);
       if ((old && await digest(old.buf)!==hash) || (added.has(key) && await digest(added.get(key).buf)!==hash) || !/^(s[a-z0-9]+|home[0-9]+|tk-\d+(?:-[a-z0-9]+)?|dq-\d{4}-\d\d-\d\d|copy-[a-f0-9]{64})$/.test(key)) {
         key='copy-'+hash;
@@ -13594,7 +13612,6 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       names.set(id,key);
       if (!old) added.set(key,{buf,type});
     }
-    check(pos===file.size);
     for (const p of all(data)) if(p.vid) p.vid=names.get(p.vid);
     let skipped = 0;
     const initial=all(current).length;
@@ -13644,6 +13661,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     const next = [...current.map(v=>JSON.stringify(v)), draftsImported ? JSON.stringify(Object.fromEntries(drafts)) : before[3]];
     const changed = keys.flatMap((key,i) => next[i] === before[i] ? [] : [{ key, i }]);
     if (!readyToRestore()) return;
+    if (!snapshot().every((v,i)=>v===before[i])) return say('복구 중에 자서전이 바뀌었어요. 최근 글을 확인하고 다시 시도해 주세요.');
     if (added.size) await MBVOICE.backupBatch(added);
     const written = [];
     try {
@@ -13653,10 +13671,19 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
         written.push(i);
       }
     } catch(e) {
+      let incomplete=false;
       for (const i of written.reverse()) {
-        if(before[i]===null) localStorage.removeItem(keys[i]); else localStorage.setItem(keys[i],before[i]);
+        try {
+          if (localStorage.getItem(keys[i]) !== next[i]) { incomplete=true; continue; }
+          if(before[i]===null) localStorage.removeItem(keys[i]); else localStorage.setItem(keys[i],before[i]);
+        } catch (_) { incomplete=true; }
       }
-      if(added.size) await MBVOICE.backupBatch(added,true);
+      // If some imported records remain, preserve their audio.
+      if (added.size && !incomplete) {
+        try { await MBVOICE.backupBatch(added,true); } catch (_) { incomplete=true; }
+      }
+      if (incomplete) return say('복구가 중단됐어요. 일부 기록이나 녹음이 남았을 수 있어요. 백업 파일을 보관하고 자서전을 다시 열어 확인해 주세요.');
+      if (e?.name === 'QuotaExceededError') return say('저장 공간이 부족해 복구를 멈췄어요. 복구 전 기록은 그대로예요. 공간을 확보한 뒤 다시 시도해 주세요.');
       throw e;
     }
     try {
@@ -13673,7 +13700,10 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     el('Save').disabled=el('Load').disabled=true;
     say('기록을 확인하고 있어요. 잠시 기다려 주세요.');
     try { await fn(); }
-    catch(e) { say(e.name==='QuotaExceededError'?'저장 공간이 부족해요. 공간을 확보한 뒤 다시 시도하세요.':'처리하지 못했어요. 복지관 백업 파일과 기기 저장 공간을 확인해 주세요.'); }
+    catch(e) {
+      say(e?.name==='QuotaExceededError' ? '저장 공간이 부족해요. 공간을 확보한 뒤 다시 시도해 주세요.' :
+        '이 기기의 자서전 기록을 읽거나 저장하지 못했어요. 백업 파일은 보관하고 브라우저의 저장 설정을 확인해 주세요.');
+    }
     finally { working = false; el('Save').disabled=el('Load').disabled=false; }
   }
   function showDraftLink(key) {
