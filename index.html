@@ -2792,6 +2792,61 @@ window.MBTALK = (() => {
 <link rel="stylesheet" href="a/home/letters26.css">
 <link rel="stylesheet" href="a/home/controls28.css">
 <script defer src="a/home/controls28.js"></script>
+<style id="access52">
+/* 52차 · 작은 안내문과 자주 누르는 조작부 */
+#vGoList #dqGoDot,#vGoList #mailGoDot,#vWeekDays button:not([aria-pressed="true"]) small{color:#943B1B}
+#village.screen .vbar .vtl,#village.screen #vWrap .vhi,#village.screen #vWrap .vzoom,
+#vWeekDays,#lobby .bar .tools,#lobby .uvfeat-chips,#lobby .stamp24 .sheet .slots,
+#news #nChips,#news .nbar .nsize,#library .tabs,#library #pane-mine .qcard #qSteps,
+#hall #hallList,#club .ctabs,.screen .bdg-box .bdg-grid,#airport #air-v .board{gap:8px}
+#vWeekDays button{min-width:0;min-height:52px;padding-inline:1px}
+#vWeekDays button small{font-size:max(14px,calc(14px * var(--s)));white-space:nowrap}
+@media(max-width:440px){
+  #vWeekDays{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #vWeekList .wrow{display:grid;grid-template-columns:auto 1fr;gap:8px}
+  #vWeekList .wt{width:auto}
+  #vWeekList .wrow button{grid-column:1/-1;width:100%}
+}
+@container(max-width:355px){
+  #village.screen #vWrap .vzoom{display:grid;grid-template-columns:44px 44px}
+  #village.screen #vWrap .vzoom #vLocate{grid-column:1/-1}
+}
+#garden #gpMain .gp-cr summary,#airport #air-v details summary{min-height:48px;padding-block:12px;line-height:1.5;cursor:pointer}
+body #vFirstVisit .vfirst-choices small,#vMail .sender span,#vMail .row26 span small,
+#vDQ #vDQDate,#vDQ .vdq-x,#vWeek .vdq-x,#vMail .vdq-x,#vWkly .vdq-x,
+#vWeekList .wb :is(span,small),#vWeekList .wrow button,#vWeek .vweek-note,
+#lobby .bar .tools button,#lobby .uvfeat-chips button,#lobby .uvfeat-main em,#vGoList button em,
+#library #pane-mine .qcard #qSteps button,#library #pane-mine .qcard #qListen,#library #qKicker,
+#news .nmast-top,#news #nDate,#news #nPast,#news .ncard .nsrc,
+#radio .rpg span,#radio #rTag,#radio .times span,#hall #hallLiveText,#hall #hallPos,#hall #hallPlayLabel,
+#welfare #wfList small,#market #mkShops button small,.screen .r2who small,
+.screen .r2shop.r2jump small span,#uvmain .bdc .bds,
+#garden #gpMain .gp-cr summary,#airport #air-v details,#airport #air-v details summary,#airport #air-v .trip :is(i,small){
+  font-size:max(16px,calc(16px * var(--s)))
+}
+#news .ncard :is(.ncat,.nregion){font-size:max(16px,calc(16px * var(--s) * var(--ns,1)))}
+#vWeekList .wrow button,#lobby .bar .tools button,#lobby .uvfeat-chips button{min-height:48px;height:auto}
+#vQuick #vGoList button em,#vWeek #vWeekDays button small,#library #moreTopics .tags span,
+#library #progLabel .pl-of,#library .townin :is(p,em),#club .clubgal p,#mind #mWeek .mday span,
+#market #mkStampBar span,#market #mkShops .keep .kq,#welfare .r2who small,#news .r2who small,
+#uvmain .r2soon button.go small,#uvmain td small,.screen .bdg-grid .bdg small,
+.screen .bdg-box .bdg-h span,.screen .bdg-box .bdg-d,.screen .uni-medal div span,
+.screen .uvnext span,.screen .bdc .bdt :is(small,.bds),#lobby #vFamPrev{
+  font-size:max(16px,calc(16px * var(--s)))
+}
+.screen .bdg-grid .bdg small{line-height:1.35}
+@container(max-width:345px){
+  .screen .bdg-box .bdg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 정보·위치 버튼의 글자를 유지하고 두 조작 묶음이 겹치지 않게 함 */
+@media(max-width:440px){
+  #village.screen .vtl :is(#vList,#vMeBtn){padding-inline:8px}
+}
+@container(min-width:356px) and (max-width:420px){
+  #village.screen #vWrap #vLocate svg{display:none}
+  #village.screen #vWrap :is(#vHelpBtn,#vHiBtn,#vLocate){padding-inline:4px;font-size:clamp(16px,4.4cqw,18px)}
+}
+</style>
 </head>
 <body>
 
