@@ -1,0 +1,50 @@
+/* 9단계 안내창. 기존 화면과 버튼 동작은 각 공간에서 관리한다. */
+body :is(#restCard9,[data-dialog9])[data-dialog9]{
+ box-sizing:border-box;width:min(440px,calc(100% - 24px));max-width:440px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
+ background:#fffefa;color:#19384e;border:2px solid #91b7aa;border-radius:22px;padding:clamp(15px,4vw,23px);box-shadow:0 10px 26px #13273140;
+ font:500 calc(18px * var(--s,1))/1.5 "Noto Sans KR Village","Noto Sans KR",sans-serif;letter-spacing:-.025em;text-align:center;word-break:keep-all;overflow-wrap:anywhere
+}
+body dialog[data-dialog9]::backdrop{background:#102637a8}
+body #storyDelete[data-dialog9]{border-color:#ce907a}
+body #vEnter[data-dialog9]{max-height:calc(100% - 24px);gap:0}
+body #stampZoom24[data-dialog9][open]{display:flex;flex-direction:column;outline:none;gap:0}
+body #stampZoom24[data-dialog9] .ink24{width:min(135px,34dvh);margin:10px auto}
+body #stampZoom24[data-dialog9] .x24{order:5;position:static;height:auto;margin-top:10px}
+body [data-dialog9] *{box-sizing:border-box;min-width:0}
+body [data-dialog9] .tag9{color:#116052;font-size:.89em;font-weight:800}
+body [data-dialog9] .crest9{display:block;margin:0 auto 11px;width:clamp(64px,16vw,77px);aspect-ratio:1;border:1px solid #c5e4d9;border-radius:50%;background:#e2f3e9 var(--m7) center/70% no-repeat}
+body [data-dialog9] :is(h1,h2,#vEnterName){color:#19384e;font-size:1.32em;line-height:1.36;font-weight:850;letter-spacing:-.035em;margin:7px 0 10px;text-wrap:balance}
+body [data-dialog9] :is(p,#vEnterSub){color:#42545e;font-size:1em;line-height:1.6;margin:0 0 17px;text-wrap:pretty}
+body [data-dialog9] p[role=alert]{color:#992e20}
+body [data-dialog9] #storyDeleteRecord{color:#4f4433;background:#f6f2e5;padding:13px;border-radius:12px;font-weight:700;text-align:left}
+body [data-dialog9] :is(.story-delete-actions,.vrow,.memo-draft-choices){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+body #memoDraftDialog[data-dialog9] section{text-align:left;border:none;border-top:1px solid #d2ddd4;background:transparent;padding:10px 0}
+body [data-dialog9] label{display:block;text-align:left;font-weight:700}
+body [data-dialog9] :is(#storyRenameInput,#storyBodyEditInput){display:block;width:100%;font:inherit;text-align:left;color:#19384e;border:2px solid #829e97;background:white;border-radius:12px;padding:10px 11px;margin:6px 0 14px}
+body [data-dialog9] :is(#rb,button):not([hidden]){
+ position:static;display:flex!important;align-items:center;justify-content:center;flex:none;gap:9px;min-width:0!important;width:100%;max-width:100%;height:auto;min-height:56px;
+ padding:10px 12px!important;margin:0!important;border:2px solid #277568!important;border-radius:15px;background:#fff!important;color:#115f51!important;
+ font:800 1.04em/1.4 "Noto Sans KR Village","Noto Sans KR",sans-serif!important;letter-spacing:-.025em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;box-shadow:none!important;text-shadow:none;cursor:pointer
+}
+body [data-dialog9] button[hidden]{display:none!important}
+body [data-dialog9] button:is(.primary,#replyContinue50,#storyContinue,#storyDeleteCancel,.ok24,#stop):not([hidden]){background:#115f51!important;border-color:#115f51!important;color:white!important}
+body [data-dialog9] button:is(#replyDiscard50,#storyDiscard,#storyDeleteConfirm):not([hidden]){color:#983323!important;background:#fffaf7!important;border-color:#bf7260!important}
+body [data-dialog9] :is(#storyDiscard,#replyDiscard50,#vFirstExplore,#memoCancelRestore,#storySeparate,#more,#rb):not([hidden]){margin-top:10px!important}
+body [data-dialog9] button:disabled{opacity:.65}
+body [data-dialog9] button:focus-visible{outline:3px solid #986019;outline-offset:2px}
+body [data-dialog9] button i[data-m7]{display:block;flex:none;width:33px;height:33px;background:#fff7d7 var(--m7) center/82% no-repeat;border-radius:50%}
+body [data-dialog9] button[data-m7]::before{margin:0!important}
+body [data-dialog9] button:is(#replyDiscard50,#storyDiscard,#stop,#rb,#more)::before{display:none!important}
+body #vFirstVisit[data-dialog9] button[data-first-room]{justify-content:flex-start;text-align:left;flex-direction:row;border-color:#bfdbd3!important}
+body #vFirstVisit[data-dialog9] i{background-color:transparent;background-size:contain}
+body #vFirstVisit[data-dialog9] small{font-size:.82em;line-height:1.4}
+body #rest:not([hidden]){display:flex;align-items:safe center;justify-content:center;overflow:auto;background:#102637b8;padding:0;grid-template-columns:none}
+body #rest #restCard9{flex:none}
+@media(max-height:490px){
+ body [data-dialog9] .crest9{width:46px;margin-bottom:4px}
+ body #vFirstVisit[data-dialog9] .vfirst-choices{grid-template-columns:1fr}
+}
+body #rest #restCard9 :is(#more,#rb){background:white!important;color:#115f51!important}
+body #rest #restCard9 #rb{position:static;margin-top:10px!important}
+body #rest #restCard9 button{min-width:0!important;width:100%}
+body #stampZoom24[data-dialog9] .tag9{order:-1}
