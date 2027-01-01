@@ -2781,6 +2781,7 @@ window.MBTALK = (() => {
 <link rel="stylesheet" href="a/home/design-17.css">
 <link rel="stylesheet" href="a/home/student-card.css">
 <link rel="stylesheet" href="a/uni21/certificate.css">
+<link rel="stylesheet" href="a/home/resident-22.css">
 </head>
 <body>
 
@@ -4610,6 +4611,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleMidnight(); });
   document.addEventListener('mb:screen', syncLocalDay);
   scheduleMidnight();
+  window.mbWeek22 = () => ({dates:renderWeek().dates,today:dateKey(new Date())});
   function markAttendance() {
     syncLocalDay();
     recentStamps.add(dateKey(new Date()));
@@ -4903,6 +4905,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const fmt = s => `${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`;
   let asking = false, blobP = null;
   const micHelp = $('#storyMicHelp'), micMessage = $('#storyMicMessage'), micRetry = $('#storyMicRetry');
+  // 도서관에서 편집과 복구를 마친 동일한 목록을 사용한다.
+  window.mbPages22 = () => pages.map(p=>{
+    const plain=v=>p.mine?String(v||''):String(v||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+    return {title:p.title,q:plain(p.q),a:plain(p.a),vid:p.vid,url:p.url};
+  });
   const mineVisible = () => $('#library').classList.contains('on') && $('#pane-mine').classList.contains('on');
   const showMicHelp = message => {
     ballOff();
@@ -10038,7 +10045,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       if(b.hasAttribute('data-decor'))return living.studioOpen(mode==='yard'?1:0,selected);
       if(b.hasAttribute('data-edit'))return show('pick');
       if(b.hasAttribute('data-cancel')){selected=saved();return show('yard')}
-      if(mode==='pick'){store.set('myHouse',files[selected]);if(saved()!==selected)dlg.querySelector('p').textContent='저장하지 못했어요. 이 기기의 저장 공간을 확인해 주세요.';if(saved()!==selected)return;}
+      if(mode==='pick'){const previous=saved();store.set('myHouse',files[selected]);if(saved()===selected&&previous!==selected)store.set('move22',{house:files[selected],at:Date.now()});if(saved()!==selected)dlg.querySelector('p').textContent='저장하지 못했어요. 이 기기의 저장 공간을 확인해 주세요.';if(saved()!==selected)return;}
       show(mode==='yard'?'room':'yard');
     };
     function openHome(){
@@ -12906,6 +12913,125 @@ async function draw(k,name,date){
       </div>
     </article>`;
   };
+  // 마을 주민증은 기존 기록을 읽기만 하고, 배지와 수료증은 기존 화면을 연다.
+  const resident22=(()=>{
+    const dlg=document.createElement('dialog');
+    dlg.id='resident22';dlg.className='r2';dlg.setAttribute('aria-labelledby','resTitle');
+    dlg.innerHTML='<div class="bar"><button type="button" data-rback hidden>이전</button><strong id="resTitle"></strong><button type="button" data-rclose>닫기</button></div><div class="rbody"></div>';
+    document.body.append(dlg);
+    const content=dlg.querySelector('.rbody'),prev=dlg.querySelector('[data-rback]');
+    const crest='<svg viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="2"><circle cx="25" cy="25" r="23"/><path d="M6 31Q20 27 39 40M16 41Q28 30 44 31M12 27L25 16L38 27M16 24V32M34 24V32M23 33V26H28V33"/><circle cx="33" cy="14" r="3" fill="currentColor"/></svg>';
+    let stack=[],model,version=0;
+    const row=(name,key)=>`<button class="row" data-r22="${key}">${esc(name)}</button>`;
+    const link=(room,name)=>`<button class="row" data-go="${room}">${name}</button>`;
+    function card(large){
+      const {me,house,dates,today}=model;
+      const look=(window.__mbLooks||[])[me.look]||{};
+      const photo=roomScenery.person('uvmain',look,false).replace('class="mb-neighbor"','class="rportrait"').replace('viewBox="0 0 52 65"','viewBox="3 -2 46 55"');
+      const tag=large?'div':'button',nick=me.nick||'나';
+      return `<${tag} class="id"${large?'':' data-r22="id"'}><span class="idtop">${crest}<b>마을 주민증</b><small>모두의복지관</small></span>
+        <span class="paper"><span class="photo">${photo}</span><span class="person"><b class="${nick.length>4?'long':''}">${esc(nick)}</b><span>${house} 주민</span><small>${esc(model.move||('이번 주 출석 '+dates.length+'일'))}</small></span><span class="seal">모두<br>마을</span></span>
+        <span class="idfoot"><b>${dates.includes(today)?'오늘도 출석했어요':'오늘도 반가워요'}</b><span>${large?'모두의복지관':'크게 보기 ＋'}</span></span></${tag}>`;
+    }
+    function worksLabel(){return model.works?'작품 '+model.works.length+'점':'불러오는 중'}
+    function items(){
+      const {dates,total,done,mine,story,marks,now}=model;
+      return [['att','출석 기록','이번 주 '+dates.length+'일','<i class="cal">'+now.getDate()+'</i>'],
+        ['student','학생증',uvId?'수강 과목 '+mine.length+'개':'발급 안내','0% 0%'],
+        ['badges','내 배지',`배지 ${total}개 · 금장 ${done.length}개`,`<img class="med" alt="" src="a/uni20/${done[0]?.c||'hist'}-${done.length?'final':'etched'}-1.webp">`],
+        ['story','내 자서전','이야기 '+story.length+'편','25% 50%'],
+        ['market','시장 도장','오늘 '+marks.length+'개 / 6개','25% 100%'],
+        ['art','내 작품',worksLabel(),'75% 100%']];
+    }
+    function render(root,data){
+      const now=new Date(),attendance=window.mbWeek22();
+      let house='마을',move='';
+      try{
+        const home=JSON.parse(localStorage.getItem('mb.myHouse')),start=JSON.parse(localStorage.getItem('mb.move22'));
+        house=({hanok:'한옥집',rural:'시골집',villa:'전원주택',apt:'아파트'})[home]||house;
+        if(home&&start?.house===home&&start.at>0&&start.at<=now)move=new Date(start.at).toLocaleDateString('ko-KR')+' 전입';
+      }catch{}
+      const lastDate=o=>Math.max(...BCOURSE[o.c].L.map((_,i)=>Number(uvLS(BCOURSE[o.c].key+(i+1)))||0));
+      const done=data.mine.filter(o=>o.n===8).sort((a,b)=>lastDate(b)-lastDate(a));
+      const acquired=stamps();
+      const current=model={...data,done,now,house,move,dates:attendance.dates,today:attendance.today,story:window.mbPages22(),marks:SHOPS.map((_,i)=>i).filter(i=>acquired.includes(i)),works:null};
+      const cert=done[0];
+      root.innerHTML=`<div class="res22"><div class="home"><div>${card(false)}
+        ${cert?`<button class="row mu21-open" data-cert="${cert.c}"><span class="mu21-thumb"></span><span><b>${esc(cert.t)} 수료증 보기</b><small>우리 집에 걸 수 있어요</small></span></button>`:''}
+        ${done.length>1?row('수료증 모두 보기 ('+done.length+'장)','certs'):''}${row(data.mine.length?'듣고 있는 과목':'들을 수 있는 과목','courses')}</div>
+        <section><div class="heading"><h2>내 활동 기록</h2><button class="link" data-r22="all">한눈에 보기</button></div><div class="grid">
+        ${items().map(([k,n,s,p])=>`<button class="item" data-r22="${k}">${p.startsWith('<')?p:'<i class="token" style="--pos:'+p+'"></i>'}<b>${n}</b><small>${s}</small></button>`).join('')}</div></section></div></div>`+data.reset;
+      MBWORKS.all().then(a=>{
+        if(model!==current)return;
+        current.works=a.filter(w=>w&&typeof w.img==='string'&&/^data:image\/(jpeg|png|webp);base64,/i.test(w.img));
+        const count=root.querySelector('[data-r22="art"] small');if(count)count.textContent=worksLabel();
+        if(dlg.open&&['art','all'].includes(stack.at(-1)?.key))show(stack.at(-1).key);
+      });
+    }
+    function stop(){version++;content.querySelector('audio')?.pause()}
+    function show(key){
+      stop();const token=version;
+      let title='',html='';
+      const {student,courses,done,story,dates,marks,works}=model;
+      const [type,index]=key.split('-');
+      if(type==='id'){
+        title='마을 주민증';html=card(true)+'<p>마을에서는 이 별명으로 보여요.</p>'+(MBME.name()?'<div class="stat"><b>성함 '+esc(MBME.name())+'</b><small>이 기기에만 남아요</small></div>':'')+row('출석 기록','att');
+      }else if(type==='att'){
+        title='출석 기록';html='<h3>이번 주 '+dates.length+'일 출석했어요</h3>'+dates.slice().reverse().map(d=>{const [y,m,day]=d.split('-');return '<div class="stat">'+y+'년 '+m+'월 '+day+'일 '+('일월화수목금토'[new Date(y,m-1,day).getDay()])+'요일<span>✓ 출석</span></div>'}).join('')+'<p>월요일부터 일요일까지의 기록이에요.</p>';
+      }else if(type==='student'){
+        title='학생증';html=student+row('과목 목록','courses')+row('내 배지','badges');
+      }else if(type==='courses'){
+        title='과목 목록';html='<div class="uvbody">'+courses+'</div>';
+      }else if(type==='certs'){
+        title='내 수료증';html=done.map(o=>`<button class="row mu21-open" data-cert="${o.c}"><span class="mu21-thumb"></span><span><b>${esc(o.t)}</b><small></small></span></button>`).join('');
+      }else if(type==='all'){
+        title='내 활동 기록';html=items().map(([k,n,s])=>row(n+' · '+s,k)).join('');
+      }else if(type==='market'){
+        title='시장 도장';html='<h3>오늘 모은 도장 '+marks.length+'개</h3><div class="stamps">'+SHOPS.map(([,shop,game],i)=>'<span><i'+(marks.includes(i)?'>완료':' class="empty">아직')+'</i><b>'+shop+'</b>'+game+'</span>').join('')+'</div>'+link('market','기억력 시장으로 가기');
+      }else if(type==='story'){
+        title='내 자서전';html=(story.length?story.map((p,i)=>row(p.title||p.q||'내 이야기','page-'+i)).join(''):'<p>아직 남긴 이야기가 없어요.</p>')+link('library','자서전 도서관으로 가기');
+      }else if(type==='page'){
+        const p=story[index];title='내 이야기';
+        html='<h3>'+esc(p.title||p.q||title)+'</h3>'+(p.a?'<p class="story">'+esc(p.a)+'</p>':'')+((p.vid||p.url)?'<div data-voice22>녹음을 불러오고 있어요.</div>':'')+link('library','도서관에서 내 글 보기');
+        if(p.vid||p.url)Promise.resolve(p.url||MBVOICE.url(p.vid)).then(url=>{
+          if(token!==version||!dlg.open)return;
+          const el=content.querySelector('[data-voice22]');
+          if(!url){el.textContent='녹음을 찾을 수 없어요.';return}
+          const audio=new Audio(url);audio.controls=true;audio.onplay=()=>window.MBSOUND?.started?.();el.replaceChildren(audio);
+        });
+      }else if(type==='art'){
+        title='내 작품';html=(!works?'<p>작품을 불러오고 있어요.</p>':works.length?'<div class="art">'+works.map((w,i)=>`<button data-r22="work-${i}"><img data-image22="${i}" loading="lazy" alt="">${esc(w.title||'제목 없음')}</button>`).join('')+'</div>':'<p>아직 전시관에 걸어 둔 작품이 없어요.</p>')+link('gallery','전시관으로 가기');
+      }else if(type==='work'){
+        title='내 작품';html='<img class="picture" data-image22="'+index+'" alt="확대한 작품"><h3>'+esc(works[index].title||'제목 없음')+'</h3>';
+      }else return;
+      dlg.querySelector('strong').textContent=title;
+      prev.hidden=stack.length<2;
+      content.innerHTML=html;
+      content.querySelectorAll('[data-image22]').forEach(el=>el.src=works[el.dataset.image22].img);
+      if(!dlg.open)dlg.showModal();
+      dlg.scrollTop=stack.at(-1).y;
+    }
+    function close(){stop();dlg.close();stack=[];content.replaceChildren()}
+    function back(){stack.pop();if(stack.length)show(stack.at(-1).key);else close()}
+    dlg.oncancel=e=>{e.preventDefault();back()};
+    prev.onclick=back;dlg.querySelector('[data-rclose]').onclick=close;
+    dlg.addEventListener('click',e=>{
+      const go=e.target.closest('[data-go]');
+      if(go){
+        const library=go.dataset.go==='library';close();
+        if(library)requestAnimationFrame(()=>{if($('#library.on'))$('#library [data-tab="mine"]')?.click()});
+      }
+    });
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('[data-r22]');if(!b)return;
+      const key=b.dataset.r22;
+      if(key==='badges'){if(dlg.open)close();$('#myinfo .metabs [data-metab="bdg"]').click();return}
+      if(stack.length)stack.at(-1).y=dlg.scrollTop;
+      stack.push({key,y:0});show(key);
+    });
+    document.addEventListener('mb:screen',e=>{if(e.detail!=='myinfo'){if(dlg.open)close();model=null}});
+    return {render};
+  })();
   let meTab = 'me';
   (() => {
     const sec = document.createElement('section'); sec.className = 'screen lib r2'; sec.id = 'myinfo';
@@ -12925,16 +13051,14 @@ async function draw(k,name,date){
       return;
     }
     const st = o => o.n === 8 ? '🎉 8주 모두 수료' : (o.n ? `${o.n}강 수료 · ` : '') + (o.pending.length ? o.pending.join('·')+'주차 듣는 중' : `다음 추천은 ${o.next}주차`);
-    B.innerHTML = `<div class="r2card meprof"><svg class="meav" viewBox="-44 -72 88 84" aria-hidden="true">${avatar(0, 0, me.look, me.nick, 'me', 'stand')}</svg>
-<div class="meinfo"><small>내 별명</small><b>${esc(me.nick)}</b><span>마을에서 이 별명과 모습으로 보여요.</span>${window.MBME && MBME.name() ? `<span class="menm">성함 ${esc(MBME.name())} · 이 기기에만 남아요</span>` : ''}</div></div>`
-      + (uvId ? studentCard(me)
-        : `<div class="r2card"><h2>학생증이 아직 없어요</h2><p class="r2p">대학 본관에서 학생증을 받으시면 들은 수업과 수료 도장이 모여요.</p><div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 대학 본관으로 가기</button></div></div>`)
-      + `<h2 class="r2h">듣고 있는 과목</h2>`
+    const student = (uvId ? studentCard(me)
+        : `<div class="r2card"><h2>학생증이 아직 없어요</h2><p class="r2p">대학 본관에서 학생증을 받으시면 들은 수업과 수료 도장이 모여요.</p><div class="r2btns"><button type="button" class="r2main" data-go="uvmain">🏛️ 대학 본관으로 가기</button></div></div>`);
+    const courses = `<h2 class="r2h">듣고 있는 과목</h2>`
       + (mine.length ? mine.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>${st(o)}${o.last ? ` · 최근 수료일 ${o.last}` : ''}</span><div class="mebar" aria-hidden="true"><i style="width:${o.n / 8 * 100}%"></i></div></div><em>🏅 ${o.n}개</em></button>`).join('')
         : `<p class="r2p">아직 들은 수업이 없어요. 아래 과목 중 하나를 골라 첫 수업을 들어 보세요.</p>`)
-      + (rest.length ? `<h2 class="r2h">들을 수 있는 과목</h2>` + rest.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>8주 과정 · 아직 시작 전이에요</span></div><em>강의실 가기</em></button>`).join('') : '')
-      + `<div class="r2btns"><button type="button" class="r2main" data-metab="bdg">🏅 내 배지 모아 보기 (${total}개)</button></div>`
-      + `<div class="r2card mereset"><h2>처음부터 다시 하기</h2><p class="r2p">이 기기에 남은 성함, 들은 수업, 배지, 놀이 도장, 풀던 퍼즐, 남기신 이야기, 전시관에 거신 작품을 모두 지우고 처음 화면으로 돌아가요. 다른 분이 이 기기를 쓰실 때 눌러 주세요.</p><div class="r2btns"><button type="button" class="r2sub" data-mereset>모두 지우고 처음부터</button></div></div>`;
+      + (rest.length ? `<h2 class="r2h">들을 수 있는 과목</h2>` + rest.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>8주 과정 · 아직 시작 전이에요</span></div><em>강의실 가기</em></button>`).join('') : '');
+    const reset = `<div class="r2card mereset"><h2>처음부터 다시 하기</h2><p class="r2p">이 기기에 남은 성함, 들은 수업, 배지, 놀이 도장, 풀던 퍼즐, 남기신 이야기, 전시관에 거신 작품을 모두 지우고 처음 화면으로 돌아가요. 다른 분이 이 기기를 쓰실 때 눌러 주세요.</p><div class="r2btns"><button type="button" class="r2sub" data-mereset>모두 지우고 처음부터</button></div></div>`;
+    resident22.render(B,{me,student,courses,reset,mine,total});
   };
   document.addEventListener('click', e => { const t = e.target.closest('[data-metab]'); if (!t) return; meTab = t.dataset.metab; drawMe(); try { document.querySelector('#myinfo .metabs').scrollIntoView({ block: 'start' }); } catch (_) {} });
   document.addEventListener('mb:screen', e => { if (e.detail === 'myinfo') { meTab = 'me'; drawMe(); } });
@@ -13036,7 +13160,7 @@ async function draw(k,name,date){
   let gameBack = null, gameT = 0;
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
-  const HL = [['#mu21[open]','[data-close21]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
