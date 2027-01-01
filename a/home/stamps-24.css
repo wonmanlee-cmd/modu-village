@@ -1,0 +1,85 @@
+#lobby .weekly24{padding:0;background:none;border:0;min-width:0}
+#lobby #week{display:block;width:100%}
+#hk#hk #sk .mc-card{padding:61px 10px 10px;max-height:96dvh;min-width:0;max-width:100%;width:min(100%,560px)}
+#hk#hk #sk .mc-card #skx{right:12px;top:9px;height:44px}
+#hk#hk #sk .mc-card #skbody{zoom:1}
+#hk#hk #sk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:8px}
+.stamp24,#stampZoom24{container-type:inline-size;box-sizing:border-box;width:100%;max-width:615px;margin:0 auto;color:#15344e;font:500 17px/1.5 "Noto Sans KR Village","Noto Sans KR",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+.stamp24 *,#stampZoom24 *{box-sizing:border-box}
+:is(#lobby,#resident22,#hk) .stamp24 button,#stampZoom24 button{font:inherit;padding:0;letter-spacing:inherit;cursor:pointer;color:inherit;border:0;background:transparent;text-align:center;touch-action:manipulation}
+:is(#lobby,#resident22,#hk) .stamp24 h2{margin:0;color:#fff9e7}
+:is(#lobby,#resident22,#hk) .stamp24 .tip{margin:9px 0 0;text-align:center;color:#605b4e;font-size:15px}
+:is(#lobby,#resident22,#hk) .stamp24 .book24{--tone:#144f45;--shade:#0d3735;--wash:#f0f4e8;background:linear-gradient(125deg,var(--tone),var(--shade));padding:10px;border-radius:20px;outline:1px solid #e2bd77;outline-offset:-6px;box-shadow:0 6px 16px #43280a22,0 2px 2px #28140833}
+:is(#lobby,#resident22,#hk) .stamp24 .fair{--tone:#843b25;--shade:#542817;--wash:#fbecd2}
+:is(#lobby,#resident22,#hk) .stamp24 .head{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;padding:16px 4% 20px;gap:5px;overflow:hidden;border-radius:13px 13px 0 0;color:#fff9e7}
+:is(#lobby,#resident22,#hk) .stamp24 .head:before{content:'';z-index:-2;position:absolute;inset:0;background:url(rooms-17.webp) .5% 99.7%/202% 303% no-repeat;opacity:.72}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .head:before{background-position:.5% .15%}
+:is(#lobby,#resident22,#hk) .stamp24 .head:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--tone) 0%,var(--tone) 27%,transparent 99%),linear-gradient(0deg,#0002,transparent);z-index:-1}
+:is(#lobby,#resident22,#hk) .stamp24 .head small{font-size:clamp(15px,4cqw,18px);color:#ffe2a4}
+:is(#lobby,#resident22,#hk) .stamp24 .head h2{font:700 clamp(21px,6.6cqw,32px)/1.42 CertBook,serif;margin-top:4px;letter-spacing:-.05em;text-shadow:0 1px 2px #0018}
+:is(#lobby,#resident22,#hk) .stamp24 .counter{border-radius:12px;border:1px solid #f5dc9b;background:#fff8df;color:var(--shade);padding:3px 10px;font-size:clamp(15px,4cqw,19px);font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #321b0b33}
+:is(#lobby,#resident22,#hk) .stamp24 .counter b{font-size:1.5em}
+:is(#lobby,#resident22,#hk) .stamp24 .sheet{background:repeating-linear-gradient(0deg,#a1884807 0 1px,transparent 1px 4px),linear-gradient(120deg,#fffef7,#fff8e7);padding:12px 10px 10px;border-radius:0 0 12px 12px}
+:is(#lobby,#resident22,#hk) .stamp24 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:is(#lobby,#resident22,#hk) .stamp24 .slot,:is(#lobby,#resident22,#hk) .stamp24 .lastcell{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;padding:9px 1px 11px;border:1px solid transparent;color:#373727;min-width:0}
+:is(#lobby,#resident22,#hk) .stamp24 .slot{justify-content:start}
+:is(#lobby,#resident22,#hk) .stamp24 .slot:hover,:is(#lobby,#resident22,#hk) .stamp24 .slot.now{background:#f4ebd2;border-color:#c5a565}
+:is(#lobby,#resident22,#hk) .stamp24 .slot.now{background:#edf4e9;border-color:#70988a}
+:is(#lobby,#resident22,#hk) .stamp24 .weekday{display:flex;flex-direction:column;font-size:19px;font-weight:800;color:var(--tone)}
+:is(#lobby,#resident22,#hk) .stamp24 .slot small{font-weight:500;font-size:15px;color:#625846}
+:is(#lobby,#resident22,#hk) .stamp24 .weekday small{line-height:1.15;font-size:15px}
+:is(#lobby,#resident22,#hk) .stamp24 .ink24{width:90%;max-width:110px;display:block;flex:none;aspect-ratio:1;transform:rotate(var(--turn));margin:8px auto;letter-spacing:-.035em}
+:is(#lobby,#resident22,#hk) .stamp24 .ink24.ghost{opacity:.61}
+:is(#lobby,#resident22,#hk) .stamp24 .slot .tag{font-size:15px;color:#746c5b;letter-spacing:-.055em}
+:is(#lobby,#resident22,#hk) .stamp24 .got .tag,:is(#lobby,#resident22,#hk) .stamp24 .now .tag{font-weight:750;color:var(--tone)}
+:is(#lobby,#resident22,#hk) .stamp24 .now .tag{border-radius:6px;background:#194f43;color:white;padding:2px 5px}
+:is(#lobby,#resident22,#hk) .stamp24 .lastcell{color:#766039;font:700 15px CertBook,serif;gap:6px}
+:is(#lobby,#resident22,#hk) .stamp24 .house{font:700 40px/1 "Noto Sans KR Village";color:#986b33}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .slot{background:#fffdf7;border-color:#e0d2b4;padding:8px 1px 10px}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .slot:hover{background:#fff4d9;border-color:#ae784d}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .ink24{margin:1px auto 5px;width:86%;max-width:102px}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .slot b{font-size:clamp(17px,4.8cqw,21px)}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .slot small{font-size:clamp(14px,3.7cqw,16px);letter-spacing:-.07em}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .tag{margin-top:auto;padding-top:7px;color:#9a401b;font-weight:750}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .got .tag{color:#256257}
+:is(#lobby,#resident22,#hk) .stamp24 .message{border-top:1px dashed #c6b284;margin-top:12px;padding:14px 0 6px;color:var(--tone);text-align:center;font-size:18px;font-weight:750}
+:is(#lobby,#resident22,#hk) .stamp24 .complete .message{border:1px solid #ca9b45;background:#ffedbc;color:#70390f;padding:12px 3px;border-radius:10px}
+:is(#lobby,#resident22,#hk) .stamp24 .winner{margin-right:7px}
+:is(#lobby,#resident22,#hk) .stamp24 .head:before{background-size:202% auto;background-position:.5% 85%}
+:is(#lobby,#resident22,#hk) .stamp24 .fair .head:before{background-position:.5% 15%}
+:is(#lobby,#resident22,#hk) .stamp24 .house svg{display:block;width:42px}
+:is(#lobby,#resident22,#hk) .stamp24 .attend .day-seal{width:88%;max-width:105px}
+:is(#lobby,#resident22,#hk) .stamp24 .day-seal.ghost{opacity:.65}
+@container(max-width:420px){
+ :is(#lobby,#resident22,#hk) .stamp24 .book24{padding:8px}
+ :is(#lobby,#resident22,#hk) .stamp24 .sheet{padding:8px 5px}
+ :is(#lobby,#resident22,#hk) .stamp24 .slots{gap:5px 2px}
+ :is(#lobby,#resident22,#hk) .stamp24 .slot{padding:6px 0}
+ :is(#lobby,#resident22,#hk) .stamp24 .head{padding:13px 9px}
+ :is(#lobby,#resident22,#hk) .stamp24 .head h2{font-size:clamp(18px,6.1cqw,25px)}
+ :is(#lobby,#resident22,#hk) .stamp24 .tag{font-size:14px;line-height:1.35;padding-inline:1px}
+ :is(#lobby,#resident22,#hk) .stamp24 .lastcell{font-size:14px}
+ :is(#lobby,#resident22,#hk) .stamp24 .counter{padding:3px 6px}
+ :is(#lobby,#resident22,#hk) .stamp24 .message{font-size:16px}
+}
+@container(max-width:355px){
+ :is(#lobby,#resident22,#hk) .stamp24 .fair .slot small{min-height:42px}
+}
+@container(max-width:280px){
+ :is(#lobby,#resident22,#hk) .stamp24 .fair .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#lobby,#resident22,#hk) .stamp24 .head{flex-wrap:wrap}
+}
+#stampZoom24{width:min(91%,390px);max-height:94dvh;overflow:auto;container-type:normal;margin:auto;border:none;border-radius:22px;padding:32px 16px 22px;background:#fffcf1;text-align:center;outline:1px solid #bea369;outline-offset:-7px}
+#stampZoom24::backdrop{background:#102637be}
+#stampZoom24 .x24{position:absolute;top:8px;right:8px;font-size:30px;width:44px;height:44px}
+#stampZoom24 h2{margin:0 23px;font-size:22px}
+#stampZoom24 p{margin:8px 0}
+#stampZoom24 .ink24,#hk .result24 .ink24{display:block;width:100%;height:auto;transform:rotate(var(--turn));letter-spacing:-.035em}
+#stampZoom24 .ink24{width:min(74%,225px,44dvh);margin:19px auto}
+#stampZoom24 .ghost{opacity:.7}
+#stampZoom24 .motif24{font-size:21px;color:#154d43}
+#stampZoom24 .ok24{background:#183a56;color:white;padding:14px;width:100%;border-radius:12px;font-size:19px;font-weight:700;margin-top:12px}
+#hk .sk-note .result24{width:68px;height:auto;background:none;padding:0;flex:none;font-family:"Noto Sans KR Village",sans-serif}
+@keyframes imprint24{0%{scale:1.25;opacity:.2}65%{scale:.94}100%{scale:1}}
+@media(prefers-reduced-motion:no-preference){.fresh24 .ink24{animation:imprint24 .34s ease-out}}
