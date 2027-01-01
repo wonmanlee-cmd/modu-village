@@ -14406,6 +14406,13 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     for (const p of all(data)) if(p.vid) p.vid=names.get(p.vid);
     let skipped = 0;
     const initial=all(current).length;
+    // 두 글을 남길 때 백업에서 온 임시본만 새 이야기로 연결한다.
+    const restoredIds = new Map();
+    const editTarget = (kind,id,question) => JSON.stringify([kind,id,question]);
+    function connectCopy(source, copy, mine) {
+      const key = editTarget(mine ? 'story' : 'talk',source.id,mine ? source.k : null);
+      restoredIds.set(key,copy.id);
+    }
     story.done=[...new Set([...story.done,...data[0].done])];
     for (const [day,p] of Object.entries(data[2])) {
       if (!daily[day]) daily[day]=p;
@@ -14425,7 +14432,10 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
           const sameTextStory = !p.vid && !local.vid && (mine ? p.k === local.k :
             p.ch === local.ch && p.q === local.q && (p.newsKey || '') === (local.newsKey || ''));
           p.id = 'merge-' + await digest(enc.encode(original));
-          if (seen.has(JSON.stringify(p))) continue;
+          if (seen.has(JSON.stringify(p))) {
+            if (sameTextStory) connectCopy(row,p,mine);
+            continue;
+          }
           if (sameTextStory) {
             const label = v => (v.title ? v.title + '\n' : '') + v.a;
             el('DraftQuestion').textContent = (mine ? window.MBSTORYQuestion?.(p.k) : p.q) || '자서전에 담은 이야기';
@@ -14436,6 +14446,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
             if (p.newsKey) insertAt = index;
             for (let i = 1; ids.has(p.id) && !seen.has(JSON.stringify(p)); i++)
               p.id = 'merge-' + await digest(enc.encode(original+'#'+i));
+            connectCopy(row,p,mine);
             if (seen.has(JSON.stringify(p))) continue;
           }
         }
@@ -14467,7 +14478,15 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     const existing = incomingEdits.length ? readEdits() : [];
     const seen = new Set(existing.map(editIdentity));
     const insert = [];
-    for (const item of incomingEdits) {
+    for (const original of incomingEdits) {
+      const version = JSON.parse(original.version);
+      const [kind,id,question,day,,,voice] = version;
+      const target = !day && !voice && restoredIds.get(editTarget(kind,id,question));
+      let item = original;
+      if (target) {
+        version[1] = target;
+        item = {...original, version:JSON.stringify(version)};
+      }
       if (alreadySaved(item)) { completed++; continue; }
       const identity = editIdentity(item);
       if (!seen.has(identity)) { seen.add(identity); insert.push(item); }
