@@ -198,3 +198,31 @@ test('자서전 글·녹음·임시저장 복구와 충돌 선택 및 취소',as
   assert.deepEqual(raw(legacy),{'3-0':'이 기기의 임시저장'})
   assert.equal(legacy.voices.size,1)
 })
+
+test('백업 뒤 고친 글은 선택해서 복구하고 취소와 재복구는 기존 기록을 보존',async()=>{
+  const one={id:'txt-1234-test',q:'산책',ch:1,when:'1월 1일',a:'예전 글',newsKey:'https://www.korea.kr/news/policyNewsView.do?newsId=123456789@2027-01-01T00:00:00+09:00'};
+  const local=[{...one,a:'고친 글'},{...one,id:'txt-4567-test',a:'추가한 글'}];
+  const src=page(record('mb.talks',[one]));await src.save();
+  for(const choice of ['cancel','escape','local','backup']){
+    const dst=page(record('mb.talks',local),new Map(),[choice]);
+    await dst.restore(src.file());
+    assert.equal(dst.reads.length,1);
+    const entries=()=>JSON.parse(dst.storage.get('mb.talks')).map(v=>v.a);
+    if(choice==='backup'){
+      assert.deepEqual(entries(),['예전 글','고친 글','추가한 글']);
+      await dst.restore(src.file());
+      assert.equal(dst.reads.length,1);
+      assert.equal(dst.reloads(),1);
+    }else{
+      assert.deepEqual(entries(),['고친 글','추가한 글']);
+      assert.equal(dst.reloads(),0);
+    }
+  }
+});
+test('뉴스방 녹음 백업을 같은 기기에 복구해도 한 편 유지',async()=>{
+  const vid='tk-1798797414908-abc123';
+  const src=page(record('mb.talks',[{vid,ch:1,q:'산책',when:'1월 1일',len:2}]),new Map([[vid,{buf:new Uint8Array([1,2,3]).buffer,type:'audio/webm'}]]));
+  await src.save();await src.restore(src.file());
+  assert.equal(src.voices.size,1);
+  assert.equal(JSON.parse(src.storage.get('mb.talks')).length,1);
+});

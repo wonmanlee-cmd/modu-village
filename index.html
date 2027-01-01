@@ -2480,7 +2480,10 @@ window.MBTALK = (() => {
   };
   document.addEventListener('mb:storyChanged', syncNews);
   window.addEventListener('storage', e => { if (e.key === 'mb.talks' || e.key === null) syncNews(); });
-  return { make, mount, restore: () => store.all().forEach(page), KIND };
+  const pendingNews = () => Object.values(kept).some(h => h.dataset.storyKey && (
+    h.dataset.opening || (['rec','again','fin','checking'].includes(h.dataset.st) && !h.dataset.voiceId) ||
+    (h.querySelector('textarea')?.value.trim() && !h.querySelector('.mbt-write-save')?.disabled)));
+  return { make, mount, pendingNews, restore: () => store.all().forEach(page), KIND };
 })();
 
 </script>
@@ -13425,10 +13428,16 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   };
   const draftCount = n => n ? ', 임시저장 ' + n + '개' : '';
   function chooseDraft(key, local, backup) {
-    const dialog = el('DraftDialog');
     const [chapter, question] = key.split('-').map(Number);
     const questionText = window.MBSTORYQuestion?.(key);
     el('DraftQuestion').textContent = `${chapter + 1}장 · ${question + 1}번째 질문` + (questionText ? ' · ' + questionText : '');
+    return compareText(local, backup, false);
+  }
+  function compareText(local, backup, saved) {
+    const dialog = el('DraftDialog');
+    el('DraftHeading').textContent = saved ? '같은 이야기의 내용이 달라요' : '어느 글을 남길까요?';
+    el('KeepLocal').textContent = saved ? '이 기기의 글만 유지' : '이 기기의 글 유지';
+    el('UseBackup').textContent = saved ? '두 글 모두 남기기' : '백업의 글 가져오기';
     el('DraftLocal').textContent = local;
     el('DraftBackup').textContent = backup;
     dialog.scrollTop = 0;
@@ -13485,6 +13494,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   });
 
   async function save() {
+    if (window.MBTALK?.pendingNews?.() && !confirm('뉴스방에서 아직 자서전에 담지 않은 글이나 녹음은 빠져요. 저장한 기록만 백업할까요?')) return say('백업을 취소했어요. 뉴스방에서 먼저 이야기를 담아 주세요.');
     const pending = window.MBSTORYPending?.();
     if (pending?.voice && !confirm('아직 남기지 않은 녹음은 백업에 들어가지 않아요. 저장된 기록만 백업할까요?')) return say('백업을 취소했어요. 먼저 녹음을 남겨 주세요.');
     const raw = snapshot(), drafts = readDrafts(raw[3]);
@@ -13533,6 +13543,10 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     say((pending?.drafts.length ? '현재 화면의 임시저장 변경도 반영했어요. ' : '')+counts(data)+draftCount(drafts.size)+' 다운로드를 요청했어요. '+(missing.size?'녹음 '+missing.size+'개 제외. ':'')+'다운로드 폴더에서 파일을 확인하세요.' + historyNote);
   }
   function readyToRestore() {
+    if (window.MBTALK?.pendingNews?.()) {
+      say('뉴스방에 아직 담지 않은 이야기가 있어요. 뉴스방에서 글이나 녹음을 자서전에 담은 다음 복구해 주세요.');
+      return false;
+    }
     const pending = window.MBSTORYPending?.();
     if (pending?.voice) { say('녹음을 먼저 마치고 이대로 남기기를 눌러 주세요.'); return false; }
     if (pending?.drafts.length) { say('저장하지 못한 글이 있어요. 먼저 글을 복사하거나 백업 파일을 만들어 주세요.'); return false; }
@@ -13572,7 +13586,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       const buf=await file.slice(pos,pos+size).arrayBuffer(); pos+=size;
       check(await digest(buf)===hash);
       let key=id, old=await MBVOICE.readVoice(key);
-      if ((old && await digest(old.buf)!==hash) || (added.has(key) && await digest(added.get(key).buf)!==hash) || !/^(s[a-z0-9]+|home[0-9]+|tk-\d+|dq-\d{4}-\d\d-\d\d|copy-[a-f0-9]{64})$/.test(key)) {
+      if ((old && await digest(old.buf)!==hash) || (added.has(key) && await digest(added.get(key).buf)!==hash) || !/^(s[a-z0-9]+|home[0-9]+|tk-\d+(?:-[a-z0-9]+)?|dq-\d{4}-\d\d-\d\d|copy-[a-f0-9]{64})$/.test(key)) {
         key='copy-'+hash;
         old=await MBVOICE.readVoice(key);
         check(!old || await digest(old.buf)===hash);
@@ -13582,6 +13596,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     }
     check(pos===file.size);
     for (const p of all(data)) if(p.vid) p.vid=names.get(p.vid);
+    let skipped = 0;
     const initial=all(current).length;
     story.done=[...new Set([...story.done,...data[0].done])];
     for (const [day,p] of Object.entries(data[2])) {
@@ -13594,16 +13609,37 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       for(const row of src) {
         const p=clean(row,mine);
         if(seen.has(JSON.stringify(p))) continue;
-        if(p.id && ids.has(p.id)) p.id='merge-'+await digest(enc.encode(JSON.stringify(p)));
-        if(seen.has(JSON.stringify(p))) continue;
+        let insertAt = dst.length;
+        if (p.id && ids.has(p.id)) {
+          const original = JSON.stringify(p);
+          const index = dst.findIndex(v => v.id === p.id);
+          const local = dst[index];
+          const sameTextStory = !p.vid && !local.vid && (mine ? p.k === local.k :
+            p.ch === local.ch && p.q === local.q && (p.newsKey || '') === (local.newsKey || ''));
+          p.id = 'merge-' + await digest(enc.encode(original));
+          if (seen.has(JSON.stringify(p))) continue;
+          if (sameTextStory) {
+            const label = v => (v.title ? v.title + '\n' : '') + v.a;
+            el('DraftQuestion').textContent = (mine ? window.MBSTORYQuestion?.(p.k) : p.q) || '자서전에 담은 이야기';
+            const choice = await compareText(label(local), label(p), true);
+            if (choice === 'local') { skipped++; continue; }
+            if (choice !== 'backup') return say('복구를 취소했어요. 이 기기의 기록은 그대로예요.');
+            // The news editor opens the last saved entry first.
+            if (p.newsKey) insertAt = index;
+            for (let i = 1; ids.has(p.id) && !seen.has(JSON.stringify(p)); i++)
+              p.id = 'merge-' + await digest(enc.encode(original+'#'+i));
+            if (seen.has(JSON.stringify(p))) continue;
+          }
+        }
         check(!p.id || !ids.has(p.id));
-        ids.add(p.id); seen.add(JSON.stringify(p)); dst.push(p);
+        if (p.id) ids.add(p.id);
+        seen.add(JSON.stringify(p)); dst.splice(insertAt,0,p);
       }
     }
     const count=all(current).length-initial;
     if (!count && !added.size && !draftsImported) {
       showDraftLink(resumeKey);
-      return say('새로 가져올 기록이 없어요. 이 기기의 기록은 그대로예요.');
+      return say(skipped ? '이 기기의 글을 그대로 남겼어요. 다른 기록은 모두 같아요.' : '새로 가져올 기록이 없어요. 이 기기의 기록은 그대로예요.');
     }
     const next = [...current.map(v=>JSON.stringify(v)), draftsImported ? JSON.stringify(Object.fromEntries(drafts)) : before[3]];
     const changed = keys.flatMap((key,i) => next[i] === before[i] ? [] : [{ key, i }]);
