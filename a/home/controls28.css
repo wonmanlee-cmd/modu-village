@@ -161,3 +161,13 @@ body .vbar .vtl #vMeBtn{display:inline-flex;align-items:center;justify-content:c
 #lobby .uvfeat-chips button{border-radius:13px;min-width:0}
 #lobby .bar .tools button[data-m7]{--m7size:22px}
 @media(max-width:520px){#lobby .uvfeat-chips button{flex-direction:column;gap:5px}#lobby .rooms .room .m7room{--m7size:34px;width:34px!important;height:34px!important}#lobby .rooms .room{padding:10px}}
+/* 바로 들어가기 — 아이콘 실제 너비만큼 첫 열을 확보한다. */
+body #vQuick :is(#vGoList,#vQuickList) button[data-vgo]{
+ grid-template-columns:max-content minmax(0,1fr);column-gap:8px!important;white-space:normal
+}
+body #vDrawer #vQuick #vGoList button.dqgo{grid-template-columns:max-content minmax(0,1fr) auto}
+body #vQuick .grid button[data-vgo]>i[data-m7]{--m7size:25px;width:var(--m7size)!important;height:var(--m7size)!important}
+@media(max-width:365px){
+ body #vQuick .grid button[data-vgo]>i[data-m7]{--m7size:23px}
+ body #vQuick :is(#vGoList,#vQuickList) button[data-vgo]{column-gap:6px!important}
+}
