@@ -4367,7 +4367,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $$('.tab').forEach(x => x.setAttribute('aria-selected', x === t ? 'true' : 'false'));
     $('#pane-mine').classList.toggle('on', t.dataset.tab === 'mine');
     $('#pane-shelf').classList.toggle('on', t.dataset.tab === 'shelf');
-    if (t.dataset.tab === 'shelf') stopPlay();
+    if (t.dataset.tab === 'shelf') pauseStory();
   }));
 
   // 질문: 「1:1 세션 질문 세트 v2.5」 1~8주차 본문항 (story_q.py)
@@ -4542,7 +4542,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   const startRec = async () => {
-    if (asking) return; asking = true; stopPlay();
+    if (asking || recording || blobP || savingStory) return; asking = true; const request = ++micRequest; stopPlay();
     micHelp.hidden = true;
     try { SAY.stop(); } catch (_) {}
     after.classList.remove('on'); timer.textContent = '마이크를 켜고 있어요'; blobP = null; lastUrl = null;
@@ -4554,13 +4554,11 @@ document.addEventListener("DOMContentLoaded", () => {
     } finally {
       asking = false;
     }
+    if (request !== micRequest || document.hidden || !mineVisible()) {
+      recorder?.stop(); timer.textContent = ''; return;
+    }
     if (!recorder) {
       showMicHelp(MBVOICE.help(why));
-      return;
-    }
-    if (!mineVisible()) {
-      recorder.stop();
-      timer.textContent = '';
       return;
     }
     recording = true; sec = 0;
@@ -4666,7 +4664,18 @@ document.addEventListener("DOMContentLoaded", () => {
   player.addEventListener('timeupdate', updatePosition);
   player.addEventListener('durationchange', updatePosition);
   player.addEventListener('ended', () => { if (player.ended) stopPlay(true); });
-  document.addEventListener('mb:screen', e => { if (e.detail === 'library') return; stopPlay(); if (recording) stopRec(); });
+  let micRequest = 0;
+  function pauseStory() {
+    micRequest++;
+    stopPlay();
+    SAY.stop();
+    if (recording) stopRec();
+  }
+  document.addEventListener('mb:screen', e => { if (e.detail === 'library') return; if (asking || recording) pauseStory(); else stopPlay(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && mineVisible()) pauseStory();
+  });
+  window.addEventListener('pagehide', () => { if (mineVisible()) pauseStory(); });
   let savingStory = false, lastSavedStory = null;
   const storyRows = new WeakMap();
   const status = $('#storySaveStatus'), viewSaved = $('#storySaveView');
@@ -4748,7 +4757,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderQ();
   });
   const toggleStoryWriting = () => {
-    if (recording || asking) return;
+    if (recording || asking || blobP || savingStory) return;
     writing = !writing;
     stopPlay();
     if (writing) {
@@ -5098,7 +5107,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof set !== 'object' || Array.isArray(set)) set = {};
     if (!set.hl || typeof set.hl !== 'object') set.hl = {}; if (!Array.isArray(set.off)) set.off = [];
     ['t', 'to', 'from'].forEach(k => { if (typeof set[k] !== 'string') set[k] = ''; });
-    const save = () => { try { localStorage.setItem('mb.book', JSON.stringify(set)); } catch (_) {} };
+    let savedBook = JSON.stringify(set);
+    const save = () => {
+      try {
+        const value = JSON.stringify(set);
+        localStorage.setItem('mb.book', value);
+        savedBook = value;
+        return true;
+      } catch (_) {
+        set = JSON.parse(savedBook);
+        let error = $('#bkSaveError');
+        if (!error) {
+          error = document.createElement('p');
+          error.id = 'bkSaveError';
+          error.setAttribute('role', 'alert');
+          $('#bkPickIn').prepend(error);
+        }
+        error.textContent = '책 설정을 저장하지 못했어요. 기기의 저장 공간을 확인한 뒤 다시 눌러 주세요.';
+        $('#bkPickIn').scrollTop = 0;
+        return false;
+      }
+    };
     const dec = document.createElement('textarea'), raw = v => { dec.innerHTML = String(v || ''); return dec.value; };
     // 남기신 차례대로 정리
     const items = () => pages.slice().reverse().map(p => p.mine
@@ -5159,12 +5188,12 @@ document.addEventListener("DOMContentLoaded", () => {
       pick(`<h2 tabindex="-1">넣고 뺄 이야기 고르기</h2><p>빼 두신 이야기는 지워지지 않고, 책에만 실리지 않아요.</p><div class="bkoff">${xs.map(x => { const f = set.off.includes(x.id); return `<div class="${f ? 'off' : ''}"><small>${x.ch}장 · ${escT(x.h)}</small><p>${x.a ? escT(x.a.length > 60 ? x.a.slice(0, 60) + '…' : x.a) : '목소리로 남긴 이야기'}</p><button type="button" data-bkoff="${escT(x.id)}">${f ? '책에 넣기' : '빼 두기'}</button></div>`; }).join('')}</div>`); };
     box.addEventListener('click', e => { const t = e.target, b = t.closest('button');
       if (t === box || (b && b.hasAttribute('data-bkx'))) return shut(); if (!b) return;
-      if (b.dataset.bkt !== undefined) { set.t = b.dataset.bkt; save(); shut(); draw(); }
+      if (b.dataset.bkt !== undefined) { set.t = b.dataset.bkt; if (!save()) return; shut(); draw(); }
       else if (b.dataset.bkf) $('#' + b.dataset.bkf).value = b.dataset.v;
-      else if (b.hasAttribute('data-bktook')) { const k = L[at].k; set.to = $('#bkToIn').value.trim(); set.from = $('#bkFromIn').value.trim(); save(); shut(); L = leaves(); const n = L.findIndex(x => x.k === (k === 'letter' ? k : set.to ? 'ded' : 'cover')); at = Math.max(0, n); draw(true); }
-      else if (b.hasAttribute('data-bkown')) { const v = $('#bkOwn').value.trim(); if (!v) { toast('제목을 적어 주세요'); return $('#bkOwn').focus(); } set.t = v; save(); shut(); draw(); }
-      else if (b.dataset.bkh !== undefined) { set.hl[L[at].c] = b.dataset.bkh; save(); shut(); draw(); }
-      else if (b.dataset.bkoff !== undefined) { const id = b.dataset.bkoff, i = set.off.indexOf(id); if (i < 0) set.off.push(id); else set.off.splice(i, 1); save(); saveStory(); const y = $('#bkPickIn').scrollTop; const keep = from; draw(); pickOff(); from = keep; $('#bkPickIn').scrollTop = y; const nb = [...box.querySelectorAll('[data-bkoff]')].find(n => n.dataset.bkoff === id); if (nb) nb.focus({ preventScroll: true }); }
+      else if (b.hasAttribute('data-bktook')) { const k = L[at].k; set.to = $('#bkToIn').value.trim(); set.from = $('#bkFromIn').value.trim(); if (!save()) return; shut(); L = leaves(); const n = L.findIndex(x => x.k === (k === 'letter' ? k : set.to ? 'ded' : 'cover')); at = Math.max(0, n); draw(true); }
+      else if (b.hasAttribute('data-bkown')) { const v = $('#bkOwn').value.trim(); if (!v) { toast('제목을 적어 주세요'); return $('#bkOwn').focus(); } set.t = v; if (!save()) return; shut(); draw(); }
+      else if (b.dataset.bkh !== undefined) { set.hl[L[at].c] = b.dataset.bkh; if (!save()) return; shut(); draw(); }
+      else if (b.dataset.bkoff !== undefined) { const id = b.dataset.bkoff, i = set.off.indexOf(id); if (i < 0) set.off.push(id); else set.off.splice(i, 1); if (!save()) return; saveStory(); const y = $('#bkPickIn').scrollTop; const keep = from; draw(); pickOff(); from = keep; $('#bkPickIn').scrollTop = y; const nb = [...box.querySelectorAll('[data-bkoff]')].find(n => n.dataset.bkoff === id); if (nb) nb.focus({ preventScroll: true }); }
     });
     document.addEventListener('keydown', e => { if (!$('#mybook').classList.contains('on') || bodyDialog.open) return; if (!box.hidden) { if (e.key === 'Escape') shut(); return; } if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
     $('#bkPrev').addEventListener('click', () => turn(-1)); $('#bkNext').addEventListener('click', () => turn(1));
@@ -5194,14 +5223,30 @@ document.addEventListener("DOMContentLoaded", () => {
       const b = e.target.closest('[data-bv]');
       const story = b && L[at].stories?.[Number(b.dataset.bv)];
       if (!story) return;
+      SAY.stop();
       await playStorySource(story.p, b, '🔈 듣기', () => $('#mybook').classList.contains('on') && !bodyDialog.open);
     });
     let sx = 0, sy = 0; const lf = $('#bkLeaf');
     lf.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     lf.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 45) turn(dx < 0 ? 1 : -1); }, { passive: true });
     // 인쇄: 모든 쪽을 한꺼번에. 목소리는 남기셨다는 표시만
-    const pr = $('#bkPrint'), endPrint = () => { document.body.classList.remove('bkprinting'); pr.innerHTML = ''; };
-    $('#bkPrn').addEventListener('click', () => { stopPlay(); pr.innerHTML = leaves(true).map(x => `<article class="bkleaf bk-${x.k}">${x.h}</article>`).join(''); document.body.classList.add('bkprinting'); if (!window.print) return toast('이 기기에서는 인쇄하기 어려워요'); setTimeout(() => window.print(), 60); });
+    let printTask;
+    const pr = $('#bkPrint'), endPrint = () => {
+      clearTimeout(printTask);
+      document.body.classList.remove('bkprinting');
+      pr.replaceChildren();
+    };
+    $('#bkPrn').addEventListener('click', () => {
+      stopPlay(); SAY.stop(); endPrint();
+      const unavailable = () => { endPrint(); toast('인쇄 화면을 열지 못했어요. 이 기기에서 인쇄를 지원하는지 확인해 주세요.'); };
+      if (typeof window.print !== 'function') return unavailable();
+      pr.innerHTML = leaves(true).map(x => `<article class="bkleaf bk-${x.k}">${x.h}</article>`).join('');
+      document.body.classList.add('bkprinting');
+      printTask = setTimeout(() => {
+        if (!$('#mybook').classList.contains('on')) return endPrint();
+        try { window.print(); } catch (_) { unavailable(); }
+      }, 60);
+    });
     window.addEventListener('afterprint', endPrint);
     document.addEventListener('mb:screen', e => { if (e.detail === 'mybook') { L = []; draw(true); } else { shut(); endPrint(); } });
     const bookOpen = $('#bkOpen');
