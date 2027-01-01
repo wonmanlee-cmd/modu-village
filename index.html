@@ -824,6 +824,8 @@
   .vdq-head b{font-size:calc(18px*var(--s));font-weight:900;color:#C4502A}
   .vdq-head small{font-size:calc(14px*var(--s));color:var(--ink3)}
   .vdq-x{min-height:44px;padding:0 10px;border:0;background:none;color:var(--ink3);font-size:calc(15px*var(--s));text-decoration:underline;cursor:pointer}
+  #vDQStatus:not([hidden]){font-weight:700;background:#FFF0E8;color:#89351E;border-radius:12px;padding:10px 12px}
+  #vDQ:has(#vDQWrite:not([hidden])) :is(#vDQTimer:empty,#vDQTalk:not([data-mic-retry])){display:none}
   .vdq-example{margin:0;font-size:calc(16px * var(--s));line-height:1.45;color:var(--ink2);word-break:keep-all}
   .vdq-q{margin:0;font-size:calc(24px*var(--s));font-weight:900;line-height:1.45;color:var(--ink);word-break:keep-all}
   .vdq .vtut-say{align-self:flex-start;min-height:48px;border-radius:14px;font-size:calc(17px*var(--s));font-weight:700;cursor:pointer}
@@ -2156,7 +2158,7 @@ window.MBTALK = (() => {
       url = null;
       const p = blobP;
       const ready = () => {
-        put(host.closest('#mTalk') ? '녹음이 끝났어요. 자서전에 담기를 누르면 저장돼요.' : '들려주신 이야기를 잘 담았어요');
+        put(host.id === 'vDQTalk' ? '녹음이 끝났어요. 「이대로 남기기」를 누르면 저장돼요.' : host.closest('#mTalk') ? '녹음이 끝났어요. 자서전에 담기를 누르면 저장돼요.' : '들려주신 이야기를 잘 담았어요');
         if (keep) { keep.disabled = false; keep.textContent = o.keep; }
         mode('fin');
       };
@@ -2707,6 +2709,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <p class="vdq-example" id="vDQExample">복지관에서 준비한 가족 질문 예시예요.</p>
         <p class="vdq-q" id="vDQQ"></p>
         <button class="vtut-say" id="vDQSay" data-say="">🔈 듣기</button>
+        <p id="vDQStatus" role="status" class="vdq-example" hidden></p>
         <div id="vDQAsk">
           <div id="vDQTalk"></div>
           <button class="vdq-mic" id="vDQMic" hidden style="display:none"><span class="dot"></span><span id="vDQMicT">눌러서 말씀하기</span></button>
@@ -2727,14 +2730,14 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <div class="vweek-head"><b>가족 우체통</b><button class="vdq-x" id="vMailX">닫기</button></div>
         <p class="vweek-note">이 브라우저에 저장한 편지와 예시 편지를 볼 수 있어요.</p>
         <div id="vMailList"></div>
-        <button class="primary vwkopen" id="vWklyOpen">이번 주 소식 가족에게 보내기</button>
+        <button class="primary vwkopen" id="vWklyOpen">이번 주 소식 미리 보기</button>
       </div>
       <div class="vmail vwkly" id="vWkly" role="dialog" aria-label="가족에게 보내는 이번 주 소식" hidden>
         <div class="vweek-head"><b>이번 주 소식</b><button class="vtut-say" id="vWklySay" data-say="">🔈 듣기</button><button class="vdq-x" id="vWklyX">닫기</button></div>
-        <p class="wklead">가족에게 이렇게 전해져요</p>
+        <p class="wklead">공유할 내용을 확인해 주세요</p>
         <div class="wkcard" id="vWklyCard"></div>
         <textarea class="wkcopy" id="vWklyText" rows="6" readonly hidden></textarea>
-        <button class="primary wksend" id="vWklySend">가족에게 보내기</button>
+        <button class="primary wksend" id="vWklySend">소식 공유하기</button>
       </div>
       <div class="vask" id="vAsk" hidden>
         <b id="vAskTitle">어디로 같이 갈까요?</b>
@@ -3006,7 +3009,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
           </div>
           <div class="bookinfo">
             <b>여덟 장을 다 채우시면</b>
-            남기신 이야기와 목소리를 모아 자서전 책으로 만들어 드려요. 가족이 휴대폰으로 함께 읽고 들을 수도 있어요.
+            남기신 이야기와 목소리를 모아 자서전 책으로 만들어 드려요. 이 기기에서 가족과 함께 읽고 들을 수 있어요.
           </div>
           <div class="share">
             <h2>여덟 장 다음에 이어 쓸 이야기</h2>
@@ -4188,6 +4191,10 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
 
+  document.addEventListener('mb:stopPanelRead', e => {
+    if (e.target.querySelector('[data-say].saying')) SAY.stop();
+  });
+
   // 첫 화면: 누가 초대했는지 (시안에서 세 가지 경로 비교)
   (() => {
     const HOUSE = $('#s1Icon').innerHTML;
@@ -5134,6 +5141,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener('mb:addPage', e => { try { const d = e.detail || {}; const esc = v => String(v || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); pages.unshift({ id: d.id, day: d.day, source: d.source, title: readStoryTitle(d.source?.title), ch: +d.ch || 1, q: esc(d.q), a: esc(d.a), len: +d.len || 0, url: d.url || null, vid: d.vid || null, when: esc(d.when) }); renderPages(); } catch (_) {} });
   document.addEventListener('mb:screen', e => { if (e.detail === 'library') pages.forEach(p => { if (!p.url && p.vid) MBVOICE.url(p.vid).then(u => { p.url = u; }); }); });
+  document.addEventListener('mb:showDaily', e => {
+    const page = pages.find(p => p.day === e.detail);
+    if (!page || !$('#library').classList.contains('on')) return;
+    $('#library [data-tab="mine"]').click();
+    if (storyChapterFilter.value && Number(storyChapterFilter.value) !== page.ch) {
+      storyChapterFilter.value = '';
+      renderPages();
+    }
+    const row = storyRows.get(page);
+    requestAnimationFrame(() => {
+      if (!row?.isConnected || !mineVisible()) return;
+      row.tabIndex = -1;
+      row.focus({preventScroll:true});
+      row.scrollIntoView({block:'center'});
+    });
+  });
   // ───────── 내 자서전 미리보기 ─────────
   // 성북 1기 여덟 권과 같은 원칙: 하신 말씀은 그대로, 하지 않으신 이야기는 넣지 않음, 넣고 뺄 이야기는 어르신이 정함
   const BOOK = (() => {
@@ -8214,11 +8237,50 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   const dayNo = (d = new Date()) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5);
   const honor = () => me.look < 3 ? '할머니' : '할아버지';
   const FAM = { name: '은정', rel: '따님' };
-  const famQ = { all() { return store.get('famq', []) || []; }, set(v) { return store.set('famq', v); } };
-  const famToday = () => { const list = famQ.all(), k = dayKey(); let it = list.find(x => x.day === k); if (!it) { if (dqStore.all()[k]) return null; it = list.find(x => !x.done && (!x.day || x.day < k)); if (it) { it.day = k; famQ.set(list); } } return it || null; };
+  const dqStore = {
+    read() {
+      const all = JSON.parse(localStorage.getItem('mb.dq') || '{}');
+      if (!all || typeof all !== 'object' || Array.isArray(all) ||
+          Object.values(all).some(x => !x || typeof x.q !== 'string')) throw Error('기록을 읽지 못했어요');
+      return all;
+    },
+    all() { try { return this.read(); } catch (_) { return {}; } },
+    put(k, entry) {
+      const all = this.read();
+      if (all[k]) return false;
+      all[k] = entry;
+      localStorage.setItem('mb.dq', JSON.stringify(all));
+      return true;
+    }
+  };
+  const famQ = {
+    all() {
+      const list = store.get('famq', []);
+      if (!Array.isArray(list)) return [];
+      const daily = dqStore.all();
+      return list.filter(x => typeof x?.q === 'string').map(x => {
+        const a = daily[x.day];
+        const done = !!(a?.fam && a.q === x.q);
+        return { ...x, done };
+      });
+    },
+    set(v) { return store.set('famq', v); }
+  };
+  const famToday = () => {
+    const list = famQ.all(), k = dayKey();
+    const current = list.find(x => x.day === k);
+    if (current) return current;
+    const next = list.find(x => !x.done && (!x.day || x.day < k));
+    if (next) { next.day = k; famQ.set(list); }
+    return next || null;
+  };
   const todayQ0 = () => { const [ch, q] = DQ[((dayNo() % DQ.length) + DQ.length) % DQ.length]; return { ch, q: q.replaceAll('{호칭}', honor()), raw: q }; };
-  const todayQ = () => { const f = famToday(); if (f) return { ch: f.ch || 8, q: f.q, fam: f }; return todayQ0(); };
-  const dqStore = { all() { return store.get('dq', {}) || {}; }, put(k, v) { const a = dqStore.all(); a[k] = v; if (store.set('dq', a)) document.dispatchEvent(new Event('mb:storyChanged')); } };
+  const todayQ = () => {
+    const saved = dqStore.all()[dayKey()];
+    if (saved) return saved;
+    const f = famToday();
+    return f ? { ch: f.ch || 8, q: f.q, fam: f } : todayQ0();
+  };
 
   // 가판대 그리기
   const STAND = [10, 7], STAND_FRONT = [10, 8];
@@ -9156,18 +9218,26 @@ return {markup,mount,stop:shutdown}
 
 
   // 안내 데스크에서 열면 패널 뒤에 1층 안내를 그대로 보여요.
+  const stopPanelRead = box => box.dispatchEvent(new Event('mb:stopPanelRead', {bubbles:true}));
+  const familyChanged = () => document.dispatchEvent(new Event('mb:familyChanged'));
   const villagePanel = (box, dismiss) => {
     const home = document.createComment('village panel');
     box.before(home);
     let desk = false;
     const close = () => {
+      stopPanelRead(box);
       dismiss();
       box.hidden = true;
       if (!desk) return;
       desk = false;
       home.after(box);
     };
-    document.addEventListener('mb:screen', e => { if (desk && e.detail !== 'welfare') close(); });
+    document.addEventListener('mb:screen', e => {
+      if ((desk || !box.hidden) && e.detail !== (desk ? 'welfare' : 'village')) close();
+    });
+    new MutationObserver(() => {
+      if (box.hidden) stopPanelRead(box);
+    }).observe(box, { attributes:true, attributeFilter:['hidden'] });
     return {
       close,
       place(fromDesk) {
@@ -9181,12 +9251,22 @@ return {markup,mount,stop:shutdown}
   // ── 오늘의 질문 창 ──
   const STAND_OBJ = { name: '오늘의 질문 가판대', stand: true, door: STAND_FRONT };
   const dq = (() => {
+    let prompt = null, saving = false;
+    const status = text => {
+      const node = $('#vDQStatus');
+      node.textContent = text;
+      node.hidden = !text;
+      if (text) node.scrollIntoView({block:'nearest'});
+    };
     const box = $('#vDQ'); let rec = null, sec = 0, tk = null, recording = false;
-    const talk = MBTALK.make($('#vDQTalk'), { kind: 'scene', start: '눌러서 말씀하기', q: () => $('#vDQQ').textContent, keep: '이대로 남기기', onkeep: (p, n) => { blobP = p; keep('', n); }, nomic: () => { $('#vDQWrite').hidden = false; }, onstate: s => { if (s !== 'idle') $('#vDQWrite').hidden = true; } });
+    const talk = MBTALK.make($('#vDQTalk'), { kind: 'scene', start: '눌러서 말씀하기', q: () => $('#vDQQ').textContent, keep: '이대로 남기기', hush: () => stopPanelRead(box), onkeep: (p, n) => keep('', n, p), nomic: () => { $('#vDQWrite').hidden = false; $('#vDQWriteBtn').textContent = '말로 답하기로 돌아가기'; }, onstate: s => { if (s !== 'idle') $('#vDQWrite').hidden = true; } });
     const fmt = n => `${Math.floor(n / 60)}분 ${String(n % 60).padStart(2, '0')}초`;
     const mode = m => { $('#vDQAsk').hidden = m !== 'ask'; $('#vDQAfter').hidden = m !== 'after'; $('#vDQDone').hidden = m !== 'done'; };
     const fill = () => {
       const t = todayQ(), d = new Date(), example = $('#vDQExample');
+      prompt = { ...t, day:dayKey(d), when:`${d.getMonth()+1}월 ${d.getDate()}일` };
+      status('');
+      box.scrollTop = 0;
       $('#vDQWho').textContent = t.fam ? '이 브라우저에 저장한 질문이에요' : '예시 질문';
       example.hidden = !!t.fam;
       $('#vDQDate').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 오늘의 질문`;
@@ -9194,7 +9274,7 @@ return {markup,mount,stop:shutdown}
       $('#vDQSay').dataset.say = t.fam ? t.q : `${example.textContent} ${t.q}`;
       const done = dqStore.all()[dayKey()];
       if (done) { $('#vDQThanks').textContent = `고마워요, ${honor()}! 들려주신 이야기는 자서전에 담았어요. 내일 또 새 질문 갖고 올게요.`; $('#vDQMine').textContent = done.a ? `“${done.a}”` : `${fmt(done.len || 0)} 동안 말씀해 주셨어요`; mode('done'); }
-      else { talk.reset(); mode('ask'); $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = ''; $('#vDQText').value = ''; $('#vDQWrite').hidden = true; }
+      else { talk.reset(); mode('ask'); $('#vDQWriteBtn').textContent = '말 대신 글로 적을게요'; $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = ''; $('#vDQText').value = ''; $('#vDQWrite').hidden = true; }
     };
     let asking = false, blobP = null;
     const startRec = async () => { if (asking) return; asking = true; blobP = null; $('#vDQTimer').textContent = '마이크를 켜고 있어요';
@@ -9206,36 +9286,84 @@ return {markup,mount,stop:shutdown}
     const stopRec = () => { recording = false; clearInterval(tk); blobP = rec.stop(); $('#vDQMic').classList.remove('rec'); $('#vDQMicT').textContent = '눌러서 말씀하기'; $('#vDQTimer').textContent = `${fmt(sec)} 동안 말씀하셨어요`; mode('after'); };
     $('#vDQMic').addEventListener('click', () => recording ? stopRec() : startRec());
     $('#vDQRedo').addEventListener('click', () => { mode('ask'); $('#vDQTimer').textContent = ''; });
-    $('#vDQWriteBtn').addEventListener('click', () => { $('#vDQWrite').hidden = !$('#vDQWrite').hidden; if (!$('#vDQWrite').hidden) $('#vDQText').focus(); });
-    const keep = (text, len) => {
-      const t = todayQ(), d = new Date(), when = `${d.getMonth() + 1}월 ${d.getDate()}일`;
-      const day = dayKey();
-      const vid = !text && blobP ? 'dq-' + day : '';
-      if (vid) blobP.then(b => {
-        if (dqStore.all()[day]?.vid !== vid) return;
-        return MBVOICE.put(vid, b).then(ok => { if (!ok) toast('이 기기에 목소리를 저장하지 못했어요'); });
-      });
-      const entry = { ch: t.ch, q: t.q, a: text || '', len: len || 0, when, fam: t.fam ? FAM.name : '', vid }; blobP = null;
-      if (t.fam) { const l = famQ.all(); const it = l.find(x => x.day === dayKey()); if (it) { it.done = true; it.a = text || ''; it.len = len || 0; famQ.set(l); } }
-      dqStore.put(day, entry);
-      try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: t.ch, q: t.fam ? `저장한 질문 · ${t.q}` : `오늘의 질문 · ${t.q}`, a: entry.a, len: entry.len, vid, when, day, source: entry } })); } catch (_) {}
-      fill(); refreshDot();
+    $('#vDQWriteBtn').addEventListener('click', () => {
+      stopPanelRead(box);
+      const writing = $('#vDQWrite').hidden;
+      $('#vDQWrite').hidden = !writing;
+      $('#vDQWriteBtn').textContent = writing ? '말로 답하기로 돌아가기' : '말 대신 글로 적을게요';
+      if (writing) $('#vDQText').focus();
+    });
+    const keep = async (text, len, audio = null) => {
+      if (saving || !prompt || box.hidden || !$('#vDQDone').hidden) return;
+      const {day, when, q, ch, fam} = prompt;
+      const controls = [...box.querySelectorAll('button, textarea')].filter(b => !b.disabled);
+      saving = true;
+      controls.forEach(b => b.disabled = true);
+      status('');
+      let vid = '', committed = false;
+      const conflict = '다른 창에 먼저 저장한 답이 있어요. 지금 답은 저장되지 않았어요.';
+      try {
+        if (dqStore.read()[day]) return status(conflict);
+        if (audio) {
+          const blob = await audio;
+          if (!blob?.size) return status('녹음된 소리가 없어요. 다시 녹음해 주세요.');
+          vid = 'dq-' + day + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+          if (!await MBVOICE.put(vid, blob)) return status('녹음을 저장하지 못했어요. 이 창에서 다시 저장할 수 있어요.');
+        }
+        const entry = {ch, q, a:text, len:len || 0, when, fam:fam ? FAM.name : '', vid};
+        const save = () => dqStore.put(day, entry);
+        committed = navigator.locks ? await navigator.locks.request('mb.dq', save) : save();
+        if (!committed) return status(conflict);
+        // 질문 목록에 답변 원문을 한 번 더 저장하지 않아요.
+        if (fam) {
+          const l = famQ.all();
+          const it = l.find(x => x.day === day && x.q === q) ||
+            l.find(x => !x.done && x.q === q && (!x.day || x.day > day));
+          if (it) { it.day = day; it.done = true; delete it.a; delete it.len; famQ.set(l); }
+        }
+        document.dispatchEvent(new Event('mb:storyChanged'));
+        addDailyPage(day, entry);
+        talk.reset();
+        $('#vDQText').value = '';
+        if (day === dayKey()) fill();
+        else { fill(); status(when + ' 질문에 답을 남겼어요. 지금은 새 질문이에요.'); }
+        refreshDot();
+      } catch (_) {
+        status(committed ? '답변을 저장했어요. 화면을 새로 열어 확인해 주세요.' : '저장하지 못했어요. 이 창을 닫지 말고 저장 공간을 확인한 뒤 다시 눌러 주세요.');
+      } finally {
+        if (vid && !committed) await MBVOICE.removeVoice(vid).catch(() => {});
+        controls.forEach(b => b.disabled = false);
+        saving = false;
+      }
     };
-    $('#vDQKeep').addEventListener('click', () => keep('', sec));
+    $('#vDQKeep').addEventListener('click', () => keep('', sec, blobP));
     $('#vDQSend').addEventListener('click', () => { const v = $('#vDQText').value.trim().slice(0, 600); if (!v) { $('#vDQText').focus(); return; } keep(v, 0); });
     const panel = villagePanel(box, () => { if (recording) stopRec(); talk.kill(); });
     $('#vDQX').addEventListener('click', panel.close);
     $('#vDQClose').addEventListener('click', panel.close);
-    $('#vDQBook').addEventListener('click', () => { panel.close(); enter('library'); });
-    return { open(fromDesk = false) { panel.place(fromDesk); $('#vEnter').hidden = true; $('#vAsk').hidden = true; ['#vWeek', '#vMail', '#vWkly'].forEach(q => { const n = $(q); if (n) n.hidden = true; }); fill(); box.hidden = false; } };
+    $('#vDQBook').addEventListener('click', () => {
+      const day = prompt?.day;
+      panel.close();
+      enter('library');
+      document.dispatchEvent(new CustomEvent('mb:showDaily', { detail:day }));
+    });
+    return { open(fromDesk = false) { if (saving) return; panel.place(fromDesk); $('#vEnter').hidden = true; $('#vAsk').hidden = true; ['#vWeek', '#vMail', '#vWkly'].forEach(q => { const n = $(q); if (n) n.hidden = true; }); fill(); box.hidden = false; } };
   })();
   const refreshDot = () => { const done = !!dqStore.all()[dayKey()]; if (window.__standDot) window.__standDot.setAttribute('visibility', done ? 'hidden' : 'visible'); const gd = $('#dqGoDot'); if (gd) gd.textContent = done ? '남겼어요' : '새 질문'; };
   refreshDot();
   // 뉴스방·공부방·마음 쉼터에서 담으신 이야기도 다시 붙여 둬요
   MBTALK.restore();
   // 지난 오늘의 질문 답을 자서전에 다시 붙여 둬요
-  Object.keys(dqStore.all()).sort().forEach(k => { const v = dqStore.all()[k]; try { document.dispatchEvent(new CustomEvent('mb:addPage', { detail: { ch: v.ch, q: `오늘의 질문 · ${v.q}`, a: v.a, len: v.len, vid: v.vid || null, when: v.when, day: k, source: v } })); } catch (_) {} });
-
+  const addDailyPage = (day, entry) => {
+    const {ch, q, a, len, vid, when, fam} = entry;
+    document.dispatchEvent(new CustomEvent('mb:addPage', {detail:{
+      ch, q:(fam ? '저장한 질문 · ' : '오늘의 질문 · ') + q, a, len, vid, when, day, source:entry
+    }}));
+  };
+  const dailyPages = dqStore.all();
+  Object.keys(dailyPages).sort().forEach(k => addDailyPage(k, dailyPages[k]));
+  document.addEventListener('mb:storyChanged', refreshDot);
+  document.addEventListener('mb:new-day', refreshDot);
 
   // ── 이번 주 프로그램 (게시판) ──
   const week = (() => {
@@ -9289,10 +9417,11 @@ return {markup,mount,stop:shutdown}
         if (!m.read && !isExampleMail(m)) m.readDay = openedDay;
         m.read = true;
       });
-      famMail.set(l); refreshMail(); };
+      if (!famMail.set(l)) toast('읽음 표시를 저장하지 못했어요. 편지는 그대로 있어요.');
+      refreshMail(); familyChanged(); };
     const panel = villagePanel(box, () => {});
     $('#vMailX').addEventListener('click', panel.close);
-    return { open(fromDesk = false) { panel.place(fromDesk); ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vWkly'].forEach(q => $(q).hidden = true); render(); box.hidden = false; } };
+    return { close:panel.close, open(fromDesk = false) { panel.place(fromDesk); box.scrollTop = 0; ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vWkly'].forEach(q => $(q).hidden = true); render(); box.hidden = false; } };
   })();
   document.addEventListener('mb:welfare-panel', e => {
     const panel = e.detail === 'mail' ? mail : e.detail === 'dq' ? dq : null;
@@ -9317,7 +9446,7 @@ return {markup,mount,stop:shutdown}
       const days = keys.filter(k => (v[k] && v[k].length) || dq[k]).length;
       const seen = []; keys.forEach(k => (v[k] || []).forEach(id => { if (id !== 'village' && !seen.includes(id)) seen.push(id); }));
       const places = seen.map(id => (B.find(b => b.id === id) || (id === 'study' ? { name: '공부방' } : {})).name).filter(Boolean);
-      const told = keys.filter(k => dq[k]).map(k => dq[k].q);
+      const told = keys.filter(k => dq[k]);
       let gp = {}; try { gp = JSON.parse(hk('garden2') || '{}') || {}; } catch (_) {}
       const garden = !gp.crop ? '' : gp.stage >= 5 ? `${gp.crop}${jong(gp.crop) ? '이' : '가'} 활짝 피었어요` : `${gp.crop}${jong(gp.crop) ? '을' : '를'} 정성껏 키우고 계세요`;
       const lec = !!hk('lec-bio1-w1'), lec2 = !!hk('lec-bio1-w2'), lec3 = !!hk('lec-bio1-w3'), lec4 = !!hk('lec-bio1-w4'), lec5 = !!hk('lec-bio1-w5'), lec6 = !!hk('lec-bio1-w6'), lec7 = !!hk('lec-bio1-w7'), lec8 = !!hk('lec-bio1-w8');
@@ -9329,51 +9458,107 @@ return {markup,mount,stop:shutdown}
     const lines = d => { const L = [];
       if (d.days) L.push(['🗓', `이번 주에 ${['', '하루', '이틀', '사흘', '나흘', '닷새', '엿새', '이레'][d.days]} 마을에 오셨어요`]);
       if (d.places.length) L.push(['🚶', `${d.places.slice(0, 4).join(', ')}${d.places.length > 4 ? ` 외 ${d.places.length - 4}곳` : ''}에 들르셨어요`]);
-      if (d.told.length) L.push(['💬', `이야기 ${d.told.length}편을 들려주셨어요 · 「${d.told[0]}」${d.told.length > 1 ? ' 등' : ''}`]);
+      if (d.told.length) L.push(['💬', `이야기 ${d.told.length}편을 들려주셨어요`]);
       if (d.garden) L.push(['🌷', `꽃밭에서 ${d.garden}`]);
       const bioWeeks = [d.lec,d.lec2,d.lec3,d.lec4,d.lec5,d.lec6,d.lec7,d.lec8].flatMap((ok,i)=>ok?[i+1]:[]);
       if (bioWeeks.length) L.push(['🎓', `모두대학교에서 생물학 첫걸음 ${bioWeeks.length===8?'1~8':bioWeeks.join('·')}주차 수업을 들으셨어요`]);
-      if (d.read) L.push(['💌', `이 브라우저에 저장한 편지 ${d.read}통을 읽으셨어요`]);
+      if (d.read) L.push(['💌', `편지 ${d.read}통을 읽으셨어요`]);
       return L; };
-    const html = fam => { const d = data(), L = lines(d);
-      return `<div class="wkhead">${d.from}부터 ${d.to}까지</div>` + (L.length ? `<ul class="wklist">${L.map(([e, t]) => `<li><span>${e}</span><p>${esc(t)}</p></li>`).join('')}</ul>` : `<p class="wkempty">${fam ? '이번 주 소식은 아직 모이는 중이에요.' : '마을을 둘러보시면 이번 주 소식이 채워져요.'}</p>`)
-        + (d.told.length && !fam ? '<p class="wkfoot">들려주신 이야기는 가족 화면에서 직접 들을 수 있어요.</p>' : ''); };
-    const text = () => { const d = data(), L = lines(d);
-      return `[모두의 복지관] 어머님의 이번 주 소식\n(${d.from}부터 ${d.to}까지)\n\n` + (L.length ? L.map(([e, t]) => `${e} ${t}`).join('\n') : '이번 주 소식은 아직 모이는 중이에요.') + (d.told.length ? '\n\n들려주신 이야기는 모두의 복지관 가족 화면에서 직접 들을 수 있어요.' : ''); };
-    const box = $('#vWkly'), ta = $('#vWklyText');
-    const open = () => { ['#vEnter', '#vAsk', '#vDQ', '#vWeek', '#vMail'].forEach(q => { const n = $(q); if (n) n.hidden = true; });
-      $('#vWklyCard').innerHTML = html(false); ta.hidden = true; $('#vWklySend').textContent = '가족에게 보내기';
-      $('#vWklySay').dataset.say = '가족에게 이렇게 전해져요. ' + lines(data()).map(l => l[1]).join('. ');
-      box.hidden = false; };
-    const send = async () => { const t = text();
-      if (navigator.share) { try { await navigator.share({ title: '이번 주 소식', text: t }); toast('가족에게 보냈어요'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-      try { await navigator.clipboard.writeText(t); toast('소식을 복사했어요. 카카오톡이나 문자에 붙여 넣어 주세요'); return; } catch (_) {}
-      ta.value = t; ta.hidden = false; ta.focus(); ta.select(); toast('글을 길게 눌러 복사해 주세요'); };
-    document.addEventListener('mb:new-day', () => { if (!box.hidden && ta.hidden && $('#village').classList.contains('on')) open(); });
+    const html = (fam, d = data()) => {
+      const L = lines(d);
+      return `<div class="wkhead">${d.from}부터 ${d.to}까지</div>` + (L.length ? `<ul class="wklist">${L.map(([e,t]) => `<li><span>${e}</span><p>${esc(t)}</p></li>`).join('')}</ul>` : '<p class="wkempty">이번 주 소식은 아직 모이는 중이에요.</p>')
+        + (fam ? '' : '<p class="wkfoot">질문과 답변, 편지 내용, 녹음은 함께 보내지 않아요.</p>');
+    };
+    const text = (d = data()) => {
+      const L = lines(d);
+      return `[모두의 복지관] 이번 주 소식\n(${d.from}부터 ${d.to}까지)\n\n` +
+        (L.length ? L.map(([e,t]) => `${e} ${t}`).join('\n') : '이번 주 소식은 아직 모이는 중이에요.');
+    };
+    const box = $('#vWkly'), ta = $('#vWklyText'), button = $('#vWklySend');
+    let preview = '', revision = 0;
+    const panel = villagePanel(box, () => { revision++; preview = ta.value = ''; ta.hidden = true; });
+    const open = () => {
+      const desk = !!$('#welfare.on');
+      if (!$('#vMail').hidden) mail.close();
+      panel.place(desk);
+      ['#vEnter','#vAsk','#vWeek','#vDQ'].forEach(q => $(q).hidden = true);
+      const d = data();
+      revision++;
+      preview = text(d);
+      $('#vWklyCard').innerHTML = html(false, d);
+      ta.hidden = true;
+      ta.value = '';
+      button.disabled = false;
+      button.textContent = navigator.share ? '소식 공유하기' : '소식 복사하기';
+      $('#vWklySay').dataset.say = '공유할 내용을 확인해 주세요. ' + preview;
+      box.hidden = false;
+      box.scrollTop = 0;
+    };
+    const send = async () => {
+      if (box.hidden || button.disabled || !preview) return;
+      const t = preview, current = revision;
+      stopPanelRead(box);
+      button.disabled = true;
+      try {
+        if (navigator.share) {
+          try {
+            await navigator.share({title:'이번 주 소식', text:t});
+            return;
+          } catch (e) {
+            if (current !== revision || box.hidden || e?.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(t);
+          if (current === revision) toast('소식을 복사했어요. 카카오톡이나 문자에 붙여 넣어 주세요.');
+        } catch (_) {
+          if (current !== revision || box.hidden) return;
+          ta.value = t; ta.hidden = false; ta.focus(); ta.select(); toast('글을 길게 눌러 복사해 주세요.');
+        }
+      } finally {
+        if (current === revision) button.disabled = false;
+      }
+    };
+    document.addEventListener('mb:new-day', () => {
+      if (!box.hidden && ta.hidden && !button.disabled) open();
+    });
     $('#vWklyOpen').addEventListener('click', open);
-    $('#vWklyX').addEventListener('click', () => { box.hidden = true; });
-    $('#vWklySend').addEventListener('click', send);
+    $('#vWklyX').addEventListener('click', panel.close);
+    button.addEventListener('click', send);
     return { html, text, open };
   })();
   window.__mbWeekly = weekly;
 
   // ── 가족 손님 화면 ──
   const fam = (() => {
-    const SEEDTOLD = [];
     const IDEAS = [['처음 서울 오셨을 때 이야기', 3], ['아빠를 처음 만난 날', 4], ['어릴 때 제일 친했던 친구', 1], ['저 어릴 때 기억나는 일', 6], ['요즘 제일 즐거운 일', 8]];
     const render = () => {
-      const told = SEEDTOLD.concat(Object.values(dqStore.all()).map(v => ({ ch: v.ch, q: v.q, a: v.a, when: v.when, len: v.len, fam: v.fam }))).reverse();
-      $('#fTold').innerHTML = told.length ? '' : '<div class="ftold"><p>아직 남기신 이야기가 없어요. 이야기를 남기시면 여기에 모여요.</p></div>'; if (told.length) $('#fTold').innerHTML = told.map(t => `<div class="ftold"><small>${esc(t.when)}${t.fam ? ' · <b>이 브라우저에 저장한 질문</b>' : ''}</small><b>${esc(t.q)}</b><p>${t.a ? '“' + esc(t.a) + '”' : `목소리로 ${Math.max(1, Math.round((t.len || 0) / 60))}분쯤 들려주셨어요`}</p></div>`).join('');
+      const daily = dqStore.all();
+      const told = Object.keys(daily).sort().reverse().map(k => daily[k]);
+      $('#fTold').innerHTML = told.length ? told.map(t => {
+        const seconds = Math.max(0, Math.round(Number(t.len) || 0));
+        const duration = (seconds >= 60 ? Math.floor(seconds/60)+'분 ' : '') + seconds%60+'초';
+        const answer = t.a ? '“'+esc(t.a)+'”' : '';
+        const voice = t.vid ? `녹음 ${duration} · 이 기기의 자서전 도서관에서 들을 수 있어요.` : '';
+        return `<div class="ftold"><small>${esc(t.when)}${t.fam ? ' · <b>이 브라우저에 저장한 질문</b>' : ''}</small><b>${esc(t.q)}</b><p>${[answer,voice].filter(Boolean).join('<br>') || '저장된 답변을 찾을 수 없어요.'}</p></div>`;
+      }).join('') : '<div class="ftold"><p>아직 남기신 이야기가 없어요. 이야기를 남기시면 여기에 모여요.</p></div>';
       const qs = famQ.all();
-      $('#fQueue').innerHTML = qs.length ? qs.map(x => `<div class="fq"><b>${esc(x.q)}</b><span>${x.done ? '답변을 저장했어요' : x.day ? '이 브라우저의 오늘의 질문에 표시돼요' : '이 브라우저에 저장했어요'}</span></div>`).join('') : '<p class="mempty">아직 저장한 질문이 없어요.</p>';
+      $('#fQueue').innerHTML = qs.length ? qs.map(x => `<div class="fq"><b>${esc(x.q)}</b><span>${x.done ? '답변을 저장했어요' : x.day === dayKey() && !dqStore.all()[x.day] ? '오늘의 질문에 표시돼요' : '답변을 기다리고 있어요'}</span></div>`).join('') : '<p class="mempty">아직 저장한 질문이 없어요.</p>';
       $('#fIdeas').innerHTML = IDEAS.map(([t, c]) => `<button data-idea="${c}">${t}</button>`).join('');
     };
     $('#fIdeas').addEventListener('click', e => { const b = e.target.closest('[data-idea]'); if (!b) return; $('#fQText').value = `엄마, ${b.textContent} 들려주세요.`; $('#fQText').dataset.ch = b.dataset.idea; $('#fQText').focus(); });
+    $('#fQText').addEventListener('input', e => { if (!e.target.value.trim()) delete e.target.dataset.ch; });
     $('#fQSend').addEventListener('click', () => { const v = $('#fQText').value.trim().slice(0, 140); if (!v) { $('#fQText').focus(); return; } const l = famQ.all(); if (l.filter(x => !x.done).length >= 3) { toast('답변을 기다리는 질문은 세 개까지 저장할 수 있어요.'); return; } l.push({ q: v, ch: +$('#fQText').dataset.ch || 8, from: FAM.name }); if (!famQ.set(l)) return toast('질문을 저장하지 못했어요. 다시 눌러 주세요.'); $('#fQText').value = ''; delete $('#fQText').dataset.ch; render(); toast('이 브라우저에 질문을 저장했어요.'); });
     $('#fMSend').addEventListener('click', () => { const v = $('#fMText').value.trim().slice(0, 300); if (!v) { $('#fMText').focus(); return; } const d = new Date(); const l = famMail.all(); l.push({ from: FAM.name, rel: FAM.rel, text: v, radio: $('#fRadio').checked, example: false, at: `${d.getMonth() + 1}월 ${d.getDate()}일`, read: false }); if (!famMail.set(l)) return toast('편지를 저장하지 못했어요. 다시 눌러 주세요.'); $('#fMText').value = ''; refreshMail(); toast('이 브라우저에 편지를 저장했어요.'); });
     $('#fBook').addEventListener('click', () => toast('담당 선생님이 안내 연락을 드릴게요 (시안)'));
     $('#fBack').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); window.go('village'); });
-    return { open() { render(); try { $('#fWeekly').innerHTML = weekly.html(true); } catch (_) {} window.go('family'); } };
+    const refresh = () => { render(); $('#fWeekly').innerHTML = weekly.html(true); };
+    window.addEventListener('storage', e => {
+      if (!['mb.famq', 'mb.fammail', 'mb.dq'].includes(e.key)) return;
+      if ($('#family.on')) refresh();
+      refreshDot(); refreshMail(); familyChanged();
+    });
+    return { open() { refresh(); window.go('family'); } };
   })();
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   $('#vFamPrev').addEventListener('click', () => {closeDrawer();fam.open()});
@@ -10916,6 +11101,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (to.startsWith('v:')) document.dispatchEvent(new CustomEvent('mb:welfare-panel', { detail: to.slice(2) }));
     else window.go(to);
   });
+  for (const name of ['mb:familyChanged', 'mb:storyChanged']) {
+    document.addEventListener(name, () => { if (cur === 'welfare') drawWelfare(); });
+  }
   setInterval(() => { if (cur === 'welfare') drawWelfare(); }, 30000);
 
   // ── 전시관 ──
