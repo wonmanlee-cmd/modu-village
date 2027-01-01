@@ -2686,6 +2686,7 @@ window.MBTALK = (() => {
   }
 </style>
 <link rel="stylesheet" href="a/home/rooms-16.css">
+<link rel="stylesheet" href="a/home/design-17.css">
 </head>
 <body>
 
@@ -11546,7 +11547,24 @@ const roomScenery=(()=>{
   news:['뉴스방','세계 지도와 벽시계, 나무 신문대가 있는 뉴스방',1],
   hall:['강당','붉은 무대 커튼과 피아노, 산 위로 해가 뜨는 무대',2],
   club:['전시관','그림 네 점과 이젤, 달항아리가 있는 전시관',3],
-  welfare:['복지관 1층 안내','마을로 이어지는 유리문과 나무 안내 데스크',4]
+  welfare:['복지관 1층 안내','마을로 이어지는 유리문과 나무 안내 데스크',4],
+  "market": ["기억력 시장", "줄무늬 차양 아래 과일과 생선, 꽃을 파는 장터", 0],
+  "library": ["자서전 도서관", "햇살이 드는 서재와 펼쳐 둔 자서전", 0],
+  "radio": ["라디오 사랑방", "나무 라디오와 마이크가 있는 방송실", 0],
+  "gallery": ["전시실", "금빛 액자에 담긴 이웃의 작품", 0],
+  "town": ["우리 동네 방", "강과 기와집이 내려다보이는 마루", 0],
+  "study": ["공부방", "칠판과 지구본이 있는 옛 학교", 0],
+  "uvmain": ["대학 본관", "햇살 드는 본관 접수대와 학교 문장", 0],
+  "uvlang": ["음악대학", "붉은 커튼 사이의 그랜드피아노와 현악기", 0],
+  "uvart": ["예술대학", "미술 작품과 석고상이 있는 화실", 0],
+  "uvsci": ["자연과학대학", "별이 뜨는 밤하늘과 천체망원경", 0],
+  "uvhum": ["인문대학", "산수화 병풍과 벼루가 있는 사랑방", 0],
+  "uvsoc": ["사회과학대학", "세계지도와 지구본, 민속 공예품", 0],
+  "uvlib": ["대학 도서관", "초록 스탠드와 책이 놓인 열람실", 0],
+  "uvpractice": ["AI 연습관", "마이크와 말풍선이 있는 AI 연습관", 0],
+  "uvdailychk": ["생활 교실", "채소와 따뜻한 국이 있는 부엌", 0],
+  "uvsafechk": ["안전 교실", "자물쇠와 방패가 있는 안전 교실", 0],
+  "uvartchk": ["창작 교실", "팔레트와 그림엽서가 있는 작업실", 0]
  }
  const elem=(tag,cl)=>{const node=document.createElement(tag);node.className=cl;return node}
  const paint=(str,fallback)=>/^#[0-9a-f]{6}$/i.test(str)?str:fallback
@@ -11560,6 +11578,7 @@ const roomScenery=(()=>{
  }
  const person=(room,l,flip)=>{
   let kind=l.style||'short',tee=paint(l.top,'#58815d'),h=paint(l.hair,'#b8ab91'),cap=paint(l.cap,'#7c4438')
+  if(['library','uvlib','study','uvhum','uvmain'].includes(room))room='club';else if(['radio','town','uvdailychk'].includes(room))room='mind';
   let seated=room==='mind'||room==='news',glasses=kind==='fedora'||kind==='short'||kind==='bun'
   let arms=room==='hall'?'M18 37L11 30L5 21M34 37L41 30L47 21':seated?'M18 37L14 45L22 43M34 37L38 45L31 43':room==='club'?'M18 37L14 45L19 43M34 37L38 45L33 43':'M17 36L14 46M35 36L38 46'
   return `<svg class="mb-neighbor" viewBox="0 0 52 65" aria-hidden="true" style="--jacket:${tee};--hair:${h};--hat:${cap}">
@@ -11596,6 +11615,15 @@ const roomScenery=(()=>{
    const card=elem('div','mb-place'),mural=elem('div','mb-mural')
    setBackground(mural,index);mural.setAttribute('role','img');mural.setAttribute('aria-label',desc)
    card.dataset.place=id;card.append(mural)
+   if(id==='gallery'){
+     const works=window.GAL?.works||[]
+     const images=['산책길 노을','가을','마당의 감나무','손주 목도리'].map(t=>works.find(w=>w.t===t)?.img)
+     for(const [slot,src] of images.entries()){
+      if(!src)continue
+      const img=document.createElement('img')
+      img.src=src;img.alt='';img.className='portrait17 art'+slot;mural.append(img)
+     }
+   }
    if(id==='welfare'){
      const sign=elem('span','mb-desk-sign')
      sign.textContent='안내 데스크'
@@ -11614,6 +11642,7 @@ const roomScenery=(()=>{
        item.setAttribute('aria-label',(p.kind==='me'?'나':p.kind==='peer'?'함께 온 이웃':'그림 이웃')+' '+nick)
        tag.textContent=(p.kind==='me'?'나 · ':'')+nick
        item.innerHTML=person(id,looks[p.look]||{},i>=count/2)
+       if(id==='market')item.querySelector('svg g').insertAdjacentHTML('beforeend','<g stroke="#82451e" stroke-width="1.4"><path d="M30 47q8-13 16 0" fill="none"/><circle cx="34" cy="47" r="3.2" fill="#ef5038"/><circle cx="40" cy="47" r="3.3" fill="#9ec043"/><path d="M28 47h20l-3 8H31Z" fill="#e4ad5c"/><path d="M30 50h16m-11-3v8m6-8v8" stroke-width=".8"/></g>')
        item.append(tag);band.append(item)
      })
      card.append(band)
@@ -12769,8 +12798,7 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
     NPC[id] = OLD[id]; SPOTS[id] = stripSpots;
     const wrap = document.createElement('div'); wrap.className = 'r2strip';
     wrap.innerHTML = `<div class="r2strip-pic" data-hero="${id}"><svg viewBox="0 0 360 82" role="img" aria-label="지금 이 방에 계신 분"><rect width="360" height="82" fill="#FBF6EC"/><rect y="66" width="360" height="16" fill="#EFE4CF"/><g class="r2ppl"></g></svg></div><div class="r2who" data-who="${id}"></div>`;
-    const anchor = id === 'library' ? sec.querySelector('#pane-shelf') : head;
-    anchor.after(wrap);
+    head.after(wrap);
   });
   // ── 목록 보기(로비)에도 새 방들 ──
   { const rooms = document.querySelector('#lobby .rooms'); if (rooms) { const ic = d => `<svg width="44" height="44" viewBox="0 0 56 56" fill="none" stroke="#0D5499" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
