@@ -1,0 +1,79 @@
+/* 24단계. 글자 크기 설정을 그대로 두고 누르는 영역과 줄바꿈을 조정한다. */
+body .screen[id] .lib-head button.back {
+  min-width:48px; min-height:48px; flex-shrink:0;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+body :is(#s1,#s2,#s3,#s3b) button:is(.primary,.secondary),
+body :is(#gallery,#uvlib,#uvpractice,#uvdailychk,#uvsafechk,#town,#library) :is(button.r2sub,button.secondary,button.listen,button.tlisten),
+#s3b #lookPick button[data-open11], #library #qListen, #library .tabs button.tab, #town #tphNext,
+body #family :is(#fMSend,#fQSend), #uvlib button.libv-x,
+#lobby #vFamPrev, #library #pane-mine .qsteps button, #radio .rsrc summary,
+#hall #hallRestart, #town button.tchip, #closet11 button, #village button.vdq-x {
+  min-height:48px;
+}
+html body #village #vWrap :is(.vzoom,.vhi)>button { min-height:48px }
+@container(max-width:750px) {
+  html body #village #vWrap .vzoom { grid-template-columns:repeat(2,minmax(48px,auto)) }
+  html body #village #vWrap .vzoom button:not(#vLocate) { min-width:48px }
+}
+#village #vWeek #vWeekX, #village #vProg #vProgX {
+  min-width:60px; padding:4px 10px; border:1px solid #a58c6d;
+  border-radius:12px; background:#fffdf7; text-decoration:none;
+}
+@media(max-width:480px) {
+  #village #vWeek #vWeekDays { grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px }
+  #village #vWeekDays button { grid-column:span 2; min-height:54px }
+  #village #vWeekDays button:nth-child(5) { grid-column:2/span 2 }
+}
+
+/* 배지함은 화면 전체보다 좁은 내 정보 및 강의 카드 안에도 들어간다. */
+@container(max-width:420px) {
+  body :is(#uvmain,#uvlang,#uvart,#uvsci,#uvsoc,#uvhum,#myinfo) .bdg-box .bdg-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important }
+  body .screen[id] .bdg-grid button.bdg {
+    padding:8px 3px; gap:5px; border:1px solid #dfd6c5; border-radius:12px; background:#fcf9f2;
+  }
+  body .screen[id] .bdg-grid .bdg small { text-wrap:balance }
+}
+#closet11 .cards11 button, #s3b #lookPick button { word-break:keep-all; text-wrap:balance }
+@media(max-width:430px) {
+  #closet11 .cards11, #s3b #lookPick { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+
+/* 공부방의 12개 출석일을 가로 스크롤 없이 표시한다. */
+#study #qDays { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+#study #qDays .qday { min-width:0; padding:7px 2px }
+#study #qDays .qday :is(span,i) { font-size:max(16px,calc(16px * var(--s))) }
+@media(min-width:500px) {
+  #study #qDays { grid-template-columns:repeat(6,minmax(0,1fr)) }
+}
+
+#market #mkStampBar #mkSK { min-height:52px }
+/* 좁은 화면에서는 설명과 이동 버튼을 두 줄로 나눈다. */
+@media(max-width:480px) {
+  body #market #mkStampBar { flex-direction:column; align-items:stretch; gap:10px }
+  #market #mkStampBar #mkSK { width:100% }
+  body #club .clubgal, body #library .clubgal.townin {
+    display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px;
+  }
+  body :is(#club,#library) .clubgal em { grid-column:1/-1; text-align:center; padding:10px }
+  body #club .ctabs { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; padding:6px }
+  body #club .ctabs button.ctab { grid-column:span 2; font-size:max(18px,calc(18px * var(--s))) }
+  body #club .ctabs button.ctab:nth-child(n+4) { grid-column:span 3 }
+}
+@media(min-width:600px) and (max-width:900px) {
+  html.large10 #market #mkShops { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+body #lobby .uvfeat-chips button { justify-content:center; gap:8px; min-height:48px }
+@media(max-width:430px) {
+  body #lobby .uvfeat-chips { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  body #lobby .uvfeat-chips button { flex-direction:column; padding:8px 3px; gap:5px; text-wrap:balance }
+}
+@media(min-width:600px) {
+  body #lobby .rooms button.room { justify-content:flex-start; gap:12px }
+  body #lobby .rooms .room .row { align-items:center; min-height:44px }
+  body #lobby .rooms .room b { text-wrap:balance; word-break:keep-all }
+  html.large10 #lobby .rooms { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+html body #village .vbar .vtl button:is(#vList,#vMeBtn),
+#hk #sk #skx, #closet11 summary, #sample #sampleFull { min-height:48px }
+#mybook :is(.bknav,.bktools) button { min-height:58px }

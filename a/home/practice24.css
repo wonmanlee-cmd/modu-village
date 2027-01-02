@@ -1,0 +1,15 @@
+/* 별도 페이지로 열리는 AI 실습의 이동·예시 버튼. 사진 위의 위치 선택 영역은 제외한다. */
+body button#example, body header :is(a,button), body .bubble button,
+body .choices button, body a.back, body #edit > a:first-child {
+  min-height:48px;
+  align-content:center;
+}
+
+/* 사진 위에서 선택하는 인쇄물 5행과 영수증 각 행에 손가락 한 칸을 확보한다.
+   원본 종이와 글자가 같이 늘어나도록 사진의 상대적인 위치를 유지한다. */
+#photo.parcel { width:100%; min-height:370px }
+#photo.parcel img { height:152.63%; object-fit:fill }
+#photo.parcel .print { grid-template-rows:repeat(5,1fr) }
+#photo.bill { width:100%; min-height:540px }
+#photo.bill img { height:100%; object-fit:fill }
+#photo.bill .print { grid-template-rows:1fr repeat(5,minmax(48px,1.4fr)) 1fr repeat(3,minmax(48px,1.4fr)) 1fr }
