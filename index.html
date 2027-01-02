@@ -3324,6 +3324,8 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 </style>
 <link id="sketch65" rel="stylesheet" href="a/sketch/garden.css">
 <script defer src="a/sketch/flowers.js"></script>
+<link rel="stylesheet" href="a/sketch/postcard.css">
+<script defer src="a/sketch/postcard.js"></script>
 </head>
 <body>
 
@@ -3585,6 +3587,23 @@ body:has(#vFirstVisit[open]){overflow:hidden}
   </div>
 </section>
 
+<dialog id="pc65" aria-labelledby="pcTitle">
+  <header><h2 id="pcTitle" tabindex="-1" autofocus>안부 엽서 만들기</h2><button type="button" data-close-card>닫기</button></header>
+  <div class="pcBody">
+   <div class="pcPaper"><canvas id="pcView" width="1440" height="1" role="img" aria-label="내 꽃밭과 안부 글이 담긴 엽서"></canvas></div>
+   <section class="pcForm">
+    <h3>어떤 마음을 전할까요?</h3>
+    <div class="pcChoices" role="group" aria-label="안부 말 고르기"><button type="button" data-pick="0" aria-pressed="true">보고 싶어요</button><button type="button" data-pick="1" aria-pressed="false">고마워요</button><button type="button" data-pick="2" aria-pressed="false">건강하세요</button></div>
+    <label for="pcMsg">전할 말 <span id="pcCount"></span></label>
+    <textarea id="pcMsg" rows="3" maxlength="60" autocomplete="off" placeholder="전하고 싶은 말을 적어 보세요."></textarea>
+    <label for="pcFrom">보내는 이름 <span>선택</span></label>
+    <input type="text" id="pcFrom" autocomplete="off" maxlength="12" placeholder="이름이나 별명">
+    <div id="pcNotice" role="status"></div>
+    <button type="button" id="pcSave">엽서 그림 저장하기</button>
+    <p>그림을 저장한 뒤 카카오톡이나 문자로 직접 보내세요.</p>
+   </section>
+  </div>
+</dialog>
 <section class="screen lib r2" id="garden">
   <div class="lib-body">
     <div class="lib-head">
@@ -13759,7 +13778,7 @@ function drawSpace(id,w,box){
       return;
     }
     const wet = GP.last === today();
-    const main = GP.stage >= 5 ? `${window.GardenSketch ? '<button type="button" class="r2main" data-gp="picture">꽃 그림 저장하기</button>' : ''}<button type="button" class="r2sub" data-gp="harvest">꽃 거두기</button>` : wet ? '' : `<button type="button" class="r2main" data-gp="water">물 주기</button>`;
+    const main = GP.stage >= 5 ? `${window.GardenSketch ? '<button type="button" class="r2main" data-gp="postcard">안부 엽서 만들기</button><button type="button" class="r2sub" data-gp="picture">꽃 그림 저장하기</button>' : ''}<button type="button" class="r2sub" data-gp="harvest">꽃 거두기</button>` : wet ? '' : `<button type="button" class="r2main" data-gp="water">물 주기</button>`;
     B.innerHTML = `${top('내 ' + GP.crop, wet && GP.stage < 5 || GP.stage >= 5 ? '' : stageTx())}
       <div class="gp-steps" role="img" aria-label="다섯 단계 가운데 ${GP.stage}단계">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= GP.stage ? 'on' : ''}"></i>`).join('')}</div>
       <div class="r2btns">${main}<button type="button" class="r2sub" data-gp="story">꽃 이야기 보기</button></div>`;
@@ -13770,6 +13789,18 @@ function drawSpace(id,w,box){
     const b = e.target.closest('[data-gp]'); if (!b) return; const k = b.dataset.gp, g = G3();
     if (k === 'auto') { if (g) g.auto(); b.disabled = true; const t = $('#gdG b'); if (t) t.textContent = '골고루 물을 뿌리고 있어요'; return; }
     if (gdBusy) return;
+    if (k === 'postcard' && GP.stage===5) {
+      const box = $('#gdV');
+      const picture = box.querySelector('canvas');
+      if (!window.GardenPostcard || box.dataset.ready === 'fallback') {
+        toast('엽서를 열지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
+      } else if (!picture || box.dataset.ready !== 'yes') {
+        toast('꽃 그림이 준비된 뒤 다시 눌러 주세요.');
+      } else {
+        GardenPostcard.open(picture);
+      }
+      return;
+    }
     if (k === 'picture' && GP.stage===5 && window.GardenSketch) {
       GardenSketch.save($('#gdV'), GP.crop, toast);
       return;
@@ -13798,7 +13829,7 @@ function drawSpace(id,w,box){
       });
       $('#gdV').classList.remove('pour'); const from = GP.stage; if (!done()) { gdBusy = false; gpView = null; drawGarden(); gdSync(); gdLook(); return; } gpView = 'wait'; drawGarden(); g.look('mine'); await g.grow(from, GP.stage); gdBusy = false; if (!gdOn) return; gpView = null; drawGarden(); g.look('mine');
     }
-    if (k === 'harvest') { gdBusy = true; if (g) await g.lift(); gdBusy = false; const cr = GP.crop; if (!gpSave({total:(GP.total || 0)+1,crop:null,stage:0})) { drawGarden(); gdSync(); return; } gpView = null; drawGarden(); gdSync(); toast(cr + ' 꽃을 한 아름 거두었어요'); }
+    if (k === 'harvest') { gdBusy = true; if (g) await g.lift(); gdBusy = false; const cr = GP.crop; if (!gpSave({total:(GP.total || 0)+1,crop:null,stage:0})) { drawGarden(); gdSync(); return; } window.GardenPostcard?.clear(); gpView = null; drawGarden(); gdSync(); toast(cr + ' 꽃을 한 아름 거두었어요'); }
   });
 
   // ── 모두의 복지관 1층 안내 ──
@@ -14674,6 +14705,7 @@ async function draw(k,name,date){
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
   const storyLayers = [
+    ['#pc65[open]', '[data-close-card]'],
     ['#cover61[open]', '#close61'],
     ['#replySaved9[open]', 'button'],
     ['#replyLeave50[open]', '#replyContinue50'],

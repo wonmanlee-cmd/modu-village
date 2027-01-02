@@ -1,0 +1,33 @@
+#pc65{position:fixed;inset:0;margin:auto;padding:0;width:min(1060px,96vw);max-width:96vw;max-height:96vh;max-height:96dvh;overflow:auto;overscroll-behavior:contain;border:none;border-radius:24px;background:#fffdf6;color:#203f34;box-shadow:0 18px 70px #1b302866;font-size:max(19px,1rem,calc(19px * var(--s,1)));text-align:left}
+#pc65::backdrop{background:#132b28ad}
+#pc65 *{box-sizing:border-box}
+#pc65 header{position:sticky;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fffdf6;padding:12px 22px;border-bottom:1px solid #dcdac7;z-index:1}
+#pc65 h2,#pc65 h3,#pc65 p{margin:0;color:inherit;font-size:1.2em;line-height:1.35;word-break:keep-all}
+#pc65 h2{font-size:1.32em;outline:none}
+#pc65 .pcBody{display:grid;grid-template-columns:1.12fr 1fr;gap:26px;padding:24px;align-items:start}
+#pc65 .pcPaper{padding:14px;background:#e5e9dc;border-radius:15px;align-self:center}
+#pcView{display:block;width:100%;height:auto;box-shadow:0 3px 12px #4c57412e}
+#pc65 .pcForm{min-width:0;display:flex;flex-direction:column;gap:10px}
+#pc65 button,#pc65 input,#pc65 textarea{border:1.5px solid #879b89;border-radius:13px;color:#204037;font:inherit;line-height:1.45;background:white;min-height:50px;padding:9px 12px;width:100%}
+#pc65 button{background:#f6f9f1;font-weight:700;cursor:pointer;width:auto;padding:9px 14px}
+#pc65 :focus-visible:not(h2){outline:3px solid #a7500c;outline-offset:2px}
+#pc65 .pcChoices{display:flex;gap:8px;flex-wrap:wrap}
+#pc65 .pcChoices button{flex:auto;padding:8px;white-space:nowrap}
+#pc65 button[aria-pressed=true],#pc65 #pcSave{background:#226049;color:white;border-color:#226049}
+#pc65 #pcSave{min-height:58px;font-size:1.14em}
+#pc65 #pcSave:disabled{background:#e2e5dc;border-color:transparent;color:#56615a;cursor:default}
+#pc65 textarea{resize:vertical}
+#pc65 label{display:flex;justify-content:space-between;font-weight:bold}
+#pc65 label span,#pc65 p{font-size:max(18px,.94em);color:#495b4e;font-weight:500}
+#pcNotice:empty{display:none}
+#pcNotice{color:#83411c}
+@media(max-width:870px){
+ #pc65 .pcBody{grid-template-columns:100%;gap:15px;padding:14px}
+ #pc65 .pcPaper{width:min(100%,435px);margin:auto;padding:6px}
+ #pc65 header{padding:8px 14px}
+ #pc65 .pcChoices{gap:6px}
+ #pc65 .pcChoices button{font-size:max(18px,.95em);padding:8px 4px}
+}
+#pc65 [hidden]{display:none}
+#pc65 [data-close-card]{flex-shrink:0}
+#pc65 #pcView{height:auto;max-width:100%}
