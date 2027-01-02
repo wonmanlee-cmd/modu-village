@@ -1,0 +1,42 @@
+/* 인문대학의 서원과 과목별 장식. 배지와 강의 그림은 기존 자료를 유지한다. */
+#uvhum.lib {
+  --deep:#702d25; --accent:#904333; --edge:#c49962; --paper:#fcf6e9; --soft:#f5e6cb;
+  --ink:#38231a; --ink2:#543d31;
+  --faculty-mark:url("tokens-17.webp") 100% 0% / 500% 300% no-repeat;
+}
+#uvhum .lib-head h1::after {aspect-ratio:1; width:clamp(49px,6vw,62px)}
+.mb-place[data-place="uvhum"] .mb-mural {background:#ebc395 url(seowon29.webp) center/cover no-repeat}
+#uvhumBody .r2jg .r2jump :is(b,small,small span) {color:#fffdf7}
+#uvhumBody .r2cls[data-uv] {background:#fffdf7}
+#uvhumBody .r2cls[data-uv] .e {background:var(--soft)}
+#uvhumBody .r2h {text-wrap:balance;word-break:keep-all}
+#uvhumBody .r2jg, #hk #lec.science27:is([data-subject="school"],[data-subject="crown"]) {
+  --course-art:url(hum-courses28.webp);
+}
+#uvhum :is([data-uv="jump-humPhil"], #humPhil, [data-uv^="phil"]),
+#hk #lec.science27[data-subject="book"],
+#hk #lec.science27[data-subject="book"] + #lecz {
+  --deep:#383361; --accent:#564b87; --soft:#eceafa; --edge:#ada6cb;
+  --tint27:#f7f6ff; --position27:50%; --motif27:url(pond29.svg);
+  --course-art:url(garden29.webp);
+}
+#uvhum :is([data-uv="jump-humHist"], #humHist, [data-uv^="hist"]),
+#hk #lec.science27[data-subject="school"],
+#hk #lec.science27[data-subject="school"] + #lecz {
+  --deep:#12494b; --accent:#246962; --soft:#deefe7; --edge:#8cafa2;
+  --tint27:#f2f9f3; --position27:49.86%; --motif27:url(cloud28.svg);
+}
+#uvhum :is([data-uv="jump-humHisb"], #humHisb, [data-uv^="hisb"]),
+#hk #lec.science27[data-subject="crown"],
+#hk #lec.science27[data-subject="crown"] + #lecz {
+  --deep:#562342; --accent:#793958; --soft:#f4e4ec; --edge:#c699af;
+  --tint27:#fff5f7; --position27:99.65%; --motif27:url(wolji28.svg);
+}
+#uvhum [data-m7="crown"], #hk #lec.science27 [data-m7="crown"] {--m7:url(crown28.svg)}
+#hk #lec.science27[data-subject="crown"] .subject27 {background-size:91%}
+#uvhum [data-m7="school"], #hk #lec.science27[data-subject="school"] .subject27 {--m7:url(palace28.svg)}
+#hk #lec.science27[data-subject="book"] .subject27 {--m7:url(lantern29.svg)}
+#uvhumBody #humPhil::before {
+  content:""; display:inline-block; vertical-align:middle; flex:none;
+  width:1.35em; height:1.35em; background:url(lantern29.svg) center/contain no-repeat;
+}

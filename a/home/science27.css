@@ -1,35 +1,35 @@
-/* 자연과학대학 공용 연구실. 인물과 공간 조작은 기존 화면에서 제공한다. */
+/* 자연과학대학 과학 박물관. 인물과 공간 조작은 기존 화면에서 제공한다. */
 #uvsci.lib {
-  --deep:#194c49; --accent:#206159; --soft:#e5eee5; --edge:#a8baab;
-  --paper:#f8f6ed; --ink:#243d38; --ink2:#354942;
+  --deep:#324d65; --accent:#425f77; --soft:#e3edf3; --edge:#a1b6c6;
+  --paper:#f2f5f7; --ink:#1e3448; --ink2:#374c5d;
 }
 .mb-place[data-place="uvsci"] .mb-mural {
-  background:#e8c298 url(lab27.webp) center/cover no-repeat;
+  background:#e8c298 url(museum29.webp) center/cover no-repeat;
 }
-#uvsci .lib-head {
+:is(#uvsci,#uvhum) .lib-head {
   background:var(--deep); border-bottom:3px solid #be9b58;
   padding:7px 10px; border-radius:17px; gap:10px;
 }
-#uvsci .lib-head h1 {
+:is(#uvsci,#uvhum) .lib-head h1 {
   color:#fffdf6; white-space:normal!important; word-break:keep-all; line-height:1.48;
 }
-#uvsci .lib-head h1::after {
-  background:url(nature27.svg) center/contain no-repeat; width:clamp(60px,8vw,80px); aspect-ratio:1.22
+:is(#uvsci,#uvhum) .lib-head h1::after {
+  background:var(--faculty-mark,url(globe29.svg) center/contain no-repeat); width:clamp(60px,8vw,80px); aspect-ratio:1.22
 }
-#uvsci .lib-head .back {background:#fffaf1;border-color:#e5c98c}
-#uvsci .r2hero.mb-decorated .mb-illustration {box-shadow:0 0 0 2px #fffdf5,0 0 0 3px #b79858}
-#uvsci .mb-scene-tools button {background:#fffdf6; color:var(--deep); min-height:52px}
-#uvsci .mb-scene-tools button[aria-pressed=true] {background:var(--soft)}
-#uvsci .r2who {color:#354942}
+:is(#uvsci,#uvhum) .lib-head .back {background:#fffaf1;border-color:#e5c98c}
+:is(#uvsci,#uvhum) .r2hero.mb-decorated .mb-illustration {box-shadow:0 0 0 2px #fffdf5,0 0 0 3px #b79858}
+:is(#uvsci,#uvhum) .mb-scene-tools button {background:#fffdf6; color:var(--deep); min-height:52px}
+:is(#uvsci,#uvhum) .mb-scene-tools button[aria-pressed=true] {background:var(--soft)}
+#uvsci .r2who {color:#374c5d}
 @media(max-width:380px) {
-  #uvsci .lib-head h1::after {width:48px}
+  :is(#uvsci,#uvhum) .lib-head h1::after {width:48px}
 }
 /* 같은 계열 색과 삽화를 과목 목록과 수업의 조작부에 사용한다. */
 #uvsci :is([data-uv="jump-sciBio"], #sciBio, [data-uv^="bio"]),
 #hk #lec.science27[data-subject="science"],
 #hk #lec.science27[data-subject="science"] + #lecz {
   --deep:#164d39; --accent:#246448; --soft:#e7f3e8; --edge:#93b49d;
-  --tint27:#f1f7ee; --position27:.45%; --motif27:url(leaves27.svg);
+  --tint27:#f1f7ee; --position27:.12%; --motif27:url(leaves27.svg);
 }
 #uvsci :is([data-uv="jump-sciAstro"], #sciAstro, [data-uv^="astro"]),
 #hk #lec.science27[data-subject="star"],
@@ -41,46 +41,52 @@
 #hk #lec.science27[data-subject="sun"],
 #hk #lec.science27[data-subject="sun"] + #lecz {
   --deep:#34255b; --accent:#554082; --soft:#eee9fb; --edge:#b4a4d1;
-  --tint27:#f6f3fc; --position27:99.5%; --motif27:url(sky27.svg);
+  --tint27:#f6f3fc; --position27:50%; --motif27:url(sky27.svg);
+  --course-art:url(solar30.webp);
 }
-#uvsciBody {container-type:inline-size}
-#uvsciBody .r2grid.r2jg {grid-template-columns:1fr!important;gap:14px}
-#uvsciBody .r2jg button.r2shop.r2jump {
-  display:grid; grid-template-columns:34% minmax(0,1fr); grid-template-rows:auto 1fr auto;
-  align-items:center; justify-items:stretch; gap:5px 12px;
+:is(#uvsciBody,#uvhumBody) {container-type:inline-size}
+:is(#uvsciBody,#uvhumBody) .r2grid.r2jg {grid-template-columns:1fr!important;gap:14px}
+/* 가로 삽화의 한 장이 통째로 보이도록 글자와 그림의 높이를 분리한다. */
+:is(#uvsciBody,#uvhumBody) .r2jg button.r2shop.r2jump {
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+  align-items:center; justify-items:stretch; gap:5px 8px;
   background:var(--deep); border:2px solid #bd9d61; border-radius:18px;
-  padding:0 12px 0 0; overflow:hidden; text-align:left;
+  padding:0 12px 12px; overflow:hidden; text-align:left;
 }
-#uvsciBody .r2jg .r2jump::before {
-  content:""; grid-row:1/4; align-self:stretch;
-  background:url(subjects27.webp) center var(--position27) / auto 307% no-repeat;
-  border-right:1.5px solid #dabe89;
+:is(#uvsciBody,#uvhumBody) .r2jg .r2jump::before {
+  content:""; grid-column:1/-1; width:calc(100% + 24px); margin-inline:-12px;
+  aspect-ratio:3.04; flex:none;
+  background:var(--course-art,url(subjects27.webp)) center var(--position27) / 100% auto no-repeat;
+  box-shadow:0 2px #dabe89;
 }
-#uvsciBody .r2jg .r2jump > .e {display:none!important}
-#uvsciBody .r2jg .r2jump b {font-size:calc(21px * var(--s));line-height:1.46;word-break:keep-all; margin-top:12px; text-wrap:balance}
-#uvsciBody .r2jg .r2jump small {font-size:calc(16px * var(--s));line-height:1.45;align-self:start}
-#uvsciBody .r2jg .r2jump .go {
+:is(#uvsciBody,#uvhumBody) .r2jg .r2jump > .e {display:none!important}
+:is(#uvsciBody,#uvhumBody) .r2jg .r2jump b {
+  grid-column:1/-1; font-size:calc(21px * var(--s));line-height:1.46;word-break:keep-all;
+  margin-top:4px; text-wrap:balance;
+}
+:is(#uvsciBody,#uvhumBody) .r2jg .r2jump small {font-size:calc(16px * var(--s));line-height:1.45;align-self:start}
+:is(#uvsciBody,#uvhumBody) .r2jg .r2jump .go {
   display:flex;align-items:center;justify-content:center; color:var(--deep);
-  background:#fff8e6; min-height:48px; margin:4px 0 12px; padding:6px;
+  background:#fff8e6; min-height:48px; padding:6px 12px; margin:0;
   border-radius:11px; font-size:calc(18px * var(--s));line-height:1.35;
 }
-#uvsciBody .r2jg .r2jump.done .go {background:#ffdf91}
-@container (min-width:560px) {
-  #uvsciBody .r2grid.r2jg {grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  #uvsciBody .r2jg button.r2shop.r2jump {
-    display:flex; flex-direction:column; align-items:stretch; padding:0 12px;
-  }
-  #uvsciBody .r2jg .r2jump::before {
-    margin:0 -12px; height:max(105px,16cqw); border-right:0; border-bottom:2px solid #dabe89;
-  }
-  #uvsciBody .r2jg .r2jump b {margin-top:6px}
-  #uvsciBody .r2jg .r2jump .go {margin-top:auto}
+:is(#uvsciBody,#uvhumBody) .r2jg .r2jump.done .go {background:#ffdf91}
+@container (max-width:330px) {
+  :is(#uvsciBody,#uvhumBody) .r2jg .r2jump .go {grid-column:1/-1;margin-top:3px}
 }
-#uvsciBody .r2h {color:var(--deep);scroll-margin-top:12px}
-#uvsciBody .r2cls[data-uv] {border-left-color:var(--accent);border-radius:15px}
-#uvsciBody .r2cls[data-uv] em {color:white;background:var(--accent);min-height:48px}
+@container (min-width:560px) {
+  :is(#uvsciBody,#uvhumBody) .r2grid.r2jg {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  :is(#uvsciBody,#uvhumBody) .r2jg button.r2shop.r2jump {
+    display:flex; flex-direction:column; align-items:stretch;
+  }
+  :is(#uvsciBody,#uvhumBody) .r2jg .r2jump small {padding-bottom:6px}
+  :is(#uvsciBody,#uvhumBody) .r2jg .r2jump .go {margin-top:auto}
+}
+:is(#uvsciBody,#uvhumBody) .r2h {color:var(--deep);scroll-margin-top:12px}
+:is(#uvsciBody,#uvhumBody) .r2cls[data-uv] {border-left-color:var(--accent);border-radius:15px}
+:is(#uvsciBody,#uvhumBody) .r2cls[data-uv] em {color:white;background:var(--accent);min-height:48px}
 
-/* 자연과학대학 수업의 조작부. 강의 자료와 자막 원문은 유지한다. */
+/* 자연과학대학과 인문대학이 공유하는 수업 조작부. 강의 자료와 자막 원문은 유지한다. */
 #hk#hk #lec.science27 {
   --sci-ink:var(--deep); --panel27:linear-gradient(115deg,var(--deep),var(--accent));
   --sci-gold:#d7b46b; --sci-line:var(--edge);
@@ -229,9 +235,9 @@
   background:var(--cream27); border:var(--edge27); border-radius:18px;
 }
 #hk #lec.science27 #lecb:has(> :is(.lrs,.mr))::before {
-  content:""; flex:none; box-sizing:border-box; width:var(--page27); aspect-ratio:3.2;
-  border-radius:20px 20px 0 0; border:1px solid #a78d55; border-bottom:0;
-  background:var(--deep) url(subjects27.webp) center var(--position27) / 100% auto no-repeat;
+  content:""; flex:none; box-sizing:border-box; width:var(--page27); aspect-ratio:3.04;
+  border-radius:20px 20px 0 0; box-shadow:0 -1px #a78d55;
+  background:var(--deep) var(--course-art,url(subjects27.webp)) center var(--position27) / 100% auto no-repeat;
 }
 #hk #lec.science27 #lecb:has(> :is(.lrs,.mr)) > .q {
   background:var(--panel27); color:#fffdf3;
@@ -265,7 +271,6 @@
 @media(min-width:1000px) and (min-aspect-ratio:1/1) {
   #hk #lec.science27 #lecb:has(> .mr) {--limit27:1000px}
   #hk #lec.science27 #lecb .mr {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #hk #lec.science27 #lecb:has(> .mr)::before {aspect-ratio:4.6; background-position:center calc(50% + (var(--position27) - 50%) * .86)}
 }
 
 /* 생각 질문과 퀴즈는 질문과 답을 바로 이어서 읽을 수 있도록 묶는다. */
@@ -322,11 +327,19 @@
   background-position:center bottom,center;
   background-repeat:no-repeat;
 }
-#hk #lec.science27 #lecb:has(> .pic)::before {
-  content:""; position:absolute; top:0; left:0; right:0; z-index:-1;
-  pointer-events:none; aspect-ratio:3.12; max-height:100%;
-  background:url(subjects27.webp) center var(--position27) / 100% auto no-repeat;
-  mask-image:linear-gradient(black 62%,transparent);
+/* 세로 화면의 위·아래 빈 공간만 나눈다. 본문과 자막의 크기 및 위치는 그대로 둔다. */
+@media (max-aspect-ratio:4/5) {
+  #hk #lec.science27 #lecb:has(> .pic)::before,
+  #hk #lec.science27 #lecb:has(> .pic)::after {
+    content:""; pointer-events:none; flex:1 0 0px; min-height:0;
+    max-height:min(calc((100vw - 20px) / 3.04),178px); aspect-ratio:3.04; max-width:100%;
+  }
+  #hk #lec.science27 #lecb:has(> .pic)::before {
+    margin-bottom:-10px; transform:translateY(-5px); border-radius:8px;
+    box-shadow:0 0 0 1px #dabe89;
+    background:var(--course-art,url(subjects27.webp)) center var(--position27) / 100% auto no-repeat;
+  }
+  #hk #lec.science27 #lecb:has(> .pic)::after {margin-top:-10px}
 }
 #hk #lec.science27 #lecb > .pic {
   box-shadow:0 0 0 2px #e2c17d,0 0 0 4px #0d231d59,0 3px 10px #07171338;
@@ -344,8 +357,4 @@
 #hk #lec.science27 #lecb > .cap .k {color:var(--accent)}
 @media(min-width:800px) {
   #hk #lec.science27 #lecb > .pic + .cap {text-align:center}
-  #hk #lec.science27 #lecb:has(> .pic)::before {opacity:.74}
-}
-@media(max-height:680px) and (orientation:portrait) {
-  #hk #lec.science27 #lecb:has(> .pic)::before {opacity:.5}
 }

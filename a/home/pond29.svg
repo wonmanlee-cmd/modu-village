@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 112" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <g id="hills" stroke="#b5ace5" stroke-width="2">
+  <path d="M-3 44q27-13 64 6t74 3q22-8 45 7t38 9M0 65q36-16 68 0t64 4q27-9 53 4M37 80h79m19 0h51M-3 91h73m15 0h33"/>
+ </g>
+ <use href="#hills" transform="translate(480) scale(-1 1)"/>
+ <circle cx="240" cy="54" r="23" fill="#ffdc88"/>
+ <path d="M195 77h90m-69 6h48m-36 7h28m-25 6h16" stroke="#f4d59a" stroke-width="2.4"/>
+ <g id="grass" stroke="#e8c282" stroke-width="2.2">
+  <path d="M4 109Q32 86 36 37M18 102Q29 85 20 51M36 106Q48 75 70 66M22 109Q42 86 47 64M50 109Q70 93 91 94"/>
+  <path d="M36 54Q29 41 34 26Q41 40 36 54M55 81Q58 69 79 62Q69 77 55 81" fill="#e2bc77"/>
+ </g>
+ <use href="#grass" transform="translate(480) scale(-1 1)"/>
+</svg>
