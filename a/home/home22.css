@@ -1,0 +1,166 @@
+/* 우리 집 · 원목 액자와 따뜻한 한지색 */
+body :is(#mbAlley,#mbFurniture,#studio) {
+ --pine:#165847;--walnut:#613820;--linen:#fbf4e5;--line:#bea078;
+ background:var(--linen);color:#412f25;word-break:keep-all;overflow-wrap:anywhere;
+}
+body :is(#mbAlley,#mbFurniture,#studio)::backdrop{background:#291f17a8}
+body :is(#mbAlley,#mbFurniture,#studio) button:not(.lf-spot,.pin){
+ border:1.5px solid var(--line);background:#fffdf7;color:#51341e;border-radius:12px;
+ min-height:50px;line-height:1.32;word-break:keep-all;white-space:normal;min-width:0;
+ font-size:max(18px,calc(19px * var(--s,1)));font-weight:750
+}
+body :is(#mbAlley,#mbFurniture,#studio) button:focus-visible{outline:3px solid #146499;outline-offset:2px}
+body #mbAlley#mbAlley .row .primary,body #mbFurniture #lf-action,body #studio #lf-finish,
+body #studio nav button[aria-pressed=true],body #studio #lf-parts button[aria-pressed=true],
+body #mbAlley #lf-toggle[aria-expanded=true],body #mbFurniture .selection [aria-pressed=true]{
+ background:var(--pine);color:white;border-color:#104a3a
+}
+body #mbAlley:not(.lf-full),body #mbFurniture{padding:0 14px 14px;border:2px solid #b79160;max-height:94dvh;width:min(96vw,720px)}
+body #mbFurniture{width:min(96vw,575px)}
+body #mbAlley#mbAlley>.row:first-child,body #mbFurniture .lf-top,body #studio header{
+ background:#593620;color:#fff6df;border-bottom:4px double #ebc48b;padding:10px 14px;gap:8px;
+ display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center
+}
+body #mbAlley:not(.lf-full)>.row:first-child,body #mbFurniture .lf-top{margin:0 -14px 12px}
+body #mbAlley#mbAlley .row strong,body #studio header strong,body #mbFurniture h2 {
+ font-size:max(clamp(21px,5vw,26px),calc(22px * var(--s)));white-space:normal;line-height:1.3;color:#fff8df
+}
+body #mbAlley .row strong:has(small){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px}
+body #mbAlley .row strong small{display:block;color:#ffda9f;font-size:max(17px,calc(17px * var(--s)));font-weight:650}
+body #mbAlley .row strong:has(small)::before{content:'';grid-row:1/3;width:72px;height:55px;background:var(--house-art) center/contain no-repeat}
+body #mbAlley#mbAlley .row button[data-exit],body #studio header button,body #mbFurniture #lf-close{flex:none;padding:6px 9px;background:#fff6df}
+body #mbAlley#mbAlley .row button[data-exit]{max-width:49%}
+body #mbAlley .choices button{padding:4px 2px 7px;font-size:max(19px,calc(20px * var(--s)))}
+body #mbAlley .choices [aria-pressed=true],body #studio :is(.where,#lf-variants) button[aria-pressed=true]{
+ background:#e3f2de;color:#114e3d;border-color:var(--pine);box-shadow:inset 0 0 0 2px var(--pine)
+}
+body #mbAlley .choices img{height:clamp(72px,11dvh,124px)}
+body #mbAlley .choices+.view{position:relative;max-width:min(100%,52dvh)}
+body #mbAlley .choices+.view:after{content:attr(data-preview);position:absolute;bottom:6px;left:6px;background:#44291af5;color:#fff6dd;padding:4px 10px;border-radius:8px;font-weight:750}
+body #mbAlley>.view,body #mbAlley #lf-room,body #mbFurniture :is(.lf-crop,#windowScene),body #studio #stage14{
+ border-radius:12px;box-shadow:0 0 0 3px #82512d,0 0 0 5px #ddbd89,0 0 0 6px #714329
+}
+body #mbAlley>.view{width:calc(100% - 12px);margin:18px auto}
+body #mbAlley>p{margin:10px 0;text-align:center;font-size:max(18px,calc(18px * var(--s)))}
+body #mbAlley .row button{font-size:max(clamp(18px,4.6vw,21px),calc(19px * var(--s)));padding-inline:5px}
+body #mbAlley .yard-ops{gap:9px}
+body #mbAlley .yard-ops button[data-next]{min-height:58px}
+/* 거실 */
+body #mbAlley.lf-full #lf-panel{background:#f9f0dc;gap:12px;padding:12px 0}
+body #mbAlley #lf-panel .lf-top{font-size:max(18px,calc(18px * var(--s)));line-height:1.4;font-weight:650}
+body #mbAlley #lf-panel #lf-toggle{padding:6px 9px;flex:none;white-space:nowrap;color:#154f40;border-color:#48816b}
+body #mbAlley #lf-panel #lf-toggle[aria-expanded=true]{color:white;background:var(--pine)}
+body #mbAlley #lf-stage{padding:6px 12px;flex:0 0 auto;height:auto;container-type:normal}
+body #mbAlley #lf-stage #lf-room{width:min(100%,76dvh);position:relative}
+body #mbAlley #lf-tools{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr));max-height:280px;flex:1 0 auto}
+body #mbAlley #lf-tools button{
+ position:relative;display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-content:center;
+ padding:8px;min-height:68px;text-align:center;justify-content:normal;
+ font-size:max(clamp(18px,4.7vw,22px),calc(19px * var(--s)));box-shadow:0 2px #d5bd98
+}
+body #mbAlley #lf-tools button:before{content:'';display:block;width:clamp(42px,12.8vw,64px);aspect-ratio:1;background:url(living.webp) var(--detail-pos)/var(--detail-size) auto;border:1px solid #c9a876;border-radius:10px}
+body #mbAlley #lf-tools b{position:absolute;top:2px;left:2px;border:2px solid #fffbec;width:25px;height:25px;font-size:16px}
+body #mbAlley #lf-tools small{display:none}
+body #mbAlley #lf-panel p{font-size:max(17px,calc(17px * var(--s)));color:#634329}
+body #mbAlley.lf-full>.row:last-child,body #studio footer{background:#ecddc5;border-top:1px solid #c19a6c;gap:6px}
+body #mbAlley.lf-full #lf-panel + .row button{flex:1 1 0;min-width:0;white-space:normal;padding:6px 2px;font-size:max(clamp(17px,4.4vw,20px),calc(17px * var(--s)))}
+@media(orientation:landscape),(min-width:950px){
+ body #mbAlley.lf-full #lf-panel{grid-template-columns:minmax(0,1fr) clamp(275px,27vw,406px);gap:10px 0}
+ body #mbAlley #lf-stage{container-type:size;height:100%;padding:8px 16px}
+ body #mbAlley #lf-stage #lf-room{width:min(100cqw,150cqh)}
+ body #mbAlley #lf-tools{grid-template-columns:1fr;max-height:550px;grid-auto-rows:minmax(74px,1fr)}
+ body #mbAlley #lf-tools button{text-align:left;column-gap:14px;padding:5px 12px}
+ body #mbAlley #lf-tools button:before{grid-row:1/3;width:60px}
+ body #mbAlley #lf-tools small{display:block;font-size:max(17px,calc(17px * var(--s)));color:#33634e}
+}
+@media(max-width:600px){
+ body #mbAlley .row strong:has(small)::before{display:none}
+ body #mbAlley .row strong:has(small){display:block}
+ body #mbAlley .choices{grid-template-columns:1fr 1fr}
+}
+@media(max-width:360px){
+ body #mbAlley #lf-tools button{padding:6px 3px;gap:4px}
+ body #mbAlley #lf-tools button:before{width:37px}
+ body #mbAlley #lf-tools b{top:0;left:-2px}
+}
+/* 가구와 책장 */
+body #mbFurniture #lf-content{font-size:max(20px,calc(20px * var(--s)));line-height:1.5}
+body #mbFurniture :is(.lf-crop,#windowScene){width:calc(100% - 14px)!important;margin:18px auto!important}
+body #mbFurniture h3{font-size:max(23px,calc(23px * var(--s)));color:#60381e}
+body #mbFurniture .lf-book{background:repeating-linear-gradient(transparent 0 calc(1.85em - 1px),#dbc89c55 calc(1.85em - 1px) 1.85em),#fffdf3;border:1px solid #dfcda5;border-left:7px double #996035;border-radius:4px 14px 14px 4px;box-shadow:0 3px #e5d2ae,0 5px #92623d;padding:18px;font-size:max(21px,calc(21px * var(--s)));line-height:1.85}
+body #mbFurniture .lf-book h3{font:700 1.22em/1.45 Memoir25,serif;margin:8px 0}
+body #mbFurniture .lf-book small{color:#165847;font-weight:bold}
+body #mbFurniture .selection button{padding:7px 4px}
+body #mbFurniture .selection [aria-pressed=true]::after{content:' ✓'}
+body #mbFurniture #lf-choice{color:#175847}
+body #mbFurniture #lf-content:has(#windowScene) .selection{grid-template-columns:repeat(4,1fr);gap:5px}
+body #mbFurniture #lf-action{min-height:56px;font-size:max(21px,calc(21px * var(--s)))}
+body #mbFurniture textarea{background:#fffefa;border:2px solid #ac8752}
+body #mbFurniture .home-growth{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px auto;font-size:max(17px,calc(17px * var(--s)));text-align:center}
+body #mbFurniture .home-growth span{border-top:7px solid #d4c19c;padding:5px 1px}
+body #mbFurniture .home-growth .now{border-color:#195843;color:#14543d;font-weight:850;background:#e0ecd9}
+/* 거실과 마당 꾸미기 */
+body #studio #lf-saved{color:#ffe5af;font-size:max(17px,calc(17px * var(--s)))}
+body #studio #stage14{border-radius:0;background:var(--linen)}
+body #studio #controls14{gap:10px}
+body #studio #hint14{font-size:max(19px,calc(19px * var(--s)));color:#684022}
+body #studio #lf-variants button{font-size:max(17px,calc(17px * var(--s)));padding:5px 2px}
+body #studio #lf-variants button[aria-pressed=true]::after{color:white}
+body #studio #lf-parts button{padding:6px 2px;font-size:max(19px,calc(19px * var(--s)))}
+body #studio #lf-parts button[aria-pressed=true]::after{content:' ✓'}
+body #studio .tone-picker{min-height:48px;font-size:max(17px,calc(17px * var(--s)))}
+body #studio .where [aria-pressed=true]{background:#dfedde;border:2px solid #165847;color:#165847}
+body #studio .where [aria-pressed=true]::after{content:' ✓'}
+@media(orientation:portrait),(max-width:849px) and (min-height:541px){
+ body #studio section{gap:14px}
+ body #studio #stage14{width:min(94%,60dvh);top:0}
+}
+@media(max-width:430px){
+ body #mbFurniture #lf-content:has(#windowScene) .selection{grid-template-columns:repeat(2,1fr)}
+ body #studio header{padding:8px}
+ body #studio nav button{padding:6px 3px}
+}
+@media(max-width:360px){
+ body #studio #lf-variants{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+body:has(#mbAlley[open]) :is(.giftStore,.album)[open] {background:#f9f0df;color:#563721}
+body:has(#mbAlley[open]) .giftStore[open] header{border-color:#a77e50}
+body:has(#mbAlley[open]) .giftStore .switch button[aria-pressed=true]{background:#165847;color:white}
+body:has(#mbAlley[open]) .giftStore .cabinet{border-color:#84532b;background:#f4dfbc}
+body #mbAlley .row strong:has(small)::before{background-image:var(--house-art)}
+body #mbAlley#mbAlley>.row:first-child button[data-exit]{margin-right:2px}
+body #mbAlley#mbAlley>.row:first-child{padding-inline:12px}
+body #mbAlley .row strong{min-width:0}
+body #mbAlley.lf-full #lf-panel + .row button[data-next]{flex:1 1 0;min-width:0}
+body #mbAlley #lf-tools button:active{background:#dcebd4}
+body #mbAlley #lf-tools:has(button) button span{overflow-wrap:anywhere}
+body #studio #lf-variants button{min-height:50px}
+body:has(#mbAlley[open]) :is(.giftStore,.album)[open] header{background:#5b3822;border-bottom:4px double #eaca9a;color:#fff5dc;padding:12px;border-radius:0 0 13px 13px}
+body:has(#mbAlley[open]) :is(.giftStore,.album)[open] header :is(h1,h2){color:#fff5dc}
+body:has(#mbAlley[open]) :is(.giftStore,.album)[open] header button{color:#59361e;background:#fff8ea}
+body:has(#mbAlley[open]) .giftStore .inside:before{display:none}
+body:has(#mbAlley[open]) .giftStore .cabinet button{background:#fff7df;border-bottom-color:#855331}
+body:has(#mbAlley[open]) .giftStore .cabinet .chosen{background:#ffefab}
+body:has(#mbAlley[open]) .album .albumTabs button[aria-pressed=true]{background:#165847}
+@media(min-width:375px){
+ body #mbFurniture #lf-content:has(#windowScene) .selection{grid-template-columns:repeat(4,1fr)}
+ body #mbFurniture #lf-content:has(#windowScene) .selection button{position:relative;padding:5px 1px}
+ body #mbFurniture #lf-content:has(#windowScene) .selection [aria-pressed=true]::after{position:absolute;right:0;top:-7px;line-height:1;border-radius:50%;padding:2px;background:#ffda83;color:#144638;font-size:16px}
+}
+@media(orientation:portrait){
+ body #studio section{gap:11px}
+ body #studio #controls14{gap:6px}
+ body #studio #lf-variants.tones button{padding:3px 2px;gap:2px}
+}
+body #mbAlley #lf-tools button:has(canvas)::before{display:none}
+body #mbAlley #lf-tools button canvas{grid-column:1;grid-row:1;width:clamp(42px,12.8vw,64px);aspect-ratio:1;object-fit:contain;background:#704427;border-radius:9px}
+body #mbAlley #lf-tools button span{grid-column:2;grid-row:1}
+body #mbAlley #lf-tools button small{grid-column:2;grid-row:2}
+@media(max-width:360px){body #mbAlley #lf-tools button canvas{width:37px}}
+@media(orientation:landscape),(min-width:950px){
+ body #mbAlley #lf-tools button canvas{grid-row:1/3;width:60px;height:60px}
+}
+body #mbFurniture .home-growth{grid-template-columns:1fr 1fr 1.5fr 1.65fr}
+@media(max-width:365px){
+ body #mbFurniture .home-growth{grid-template-columns:1fr 1fr}
+}

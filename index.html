@@ -3332,6 +3332,7 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 <script defer src="a/sketch/postcard.js"></script>
 <link rel="stylesheet" href="a/sketch/garden19.css">
 <link rel="stylesheet" href="a/home/joy21.css">
+<link rel="stylesheet" href="a/home/home22.css">
 <script defer src="a/sketch/garden19.js"></script>
 </head>
 <body>
@@ -10518,6 +10519,7 @@ const frontArt=wall(179,339,4,-1)+tree(144,327,1.22)+tree(176,339,1.42,'#578650'
 function yardArt(n){
 let yard='<rect x="800" y="-300" width="1400" height="1500" fill="#b8d899"/>'
 for(let i=0;i<460;i++){let x=1070+(i*137%800),y=175+(i*83%550);yard+='<ellipse cx="'+x+'" cy="'+y+'" rx="3.5" ry="2" fill="'+['#a1c879','#d2e697','#fff5c6','#e7a29d'][i%4]+'"/>'}
+yard+='<image href="a/home/yard22.svg" x="1180" y="217" width="482" height="321"/>'
 yard+=lane(yardPath)+wall(1240,466,9,-1)+wall(1440,444,4,-1)+wall(1548,452,10)+tree(1335,396,1.5)+tree(1400,369,1.75)+tree(1606,396,2)+tree(1643,434,1.3)+tree(1361,497,.9,'#d18d42','#efb551')+tree(1290,520,1.5)+'<image href="'+art(n)+'" x="1388" y="262" width="300" height="166" />'+sign(1600,444,'우리 집',74)
 return yard;}
     const matrix='matrix(1.333333333 0 0 1.333333333 -1272 56)';
@@ -10726,7 +10728,7 @@ return yard;}
 #studio #stage14{overflow:hidden}
 #studio #stage14 .pin{z-index:1}
     `;document.head.append(css);
-    const scene=i=>'<div class="view" role="img" aria-label="'+names[i]+' 거실" style="background-image:url(a/home/living.webp);background-size:200% 200%;background-position:'+(i%2?'100%':'0')+' '+(i>1?'100%':'0')+'"></div>';
+    const scene=i=>'<div class="view" role="img" aria-label="'+names[i]+' 거실" data-preview="'+names[i]+' 거실" style="background-image:url(a/home/living.webp);background-size:200% 200%;background-position:'+(i%2?'100%':'0')+' '+(i>1?'100%':'0')+'"></div>';
     // 가구별 상세 창은 거실 위에 한 겹만 띄운다.
     const living=(()=>{
 // Coordinates on the 480 × 320 room artwork. Keep beams and indoor objects clear.
@@ -10779,6 +10781,14 @@ function paint(){
  loadArt14(design);decorate(cv,house,design)
  cv.style='width:100%;height:100%;display:block;pointer-events:none'
  $('view').replaceChildren(cv)
+ const windowTool=$('tools').children[5]
+ if(windowTool){
+   const [x,y]=spots[house][5], thumb=document.createElement('canvas')
+   thumb.width=thumb.height=132;thumb.setAttribute('aria-hidden','true')
+   thumb.getContext('2d').drawImage(cv,x-98,y-98,196,196,0,0,132,132)
+   windowTool.querySelector('canvas')?.remove()
+   windowTool.append(thumb)
+ }
  $('room').querySelectorAll('button')[5]?.setAttribute('aria-label','6번 창밖 보기 · '+seasonNames[s]+' '+timeNames[t])
  let detail=document.querySelector('#windowScene')
  if(detail){let [x,y]=spots[house][5],w=[351,291,340,340][house],h=w/1.6
@@ -10793,7 +10803,10 @@ function outside(){
  body.querySelectorAll('.selection button').forEach((b,n)=>b.setAttribute('aria-pressed',n===s||n===4+t));paint()
  }
  function pick(a,b){pref=[s=a,t=b];save(key,pref);update()}
- select(seasonNames,a=>pick(a,t),s);select(timeNames,b=>pick(s,b),t)
+ for(const [label,list,fn,value] of [['계절',seasonNames,a=>pick(a,t),s],['시간',timeNames,b=>pick(s,b),t]]){
+  const heading=document.createElement('strong')
+  heading.textContent=label;body.append(heading);select(list,fn,value)
+ }
  let reset=document.createElement('button');reset.textContent='현재 계절과 시간으로';reset.style.width='100%';reset.onclick=()=>{pref=null;[s,t]=current();save(key,null);update()};body.append(reset);update()
 }
 let releaseVoice=()=>{},pauseVoice=()=>{}
@@ -10872,7 +10885,7 @@ const dlg=document.createElement('dialog');
       dlg.innerHTML='<div class="lf-top"><h2 id="lf-name"></h2><button id="lf-close">닫기</button></div><div id="lf-content"></div><button id="lf-action"></button>';
       document.body.appendChild(dlg);
       const $=id=>document.getElementById('lf-'+id);
-      const markup='<section id="lf-panel"><div class="lf-top"><span>그림 속 물건을 눌러 보세요.</span><button id="lf-toggle" aria-controls="lf-room" aria-expanded="false">번호 보기</button></div><div id="lf-stage"><div id="lf-room"><div id="lf-view"></div></div></div><div id="lf-tools"></div><p>집 꾸미기에서 거실과 마당을 꾸며 보세요.</p></section>';
+      const markup='<section id="lf-panel"><div class="lf-top"><span>그림 속 물건을 눌러 보세요.</span><button id="lf-toggle" aria-controls="lf-room" aria-expanded="false">번호 보기</button></div><div id="lf-stage"><div id="lf-room"><div id="lf-view"></div></div></div><div id="lf-tools"></div><p>집 꾸미기에서 가구와 꽃을 바꿀 수 있어요.</p></section>';
       const labels=['라디오','책장','사진 액자','진열장','화분','창밖 보기']
 const spots=[
 [[56,257,100,98],[719,118,89,84],[59,145,100,124],[726,198,80,70],[638,330,118,127],[401,211,304,223]],
@@ -10909,7 +10922,15 @@ $('view').style.backgroundPosition=(i%2?'100%':'0')+' '+(i>1?'100%':'0')
  b.append(mark)
  b.style.cssText='left:'+x/7.68+'%;top:'+y/5.12+'%;width:'+w/7.68+'%;height:'+h/5.12+'%'
  b.onclick=()=>{roomGuides(false);if(j===2&&window.mu21?.fromWall(()=>travel(2)))return;openItem(j)};$('room').append(b)
- let t=document.createElement('button');t.innerHTML='<b>'+(j+1)+'</b>'+labels[j];t.onclick=b.onclick;$('tools').append(t)
+ const t=document.createElement('button')
+ // 집마다 다른 가구 위치에서 그림을 가져오고 기존 터치 영역은 유지한다.
+ const side=j===5?212:Math.max(w,h)+12
+ const left=Math.max(0,Math.min(768-side,x-side/2))+i%2*768
+ const top=Math.max(0,Math.min(512-side,y-side/2))+(i>1?512:0)
+ t.style.setProperty('--detail-size',153600/side+'%')
+ t.style.setProperty('--detail-pos',100*left/(1536-side)+'% '+100*top/(1024-side)+'%')
+ t.innerHTML='<b>'+(j+1)+'</b><span>'+labels[j]+'</span>'
+ t.onclick=b.onclick;$('tools').append(t)
  })}
 function crop(j,w){
  let [x,y]=spots[house][j],h=w/1.6
@@ -10955,6 +10976,15 @@ function book(i=0){
 function plant(){
  let date=new Date().toLocaleDateString('sv-SE'),k='home.growth.'+house,days=read(k,localStorage.getItem('mb.home.water-'+house+'-'+date)==='yes'?[date]:[]),done=days.includes(date)
  show(flowers[house]+' 돌보기',crop(4,265)+'<b>'+['새싹','새잎','꽃봉오리','활짝 핀 꽃'][Math.min(3,Math.floor(days.length/2))]+' · '+days.length+'일 돌봤어요</b><p>'+(done?'오늘은 물을 줬어요. 내일 또 만나요!':'오늘도 물을 줄까요?')+'</p>')
+ const growth=document.createElement('div')
+ growth.className='home-growth';growth.setAttribute('aria-hidden','true')
+ ;['새싹','새잎','꽃봉오리','활짝 핀 꽃'].forEach((name,i)=>{
+  const stage=document.createElement('span')
+  stage.textContent=name
+  if(i===Math.min(3,Math.floor(days.length/2)))stage.className='now'
+  growth.append(stage)
+ })
+ body.querySelector('b').after(growth)
  if(!done){act.textContent='물 주기';act.onclick=()=>{if(save(k,[...days,date])){plant();body.querySelector('.lf-crop').insertAdjacentHTML('beforeend','<span class="lf-drop">💧</span>')}}}
 }
 
@@ -10969,9 +10999,9 @@ async function travel(j){
 }
 function openItem(j){[()=>radio(channel),()=>book(),()=>travel(2),()=>travel(3),plant,()=>outside()][j]()}
 function mount(i){
- render(i);paint();window.mu21?.mount(i);$('toggle').onclick=()=>roomGuides(!$('room').classList.contains('with-guides'))
+ render(i);paint();$('toggle').onclick=()=>roomGuides(!$('room').classList.contains('with-guides'))
  ;[...$('tools').children].forEach((b,j)=>b.insertAdjacentHTML('beforeend','<small>'+['마을 방송','내 자서전','여행 앨범','기념품','물 주기','사계절'][j]+'</small>'))
-
+ window.mu21?.mount(i)
 }
 const D=id=>document.getElementById(id),sprites=new Image(),souvenirArt=new Image()
 function decorData(i){
@@ -11266,6 +11296,13 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
         (choose?'<div class="row">'+(saved()>=0?'<button data-cancel>취소</button>':'')+'<button class="primary action" data-next>이 집으로 정하기</button></div>':
          yard?'<div class="row yard-ops"><button data-edit>집 바꾸기</button><button data-decor>마당 꾸미기</button><button class="primary action" data-next>거실 들어가기</button></div>':
          '<div class="row"><button data-edit>집 바꾸기</button><button class="action" data-next>마당으로</button><button class="primary" data-decor>집 꾸미기</button></div>');
+      if(!choose){
+        const title=dlg.querySelector('.row strong')
+        const home=document.createElement('small')
+        home.textContent=MBME.fill('{n}님의 집','우리 집')
+        title.prepend(home)
+        title.style.setProperty('--house-art','url('+new URL(art(selected),document.baseURI).href+')')
+      }
       if(view==="room")living.mount(selected);
       if(yard){yardWalk(false,!arriving);arriving=false;}
       if(!dlg.open)dlg.showModal();
@@ -14474,6 +14511,12 @@ async function draw(k,name,date){
      tile.setAttribute('role','img');
      tile.setAttribute('aria-label',BCOURSE[k].name+' 8주 수료증 · '+name+' · '+date+' · 모두 대학교');
      node.replaceChildren(tile);
+     if(node.matches('.mu21-wall')){
+       const thumb=document.createElement('canvas')
+       thumb.width=110;thumb.height=140;thumb.setAttribute('aria-hidden','true')
+       thumb.getContext('2d').drawImage(tile,0,0,110,140)
+       document.querySelector('#lf-tools button:nth-child(3)')?.append(thumb)
+     }
    }).catch(()=>{if(node.isConnected){node.removeAttribute('data-rendered');node.textContent='수료증을 다시 열어 주세요.'}})
  }
  function updateButton(btn){
@@ -14504,7 +14547,7 @@ async function draw(k,name,date){
      room.querySelector('.mu21-wall')?.remove();
      if(spot&&tool){
        spot.setAttribute('aria-label',info?'3번 수료증 확대':'3번 사진 액자');
-       tool.innerHTML=info?'<b>3</b>수료증<small>확대 · 여행 앨범</small>':'<b>3</b>사진 액자<small>여행 앨범</small>';
+       tool.innerHTML=info?'<b>3</b><span>수료증</span><small>확대 · 여행 앨범</small>':'<b>3</b><span>사진 액자</span><small>여행 앨범</small>';
        if(info){
          const wall=document.createElement('div');wall.className='mu21-wall wall'+roomIndex;wall.setAttribute('aria-hidden','true');
          room.insertBefore(wall,room.querySelector('.lf-spot'));paintCert(wall,info)
