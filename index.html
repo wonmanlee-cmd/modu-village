@@ -3294,6 +3294,32 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 #myinfo button.link[data-r22="all"]{min-height:48px!important}
 #lobby button[data-go]:focus-visible{outline:3px solid #104e8b;outline-offset:-4px;box-shadow:inset 0 0 0 6px #fff}
 </style>
+<style>
+#closet11{width:min(96vw,630px);max-width:96vw;max-height:94vh;max-height:94dvh;box-sizing:border-box;padding:12px;border-radius:22px;border:2px solid #c9bda4;color:#17394e;background:#fffcf4;font-size:calc(18px * var(--s,1));word-break:keep-all}
+#closet11[open]{display:flex;flex-direction:column;gap:8px}
+#closet11::backdrop{background:#11283baa}
+#closet11 .top11,#closet11 .nav11,#closet11 .poses11{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#closet11 button,#s3b #lookPick [data-open11]{font:inherit;font-weight:750;cursor:pointer;min-height:46px;min-width:0;padding:6px;color:#183849;border:1px solid #b6c5c5;border-radius:13px;background:#fff;line-height:1.35;overflow-wrap:anywhere;word-break:keep-all;white-space:normal}
+#closet11 .top11 button{padding-inline:15px}
+#closet11 .nav11 button,#closet11 .poses11 button{flex:1 1 auto}
+#closet11 .mirror11{background:radial-gradient(ellipse,#fffbdf,#deeddf);border-radius:15px}
+#closet11 .mirror11 svg{display:block;height:clamp(85px,19dvh,170px);width:100%}
+#closet11 .scroll11{overflow:auto;overscroll-behavior:contain;min-height:80px;padding:3px}
+#closet11 .cards11,#closet11 .style11 div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:6px;margin:5px 0 12px}
+#closet11 .cards11{grid-template-columns:repeat(3,minmax(0,1fr))}
+#closet11 .style11 div{grid-template-columns:repeat(2,minmax(0,1fr))}
+#closet11 .cards11 button{display:flex;align-items:center;justify-content:center;flex-direction:column}
+#closet11 .cards11 svg{display:block;height:78px;width:100%}
+#closet11 [style*="--swatch"]:before{content:"";display:inline-block;background:var(--swatch);border:1px solid white;border-radius:50%;width:.8em;height:.8em;margin-right:.3em}
+#closet11 summary{cursor:pointer;padding:12px 0;font-weight:750}
+#closet11 button[aria-pressed=true]{background:#e1f4e6;box-shadow:inset 0 0 0 3px #12634f;color:#114f45}
+#closet11 .nav11 button[aria-pressed=true],#closet11 .save11,#s3b #lookPick [data-open11]{background:#12634f;color:white;box-shadow:none}
+#closet11 .save11{flex:none}#closet11 [hidden],#closet11 [role=alert]:empty{display:none}
+#s3b #lookPick [data-open11]{grid-column:1/-1;aspect-ratio:auto;height:auto;font-size:calc(18px * var(--s,1))}
+#s3b #lookPick button[data-base11]{height:auto;aspect-ratio:auto;min-height:100px;padding:4px;white-space:normal}
+#s3b #lookPick button[data-base11] svg{height:75px}
+@media(max-height:520px){#closet11[open]{display:grid;grid-template-columns:25% 1fr;grid-template-rows:auto auto minmax(60px,1fr) auto;height:96dvh;gap:4px;padding:5px}#closet11 .top11,#closet11 .save11{grid-column:1/-1}#closet11 .mirror11{grid-row:2/4;display:grid;align-items:center}#closet11 .mirror11 svg{height:100%}}
+</style>
 </head>
 <body>
 
@@ -8769,7 +8795,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { lab: '중절모', top: '#6E7A86', hair: '#5B5450', style: 'fedora', cap: '#4E3B2C' },
   ];
   LOOKS.push({ lab: '안내 이웃', top: '#F2B53A', hair: '#3A2E24', style: 'short' });
-  const PICKABLE = 6;
+  const PICKABLE = 42;
   const NICKS = ['들꽃', '은행나무', '달맞이', '해바라기', '소나무', '개나리', '단풍', '바람개비'];
   const NICK_BAD = ['바보','멍청','씨발','시발','병신','개새','좆','fuck','shit'];
   const cleanNick = v => { v = String(v == null ? '' : v).replace(/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 6); return v; };
@@ -8778,11 +8804,281 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!nickOk(me.own)) me.own = '';
   if (me.nick === -1 && !me.own) me.nick = 0;
   const myNick = () => me.nick === -1 ? me.own : NICKS[me.nick];
-  if (!(me.look >= 0 && me.look < PICKABLE)) me.look = 0;
+  if (!Number.isInteger(me.look) || !(me.look >= 0 && me.look < PICKABLE)) me.look = 0;
   if (me.nick !== -1 && !(me.nick >= 0 && me.nick < NICKS.length)) me.nick = 0;
 
-  // 사람 그리기: 발 밑이 원점. 얼굴은 그리지 않아요.
-  function person(g, look) {
+  // 11단계. 기존 0~5 저장 번호 유지. 안내원과 어린이는 별도 그림 사용.
+  const wardrobe11=(()=>{
+const roomPerson=(()=>{
+ const paint=(str,fallback)=>/^#[0-9a-f]{6}$/i.test(str)?str:fallback
+ const hair={
+  cap:`<path fill="var(--hair)" d="M13 20Q13 6 26 6Q40 5 39 20L36 21L35 15H17L16 21Z"/><path fill="var(--hat)" d="M12 15Q12 4.5 24 4Q36 3 39 14L37 16H12Z"/><path fill="#4c211c" opacity=".18" d="M23 4Q35 5 34 15H39Q38 4 23 4"/><path d="M16 15Q29 11 43 15Q44 17 40 17H16Z" fill="#9e3823"/><path d="M24 6Q20 8 20 12" stroke="#ffd296" stroke-width="1.2" opacity=".58" fill="none"/>`,
+  fedora:`<path d="M13 15V21L16 21L18 15H34L36 21L39 21V15" fill="#ece0cd"/><path fill="var(--hat)" d="M14 14L16 4Q18 2 21 3L25 4Q32 2 35 3L38 14Z"/><path d="M15 11Q26 13 37 11L38 15H14Z" fill="#95694e"/><path d="M8 14Q26 16 44 14Q47 17 42 18Q23 20 9 17Q6 16 8 14" fill="var(--hat)"/>`,
+  curls:`<g fill="var(--hair)" stroke="#b7a895" stroke-width=".65"><path d="M13 23Q7 20 11 15Q8 10 14 8Q14 3 20 4Q25 -1 30 4Q36 2 38 8Q45 9 41 15Q45 19 39 23L36 19Q37 15 33 14Q27 16 25 12Q19 16 17 14L16 21Z"/></g><path d="M14 10Q16 6 20 8M25 7Q27 5 30 7M34 9Q37 8 37 11" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>`,
+  bun:`<circle cx="26" cy="6" r="5.8" fill="var(--hair)"/><path d="M13 21Q9 7 26 6Q43 6 39 22L36 21Q35 14 32 12Q24 16 17 16L16 21Z" fill="var(--hair)"/><path d="M17 13Q23 12 27 9" fill="none" stroke="#cfb59f" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="6" r="2.3" fill="#e5a448"/>`,
+  bob:`<path d="M13 23Q8 5 26 5Q42 6 39 23L36 22Q35 15 31 13Q24 16 17 15L16 22Z" fill="var(--hair)"/><path d="M15 14Q16 10 21 9" stroke="#fff9e9" stroke-width="1.8" fill="none" opacity=".7" stroke-linecap="round"/>`,
+  short:`<path fill="var(--hair)" stroke="#ae9f8a" stroke-width=".7" d="M14 22Q10 13 16 10Q18 6 25 7Q34 5 36 11Q41 13 38 22L36 21L34 15Q29 11 23 14L17 16L16 22Z"/>`
+ }
+ const person=(room,l,flip)=>{
+  let kind=l.style||'short',tee=paint(l.top,'#58815d'),h=paint(l.hair,'#b8ab91'),cap=paint(l.cap,'#7c4438')
+  if(['library','uvlib','study','uvhum','uvmain'].includes(room))room='club';else if(['radio','town','uvdailychk'].includes(room))room='mind';
+  let seated=room==='mind'||room==='news',glasses=kind==='fedora'||kind==='short'||kind==='bun'
+  let arms=room==='hall'?'M18 37L11 30L5 21M34 37L41 30L47 21':seated?'M18 37L14 45L22 43M34 37L38 45L31 43':room==='club'?'M18 37L14 45L19 43M34 37L38 45L33 43':'M17 36L14 46M35 36L38 46'
+  return `<svg class="mb-neighbor" viewBox="0 0 52 65" aria-hidden="true" style="--jacket:${tee};--hair:${h};--hat:${cap}">
+   <g transform="${flip?'translate(52 0) scale(-1 1)':'translate(0 0)'}" stroke-linecap="round" stroke-linejoin="round">
+   <ellipse cx="26" cy="61.7" rx="21" ry="2.8" fill="#6b401e" opacity=".27"/>
+   ${seated?'<path stroke="#73472b" stroke-width="3.4" d="M12 48L11 60M40 48L41 60"/><rect x="10" y="31" width="32" height="21" rx="4" fill="#b67840" stroke="#784424"/><rect x="9" y="48" width="34" height="4.2" rx="2" fill="#754028"/>':''}
+   <path stroke="#43505b" stroke-width="7" d="${seated?'M23 46L19 51L19 58M29 46L33 51L33 58':'M21 45L21 58M31 45L31 58'}" fill="none"/>
+   <path stroke="#302922" stroke-width="4.7" d="${seated?'M19 59H15M33 59H37':'M21 59H17M31 59H35'}"/>
+   <rect x="15.6" y="30.5" width="20.8" height="18.5" rx="6" fill="var(--jacket)" stroke="#543827" stroke-opacity=".27"/>
+   <path d="M17 45Q24 48 35 44L34 48H18Z" fill="#332519" opacity=".14"/>
+   <path d="M20 31L26 38L32 31" fill="#fff0d7"/><path d="M26 38V47" stroke="#ffe7c4" opacity=".53"/>
+   <path d="${arms}" fill="none" stroke="var(--jacket)" stroke-width="6.4"/>
+   ${kind==='bob'?'<path d="M13 16L11 28Q13 31 22 31H32Q39 31 41 28L39 17Z" fill="var(--hair)"/>':''}
+   <g fill="#f0bb91"><circle cx="14.4" cy="22.2" r="3"/><circle cx="37.6" cy="22.2" r="3"/></g>
+   <ellipse cx="26" cy="21" rx="11.8" ry="11.5" fill="#ffdbaf" stroke="#ae7646" stroke-width=".65"/>
+   ${hair[kind]||hair.short}
+   <g fill="#db8568" opacity=".5"><ellipse cx="19" cy="24" rx="2.5" ry="1.55"/><ellipse cx="33" cy="24" rx="2.5" ry="1.55"/></g>
+   <path stroke="#3e2e26" stroke-width="2.3" d="M22 21.3v.65m8-.65v.65"/>
+   ${glasses?'<g stroke="#5b4c3a" stroke-width="1" fill="none"><circle cx="21.5" cy="21.6" r="3.5"/><circle cx="30.5" cy="21.6" r="3.5"/><path d="M25 21h2"/></g>':''}
+   <path d="M23.5 26.2Q26 28.8 28.5 26.2" fill="none" stroke="#a35337" stroke-width="1.35"/>
+   ${room==='news'?'<g stroke="#918b7f" stroke-width=".75"><path fill="#fffcf2" d="M11 36L26 38L41 36L40 48L26 50L12 48Z"/><path d="M26 38V50M15 39L22 40M15 42L22 43M15 45L22 46M29 45L37 44M29 47L37 46"/><rect x="29" y="39" width="7" height="4" fill="#95b2ba"/></g>':room==='club'?'<path d="M13 37Q18 35 26 39Q33 35 39 37V49Q32 47 26 51Q20 48 13 49Z" fill="#f9efd6" stroke="#804728" stroke-width="1.5"/><path d="M26 39V51" stroke="#9c7349"/><path d="M16 40L23 41V46L16 45Z" fill="#85ad90"/><path d="M29 41L36 40M29 44L36 43M29 46L34 45" stroke="#b29173" stroke-width="1.1"/>':room==='mind'?'<circle cx="32" cy="42" r="3" stroke="#fff9eb" stroke-width="2.2" fill="none"/><rect x="20" y="38" width="12" height="9" rx="3" fill="#fff9eb"/><ellipse cx="26" cy="38" rx="6" ry="1.9" fill="#c48646" stroke="#fffee7"/><path d="M22 42L30 42" stroke="#589b8b" stroke-width="1.6"/>':''}
+   <g fill="#f9d0a1" stroke="#bf8c5b" stroke-width=".55">${(room==='mind'?[[20,44],[33,44]]:room==='news'||room==='club'?[[13,44],[39,44]]:room==='hall'?[[5,20],[47,20]]:[[14,47],[38,47]]).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3.05"/>').join('')}</g>
+   </g></svg>`
+ }
+return person})();
+const sets=['마을 주민','마을 주민','책 읽기','차 한 잔','신문 보기','응원하기','방 안 이웃']
+
+const outfits=['꽃핀 곱슬머리','은빛 쪽머리','베레모','밀짚모자','은빛 수염','등산 모자']
+const rooms=['','','library','mind','news','hall','welfare']
+const titleOf=i=>Math.floor(i/6)===1?outfits[i%6]:LOOKS[i%6].lab
+
+const colors=[null,['#cf5569','#862642','#ffdeb3'],['#216f68','#134440','#fae5b9'],['#4261a7','#263766','#ffecbb']]
+function ornament(group,[cloth,item]){
+ let g=el('g',{'stroke-linejoin':'round'},group)
+ g.innerHTML=[
+ '',
+ '<path d="M-11 -27Q0 -22 11 -27L9 -21L3 -20L8 -10L2 -9L-2 -20L-10 -22Z" fill="#f79634" stroke="#964228"/><path d="M2 -13L6 -14M-8 -24L-2 -23" stroke="#fff3bd" stroke-width="1.5"/>',
+ '<path d="M-8 -27Q-8 -19 0 -18Q8 -19 8 -27" fill="none" stroke="#825a31" stroke-width="2.9"/><path d="M-8 -27Q-8 -19 0 -18Q8 -19 8 -27" fill="none" stroke="#fff8d9" stroke-width="2.3" stroke-dasharray=".5 2.4" stroke-linecap="round"/>',
+ '<g transform="translate(-13 -46)" fill="#eb5571" stroke="#943649" stroke-width=".55">'+Array.from({length:5},(_,i)=>'<ellipse rx="2.2" ry="3" cy="-2.8" transform="rotate('+i*72+')"/>').join('')+'<circle r="2.2" fill="#ffe388"/></g>'
+ ][item]
+
+}
+function roomDraw(g,id,wear){
+
+ const base=el('g',{transform:'translate(-26 -62)'},g)
+ const stand=el('g',{},base),stride=el('g',{},base),wave=el('g',{},base)
+ for(let [node,room] of [[stand,rooms[Math.floor(id/6)]],[stride,'welfare'],[wave,'hall']]){
+ node.innerHTML=roomPerson(room,{...LOOKS[id%6],top:colors[wear[0]]?.[0]||LOOKS[id%6].top},false)
+ let svg=node.firstElementChild
+ node.style.cssText=svg.style.cssText
+ node.replaceChildren(svg.firstElementChild)
+ const host=node.firstElementChild
+ const layer=el('g',{transform:'translate(26 62)'},host)
+ host.querySelector('path[stroke="var(--jacket)"]').after(layer)
+ layer.innerHTML=['','<path d="M-7 -20H7M-7 -16H7" stroke="#ffedc4" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round"/>','<path d="M-9 -20H9M-9 -16H9" stroke="#a3dfc9" stroke-width="1.6"/>','<path d="M-9 -20l3 3 3 -3 3 3 3 -3 3 3 3 -3" fill="none" stroke="#bcd5ff" stroke-width="1.5"/>'][wear[0]]
+ if(wear[1]!==3)ornament(layer,[0,wear[1]])
+ ornament(el('g',{transform:'translate(26 62)'},host),[wear[0],wear[1]===3?3:0])
+ }
+ const [legs,feet]=stride.querySelectorAll('path')
+ return (phase=0,hello=false)=>{
+ const moving=!!phase&&!hello
+ stand.style.display=hello||moving?'none':''
+ stride.style.display=moving?'':'none'
+ wave.style.display=hello?'':'none'
+ if(hello)wave.setAttribute('transform','rotate('+Math.sin(phase)*4+' 26 60)')
+ if(moving){
+ let d=Math.sin(phase)*3,y=59-Math.max(0,d),z=59+Math.min(0,d)
+ legs.setAttribute('d','M21 45L'+(21+d)+' '+(y-1)+'M31 45L'+(31-d)+' '+(z-1))
+ feet.setAttribute('d','M'+(21+d)+' '+y+'h-4M'+(31-d)+' '+z+'h4')
+ stride.setAttribute('transform','translate(0 '+(-Math.abs(d)*.6)+')')
+ }
+ }
+}
+function draw(g,id,wear=[0,0]){
+ if(id>=12)return roomDraw(g,id,wear)
+ const n=id%6,extra=id>=6
+ const tones2=[
+ ['#258779','#175957','#ffdc89','#735348','#412d26'],
+ ['#b64247','#762834','#edd67e','#f9f4e3','#b4a391'],
+ ['#385798','#203960','#ffdb91','#473543','#30202a'],
+ ['#659345','#36512d','#fff6df','#f6f4ea','#a09a91'],
+ ['#28657c','#184059','#e0b871','#fffcef','#bbb8ad'],
+ ['#ce552d','#913828','#fff3b8','#483230','#271e22']][n]
+
+ const tones=[
+ ['#d86081','#a73e61','#fff0c9','#fff6e7','#c4b9af'],
+ ['#9571b7','#583f83','#f7dd8a','#50414a','#302634'],
+ ['#6b9b63','#3f6843','#ffe6a1','#b6a99e','#776760'],
+ ['#477db1','#29486d','#f8f4d7','#686063','#443838'],
+ ['#c38c52','#845338','#f6eccc','#fff7e8','#bcb2ab'],
+ ['#627b8f','#354b60','#fcbe60','#796b62','#493e39']][n]
+ const [,,,hair,dark]=extra?tones2:tones,[coat,trim,accent]=colors[wear[0]]||(extra?tones2:tones),ink='#453337',skin=['#ffd6af','#f6c298','#ffd2ac','#ecb08a','#ffcfaa','#eeb88d'][n],edge='#a96649'
+ const node=el('g',{'stroke-linejoin':'round','stroke-linecap':'round'},g)
+ const path=(p,d,fill='none',stroke='none',w=1)=>el('path',{d,fill,stroke,'stroke-width':w},p)
+ const oval=(p,cx,cy,rx,ry,fill,stroke='none',w=1)=>el('ellipse',{cx,cy,rx,ry,fill,stroke,'stroke-width':w},p)
+ oval(node,0,0,19,4,'#3e4b4238')
+ let legs=[],arms=[]
+ for(const side of [-1,1]){
+ let l=el('g',{},node);legs.push(l)
+ path(l,'M-3 -14H3L2.6 -2H-2.6Z',n===4?'#544553':'#314458',ink,.7)
+ path(l,'M-3 -5Q1 -6 4 -3Q6 0 3 0H-3Q-5 0 -3 -5','#533d37',ink,.85)
+ path(l,'M-3 -1H3','none','#c49774',.65)
+ }
+ const body=el('g',{},node)
+ function arm(side){
+ let a=el('g',{},body);arms.push(a)
+ oval(a,0,13,3.1,3.45,skin,edge,.7)
+ path(a,'M-3.4 0Q0 -5 3.4 0L3.1 11Q0 12 -3.1 11Z',coat,trim,.9)
+ path(a,'M-3 9Q0 10 3 9','none',accent,1.35)
+ }
+ arm(-1)
+ path(body,'M-10 -26Q0 -32 10 -26L12 -10Q0 -7 -12 -10Z',coat,trim,1.1)
+ path(body,'M-10 -23L-6 -15Q2 -10 11 -14L12 -10Q0 -7 -12 -10Z',trim).setAttribute('opacity',.32)
+ path(body,'M-7 -27L0 -17L7 -27Z','#ffefd7')
+ path(body,'M-6 -28L-1 -23L-5 -20L-9 -26M6 -28L1 -23L5 -20L9 -26',accent,trim,.55)
+ path(body,'M0 -18V-10','none',trim,.85)
+ if(n===4){for(let i=-6;i<=6;i+=6)path(body,'M'+(i-3)+' -16l3 -3 3 3-3 3Z',i?'#f7d69b':'#805241')}
+ else for(let y of [-16,-12])oval(body,1,y,1,1,accent)
+ if(n===0||n===2){for(let j=0;j<5;j++)oval(body,6+Math.sin(1.257*j)*1.7,-18+Math.cos(1.257*j)*1.7,1,1,'#fff8db');oval(body,6,-18,1,1,'#ffb63f')}
+ if(!wear[1]&&!wear[0]&&(n===5||n===1))path(body,'M-9 -25Q0 -21 9 -25L7 -21L2 -20L5 -12L1 -12L-2 -20L-8 -21Z',n===1?'#f6b149':'#b84137',trim,.6)
+ if(wear[0]){path(body,'M-10 -26L0 -16L10 -26','none',accent,1.6)
+ if(wear[0]===1)for(let x of [-6,5])for(let y of [-14,-18])oval(body,x,y,1.4,1.4,'#fff0d8')
+ if(wear[0]===2)path(body,'M-9 -14H9M-9 -17H9','none','#a3dfc9',1.3)
+ if(wear[0]===3)path(body,'M-10 -18L-6 -14L-2 -18L2 -14L6 -18L10 -14','none','#bcd5ff',1.6)
+}
+ const head=el('g',{},body)
+ if(n===1)oval(head,3,-55,7.5,6.6,hair,dark)
+ if(n===2)path(head,'M-15 -31Q-20 -58 0 -57Q19 -58 15 -31Q7 -23 -15 -31',hair,dark)
+ oval(head,0,-43,15.5,14.4,hair,dark,1)
+ for(const s of [-1,1]){oval(head,13.2*s,-37.7,3,3.6,skin,edge,.7);if(n<3)oval(head,s*14,-34,1.15,1.35,'#ffe69c','#ba7c36',.45)}
+ path(head,'M-13 -41Q-14 -52 0 -53Q14 -52 13 -41C16 -20 -16 -20 -13 -41',skin,edge,.85)
+ path(head,'M-14 -39Q-16 -56 0 -56Q16 -55 14 -39Q11 -46 6 -48Q1 -43 -10 -45L-14 -39',hair,dark,.8)
+ if(n===0){for(const [x,y,r] of [[-13,-43,4],[-11,-49,5],[-6,-53,5.5],[1,-54,5.7],[8,-52,5],[12,-47,4.8],[14,-42,3.3],[-5,-48,4],[3,-49,4]]){
+ oval(head,x,y,r,r,hair,dark,.6);path(head,'M'+(x-2)+' '+y+'q1 -3 3 -2','none','#fff',1.3)}}
+ if(n===1){path(head,'M-10 -49Q-7 -54 2 -54M4 -54Q10 -52 11 -48','none','#877076',1.2);oval(head,11,-50,2,2,'#ffc650')}
+ if(n===2||n===4)path(head,'M-11 -48 Q-5 -50 0 -54 M-5 -48Q2 -49 5 -53','none',n===2?'#e3d2be':'white',1.5)
+ if(!extra&&n===3){path(head,'M-15 -46Q-16 -59 0 -59Q15 -59 15 -46Z','#ce4832','#823126',1);path(head,'M-15 -46Q-5 -50 15 -47Q23 -42 14 -42Q5 -45 -15 -46','#ed6b43','#863b2d');path(head,'M-3 -50v-5l3 3 3 -3v5','none','#fff2c3',1.35)}
+ if(!extra&&n===5){path(head,'M-14 -49L-11 -59Q-10 -62 -2 -59Q8 -62 11 -59L14 -49Z','#84583c','#473431');path(head,'M-13 -53Q0 -50 13 -53L14 -48H-14Z','#ecad56');oval(head,0,-48,19,3.2,'#68452f','#432f29')}
+ if(extra){
+ if(n===0){for(let j=0;j<6;j++)oval(head,12+Math.cos(j*1.047)*3,-48+Math.sin(j*1.047)*3,2.2,2.2,'#ff889a','#aa3859',.45);oval(head,12,-48,2,2,'#fff293')}
+ if(n===1){path(head,'M-17 -53L12 -56','none','#85572c',1.4);oval(head,-16,-53,3,3,'#279985','#ffd371');if(!wear[0])path(body,'M-8 -25L7 -18M7 -25L-4 -16','none','#ffffe9',2.4);if(!wear[0])path(body,'M2 -19l6 -2v5l-6 -2 -5 7','none','#edbf54',2)}
+ if(n===2){path(head,'M-15 -48C-24 -57 1 -64 14 -57Q20 -53 13 -50Z','#bf3745','#732336');path(head,'M-14 -48L13 -51','none','#87283b',2);oval(head,7,-59,1.7,2,'#902037')}
+ if(n===3){path(head,'M-14 -48L-10 -58Q0 -62 10 -58L14 -48','#f6cf78','#92612f');path(head,'M-13 -51H13','none','#43684c',3);oval(head,0,-48,21,3.8,'#ffe299','#986434')}
+ if(n===4)path(head,'M-13 -37Q-11 -31 -4 -34Q0 -36 4 -34Q11 -31 13 -37Q12 -23 0 -23Q-12 -23 -13 -37','#fffdf5','#bbab98',.7)
+ if(n===5){path(head,'M-15 -48L-12 -57Q0 -62 12 -57L15 -48','#446350','#243b32');path(head,'M-13 -52H13','none','#ffa657',3);path(head,'M-20 -50Q0 -46 20 -50Q21 -43 0 -45Q-21 -43 -20 -50','#5f8062','#233a30')}
+ }
+ const eyes=el('g',{},head),smile=el('g',{},head)
+ for(let x of [-6,6]){
+ oval(head,x*1.5,-34.8,2.7,1.55,'#ef8e79').setAttribute('opacity',.55)
+ path(head,'M'+(x-2.4)+' -42q2 -1.6 4.8 -.15','none',n===4?'#a99683':dark,1.05)
+ oval(eyes,x,-38.3,1.55,1.95,ink);oval(eyes,x-.45,-39,.5,.55,'white')
+ path(smile,'M'+(x-2.2)+' -37.6q2.2 -4 4.4 0','none',ink,1.5)
+ if(n===0||n===4||n===5){oval(head,x,-38.5,4.6,4.05,'none',n===5?'#303a40':'#765447',1.05);path(head,'M-1.4 -39Q0 -40 1.4 -39','none',ink,.9)}
+ }
+ path(head,'M0 -37l-1 1.9 1.9 .2','none','#bd7551',.8)
+ if(n===5)path(head,'M0 -34q-3 -2 -5 1.3Q-3 -30 0 -33Q3 -30 5 -32.7Q3 -36 0 -34',dark)
+ const mouth=path(head,'M-3 -32Q0 -29 3 -32','none','#873e34',1.25)
+ ornament(body,wear)
+ arm(1)
+ return (phase=0,waving=false,blink=false)=>{
+ let wave=Math.sin(phase)
+ body.setAttribute('transform','translate(0 '+(-Math.abs(wave)*1.7)+')')
+ head.setAttribute('transform','rotate('+(waving?-6:wave*2)+' 0 -28)')
+ arms.forEach((a,i)=>{let k=i?1:-1
+ a.setAttribute('transform','translate('+11*k+' -24) rotate('+(i&&waving?-132+Math.sin(phase*1.6)*16:-k*16+k*wave*21)+')')
+ legs[i].setAttribute('transform','translate('+(k*5+wave*3*k)+' '+(-Math.max(0,wave*k)*4)+')')})
+ eyes.style.display=waving||blink?'none':'';smile.style.display=waving||blink?'':'none'
+ mouth.setAttribute('d',waving?'M-3.4 -32Q0 -31 3.4 -32Q0 -26 -3.4 -32':'M-3 -32Q0 -29 3 -32')
+ mouth.setAttribute('fill',waving?'#cc6253':'none')
+ }
+}
+const clean=w=>[0,1].map(i=>Array.isArray(w)&&Number.isInteger(w[i])&&w[i]>=0&&w[i]<4?w[i]:0)
+let worn=clean(store.get('wear11',[]))
+function make(g,id,w){
+ const layer=el('g',{'data-look11':id,'data-wear11':clean(w).join('-')},g)
+ const animate=draw(layer,id,clean(w));animate()
+ let last='0,false,false'
+ return {pose(phase,wave=false,blink=false){
+   const state=phase+','+wave+','+blink
+   if(last!==state){last=state;animate(phase,wave,blink)}
+ }}
+}
+function portrait(id,w,cl='',room=''){
+ const svg=el('svg',{viewBox:'0 0 52 65',class:cl,'aria-hidden':true})
+ const host=el('g',{},svg),inner=el('g',{transform:'translate(26 61) scale(.94)'},host)
+ make(inner,id,w)
+ if(room&&id<12){
+ const prop=el('g',{transform:'translate(26 61)','stroke-linejoin':'round'},host)
+ if(['library','uvlib','study','uvhum','uvmain','club'].includes(room))
+ prop.innerHTML='<path d="M-14 -21Q-8 -23 0 -19Q8 -23 14 -21V-9Q7 -11 0 -7Q-7 -11 -14 -9Z" fill="#fff1cb" stroke="#734723" stroke-width="1.3"/><path stroke="#a07853" d="M0 -19V-7M-10 -17l7 1M-10 -14l7 1M3 -16l7 -1M3 -13l7 -1"/>'
+ if(['mind','radio','town','uvdailychk'].includes(room))
+ prop.innerHTML='<circle cx="15" cy="-12" r="3.5" fill="none" stroke="#fff6dd" stroke-width="2"/><rect x="3" y="-17" width="12" height="10" rx="3" fill="#fff6dd" stroke="#785634"/><ellipse cx="9" cy="-17" rx="5.5" ry="2" fill="#a15934" stroke="white"/>'
+ if(room==='news')prop.innerHTML='<path d="M-15 -22L0 -20L15 -22V-9L0 -7L-15 -9Z" fill="#fffdf3" stroke="#887761"/><path d="M0 -20V-7M-12 -18L-3 -17M-12 -15L-3 -14M3 -17L12 -18M3 -14L12 -15" stroke="#637788" stroke-width="1.5"/>'
+ }
+ return svg
+}
+window.vPortrait11=(p,cl,room)=>portrait(p.look,p.wear,cl,room).outerHTML
+const dialog=document.createElement('dialog')
+dialog.id='closet11';dialog.setAttribute('aria-label','내 모습 꾸미기')
+dialog.innerHTML=`<div class="top11"><strong>내 모습</strong><button data-cancel11>취소</button></div>
+<div class="mirror11"></div><div class="nav11"><button>모습 고르기</button><button>옷과 소품</button></div>
+<div class="scroll11"><div class="base11"><div class="cards11"></div><details><summary>방에서 만난 이웃도 보기</summary><div class="poses11"></div><div class="cards11"></div></details></div>
+<div class="style11" hidden><strong>옷</strong><div></div><strong>소품</strong><div></div><button data-reset11>기본 옷으로 돌아가기</button></div></div>
+<div role="alert"></div><button class="save11">이대로 할게요</button>`
+document.body.append(dialog)
+const q=s=>dialog.querySelector(s),all=s=>[...dialog.querySelectorAll(s)]
+let id=0,wear=[0,0]
+function button(host,name,fn){
+ const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;host.append(b);return b
+}
+function show(){
+ q('.mirror11').replaceChildren(portrait(id,wear))
+ all('[data-opt11]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.opt11)===id))
+ all('.style11 div').forEach((d,j)=>Array.from(d.children).forEach((b,i)=>b.setAttribute('aria-pressed',wear[j]===i)))
+}
+function cards(host,start,count){
+ host.replaceChildren()
+ for(let i=start;i<start+count;i++){
+ const b=button(host,titleOf(i),()=>{id=i;show()})
+ b.dataset.opt11=i;b.prepend(portrait(i,[0,0]))
+ }
+}
+function poses(i){
+ cards(all('.cards11')[1],6*i,6)
+ all('.poses11 button').forEach((b,j)=>b.setAttribute('aria-pressed',j+2===i));show()
+}
+sets.slice(2).forEach((name,i)=>button(q('.poses11'),name,()=>poses(i+2)))
+;[['기본 옷','꽃무늬','줄무늬','파란 니트'],['없음','목도리','진주 목걸이','꽃 장식']].forEach((names,j)=>names.forEach((name,i)=>{
+ const b=button(all('.style11 div')[j],name,()=>{wear[j]=i;show()})
+ if(j===0&&i)b.style.setProperty('--swatch',colors[i][0])
+}))
+function tab(i){
+ q('.base11').hidden=!!i;q('.style11').hidden=!i
+ all('.nav11 button').forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+ q('.scroll11').scrollTop=0
+}
+all('.nav11 button').forEach((b,i)=>b.onclick=()=>tab(i))
+q('[data-reset11]').onclick=()=>{wear=[0,0];show()}
+q('[data-cancel11]').onclick=()=>dialog.close()
+document.addEventListener('click',e=>{
+ if(!e.target.closest('[data-open11]'))return
+ id=me.look;wear=worn.slice();q('[role=alert]').textContent=''
+ cards(q('.cards11'),0,12);q('details').open=id>=12;poses(id>=12?Math.floor(id/6):2)
+ tab(0);dialog.showModal()
+})
+q('.save11').onclick=()=>{
+ if(!store.set('wear11',wear)||!store.set('look',id)){
+  store.set('wear11',worn);q('[role=alert]').textContent='이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.';return
+ }
+ worn=wear.slice();me.look=id;dialog.close();drawPick();refreshMe()
+ document.dispatchEvent(new Event('changed11'))
+}
+return {make,wear:()=>worn,clean,portrait}
+
+  })();
+  function person(g, look, wear) {
+    if (wear) return wardrobe11.make(g,look,wear);
     const L = LOOKS[look] || LOOKS[0];
     el('ellipse', { cx: 0, cy: 0, rx: 15, ry: 6, fill: 'rgba(40,60,30,.22)' }, g);
     const b = el('g', {}, g);
@@ -8802,24 +9098,29 @@ document.addEventListener('DOMContentLoaded', () => {
     return { b, fl, fr, body };
   }
   const label = (g, text, kind) => {
-    const lg0 = el('g', { class: 'vlab' }, g); const lg = kind === 'guide' ? el('g', { transform: 'translate(0 -46)' }, lg0) : lg0;
-    const w = text.length * 15 + (kind === 'peer' ? 34 : 22);
-    el('rect', { x: -w / 2, y: -82, width: w, height: 26, rx: 13, fill: kind === 'me' ? '#C4502A' : kind === 'peer' ? '#1E7B4F' : kind === 'guide' ? '#F6C54E' : 'rgba(255,255,255,.92)', stroke: kind === 'npc' ? '#C9D3BC' : kind === 'guide' ? '#C98A1E' : 'none', 'stroke-width': 1.5 }, lg);
-    if (kind === 'peer') el('circle', { cx: -w / 2 + 14, cy: -69, r: 4.5, fill: '#B8F0C9' }, lg);
-    const t = el('text', { x: kind === 'peer' ? 7 : 0, y: -63, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: kind === 'npc' ? '#3A4048' : kind === 'guide' ? '#3A2E24' : '#fff' }, lg); t.textContent = text;
+    const lg0 = el('g', { class: 'vlab' }, g); const lg = kind === 'guide' ? el('g', { transform: 'translate(0 -46)' }, lg0) : el('g',{transform:'translate(0 -19)'},lg0);
+    const w = text.length * 16 + 34;
+    el('rect', { x: -w / 2, y: -86, width: w, height: 30, rx: 15, fill: kind === 'me' ? '#a43e21' : kind === 'peer' ? '#11634d' : kind === 'guide' ? '#F6C54E' : 'rgba(255,255,255,.92)', stroke: kind === 'npc' ? '#C9D3BC' : kind === 'guide' ? '#C98A1E' : 'none', 'stroke-width': 1.5 }, lg);
+    if(kind==='me')el('path',{d:'M-7 -57L0 -51L7 -57',fill:'#a43e21'},lg);
+    if (kind === 'peer') el('circle', { cx: -w / 2 + 14, cy: -71, r: 4.5, fill: '#B8F0C9' }, lg);
+    const t = el('text', { x: kind === 'peer' ? 7 : 0, y: -65, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: kind === 'npc' ? '#3A4048' : kind === 'guide' ? '#3A2E24' : '#fff' }, lg); t.textContent = text;
     return lg0;
   };
 
   // 3번 화면 다음: 모습 고르기
   const drawPick = () => {
     $('#lookPick').innerHTML = '';
-    LOOKS.slice(0, PICKABLE).forEach((L, i) => {
+    LOOKS.slice(0,6).forEach((L, i) => {
       const b = document.createElement('button'); b.setAttribute('aria-pressed', i === me.look); b.setAttribute('aria-label', L.lab);
-      const s = el('svg', { viewBox: '-30 -62 60 68' }, b); person(el('g', {}, s), i);
+      b.dataset.base11=i;b.append(wardrobe11.portrait(i,wardrobe11.wear()));
       const sp = document.createElement('span'); sp.textContent = L.lab; b.appendChild(sp);
       b.addEventListener('click', () => { me.look = i; store.set('look', i); drawPick(); });
       $('#lookPick').appendChild(b);
     });
+    const more=document.createElement('button')
+    more.dataset.open11='';more.textContent='다른 모습과 옷 고르기'
+    if(me.look>=6){const svg=wardrobe11.portrait(me.look,wardrobe11.wear());svg.style.cssText='height:80px;width:100%';more.prepend(svg)}
+    $('#lookPick').append(more)
     $('#nickPick').innerHTML = NICKS.map((n, i) => `<button data-nick="${i}" aria-pressed="${i === me.nick}">${n}</button>`).join('')
       + (me.own ? `<button data-nick="-1" aria-pressed="${me.nick === -1}">${me.own}</button>` : '');
   };
@@ -9698,7 +9999,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   ];
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const dayNo = (d = new Date()) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5);
-  const honor = () => me.look < 3 ? '할머니' : '할아버지';
+  const honor = () => me.look % 6 < 3 ? '할머니' : '할아버지';
   const FAM = { name: '은정', rel: '따님' };
   const dqStore = {
     read() {
@@ -9789,11 +10090,11 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     $('#vWrap').insertBefore(sn, $('#vWrap').children[1]); }
   // ── 사람들 ──
   const people = [];
-  const mk = (kind, look, nick) => {
+  const mk = (kind, look, nick, wear=[0,0]) => {
     const g = el('g', { class: 'vp' }, obj);
     const ov = el('g', { class: 'vp-ov', 'pointer-events': 'none' }, top); // 이름표·말풍선 층: 불빛보다 늘 위
-    const r = person(g, look); const lab = label(ov, nick, kind);
-    const p = { kind, look, nick, g, ov, r, lab, gx: 7, gy: 10, path: [], speed: 2.1, ph: Math.random() * 6, bubble: null, bubbleT: 0, hidden: false };
+    const r = person(g, look,kind==="guide"?null:wear); const lab = label(ov, nick, kind);
+    const p = { kind, look, nick, wear, g, ov, r, lab, gx: 7, gy: 10, path: [], speed: 2.1, ph: Math.random() * 6, bubble: null, bubbleT: 0, hidden: false };
     things.push({ g, depth: () => p.gx + p.gy + .5, p });
     people.push(p); return p;
   };
@@ -9807,17 +10108,17 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   const sayBubble = (p, text) => {
     if (performance.now() < nbQuietUntil && p !== I && p.kind !== 'guide') return;
     if (p.bubble) p.bubble.remove();
-    const g0 = el('g', { class: 'vbub' }, p.ov || p.g); const g = p.kind === 'guide' ? el('g', { transform: 'translate(0 -46)' }, g0) : g0; const w = text.length * 16 + 28;
+    const g0 = el('g', { class: 'vbub' }, p.ov || p.g); const g = p.kind === 'guide' ? el('g', { transform: 'translate(0 -46)' }, g0) : el('g',{transform:'translate(0 -37)'},g0); const w = text.length * 18 + 32;
     el('path', { d: `M${-w / 2} -122 h${w} a10 10 0 0 1 10 10 v20 a10 10 0 0 1 -10 10 h${-w / 2 + 8} l-8 9 l-8 -9 h${-w / 2 + 8} a10 10 0 0 1 -10 -10 v-20 a10 10 0 0 1 10 -10z`, fill: '#fff', stroke: '#D9C6A5', 'stroke-width': 2 }, g);
-    const t = el('text', { x: 0, y: -97, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#3A2E24' }, g); t.textContent = text;
+    const t = el('text', { x: 0, y: -96, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#3A2E24' }, g); t.textContent = text;
     if (lastLabK) g0.setAttribute('transform', `scale(${lastLabK})`);
     p.bubble = g0; p.bubbleT = performance.now() + 4200;
   };
   const startAt = START; // 처음 열 때는 늘 광장에서
-  const I = mk('me', me.look, '나 · ' + myNick());
+  const I = mk('me', me.look, '나 · ' + myNick(),wardrobe11.wear());
   [I.gx, I.gy] = free(startAt[0], startAt[1]) ? startAt : START;
   I.speed = 2.3;
-  const refreshMe = () => { I.g.innerHTML = ''; I.ov.innerHTML = ''; I.r = person(I.g, me.look); I.lab = label(I.ov, '나 · ' + myNick(), 'me'); I.bubble = null; I.look = me.look; lastLabK = 0; if (window.__putMeTop) window.__putMeTop(); share(); };
+  const refreshMe = () => { I.g.innerHTML = ''; I.ov.innerHTML = ''; I.r = person(I.g, me.look,wardrobe11.wear()); I.lab = label(I.ov, '나 · ' + myNick(), 'me'); I.bubble = null; I.look = me.look; lastLabK = 0; if (window.__putMeTop) window.__putMeTop(); share(); };
   document.addEventListener('click', e => { if (e.target.closest('#s3b [data-go]')) refreshMe(); });
 
   // 그림 이웃 (마을 분위기를 위한 그림이에요)
@@ -10785,14 +11086,13 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
       const from=reverse?yardProgress:0;const host=dlg.querySelector('svg');cancelAnimationFrame(anim);
       host.innerHTML=yardArt(selected)+'<g data-yard-decor transform="translate(1180 217) scale(1.004167 1.003125)" pointer-events="none"></g>';
       living.syncYard();
-      const avatar=el('g',{},host),r=person(avatar,me.look),start=performance.now();
+      const avatar=el('g',{},host),r=person(avatar,me.look,wardrobe11.wear()),start=performance.now();
       function draw(now){
         const u=still||reduce?1:Math.max(0,Math.min(1,(now-start)/(2350*(reverse?Math.max(.01,from):1))));yardProgress=reverse?from*(1-u):u;
         const [x,y]=yardPath[Math.round(yardProgress*(yardPath.length-1))];
         avatar.setAttribute('transform','translate('+x+' '+y+') scale(.84)');
         const a=u===1?0:Math.sin(u*34);
-        r.body.setAttribute('transform','translate(0 '+(-Math.abs(a)*2.6)+')');
-        r.fl.setAttribute('cy',-2+a*2);r.fr.setAttribute('cy',-2-a*2);
+        r.pose(a?u*34:0);
         if(u<1)anim=requestAnimationFrame(draw);else if(reverse)leave();
       }draw(start);
     }
@@ -11731,7 +12031,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
   const share = () => {
     if (!room) return;
     const to = alley.phase ? alley.gate : I.path.length ? I.path[I.path.length - 1] : [Math.round(I.gx), Math.round(I.gy)];
-    try { room.presence({ v: 1, look: me.look, nick: me.nick, nn: me.nick === -1 ? me.own : '', fx: alley.phase ? to[0] : Math.round(I.gx), fy: alley.phase ? to[1] : Math.round(I.gy), tx: to[0], ty: to[1], alley: alley.phase, room: alley.phase==='away'?'x':inRoom || (here === 'village' ? '' : 'x'), say: mySay, sayAt: mySayAt }); } catch (_) {}
+    try { room.presence({ v: 1, look: me.look, wear:wardrobe11.wear(), nick: me.nick, nn: me.nick === -1 ? me.own : '', fx: alley.phase ? to[0] : Math.round(I.gx), fy: alley.phase ? to[1] : Math.round(I.gy), tx: to[0], ty: to[1], alley: alley.phase, room: alley.phase==='away'?'x':inRoom || (here === 'village' ? '' : 'x'), say: mySay, sayAt: mySayAt }); } catch (_) {}
   };
   const okInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   const onPeers = change => {
@@ -11743,8 +12043,9 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
       seen.add(key);
       let p = peers.get(key);
       const pn = s.nick === -1 ? cleanNick(s.nn) : NICKS[s.nick];
-      if (!p) { p = mk('peer', s.look, pn); p.gx = okInt(s.fx, LO, N - 1) ? s.fx : s.tx; p.gy = okInt(s.fy, LY, NY - 1) ? s.fy : s.ty; p.speed = 2.3; peers.set(key, p); }
-      else if (p.look !== s.look || p.nick !== pn) { p.look = s.look; p.nick = pn; p.g.innerHTML = ''; p.r = person(p.g, s.look); p.lab = label(p.g, p.nick, 'peer'); p.bubble = null; lastLabK = 0; }
+      const outfit=wardrobe11.clean(s.wear);
+      if (!p) { p = mk('peer', s.look, pn,outfit); p.gx = okInt(s.fx, LO, N - 1) ? s.fx : s.tx; p.gy = okInt(s.fy, LY, NY - 1) ? s.fy : s.ty; p.speed = 2.3; peers.set(key, p); }
+      else if (p.look !== s.look || p.nick !== pn || String(p.wear)!==String(outfit)) { p.look = s.look; p.nick = pn;p.wear=outfit; p.g.replaceChildren();p.ov.replaceChildren(); p.r = person(p.g,s.look,outfit); p.lab = label(p.ov, p.nick, 'peer'); p.bubble = null; lastLabK = 0; }
       if(alley.sync(p,s))return;
       const last = p.path.length ? p.path[p.path.length - 1] : [Math.round(p.gx), Math.round(p.gy)];
       if (last[0] !== s.tx || last[1] !== s.ty) p.path = findPath([Math.round(p.gx), Math.round(p.gy)], [s.tx, s.ty]) || [];
@@ -11756,9 +12057,9 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
     renderWho();
   };
   window.__mbB = B.map(b => ({ id: b.id, name: b.name, sub: b.sub, key: b.key, uv: !!b.uv, aiCampus: !!b.newhall }));
-  window.__mbMe = () => ({ nick: myNick(), look: me.look });
+  window.__mbMe = () => ({ nick: myNick(), look: me.look, wear:wardrobe11.wear() });
   window.__mbLooks = LOOKS;
-  window.__mbWho = id => [...peers.values()].filter(p => p.room === id).map(p => ({ nick: p.nick, look: p.look }));
+  window.__mbWho = id => [...peers.values()].filter(p => p.room === id).map(p => ({ nick: p.nick, look: p.look,wear:p.wear }));
   const renderWho = () => {
     try { document.dispatchEvent(new CustomEvent('mb:who')); } catch (_) {}
     const n = peers.size;
@@ -11952,8 +12253,13 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
       const setT = (n, v) => { if (n._t !== v) { n._t = v; n.setAttribute('transform', v); } };
       setT(p.g, `translate(${x} ${y})`); if (p.ov) setT(p.ov, `translate(${x} ${y})`);
       if (p === I) setT(meTop, `translate(${x} ${y + (moving && !reduce ? Math.abs(Math.sin(p.ph)) * -3 : 0)})`);
+      if(p.r.pose){
+        const waving=!!p.bubble && now<p.bubbleT && (p.kind!=='npc'||now<p.bubbleT-2400)
+        p.r.pose(reduce?0:moving?p.ph:waving?now*.009:0,waving,!reduce&&(now+p.look*617)%3700<145)
+      } else {
       setT(p.r.body, `translate(0 ${bob})`);
       if (moving && !reduce) { p.r.fl.setAttribute('cy', -2 + Math.sin(p.ph) * 2); p.r.fr.setAttribute('cy', -2 - Math.sin(p.ph) * 2); }
+      }
       if (p.bubble && now > p.bubbleT) { p.bubble.remove(); p.bubble = null; }
       if (p.kind === 'npc') {
         // Decorative neighbour chatter yields to building names.
@@ -11962,13 +12268,13 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
           Math.abs(x-a.x) < a.half + (half+4)*scale &&
           y - upper*scale < a.y + 16*scale && y - lower*scale > a.y - 24*scale);
         if (p.bubble) {
-          const hide = crosses(p.bubble.textContent.length*8+24, 122, 73);
+          const hide = crosses(p.bubble.textContent.length*9+26, 159, 110);
           if (p.bubble._hide !== hide) {
             p.bubble._hide = hide;
             p.bubble.setAttribute('visibility', hide ? 'hidden' : 'inherit');
           }
         }
-        const show = !crosses(p.nick.length*7.5+11,82,56) && (Math.hypot(p.gx - I.gx, p.gy - I.gy) < 3.2 || !!p.bubble); if (p.lab._on !== show) { p.lab._on = show; p.lab.setAttribute('visibility', show ? 'inherit' : 'hidden'); } }
+        const show = !crosses(p.nick.length*8+17,105,70) && (Math.hypot(p.gx - I.gx, p.gy - I.gy) < 3.2 || !!p.bubble); if (p.lab._on !== show) { p.lab._on = show; p.lab.setAttribute('visibility', show ? 'inherit' : 'hidden'); } }
     });
     // 깊이 순서
     things.sort((a, b) => a.depth() - b.depth());
@@ -12923,7 +13229,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const who = id => {
     const me = window.__mbMe ? window.__mbMe() : { nick: '나', look: 0 };
     const peers = window.__mbWho ? window.__mbWho(id) : [];
-    const list = [{ nick: me.nick, look: me.look, kind: 'me' }].concat(peers.slice(0, 4).map(p => ({ nick: p.nick, look: p.look, kind: 'peer' })));
+    const list = [{ nick: me.nick, look: me.look,wear:me.wear, kind: 'me' }].concat(peers.slice(0, 4).map(p => ({ nick: p.nick, look: p.look,wear:p.wear, kind: 'peer' })));
     (NPC[id] || []).forEach(([n, l]) => { if (list.length < 6) list.push({ nick: n, look: l, kind: 'npc' }); });
     return { list, real: peers.length };
   };
@@ -13028,7 +13334,7 @@ const roomScenery=(()=>{
        const nick=String(p.nick||'이웃').slice(0,6)
        item.setAttribute('aria-label',(p.kind==='me'?'나':p.kind==='peer'?'함께 온 이웃':'그림 이웃')+' '+nick)
        tag.textContent=(p.kind==='me'?'나 · ':'')+nick
-       item.innerHTML=person(id,looks[p.look]||{},i>=count/2)
+       item.innerHTML=p.kind==='npc'?person(id,looks[p.look]||{},i>=count/2):window.vPortrait11(p,'mb-neighbor',id)
        if(id==='market')item.querySelector('svg g').insertAdjacentHTML('beforeend','<g stroke="#82451e" stroke-width="1.4"><path d="M30 47q8-13 16 0" fill="none"/><circle cx="34" cy="47" r="3.2" fill="#ef5038"/><circle cx="40" cy="47" r="3.3" fill="#9ec043"/><path d="M28 47h20l-3 8H31Z" fill="#e4ad5c"/><path d="M30 50h16m-11-3v8m6-8v8" stroke-width=".8"/></g>')
        item.append(tag);band.append(item)
      })
@@ -13093,7 +13399,9 @@ function drawSpace(id,w,box){
     box.innerHTML = w.real ? `지금 <b>${w.real + 1}분</b>이 이 방에 함께 계세요 <small>· 초록 이름표가 들어와 계신 분이에요</small>` : `지금은 <b>그림 이웃</b>들과 함께 계세요 <small>· 다른 분이 들어오시면 초록 이름표로 보여요</small>`;
     if (drawSpace(id,w,box)) return;
     const ppl = document.querySelector(`[data-hero="${id}"] .r2ppl`); if (!ppl) return;
-    ppl.innerHTML = w.list.map((p, i) => { const [x, y] = SPOTS[id][i]; return avatar(x, y, p.look, p.nick, p.kind, POSE[id]); }).join('');
+    ppl.innerHTML = w.list.map((p, i) => { const [x, y] = SPOTS[id][i]; const html=avatar(x,y,p.look,p.nick,p.kind,POSE[id]);
+    if(p.kind==='npc')return html;
+    return '<g transform="translate('+x+' '+y+')">'+window.vPortrait11(p,'mb-neighbor',id).replace('<svg ','<svg x="-18" y="-45" width="36" height="45" ')+html.slice(html.lastIndexOf('<rect x=')); }).join('');
   };
 
   // ── 시장 가게 주인 ──
@@ -13948,7 +14256,7 @@ async function draw(k,name,date){
   })();
   const studentCard = me => {
     const look = (window.__mbLooks || [])[me.look] || {};
-    const photo = roomScenery.person('uvmain',look,false).replace('class="mb-neighbor"','class="mu-me"').replace('viewBox="0 0 52 65"','viewBox="3 -2 46 55"');
+    const photo=window.vPortrait11(me,'mu-me');
     const count = Math.max(0,Math.floor(Number(window.__xwCount?.())||0));
     const records = COURSES.map(o => {
       const weeks = cDone(o.c).flatMap((done,i)=>done?[i+1]:[]);
@@ -13998,7 +14306,7 @@ async function draw(k,name,date){
     function card(large){
       const {me,house,dates,today}=model;
       const look=(window.__mbLooks||[])[me.look]||{};
-      const photo=roomScenery.person('uvmain',look,false).replace('class="mb-neighbor"','class="rportrait"').replace('viewBox="0 0 52 65"','viewBox="3 -2 46 55"');
+    const photo=window.vPortrait11(me,'rportrait');
       const tag=large?'div':'button',nick=me.nick||'나';
       return `<${tag} class="id"${large?'':' data-r22="id"'}><span class="idtop">${crest}<b>마을 주민증</b><small>모두의복지관</small></span>
         <span class="paper"><span class="photo">${photo}</span><span class="person"><b class="${nick.length>4?'long':''}">${esc(nick)}</b><span>${house} 주민</span><small>${esc(model.move||('이번 주 출석 '+dates.length+'일'))}</small></span><span class="seal">모두<br>마을</span></span>
@@ -14027,7 +14335,7 @@ async function draw(k,name,date){
       const acquired=stamps();
       const current=model={...data,done,now,house,move,dates:attendance.dates,today:attendance.today,story:window.mbPages22(),marks:SHOPS.map((_,i)=>i).filter(i=>acquired.includes(i)),works:null};
       const cert=done[0];
-      root.innerHTML=`<div class="res22"><div class="home"><div>${card(false)}
+      root.innerHTML=`<div class="res22"><div class="home"><div>${card(false)}<button type="button" class="row" data-open11>내 모습과 옷 바꾸기</button>
         ${cert?`<button class="row mu21-open" data-cert="${cert.c}"><span class="mu21-thumb"></span><span><b>${esc(cert.t)} 수료증 보기</b><small>우리 집에 걸 수 있어요</small></span></button>`:''}
         ${done.length>1?row('수료증 모두 보기 ('+done.length+'장)','certs'):''}${row(data.mine.length?'듣고 있는 과목':'들을 수 있는 과목','courses')}</div>
         <section><div class="heading"><h2>내 활동 기록</h2><button class="link" data-r22="all">한눈에 보기</button></div><div class="grid">
@@ -14109,6 +14417,7 @@ async function draw(k,name,date){
     });
     return {render};
   })();
+  document.addEventListener('changed11',()=>{if(document.querySelector('#myinfo.on'))drawMe()});
   let meTab = 'me';
   (() => {
     const sec = document.createElement('section'); sec.className = 'screen lib r2'; sec.id = 'myinfo';
