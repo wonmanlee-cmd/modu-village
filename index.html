@@ -3271,6 +3271,7 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 <link rel="stylesheet" href="a/home/program13.css">
 <link rel="stylesheet" href="a/home/media14.css">
 <link rel="stylesheet" href="a/home/news15.css">
+<link rel="stylesheet" href="a/home/mind16.css">
 <style id="shelf61">
 #pane-shelf{word-break:keep-all;overflow-wrap:anywhere}
 #public61{color:white;background:linear-gradient(105deg,#1b3449,#234b60);gap:12px;width:100%;min-height:0;padding:22px 22px 20px 28px;border-left:6px solid #c89b56;box-sizing:border-box;align-items:flex-start}
@@ -4420,22 +4421,20 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <h1>마음 쉼터</h1>
     </div>
 
-    <div class="mhero">
-      <svg viewBox="0 0 120 80" width="110" height="74" aria-hidden="true"><path d="M8 70 Q60 48 112 70 Z" fill="#CBE7D6"/><path d="M60 20 C50 6 30 10 32 28 C34 42 60 54 60 54 C60 54 86 42 88 28 C90 10 70 6 60 20Z" fill="#7CC29B"/><circle cx="96" cy="16" r="9" fill="#F6D27A"/></svg>
-      <div><h2>오늘 마음은 어떠세요?</h2><p>여기는 편하게 쉬어 가는 곳이에요. 맞고 틀린 답은 없어요.</p></div>
-    </div>
-
-    <section class="mcard">
-      <div class="mtitle"><span class="mnum">1</span><h3>오늘의 마음 날씨</h3></div>
-      <p class="msub">지금 마음이 어떤 날씨와 비슷한지 하나만 골라 주세요.</p>
-      <p class="mrecord-note">마음 날씨와 잠에 대한 답은 이 기기의 브라우저에만 저장돼요. 함께 쓰는 기기에서는 다른 사람도 볼 수 있어요.</p>
+    <section class="mcard" id="journal16">
+      <div class="mhero">
+        <div class="mtitle"><span class="mnum">1</span><h2>오늘의 마음 날씨</h2></div>
+        <p>지금 마음과 닮은 날씨를 골라 보세요.</p>
+      </div>
+      <p class="mrecord-note">마음과 잠 기록은 이 브라우저에만 남아요. 함께 쓰는 기기에서는 다른 분도 볼 수 있어요.</p>
       <div class="mweather" id="mWeather"></div>
-      <div class="mreply" id="mReply" hidden></div>
+      <div class="mreply" id="mReply" aria-live="polite" hidden></div>
 
       <div class="msleep"><p class="msub"><b>지난밤 잠은 어떠셨어요?</b></p><div class="msleep-row" id="mSleep"></div></div>
       <p id="mSave" class="mrecord-note" role="status" hidden></p>
+      <h3 class="week16">일주일 마음 날씨</h3>
       <div class="mweek" id="mWeek"></div>
-      <details id="mHistory"><summary>최근 7일 기록</summary><div id="mRecords"></div></details>
+      <details id="mHistory"><summary>마음과 잠 기록 자세히 보기</summary><div id="mRecords"></div></details>
     </section>
 
     <section class="mcard" id="swCard">
@@ -4448,16 +4447,16 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <div class="mtitle"><span class="mnum">3</span><h3>마음 이야기 나누기</h3></div>
       <p class="mq" id="mQ"></p>
       <div id="mTalk"></div>
-      <button class="mlink" id="mNextQ">다른 이야기로 바꾸기 →</button>
+      <button class="mlink" id="mNextQ">다른 이야기로 바꾸기</button>
     </section>
 
     <section class="mcard">
       <div class="mtitle"><span class="mnum">4</span><h3>잠깐 쉬어 가기</h3></div>
       <div class="mrest">
-        <button class="mrest-btn mboat" id="btOpen"><span>⛵</span><b>걱정 종이배에 띄워 보내기</b><small>말로 하거나 적어서, 냇물에 띄워 보내요</small></button>
-        <button class="mrest-btn" data-mgo="calm"><span>🌿</span><b>숨 고르기</b><small>강당 명상 따라 하기</small></button>
-        <button class="mrest-btn" data-mgo="thanks"><span>🌼</span><b>고마운 일 하나</b><small>오늘 하루 떠올려 보기</small></button>
-        <button class="mrest-btn" data-mgo="song"><span>📻</span><b>라디오 듣기</b><small>라디오 사랑방 방송</small></button>
+        <button class="mrest-btn mboat" id="btOpen"><span><svg viewBox="0 0 72 64" aria-hidden="true"><path fill="#bcd9d7" d="M2 51Q35 41 70 51Q33 66 2 51"/><path fill="#ffd890" stroke="#995735" stroke-linejoin="round" stroke-width="2" d="M4 25L22 48H50L68 25L36 34Z"/><path fill="#fff2c9" stroke="#995735" stroke-width="2" d="M21 35L36 10L51 35Z"/><path fill="#c87c43" d="M36 12V34H49Z"/><path stroke="#995735" stroke-width="2" fill="none" d="M22 47L36 35L50 47"/></svg></span><b>걱정 종이배에 띄워 보내기</b><small>말로 하거나 적어서, 냇물에 띄워 보내요</small></button>
+        <button class="mrest-btn" data-mgo="calm"><img src="village-facades/hall.webp" alt=""><b>숨 고르기</b><small>강당 명상 따라 하기</small></button>
+        <button class="mrest-btn" data-mgo="thanks"><i class="tea16" aria-hidden="true"></i><b>고마운 일 하나</b><small>오늘 하루 떠올려 보기</small></button>
+        <button class="mrest-btn" data-mgo="song"><img src="village-facades/radio.webp" alt=""><b>라디오 듣기</b><small>라디오 사랑방 방송</small></button>
       </div>
       <div class="mthanks" id="mThanks" hidden>
         <p>오늘 고마웠던 일을 하나만 떠올려 보세요. 소리 내어 말씀해 보셔도 좋아요.<br><small class="mhint">예) 딸이 전화했어요, 점심이 맛있었어요</small></p>
@@ -8519,14 +8518,15 @@ function seal(n,got,market,large=false){
   })();
   // ───────── 마음 쉼터 ─────────
   const MIND = (() => {
+    const art16 = id => `<svg aria-hidden="true"><use href="a/home/mind16.svg#${id}"/></svg>`;
     const W = {
-      맑음: { svg: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" fill="#F6C54E"/><g stroke="#F6C54E" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></g></svg>',
+      맑음: { svg: art16('clear'),
         reply: '마음이 맑은 날이네요. 그 좋은 기분이 오래 가면 좋겠어요.' },
-      '구름 조금': { svg: '<svg viewBox="0 0 48 48"><circle cx="18" cy="18" r="8" fill="#F6C54E"/><path d="M14 38h22a7 7 0 0 0 0-14 9 9 0 0 0-17 2 6 6 0 0 0-5 12z" fill="#E6EEF4" stroke="#9DB6C8" stroke-width="2"/></svg>',
+      '구름 조금': { svg: art16('fair'),
         reply: '그럭저럭 괜찮은 날이네요. 오늘 하루도 천천히 보내세요.' },
-      흐림: { svg: '<svg viewBox="0 0 48 48"><path d="M10 36h26a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-5 13z" fill="#C9D3DB" stroke="#8796A3" stroke-width="2"/></svg>',
+      흐림: { svg: art16('grey'),
         reply: '마음이 조금 흐린 날이네요. 그런 날도 있어요. 아래에서 잠깐 쉬어 가셔도 좋아요.' },
-      비: { svg: '<svg viewBox="0 0 48 48"><path d="M10 30h26a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-5 13z" fill="#AEBBC6" stroke="#71828F" stroke-width="2"/><g stroke="#5B9BD5" stroke-width="3" stroke-linecap="round"><path d="M16 35l-2 6M24 35l-2 6M32 35l-2 6"/></g></svg>',
+      비: { svg: art16('rain'),
         reply: '마음이 무거운 날이시군요. 말씀해 주셔서 고마워요.', ask: true },
     };
     const wxKey = n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), '일월화수목금토'[d.getDay()]]; };
@@ -8562,11 +8562,17 @@ function seal(n,got,market,large=false){
     const record=(key,value)=>{
       let log;
       try{log=loadLog(key)}catch(_){status('기존 기록을 읽지 못해 답을 저장하지 않았어요.',true);return}
+      const active=document.activeElement;
+      const focused=active?.matches('#mWeather button, #mSleep button') ? active : null;
       const updated={};
       for(const n of offsets){const k=wxKey(n)[0];if(log[k])updated[k]=log[k]}
       updated[wxKey(0)[0]]=value;
       try{localStorage.setItem(key,JSON.stringify(updated));pending.delete(key)}catch(_){pending.set(key,updated)}
       const ok=loadDays();drawWeather();drawStaff();
+      if (focused) {
+        const group=key===wxStore?'#mWeather':'#mSleep';
+        $(group+' [aria-pressed="true"]')?.focus({preventScroll:true});
+      }
       if(key===wxStore||!week[TD])drawReply();
       if(ok&&!pending.size) status('오늘 기록을 저장했어요. 다시 고르면 바뀌어요.');
       if (ok && !pending.size && key===sleepStore) toast('알려 주셔서 고마워요');
@@ -8579,15 +8585,15 @@ function seal(n,got,market,large=false){
       '요즘 웃었던 일 하나만 들려주세요.',
     ];
     let qi = 0, talked = false, rec = null, sleep = null;
-    const SLEEP = [['😊', '푹 잤어요'], ['🙂', '그럭저럭 잤어요'], ['😪', '잘 못 잤어요']];
+    const SLEEP = [['rested', '푹 잤어요'], ['light', '그럭저럭 잤어요'], ['awake', '잘 못 잤어요']];
     let trec = null;
     const jar = ['(지난주) 손주가 전화했어요'];
 
     const drawWeather = () => {
-      $('#mWeather').innerHTML = Object.keys(W).map(k => `<button class="mw" data-mw="${k}" aria-pressed="${week[TD] === k}">${W[k].svg}<span>${k}</span></button>`).join('');
-      $('#mSleep').innerHTML = SLEEP.map(([e, t]) => `<button class="mslp" data-msleep="${t}" aria-pressed="${sleep === t}"><span>${e}</span>${t}</button>`).join('');
+      $('#mWeather').innerHTML = Object.keys(W).map(k => `<button class="mw" data-mw="${k}" aria-pressed="${week[TD] === k}"><span class="scene16">${W[k].svg}${art16("hills")}</span><span>${k}</span></button>`).join('');
+      $('#mSleep').innerHTML = SLEEP.map(([e, t]) => `<button class="mslp" data-msleep="${t}" aria-pressed="${sleep === t}">${art16(e)}<b>${t}</b></button>`).join('');
       $('#mWeek').innerHTML=entries.map(x=>`<div class="mday${x.day===TD?' today':''}" role="img" aria-label="${x.label} 마음 날씨 ${x.mood||'기록 없음'}">${x.mood?W[x.mood].svg:'<span class="mnone"></span>'}<span>${x.day===TD?'오늘':x.day}</span></div>`).join('');
-      $('#mRecords').innerHTML=entries.slice().reverse().map(x=>`<article><b>${x.label}</b><p>마음 날씨 · ${x.mood||'기록 없음'}</p><p>지난밤 잠 · ${x.rest||'기록 없음'}</p></article>`).join('');
+      $('#mRecords').innerHTML=entries.slice().reverse().map(x=>`<article><b>${x.label}</b><div>${x.mood?W[x.mood].svg:'<span class="empty16"></span>'}<div><p>마음 · ${x.mood||'기록 없음'}</p><p>잠 · ${x.rest||'기록 없음'}</p></div></div></article>`).join('');
     };
     const drawReply = () => {
       const k = week[TD], r = $('#mReply');

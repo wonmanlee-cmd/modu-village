@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="honey" cx=".4" cy=".25" r=".8"><stop stop-color="#ffed98"/><stop offset="1" stop-color="#ffc353"/></radialGradient>
+    <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e3ee"/></linearGradient>
+    <path id="puff" d="M-25 18C-48 18-46-11-27-10C-23-35 12-37 19-18Q33-20 35-5C52 1 42 19 30 18Z"/>
+    <g id="sunlight" stroke="#dc8630" stroke-width="4" stroke-linecap="round">
+      <path id="beam" d="M0-32V-39M0 32V39M32 0H39M-32 0H-39"/>
+      <use href="#beam" transform="rotate(30)"/><use href="#beam" transform="rotate(60)"/>
+      <circle r="26" fill="url(#honey)" stroke-width="1.6"/>
+    </g>
+    <g id="eyes" fill="#473429"><ellipse cx="-10" cy="-2" rx="2.3" ry="3.4"/><ellipse cx="10" cy="-2" rx="2.3" ry="3.4"/></g>
+    <g id="closed" stroke="#463933" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M-15-2q5 6 10 0M5-2q5 6 10 0"/></g>
+    <path id="smile" d="M-5 6Q0 12 5 6" fill="none" stroke="#663d2d" stroke-width="2.8" stroke-linecap="round"/>
+    <g id="drops" stroke="#3875a9" stroke-width="4" stroke-linecap="round"><path d="M-22 24l-4 9M-6 24l-4 9M10 24l-4 9M26 24l-4 9"/></g>
+    <path id="spark" d="M0-7Q1-1 6 0 Q1 1 0 7 Q-1 1-6 0 Q-1-1 0-7" fill="#ecae3e"/>
+    <g id="moon"><path d="M37 7A22 22 0 1 0 54 43C28 47 21 21 37 7Z" fill="url(#honey)" stroke="#aa6a28" stroke-width="1.8"/><use href="#spark" x="44" y="18"/><use href="#spark" x="54" y="31"/></g>
+    <g id="tree"><path d="M0 0V-16" stroke="#69523d" stroke-width="2.5"/><path d="M0-34C-6-34-14-7-2-8C14-5 7-33 0-34" fill="currentColor"/><path d="M0-31Q-8-15-2-9" fill="#ffefb4" opacity=".35"/></g>
+  </defs>
+  <symbol id="clear" viewBox="-48 -48 96 96">
+    <use href="#sunlight"/><path d="M-15-3q5-7 10 0M5-3q5-7 10 0M-7 5q7 11 14 0" stroke="#6c411d" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <g fill="#f09651"><ellipse cx="-16" cy="5" rx="4" ry="2.5"/><ellipse cx="16" cy="5" rx="4" ry="2.5"/></g>
+  </symbol>
+  <symbol id="fair" viewBox="-48 -48 96 96">
+    <use href="#sunlight" transform="translate(-15 -16) scale(.72)"/>
+    <g transform="translate(6 13) scale(.9)"><use href="#puff" fill="#fffdfa" stroke="#7195ab" stroke-width="2"/><use href="#eyes"/><use href="#smile"/></g>
+  </symbol>
+  <symbol id="grey" viewBox="-48 -48 96 96">
+    <use href="#puff" transform="translate(10 -12) scale(.77)" fill="#91a6bc"/>
+    <g transform="translate(-4 8)"><use href="#puff" fill="url(#mist)" stroke="#748ca3" stroke-width="2"/>
+    <use href="#closed"/><path d="M-4 9H4" stroke="#4d5360" stroke-width="3" stroke-linecap="round"/></g>
+  </symbol>
+  <symbol id="rain" viewBox="-48 -48 96 96">
+    <use href="#puff" fill="#b2c4df" stroke="#576b93" stroke-width="2"/><use href="#eyes"/>
+    <path d="M-5 10Q0 4 5 10" stroke="#41405a" stroke-width="3" stroke-linecap="round" fill="none"/><use href="#drops"/>
+  </symbol>
+  <symbol id="hills" viewBox="0 0 180 50" preserveAspectRatio="none">
+    <path d="M0 26Q21 17 44 26T93 32Q154 4 180 24V50H0" fill="currentColor" opacity=".35"/>
+    <path d="M0 25Q36 16 85 38Q132 50 180 22V50H0" fill="currentColor" opacity=".62"/>
+    <path d="M0 32Q44 47 89 39T180 28V50H0" fill="currentColor"/>
+    <use href="#tree" transform="translate(24 37) scale(.94)" color="#456f57"/><use href="#tree" transform="translate(12 36) scale(.55)" color="#81a35a"/>
+    <use href="#tree" transform="translate(160 35) scale(.7)" color="#456f57"/>
+    <path d="M77 50Q68 46 90 43T93 36Q122 40 102 44T108 50" fill="#fff3cd"/>
+    <path d="M26 45l11-1m9-4 9 1m75 2 9-2m5-3 8-1" stroke="#fff4d6" opacity=".7" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="rested" viewBox="0 0 64 64"><use href="#moon"/><g transform="translate(21 31) scale(.55)"><use href="#closed"/><use href="#smile"/></g></symbol>
+  <symbol id="light" viewBox="0 0 64 64"><use href="#moon"/><use href="#puff" transform="translate(41 49) scale(.5)" fill="url(#mist)" stroke="#73899d" stroke-width="3"/></symbol>
+  <symbol id="awake" viewBox="0 0 64 64"><use href="#moon"/><use href="#puff" transform="translate(35 42) scale(.64)" fill="#bfcee4" stroke="#667f9f" stroke-width="2.5"/><use href="#eyes" transform="translate(36 41) scale(.68)"/></symbol>
+</svg>
