@@ -1,0 +1,351 @@
+/* 자연과학대학 공용 연구실. 인물과 공간 조작은 기존 화면에서 제공한다. */
+#uvsci.lib {
+  --deep:#194c49; --accent:#206159; --soft:#e5eee5; --edge:#a8baab;
+  --paper:#f8f6ed; --ink:#243d38; --ink2:#354942;
+}
+.mb-place[data-place="uvsci"] .mb-mural {
+  background:#e8c298 url(lab27.webp) center/cover no-repeat;
+}
+#uvsci .lib-head {
+  background:var(--deep); border-bottom:3px solid #be9b58;
+  padding:7px 10px; border-radius:17px; gap:10px;
+}
+#uvsci .lib-head h1 {
+  color:#fffdf6; white-space:normal!important; word-break:keep-all; line-height:1.48;
+}
+#uvsci .lib-head h1::after {
+  background:url(nature27.svg) center/contain no-repeat; width:clamp(60px,8vw,80px); aspect-ratio:1.22
+}
+#uvsci .lib-head .back {background:#fffaf1;border-color:#e5c98c}
+#uvsci .r2hero.mb-decorated .mb-illustration {box-shadow:0 0 0 2px #fffdf5,0 0 0 3px #b79858}
+#uvsci .mb-scene-tools button {background:#fffdf6; color:var(--deep); min-height:52px}
+#uvsci .mb-scene-tools button[aria-pressed=true] {background:var(--soft)}
+#uvsci .r2who {color:#354942}
+@media(max-width:380px) {
+  #uvsci .lib-head h1::after {width:48px}
+}
+/* 같은 계열 색과 삽화를 과목 목록과 수업의 조작부에 사용한다. */
+#uvsci :is([data-uv="jump-sciBio"], #sciBio, [data-uv^="bio"]),
+#hk #lec.science27[data-subject="science"],
+#hk #lec.science27[data-subject="science"] + #lecz {
+  --deep:#164d39; --accent:#246448; --soft:#e7f3e8; --edge:#93b49d;
+  --tint27:#f1f7ee; --position27:.45%; --motif27:url(leaves27.svg);
+}
+#uvsci :is([data-uv="jump-sciAstro"], #sciAstro, [data-uv^="astro"]),
+#hk #lec.science27[data-subject="star"],
+#hk #lec.science27[data-subject="star"] + #lecz {
+  --deep:#152e56; --accent:#244d85; --soft:#e7f0fc; --edge:#99aecb;
+  --tint27:#f1f5fd; --position27:49.86%; --motif27:url(sky27.svg);
+}
+#uvsci :is([data-uv="jump-sciAstb"], #sciAstb, [data-uv^="astb"]),
+#hk #lec.science27[data-subject="sun"],
+#hk #lec.science27[data-subject="sun"] + #lecz {
+  --deep:#34255b; --accent:#554082; --soft:#eee9fb; --edge:#b4a4d1;
+  --tint27:#f6f3fc; --position27:99.5%; --motif27:url(sky27.svg);
+}
+#uvsciBody {container-type:inline-size}
+#uvsciBody .r2grid.r2jg {grid-template-columns:1fr!important;gap:14px}
+#uvsciBody .r2jg button.r2shop.r2jump {
+  display:grid; grid-template-columns:34% minmax(0,1fr); grid-template-rows:auto 1fr auto;
+  align-items:center; justify-items:stretch; gap:5px 12px;
+  background:var(--deep); border:2px solid #bd9d61; border-radius:18px;
+  padding:0 12px 0 0; overflow:hidden; text-align:left;
+}
+#uvsciBody .r2jg .r2jump::before {
+  content:""; grid-row:1/4; align-self:stretch;
+  background:url(subjects27.webp) center var(--position27) / auto 307% no-repeat;
+  border-right:1.5px solid #dabe89;
+}
+#uvsciBody .r2jg .r2jump > .e {display:none!important}
+#uvsciBody .r2jg .r2jump b {font-size:calc(21px * var(--s));line-height:1.46;word-break:keep-all; margin-top:12px; text-wrap:balance}
+#uvsciBody .r2jg .r2jump small {font-size:calc(16px * var(--s));line-height:1.45;align-self:start}
+#uvsciBody .r2jg .r2jump .go {
+  display:flex;align-items:center;justify-content:center; color:var(--deep);
+  background:#fff8e6; min-height:48px; margin:4px 0 12px; padding:6px;
+  border-radius:11px; font-size:calc(18px * var(--s));line-height:1.35;
+}
+#uvsciBody .r2jg .r2jump.done .go {background:#ffdf91}
+@container (min-width:560px) {
+  #uvsciBody .r2grid.r2jg {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #uvsciBody .r2jg button.r2shop.r2jump {
+    display:flex; flex-direction:column; align-items:stretch; padding:0 12px;
+  }
+  #uvsciBody .r2jg .r2jump::before {
+    margin:0 -12px; height:max(105px,16cqw); border-right:0; border-bottom:2px solid #dabe89;
+  }
+  #uvsciBody .r2jg .r2jump b {margin-top:6px}
+  #uvsciBody .r2jg .r2jump .go {margin-top:auto}
+}
+#uvsciBody .r2h {color:var(--deep);scroll-margin-top:12px}
+#uvsciBody .r2cls[data-uv] {border-left-color:var(--accent);border-radius:15px}
+#uvsciBody .r2cls[data-uv] em {color:white;background:var(--accent);min-height:48px}
+
+/* 자연과학대학 수업의 조작부. 강의 자료와 자막 원문은 유지한다. */
+#hk#hk #lec.science27 {
+  --sci-ink:var(--deep); --panel27:linear-gradient(115deg,var(--deep),var(--accent));
+  --sci-gold:#d7b46b; --sci-line:var(--edge);
+}
+#hk#hk #lec.science27 > .lh {
+  padding-inline:clamp(10px,3vw,32px); gap:10px;
+  background:var(--panel27);
+  border-color:var(--sci-gold); color:white;
+}
+#hk#hk #lec.science27 .subject27 {
+  display:block; flex:none; width:42px; height:44px;
+  background:var(--m7) center/84% no-repeat,var(--deep);
+  border:1.5px solid var(--sci-gold); border-radius:14px;
+}
+#hk#hk #lec.science27 #lect {
+  color:white; letter-spacing:-.035em; font-size:max(18px,calc(19px * var(--s)));
+  word-break:keep-all; text-wrap:balance; line-height:1.27;
+}
+#hk#hk #lec.science27 #lect small {
+  color:#ffe6af; opacity:1; font-size:max(15px,calc(16px * var(--s))); line-height:1.35;
+}
+#hk#hk #lec.science27 #lecx {
+  flex:none; color:var(--sci-ink); background:#fffaf0; border:1.5px solid #e4c890;
+  font-size:max(17px,calc(18px * var(--s))); padding-inline:14px; border-radius:14px;
+}
+#hk#hk #lec.science27 #lecd {
+  zoom:1; align-items:center; justify-content:center; gap:clamp(6px,2vw,24px);
+  padding:0 clamp(8px,2.5vw,32px); min-height:24px;
+  color:var(--sci-ink); background:var(--soft); box-shadow:inset 0 -1px var(--edge);
+}
+#hk#hk #lec.science27 .lnav {
+  height:48px; font-size:max(16px,calc(17px * var(--s))); font-weight:750;
+  padding-inline:10px; color:var(--sci-ink); letter-spacing:-.035em;
+  border:0; background:transparent; border-radius:10px;
+}
+#hk#hk #lec.science27 .lnav:disabled { color:#626d80; opacity:1; font-weight:500 }
+#hk#hk #lec.science27 #lecd .dd {
+  display:flex; flex:1; min-width:0; max-width:420px; flex-wrap:nowrap; gap:2px;
+  flex-direction:column; padding:0; font-variant-numeric:tabular-nums;
+}
+#hk#hk #lec.science27 #lecd .dd:only-child { flex-direction:row; gap:12px; max-width:306px }
+#hk#hk #lec.science27 .count27 {font-size:max(16px,calc(16px * var(--s))); line-height:1.5; white-space:nowrap}
+#hk#hk #lec.science27 .track27 { display:flex; align-items:center; width:100%; gap:3px }
+#hk#hk #lec.science27 .track27 i {
+  flex:1; height:8px; width:auto; margin:0; border:0; background:color-mix(in srgb,var(--deep) 22%,var(--soft)); border-radius:3px;
+}
+#hk#hk #lec.science27 .track27 .ok { background:var(--accent) }
+#hk#hk #lec.science27 .track27 .on {
+  height:12px; flex-grow:1.6; background:#ffce63; border:2px solid #654719; border-radius:5px;
+}
+#hk#hk #lec.science27 #lecf, #hk#hk #lec.science27 + #lecz .zf {
+  background:var(--deep); border-top:2px solid #d7b46b; gap:10px; padding-inline:12px;
+}
+#hk#hk #lec.science27 .control27:not([data-m7kind]) {
+  flex:none; display:inline-block; width:1.22em; height:1.22em;
+  background:var(--m7) center/contain no-repeat;
+}
+#hk#hk #lec.science27 [data-m7="restart"] {
+  --m7:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d436d' stroke-width='2.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 4v6h6M4 10a8.5 8.5 0 1 1 1.2 7'/%3E%3C/svg%3E");
+}
+#hk#hk #lec.science27 #lecf button, #hk#hk #lec.science27 + #lecz .zf button, #hk#hk #lec.science27 .askw:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  word-break:keep-all; letter-spacing:-.035em; line-height:1.28; text-wrap:balance;
+  padding:4px 6px; border-radius:15px; font-weight:800;
+}
+#hk#hk #lec.science27 #lecf .s, #hk#hk #lec.science27 + #lecz #leczb {
+  background:var(--tint27)!important; color:var(--deep)!important; border:2px solid var(--edge);
+}
+#hk#hk #lec.science27 #lecf .p, #hk#hk #lec.science27 + #lecz #leczx {
+  color:#302711!important; background:#ffdc89!important; border:2px solid #edbe59;
+}
+#hk#hk #lec.science27 #lecf .fb {
+  background:transparent; color:white; text-align:center; font-weight:700;
+}
+#hk#hk #lec.science27 + #lecz .zt { background:var(--deep); border-bottom:2px solid #d7b46b }
+#hk#hk #lec.science27 + #lecz .zf { justify-content:center }
+#hk#hk #lec.science27 + #lecz .zf button {max-width:420px}
+/* 그림을 가리지 않게 확대 동작을 하단에서 항상 제공한다. */
+#hk#hk #lec.science27:has(#lecf .zoom27) .pic .zb {display:none}
+#hk#hk #lec.science27 .control27[data-m7kind=glyph] {--m7size:24px}
+#hk#hk #lec.science27 #lecf .zoom27 {color:var(--sci-ink);background:var(--tint27);border:2px solid var(--edge)}
+#hk#hk #lec.science27 #lecf:has(.zoom27) .s {flex-grow:1.45}
+#hk#hk #lec.science27 #lecf:has(.zoom27) button {min-width:0; padding-inline:2px; gap:4px}
+#hk#hk #lec.science27 .ch button {
+  background:#fff; color:var(--sci-ink); border:2px solid var(--sci-line);
+  word-break:keep-all; overflow-wrap:anywhere; line-height:1.4; padding:10px 14px;
+  text-align:left; letter-spacing:-.025em;
+}
+#hk#hk #lec.science27 .ch .good {background:#e7f6eb; color:#125236; border-color:#287651}
+#hk#hk #lec.science27 .ch .bad {background:#fff0e7; color:#832e19; border-color:#ab553c}
+#hk#hk #lec.science27 .ch :is(.good,.bad)::after {font-weight:900; margin-left:.3em}
+#hk#hk #lec.science27 .ch .good::after {content:"✓"}
+#hk#hk #lec.science27 .ch .bad::after {content:"×"}
+#hk#hk #lec.science27 .mbt:is([data-st=idle],[data-st=old]) .mbt-mic:not(:disabled) {background:var(--sci-ink); border:2px solid var(--sci-gold); border-radius:16px}
+#hk#hk #lec.science27 .askw:not([hidden]) {
+  color:var(--sci-ink); background:white; border:2px solid var(--sci-line);
+  width:min(100%,420px); min-height:58px; text-decoration:none;
+}
+#hk#hk #lec.science27 :is(#lecd,#lecf,.lh,.ch) button:focus-visible,
+#hk#hk #lec.science27 .askw:focus-visible {outline:3px solid #a45112; outline-offset:-4px}
+#hk#hk #lec.science27 :is(#lecd,#lecf,.lh,.ch) button:active:not(:disabled) {filter:brightness(.94)}
+@media (max-width:360px) {
+  #hk#hk #lec.science27 > .lh {gap:6px; padding-inline:8px}
+  #hk#hk #lec.science27 .subject27 {width:34px;height:38px}
+  #hk#hk #lec.science27 #lecx {padding-inline:9px}
+  #hk#hk #lec.science27 #lecf {padding-inline:7px; gap:6px}
+  #hk#hk #lec.science27 #lecf button {padding-inline:3px; gap:3px}
+  #hk#hk #lec.science27 .lnav {padding-inline:4px}
+  #hk#hk #lec.science27 .track27 {gap:2px}
+}
+#hk#hk #lec.science27 .mbt[hidden] {display:none}
+#hk#hk #lec.science27 :is(.askw,#lecf button)[data-m7kind=prefix]::before {--m7size:1.22em; margin:0}
+#hk#hk #lec.science27 .lnav:not(:disabled) {text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--edge)}
+
+/* 수업 앞뒤 화면만 꾸민다. 실제 슬라이드와 확대된 교재에는 적용하지 않는다. */
+#hk #lec.science27 #lecb:has(> :is(.lrs,.mr,.mbt,.ch,.joyAward)) {
+  --limit27:760px; --page27:min(100%,var(--limit27));
+
+  --gold27:#dfbd72;
+  --cream27:#fffdf7;
+  --gap27:14px;
+  --edge27:1.5px solid var(--edge);
+  gap:0; padding:16px clamp(12px,3.5vw,30px) 24px;
+  background:var(--tint27); color:var(--deep);
+  word-break:keep-all; overflow-wrap:anywhere; scroll-padding-block:16px;
+}
+#hk #lec.science27 #lecb:has(> :is(.lrs,.mr,.mbt,.ch,.joyAward)) > * {
+  flex-shrink:0; margin-block:0; width:var(--page27);
+}
+/* 기존 글자 배율을 적용하는 요소도 그림의 실제 너비에 맞춘다. */
+#hk #lec.science27 #lecb:has(> :is(.lrs,.mr,.mbt,.ch,.joyAward)) > :is(.q,.rd,.ch,.fb) {
+  width:min(100%,calc(var(--limit27) / var(--s)));
+}
+@media(min-width:740px) and (orientation:landscape) {
+  #hk #lec.science27 #lecb > .lrs:has(img:not([hidden])) {
+    display:grid; grid-template-columns:55% 1fr; gap:10px 16px; align-content:center;
+  }
+  #hk #lec.science27 #lecb > .lrs img {grid-row:1/3; justify-self:center; margin:0}
+  #hk #lec.science27 #lecb > .lrs b {align-self:end}
+  #hk #lec.science27 #lecb > .lrs span {align-self:start}
+}
+#hk #lec.science27 #lecb:has(> :is(.lrs,.mr,.mbt,.ch,.joyAward)) > * + * {margin-top:var(--gap27)}
+#hk #lec.science27 #lecb:has(> :is(.lrs,.mr,.mbt,.ch)) > .q {
+  text-wrap:balance; line-height:1.42; letter-spacing:-.035em;
+  color:var(--sci-ink); padding:16px 12px;
+  background:var(--cream27); border:var(--edge27); border-radius:18px;
+}
+#hk #lec.science27 #lecb:has(> :is(.lrs,.mr))::before {
+  content:""; flex:none; box-sizing:border-box; width:var(--page27); aspect-ratio:3.2;
+  border-radius:20px 20px 0 0; border:1px solid #a78d55; border-bottom:0;
+  background:var(--deep) url(subjects27.webp) center var(--position27) / 100% auto no-repeat;
+}
+#hk #lec.science27 #lecb:has(> :is(.lrs,.mr)) > .q {
+  background:var(--panel27); color:#fffdf3;
+  border:0; border-top:2px solid var(--gold27); border-radius:0 0 18px 18px;
+  padding:12px 10px 15px;
+}
+#hk #lec.science27 #lecb > .lrs {
+  background:var(--cream27); border:2px solid #c7ac72; padding:14px;
+  box-shadow:0 3px 0 #203e6612; border-radius:20px;
+  gap:5px; letter-spacing:-.025em;
+}
+#hk #lec.science27 #lecb > .lrs img {border-radius:12px; max-height:32vh}
+#hk #lec.science27 #lecb > .lrs b {color:var(--sci-ink); font-size:max(24px,calc(24px * var(--s)))}
+#hk #lec.science27 #lecb > .lrs span {color:var(--accent); font-size:max(18px,calc(19px * var(--s)))}
+#hk #lec.science27 #lecb .mri {color:var(--accent); line-height:1.5; text-wrap:balance; font-size:max(19px,calc(19px * var(--s)))}
+#hk #lec.science27 #lecb .mr {gap:12px; grid-template-columns:minmax(0,1fr)}
+#hk #lec.science27 #lecb .mrc {background:white;border:var(--edge27);border-radius:16px}
+#hk #lec.science27 #lecb .mrh {
+  color:var(--sci-ink); font-size:max(22px,calc(22px * var(--s))); padding:12px;
+  letter-spacing:-.03em; gap:12px; word-break:keep-all;
+}
+#hk #lec.science27 #lecb .mrh .cv {
+  background:var(--soft); color:var(--accent); flex:none; border-radius:50%;
+  width:32px; height:32px; display:grid; place-content:center;
+}
+#hk #lec.science27 #lecb .mrc.on {border-color:#b4914b}
+#hk #lec.science27 #lecb .mrc.on .mrh {background:var(--panel27);color:white}
+#hk #lec.science27 #lecb .mrc.on .cv {background:#ffdf96;color:var(--deep)}
+#hk #lec.science27 #lecb .mrb {padding:16px;color:var(--deep);word-break:keep-all;overflow-wrap:anywhere}
+#hk #lec.science27 #lecb .mrb figcaption {color:var(--deep);background:var(--tint27)}
+@media(min-width:1000px) and (min-aspect-ratio:1/1) {
+  #hk #lec.science27 #lecb:has(> .mr) {--limit27:1000px}
+  #hk #lec.science27 #lecb .mr {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #hk #lec.science27 #lecb:has(> .mr)::before {aspect-ratio:4.6; background-position:center calc(50% + (var(--position27) - 50%) * .86)}
+}
+
+/* 생각 질문과 퀴즈는 질문과 답을 바로 이어서 읽을 수 있도록 묶는다. */
+#hk #lec.science27 #lecb:has(> :is(.ch,.mbt,.joyAward)) {
+  background: var(--motif27) top center / 100% 210px no-repeat,
+    linear-gradient(var(--deep) 0,var(--accent) 148px,var(--tint27) 149px);
+  padding-top:24px;
+}
+#hk #lec.science27 #lecb:has(> :is(.mbt,.ch)) > .q {
+  padding:0 12px 18px; border:2px solid #d4b374; box-shadow:0 3px 0 #18345b14;
+}
+#hk #lec.science27 #lecb:has(> :is(.mbt,.ch)) > .q::before {
+  display:block; background:var(--panel27); color:#ffe1a0;
+  border-radius:15px 15px 0 0; border-bottom:1.5px solid var(--gold27);
+  font-size:20px; font-weight:800; padding:9px 12px; margin:0 -12px 15px;
+}
+#hk #lec.science27 #lecb:has(> .ch) > .q::before {content:"확인 퀴즈"}
+#hk #lec.science27 #lecb:has(> .mbt) > .q::before {content:"생각 질문"}
+#hk #lec.science27 #lecb:has(> :is(.ch,.mbt,.joyAward)) > .fb {
+  background:#fffaf0; color:#453819; border:1px solid #dac79e; border-left:5px solid #b2893b;
+  border-radius:14px; padding:12px 14px; line-height:1.55;
+}
+#hk #lec.science27 #lecb > .ch { gap:10px }
+#hk #lec.science27 #lecb .ch button {box-shadow:0 2px 0 #1e385612; min-height:62px}
+#hk #lec.science27 #lecb:has(> .mbt) .mbt .mbt-mic:not(:disabled),
+#hk #lec.science27 #lecb .askw:not([hidden]) {width:100%; max-width:520px}
+#hk #lec.science27 #lecb:has(> .mbt) textarea {
+  background:#fff; color:var(--deep); padding:14px; border:2px solid var(--edge);
+  font-family:inherit; line-height:1.55; min-height:170px;
+}
+#hk #lec.science27 #lecb textarea:focus {outline:3px solid #855e1d;outline-offset:2px}
+#hk #lec.science27 #lecb:has(> .mbt:not([hidden])) .askw {margin-top:10px}
+#hk #lec.science27 #lecb:has(> .joyAward) .joyAward {
+  background:var(--panel27); border:2px solid var(--gold27); padding:20px 14px;
+}
+#hk #lec.science27 #lecb:has(> .joyAward) .q {
+  color:var(--sci-ink); display:flex; align-items:center; gap:14px; line-height:1.4;
+}
+#hk #lec.science27 #lecb:has(> .joyAward) .q::before,
+#hk #lec.science27 #lecb:has(> .joyAward) .q::after {content:"";height:1.5px;flex:1;background:#b79855}
+#hk #lec.science27 #lecb:has(> .joyAward) .rd {
+  background:white; color:var(--sci-ink); border:var(--edge27); padding:14px 16px;
+  line-height:1.55; letter-spacing:-.025em;
+}
+
+#hk #lec.science27[data-subject="science"] {--bottom27:url(botany27.svg)}
+#hk #lec.science27[data-subject="sun"] {--bottom27:url(orbit27.svg)}
+/* 강의 자료 바깥의 배경과 자막. 그림 크기, 위치, 자막의 줄당 글자 수는 그대로 둔다. */
+#hk #lec.science27 #lecb:has(> .pic) {
+  position:relative; isolation:isolate;
+  background-color:var(--deep);
+  background-image:var(--bottom27, var(--motif27)),linear-gradient(165deg,var(--accent),var(--deep) 70%);
+  background-size:100% min(23vw,90px),100% 100%;
+  background-position:center bottom,center;
+  background-repeat:no-repeat;
+}
+#hk #lec.science27 #lecb:has(> .pic)::before {
+  content:""; position:absolute; top:0; left:0; right:0; z-index:-1;
+  pointer-events:none; aspect-ratio:3.12; max-height:100%;
+  background:url(subjects27.webp) center var(--position27) / 100% auto no-repeat;
+  mask-image:linear-gradient(black 62%,transparent);
+}
+#hk #lec.science27 #lecb > .pic {
+  box-shadow:0 0 0 2px #e2c17d,0 0 0 4px #0d231d59,0 3px 10px #07171338;
+}
+#hk #lec.science27 #lecb:has(> .pic) > :is(.cap,.rd) {
+  background:#fffdf4;
+  border-color:#d8b879; color:var(--deep);
+  box-shadow:0 2px 5px #09190d30,inset 5px 0 #e6b960;
+  overflow-wrap:anywhere;
+}
+#hk #lec.science27 #lecb > .pic + .cap {
+  display:flex;flex-direction:column;justify-content:center;
+  font-weight:600;
+}
+#hk #lec.science27 #lecb > .cap .k {color:var(--accent)}
+@media(min-width:800px) {
+  #hk #lec.science27 #lecb > .pic + .cap {text-align:center}
+  #hk #lec.science27 #lecb:has(> .pic)::before {opacity:.74}
+}
+@media(max-height:680px) and (orientation:portrait) {
+  #hk #lec.science27 #lecb:has(> .pic)::before {opacity:.5}
+}

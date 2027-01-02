@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 210" preserveAspectRatio="none">
+ <defs>
+  <g id="fern" fill="#bcdca3" stroke="#cfdb92" stroke-width="1.2">
+   <path fill="none" d="M-8 140Q20 45 141 13"/>
+   <path d="M11 99Q-4 87 4 59Q18 75 11 99M29 77Q17 57 31 31Q38 56 29 77M52 56Q45 33 67 15Q67 40 52 56M83 37Q86 15 105 8Q101 24 83 37M104 26Q126 2 153 10Q135 23 104 26M16 94Q36 72 64 84Q43 98 16 94M38 68Q62 54 82 64Q62 75 38 68M65 47Q84 38 107 45Q83 56 65 47M92 33Q117 22 131 32Q114 38 92 33"/>
+  </g>
+ </defs>
+ <g opacity=".5"><use href="#fern"/><use href="#fern" transform="translate(840 0) scale(-1 1)"/></g>
+</svg>

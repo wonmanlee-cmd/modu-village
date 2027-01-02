@@ -3531,6 +3531,7 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 <link rel="stylesheet" href="a/home/motion23.css">
 <link rel="stylesheet" href="a/home/review24.css">
 <link rel="stylesheet" href="a/home/welcome25.css?v=profile26">
+<link rel="stylesheet" href="a/home/science27.css">
 <script defer src="a/sketch/garden19.js"></script>
 </head>
 <body>
@@ -13777,8 +13778,49 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
  +'<g class="arm"><rect x="428" y="30" width="24" height="30" rx="6" fill="#3d3d3d" stroke="#bdbab3" stroke-width="1.5"/><line x1="440" y1="58" x2="440" y2="262" stroke="#bcb9b2" stroke-width="8" stroke-linecap="round"/><line x1="438.5" y1="60" x2="438.5" y2="258" stroke="#f4f2ee" stroke-width="2.5" stroke-linecap="round"/><circle cx="440" cy="90" r="7" fill="url(#mmet)"/><path d="M431 258 L452 258 L456 292 L427 292 Z" fill="#262626" stroke="#cfccc5" stroke-width="1.5"/><rect x="438" y="291" width="4" height="5" fill="#d4b06a"/></g>'
  +'<text x="40" y="374" font-size="13" font-weight="700" fill="#e6cf98" opacity=".8">33⅓</text><circle cx="482" cy="362" r="12" fill="url(#mmet)"/><circle class="led" cx="458" cy="362" r="4.5"/></svg>';return w}
  function musDeckSet(w,on,fr){if(!w)return;w.classList.toggle('on',!!on);const a=w.querySelector('.arm');if(a)a.style.transform='rotate('+(on||fr>0?31+16*Math.max(0,Math.min(1,fr||0)):0)+'deg)'}
- function dots(){const d=$l('lecd');d.innerHTML='';const pv=fe2('button','lnav','◀ 이전');pv.type='button';pv.disabled=LEC.i===0;pv.onclick=()=>{if(LEC.i>0){hush();LEC.i--;render()}};const rs=fe2('button','lnav','↺ 처음부터');rs.type='button';rs.disabled=LEC.i===0;rs.onclick=()=>{hush();LEC.i=0;render()};const dd=fe2('span','dd');SC.forEach((x,j)=>{const i=fe2('i',j===LEC.i?'on':j<LEC.i?'ok':'');dd.append(i)});d.append(pv,dd,rs)}
- function foot(a,b){const f=$l('lecf');f.innerHTML='';[a,b].forEach((x,j)=>{if(!x)return;const bt=fe2('button',j?'s':'p',x[0]);bt.type='button';bt.onclick=x[1];f.append(bt)});if(b){f.append(f.firstChild)}}
+ // 자연과학대학의 조작부에만 과목 표식과 진행 순서를 표시한다.
+ const scienceMark27 = () => ({'lec-bio1':'science','lec-astro1':'star','lec-astro2':'sun'})[LK().split('-w')[0]];
+ function scienceBar27(dd){
+  const frame=$l('lec'), mark=scienceMark27();
+  frame.classList.toggle('science27',!!mark);
+  const old=frame.querySelector('.subject27');
+  if(!mark){delete frame.dataset.subject;old?.remove();return}
+  frame.dataset.subject=mark;
+  const icon=old||fe2('i','subject27');
+  icon.dataset.m7=mark;
+  icon.setAttribute('aria-hidden','true');
+  if(!old)$l('lect').before(icon);
+  const track=fe2('span','track27');
+  track.setAttribute('aria-hidden','true');
+  track.append(...dd.children);
+  dd.append(fe2('b','count27',(LEC.i+1)+' / '+SC.length),track);
+  dd.setAttribute('role','img');
+  dd.setAttribute('aria-label','전체 '+SC.length+'개 가운데 '+(LEC.i+1)+'번째');
+ }
+ function scienceButton27(bt){
+  const label=bt.textContent;
+  const glyph={'▶':'play','⏸':'pause','🔊':'sound','🎓':'cap','✏️':'pen','🎙️':'mic','🔍':'zoom','↺':'restart'};
+  const prefix=label.split(' ')[0], next=label.endsWith(' ▶');
+  const mark=next?'next':glyph[prefix];
+  if(!mark)return;
+  const icon=fe2('span','control27');
+  icon.dataset.m7=mark;
+  icon.setAttribute('aria-hidden','true');
+  bt.textContent=next?label.slice(0,-2):label.slice(prefix.length+1);
+  if(next)bt.append(icon);else bt.prepend(icon);
+ }
+ function dots(){const d=$l('lecd');d.innerHTML='';const pv=fe2('button','lnav','◀ 이전');pv.type='button';pv.disabled=LEC.i===0;pv.onclick=()=>{if(LEC.i>0){hush();LEC.i--;render()}};const rs=fe2('button','lnav','↺ 처음부터');rs.type='button';rs.disabled=LEC.i===0;rs.onclick=()=>{hush();LEC.i=0;render()};const dd=fe2('span','dd');SC.forEach((x,j)=>{const i=fe2('i',j===LEC.i?'on':j<LEC.i?'ok':'');dd.append(i)});scienceBar27(dd);d.append(pv,dd,rs)}
+ function foot(a,b){const f=$l('lecf');f.innerHTML='';[a,b].forEach((x,j)=>{if(!x)return;const bt=fe2('button',j?'s':'p',x[0]);bt.type='button';bt.onclick=x[1];if(scienceMark27())scienceButton27(bt);f.append(bt)});if(b){f.append(f.firstChild)}
+  if(scienceMark27() && a){
+   const picture=$l('lecb').querySelector('.pic .zb')?.parentElement;
+   if(!picture)return;
+   const zoom=fe2('button','zoom27','🔍 확대');
+   zoom.type='button';zoom.setAttribute('aria-label','그림 확대');
+   scienceButton27(zoom);
+   zoom.onclick=()=>picture.click();
+   f.lastElementChild.before(zoom);
+  }
+ }
  const nextScene=()=>{hush();if(LEC.i<SC.length-1){LEC.i++;render()}};
  function lpTok(S){const ks=S?[S.img].concat((S.say||[]).map(x=>x&&x.img),(S.cards||[]).flatMap(x=>x?[x.img].concat(x.pics||[]):[])):[];return ks.filter(Boolean).map(k=>IM[k]).filter(v=>typeof v==='string'&&v[0]==='@')}function lpFill(fail){const I=window.__LPI||{},H=window.__LIH=window.__LIH||{};for(const k in IM){const v=IM[k];if(typeof v==='string'&&v[0]==='@'){const j=v.lastIndexOf('|'),h=v.slice(j+1),p=v.slice(1,j);if(I[h]){IM[k]=I[h];H[I[h].length+I[h].slice(-48)]=h}else if(fail&&fail.indexOf(p)>=0)IM[k]=''}}}function lpPre(i){try{if(!window.LEC_VO){const d=document.getElementById('lecvoData');window.LEC_VO=d?JSON.parse(d.textContent):{}}const P=new Set(lpTok(SC[i]).map(v=>v.slice(1,v.lastIndexOf('|'))));const pre=VP()+i+'_',V=window.LEC_VO;for(const k in V){const v=V[k];if(v&&v[0]==='@'&&(k.indexOf(pre)===0||(i>=8&&k.indexOf(VP())===0&&!/_\d+_\d+$/.test(k))))P.add(v.slice(v.indexOf('|')+1))}P.forEach(lpLoad)}catch(e){}}function render(){hush();const rn=LEC.rn=(LEC.rn||0)+1;{const T=lpTok(SC[LEC.i]);if(T.length){lpFill();const T2=lpTok(SC[LEC.i]);if(T2.length){const i0=LEC.i,w0=LEC.w,ps=[...new Set(T2.map(v=>v.slice(1,v.lastIndexOf('|'))))];foot(null,null);dots();try{$l('lecb').innerHTML='<div class="q" style="text-align:center;padding:40px 0">불러오는 중…</div>'}catch(e){}Promise.all(ps.map(lpLoad)).then(r=>{lpFill(ps.filter((p,i)=>!r[i]));if(LEC.on&&LEC.rn===rn&&LEC.i===i0&&LEC.w===w0)render()});return}}setTimeout(()=>{if(LEC.on){lpPre(LEC.i+1);lpPre(LEC.i+2)}},600)}const S=SC[LEC.i],B=$l('lecb'),re=LEC.re&&LEC.re.i===LEC.i?LEC.re:{};LEC.re=null;posSet({k:re.k||0,m:re.m||0});B.innerHTML='';dots();B.scrollTop=0;
   if(S.k==='see'){const pic=fe2('div','pic'),im=document.createElement('img');im.alt=S.t;pic.append(im,fe2('div','zb','🔍 누르면 크게'));pic.onclick=()=>zoomOpen(im.src,pic._cr);const cap=fe2('div','cap');B.append(pic,cap);
@@ -13813,7 +13855,7 @@ var LEC={w:1,on:false,i:0,si:0,speaking:false,done:{}};
    const draw=()=>{rd.innerHTML=S.pages[p]+'<div style="text-align:right;font-size:17px;color:#8a8070;margin-top:6px">'+(p+1)+' / '+S.pages.length+'</div>';rd.querySelectorAll('u').forEach(u=>u.onclick=()=>{const old=rd.querySelector('.gl');if(old)old.remove();rd.append(fe2('div','gl','📘 '+u.textContent+': '+u.dataset.g))});
     foot([p<S.pages.length-1?'다음 쪽 ▶':'다 읽었어요 ▶',()=>{hush();if(p<S.pages.length-1){p++;draw()}else nextScene()}])};draw();return}
   if(S.k==='ask'){const ta=document.createElement('textarea'),K=LK(),box=fe2('div',null),wb=fe2('button','askw','');wb.type='button';ta.placeholder='여기에 적어 주세요. 한두 줄이면 충분해요.';let old=null;try{ta.value=LS.getItem(K+'-ans')||'';old=JSON.parse(LS.getItem(K+'-ansv')||'null')}catch(e){}
-   const wr=on=>{ta.hidden=!on;box.hidden=on;wb.textContent=on?'🎙️ 말로 답할게요':'✏️ 글로 적을게요'};let kept=false;
+   const wr=on=>{ta.hidden=!on;box.hidden=on;wb.textContent=on?'🎙️ 말로 답할게요':'✏️ 글로 적을게요';if(scienceMark27())scienceButton27(wb)};let kept=false;
    const save=()=>{if(T.st==='rec'||T.st==='again')return T.finish();const a=T.answer;try{LS.setItem(K+'-ans',ta.value.trim())}catch(e){}if(a&&!kept){kept=true;const vid='lec-'+K;a.blobP.then(b=>MBVOICE.put(vid,b)).then(ok=>{if(ok)try{LS.setItem(K+'-ansv',JSON.stringify({vid:vid,len:a.len}))}catch(e){}})}};
    B.append(fe2('div','q',S.q),fe2('div','fb',S.hint),box,ta,wb);const T=MBTALK.make(box,{kind:'scene',q:S.q,prev:old&&old.vid,hush:hush,onstate:s=>{wb.hidden=s!=='idle'&&s!=='old';if(s==='rec')kept=false;if(s==='fin')save()},nomic:()=>wr(true),onleave:()=>save()});
    wr(!!ta.value&&!old);wb.onclick=()=>{hush();wr(ta.hidden);if(!ta.hidden)ta.focus()};
@@ -13953,7 +13995,7 @@ const roomScenery=(()=>{
   "uvmain": ["대학 본관", "햇살 드는 본관 접수대와 학교 문장", 0],
   "uvlang": ["음악대학", "붉은 커튼 사이의 그랜드피아노와 현악기", 0],
   "uvart": ["예술대학", "미술 작품과 석고상이 있는 화실", 0],
-  "uvsci": ["자연과학대학", "별이 뜨는 밤하늘과 천체망원경", 0],
+  "uvsci": ["자연과학대학", "식물 표본과 현미경, 지구본과 천체망원경이 있는 연구실", 0],
   "uvhum": ["인문대학", "산수화 병풍과 벼루가 있는 사랑방", 0],
   "uvsoc": ["사회과학대학", "세계지도와 지구본, 민속 공예품", 0],
   "uvlib": ["대학 도서관", "초록 스탠드와 책이 놓인 열람실", 0],
@@ -14528,7 +14570,7 @@ function drawSpace(id,w,box){
     switch (id) {
       case 'uvlang': return campusInterior(5, 22, 'faculties');
       case 'uvart': return campusInterior(891, 7, 'faculties');
-      case 'uvsci': return campusInterior(5, 445, 'faculties');
+      case 'uvsci': return '<image href="a/home/lab27.webp" width="360" height="170" preserveAspectRatio="xMidYMid slice"/>';
       case 'uvhum': return campusInterior(891, 452, 'faculties');
       case 'uvmain': return campusInterior(891, 8, 'halls');
       case 'uvlib': return campusInterior(5, 448, 'halls');
