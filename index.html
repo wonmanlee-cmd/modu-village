@@ -3322,6 +3322,8 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 #s3b #lookPick button[data-base11] svg{height:75px}
 @media(max-height:520px){#closet11[open]{display:grid;grid-template-columns:25% 1fr;grid-template-rows:auto auto minmax(60px,1fr) auto;height:96dvh;gap:4px;padding:5px}#closet11 .top11,#closet11 .save11{grid-column:1/-1}#closet11 .mirror11{grid-row:2/4;display:grid;align-items:center}#closet11 .mirror11 svg{height:100%}}
 </style>
+<link id="sketch65" rel="stylesheet" href="a/sketch/garden.css">
+<script defer src="a/sketch/flowers.js"></script>
 </head>
 <body>
 
@@ -13698,7 +13700,12 @@ function drawSpace(id,w,box){
     GDN.onFirstFrame = gdReveal;
   };
   const gdOpen = async () => {
-    gdOn = true; gdPreview();
+    gdOn = true;
+    if (document.getElementById('sketch65')) {
+      if (!window.GardenSketch) gdFall();
+      return;
+    }
+    gdPreview();
     if (window.GDN && GDN.lost) return gdFall();
     if (gdPending) return;
     try {
@@ -13716,17 +13723,22 @@ function drawSpace(id,w,box){
   document.addEventListener('mb:screen', e => { if (e.detail === 'garden') { gardenNotice64(''); loadGarden64(); gdOpen(); } else gdClose(); });
   // 안내: 목소리 대신 큰 글씨로. 지금 하실 일 한 가지만 보여요
   const guide = () => {
-    const wet = GP.last === today(), q = t => `<em>${t}</em>`;
+    const wet = GP.last === today();
     if (gpView === 'pour') return ['물뿌리개를 손가락으로 끌어 보세요', '꽃밭에 골고루 물을 뿌려 주세요.'];
     if (gpView === 'wait') return [GP.stage >= 4 ? '꽃이 피고 있어요' : '꽃이 자라고 있어요', '잠시 지켜보세요.'];
-    if (gpView === 'card' && gpPick) return gdP ? null : [`아래 ${q('이 꽃 심기')}를 누르세요`, '다른 꽃도 구경하실 수 있어요.'];
-    if (!GP.crop || !GP.stage || gpView === 'seeds') return ['키우고 싶은 꽃을 누르세요', GP.total ? `지금까지 ${GP.total}번 꽃을 거두셨어요.` : '가까이에서 보여 드려요.'];
-    if (GP.stage >= 5) return ['꽃이 활짝 피었어요!', `다 보셨으면 ${q('꽃 거두기')}를 누르세요.`];
+    if (gpView === 'card' && gpPick) return gdP ? null : ['이 꽃을 심을까요?', '심기 전에 꽃 이야기도 읽어 보세요.'];
+    if (!GP.crop || !GP.stage || gpView === 'seeds') return ['어떤 꽃을 키워 볼까요?', GP.total ? `지금까지 꽃을 ${GP.total}번 거두셨어요.` : '마음에 드는 꽃을 골라 보세요.'];
+    if (GP.stage >= 5) return ['꽃이 활짝 피었어요!', '꽃을 거두기 전에 그림을 간직해 보세요.'];
     if (wet) return [stageTx(), '내일 또 물을 주러 오세요.'];
-    return [`아래 ${q('물 주기')}를 누르세요`, '하루에 한 번 물을 주면 꽃이 자라요.'];
+    return ['꽃에 물을 줄까요?', '하루에 한 번 물을 주면 꽃이 자라요.'];
   };
   const drawGarden = () => {
-    if (!gdOK) { drawBed(); gdPreview(); }
+    if (window.GardenSketch) {
+      if (!gdOn) return;
+      GardenSketch.render($('#gdV'), {
+        crop:GP.crop,stage:GP.stage,preview:gpView==='card' && !gdP ? gpPick : null,oldPlant:plant
+      }, gdFall);
+    } else if (!gdOK) { drawBed(); gdPreview(); }
     { const t = guide(), e = $('#gdG'); e.hidden = !t; e.classList.toggle('done', !!t && gpView !== 'pour' && gpView !== 'wait' && gpView !== 'card' && gpView !== 'seeds' && !!GP.crop && GP.stage < 5 && GP.last === today()); if (t) e.innerHTML = `<b>${t[0]}</b>${t[1] ? `<span>${t[1]}</span>` : ''}`; }
     const B = $('#gpMain'), top = (b, s) => `<div class="gp-top"><b>${b}</b><small>${s}</small></div>`;
     B.hidden = false;
@@ -13743,11 +13755,11 @@ function drawSpace(id,w,box){
       return;
     }
     if (!GP.crop || !GP.stage || gpView === 'seeds') {
-      B.innerHTML = `<div class="gp-seeds">${Object.entries(CROPS).filter(([, c]) => !c.old).map(([n, c]) => `<button type="button" data-seed="${n}"><img src="a/gdn/t-${c.im}.jpg" alt="" loading="lazy"><b>${n}</b></button>`).join('')}</div><details class="gp-cr"><summary>꽃과 사진 출처</summary><p>${esc(window.GDN ? GDN.credit : '')}</p></details>`;
+      B.innerHTML = `<div class="gp-seeds">${Object.entries(CROPS).filter(([, c]) => !c.old).map(([n, c]) => `<button type="button" data-seed="${n}">${window.GardenSketch?GardenSketch.thumb(n):`<img src="a/gdn/t-${c.im}.jpg" alt="" loading="lazy">`}<b>${n}</b></button>`).join('')}</div>${window.GDN ? `<details class="gp-cr"><summary>꽃과 사진 출처</summary><p>${esc(GDN.credit)}</p></details>` : ''}`;
       return;
     }
     const wet = GP.last === today();
-    const main = GP.stage >= 5 ? `<button type="button" class="r2main" data-gp="harvest">꽃 거두기</button>` : wet ? '' : `<button type="button" class="r2main" data-gp="water">물 주기</button>`;
+    const main = GP.stage >= 5 ? `${window.GardenSketch ? '<button type="button" class="r2main" data-gp="picture">꽃 그림 저장하기</button>' : ''}<button type="button" class="r2sub" data-gp="harvest">꽃 거두기</button>` : wet ? '' : `<button type="button" class="r2main" data-gp="water">물 주기</button>`;
     B.innerHTML = `${top('내 ' + GP.crop, wet && GP.stage < 5 || GP.stage >= 5 ? '' : stageTx())}
       <div class="gp-steps" role="img" aria-label="다섯 단계 가운데 ${GP.stage}단계">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= GP.stage ? 'on' : ''}"></i>`).join('')}</div>
       <div class="r2btns">${main}<button type="button" class="r2sub" data-gp="story">꽃 이야기 보기</button></div>`;
@@ -13758,13 +13770,25 @@ function drawSpace(id,w,box){
     const b = e.target.closest('[data-gp]'); if (!b) return; const k = b.dataset.gp, g = G3();
     if (k === 'auto') { if (g) g.auto(); b.disabled = true; const t = $('#gdG b'); if (t) t.textContent = '골고루 물을 뿌리고 있어요'; return; }
     if (gdBusy) return;
+    if (k === 'picture' && GP.stage===5 && window.GardenSketch) {
+      GardenSketch.save($('#gdV'), GP.crop, toast);
+      return;
+    }
     if (k === 'seeds') { gpView = 'seeds'; drawGarden(); gdLook(); }
     if (k === 'story') { gpPick = GP.crop; gpView = 'card'; gdP = 1; drawGarden(); gdLook(); gdTop(); }
     if (k === 'back') { gpView = null; drawGarden(); gdLook(); }
     if (k === 'plant') { if (!gpSave({crop:gpPick,stage:1,last:''})) return; gpView = null; drawGarden(); gdSync(); gdTop(); }
     if (k === 'water') {
+      if (!GP.crop || GP.stage >= 5 || GP.last === today()) return;
       const day = today(), done = () => gpSave({stage:Math.min(5, GP.stage + 1),last:day});
-      if (!g) { done(); drawGarden(); return; }
+      if (!g) {
+        if (done()) {
+          drawGarden();
+          if (window.GardenSketch) GardenSketch.sprinkle($('#gdV'));
+          gdTop();
+        }
+        return;
+      }
       gdBusy = true; gpView = 'pour'; drawGarden(); gdTop(); $('#gdV').classList.add('pour');
       let pouring = false;
       await g.water(false, p => {

@@ -1,0 +1,37 @@
+/* 그림 꽃밭은 화면 크기가 바뀌어도 같은 비율로 보입니다. */
+body #garden .lib-body{max-width:1500px;margin-inline:auto}
+body #garden .gdw{gap:clamp(12px,1.5vw,24px);align-items:stretch}
+body #garden #gdV{width:100%;height:auto;aspect-ratio:3/2;min-height:0;flex:none;border:2px solid #957644;border-radius:22px;background:#f7efd8;box-shadow:0 3px 0 #87683427;isolation:isolate}
+body #garden #gdV canvas{display:block;height:100%;width:100%;position:absolute;inset:0}
+body #garden .gdg{border:1.5px solid #a7b990;background:#eaf3df;color:#254b32;padding:14px 10px;border-radius:18px;text-align:center}
+body #garden .gdg span{color:#35573b;display:block;margin-top:4px}
+body #garden #gpMain{margin:0;max-height:none;overflow:visible;padding:16px;background:#fffdf5;border:1.5px solid #c5b59a;box-shadow:0 3px 0 #8163231f;border-radius:20px}
+body #garden #gpMain:has(.gp-seeds){padding:0;border:none;background:transparent;box-shadow:none}
+body #garden .gp-seeds{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body #garden .gp-seeds button{justify-content:center;align-items:center;flex-direction:column;background:#fffdf6;box-shadow:0 3px 0 #88613a24;border:1.5px solid #bca889;min-width:0;padding:9px 3px 8px;gap:0;border-radius:16px}
+body #garden .gp-seeds button:is(:hover,:focus-visible){border-color:#286545;background:#f2f6dd;outline:2px solid #286545;outline-offset:0}
+body #garden .gp-seeds button b{font-size:calc(19px * var(--s));color:#382b20;line-height:1.35;word-break:keep-all;white-space:normal}
+body #garden .petal65{display:block;background-image:url("flowers.webp");background-size:400% 300%;background-repeat:no-repeat;aspect-ratio:1;flex:none;width:min(80%,clamp(58px,9.4vh,94px))}
+body #garden .r2btns{display:grid;grid-template-columns:1fr;gap:12px}
+body #garden .r2btns button{margin:0;min-height:58px;white-space:normal}
+body #garden .r2btns .r2main{background:#136151;color:white;border-color:#136151}
+body #garden .gp-steps{margin-block:16px 20px}
+body #garden .gp-steps i.on{background:#4f8544}
+body #garden .gpcard dt{color:#385c2c}
+body #garden #gdV .dew65{pointer-events:none;position:absolute;width:1.4%;aspect-ratio:3/4;border-radius:80% 2% 65% 60%;background:#74d9ff;box-shadow:inset 2px 1px 1px #fff,0 1px 2px #22559988;opacity:0;animation:water65 .74s ease-in forwards}
+@keyframes water65{from{transform:translate(-110%,0) rotate(-26deg);opacity:0}15%{opacity:1}85%{opacity:.95}to{transform:translate(120%,1600%) rotate(-26deg);opacity:0}}
+@media(min-width:880px){
+ body #garden .gdw{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(350px,1fr);align-items:start}
+ body #garden .gdr{max-height:none;overflow:visible;gap:14px}
+ body #garden #gdV{position:sticky;top:8px}
+}
+@media(max-width:879px){
+ body #garden .lib-body{max-width:700px}
+ body #garden .gdw{flex-direction:column}
+ body #garden .gdr{max-height:none;overflow:visible;flex:auto}
+ body #garden .gdg{padding:9px 6px}
+ body #garden .gp-seeds{gap:10px 8px}
+}
+@media(max-width:360px){body #garden .gp-seeds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body #garden [data-gp=plant]{--m7:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%2320403c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 20Q4 20 3 8Q14 7 16 20Z' fill='%238ec654'/%3E%3Cpath d='M16 17Q16 4 29 4Q29 15 16 17Z' fill='%2355b072'/%3E%3Cpath d='M16 17V26M6 27Q16 22 26 27' fill='none'/%3E%3C/g%3E%3C/svg%3E")}
+body #garden [data-gp=water]{--m7:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C14 7 6 14 6 20a10 10 0 0020 0C26 14 18 7 16 3Z' fill='%235abce7' stroke='%23143f59' stroke-width='2'/%3E%3Cpath d='M10 19Q10 23 13 24' stroke='white' stroke-width='2.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")}
