@@ -324,3 +324,70 @@ test('오늘의 프로그램은 실제 시작·종료 시각과 자정에 맞춰
     assert.match(render(view, box, at(21,10)), /내일 첫 일정/)
   }
 })
+
+function loadVisitor(storage, query='') {
+  const c=ui('s1')
+  c.document.querySelectorAll=()=>[]
+  Object.assign(c,{URLSearchParams,localStorage:storage,location:new URL('https://example.invalid/'+query)})
+  vm.runInNewContext(section('window.MBME = (() => {',"document.addEventListener('DOMContentLoaded'"),c)
+  return c.MBME
+}
+
+test('첫 방문은 성별이 필수이고 생년월일은 생략할 수 있으며, 성별이 없는 기존 기록도 유지한다',()=>{
+  const old={name:'김영희',org:'새봄복지관',in:true}
+  const data=new Map([['mb.me',JSON.stringify(old)]])
+  const storage={getItem:key=>data.get(key),setItem:(key,v)=>data.set(key,v)}
+  const visitor=loadVisitor(storage)
+  assert.equal(visitor.returning(),true)
+  assert.equal(visitor.details().age,null)
+  assert.equal(visitor.details().gender,'')
+  assert.equal(visitor.set(old.name,{birthDate:'1952-05-12'}),false)
+  assert.equal(visitor.set(old.name,{gender:'',birthDate:'1952-05-12'},false),false)
+  assert.equal(visitor.set(old.name,{gender:'미선택'}),false)
+  assert.deepEqual(JSON.parse(data.get('mb.me')),old)
+  assert.equal(visitor.set(old.name,{gender:'여성',birthDate:'1952-05-12'}),true)
+  const again=loadVisitor(storage)
+  assert.equal(again.details().gender,'여성')
+  assert.equal(again.details().birthDate,'1952-05-12')
+  assert.equal(Object.hasOwn(JSON.parse(data.get('mb.me')),'age'),false)
+  assert.equal(again.returning(),true)
+  assert.equal(again.set(old.name,{gender:'남성',birthDate:''}),true)
+  assert.deepEqual(JSON.parse(data.get('mb.me')),{...old,gender:'남성'})
+  assert.equal(data.size,1)
+})
+
+test('이름을 적은 뒤 마을에 입장해야 재방문으로 인식하고, 임시 사용 시 기존 정보를 덮어쓰지 않는다',()=>{
+  let data
+  const storage={getItem:()=>data,setItem:(key,v)=>{data=v}}
+  const visitor=loadVisitor(storage,'?n=김영희')
+  assert.equal(visitor.fromLink(),true)
+  assert.equal(visitor.set(visitor.name(),{gender:'여성',birthDate:'1924-02-29'}),true)
+  assert.equal(loadVisitor(storage).returning(),false)
+  visitor.entered()
+  assert.equal(loadVisitor(storage).returning(),true)
+  assert.equal(loadVisitor(storage).details().birthDate,'1924-02-29')
+  const before=data
+  storage.setItem=()=>{throw new Error('quota')}
+  assert.equal(visitor.set('박순자',{gender:'여성',birthDate:'1950-10-02'}),false)
+  assert.equal(visitor.name(),'김영희')
+  assert.equal(visitor.details().birthDate,'1924-02-29')
+  assert.equal(visitor.set('박순자',{gender:'여성'},false),true)
+  assert.equal(data,before)
+})
+
+test('생일 전후 만 나이를 계산하고 미래 날짜와 달력에 없는 날은 저장하지 않는다',()=>{
+  let data
+  const me=loadVisitor({getItem:()=>data,setItem:(k,v)=>{data=v}})
+  assert.equal(me.ageOn('1952-05-12','2026-05-11'),73)
+  assert.equal(me.ageOn('1952-05-12','2026-05-12'),74)
+  assert.equal(me.ageOn('1952-05-12','2027-01-01'),74)
+  assert.equal(me.ageOn('1952-02-29','2025-02-28'),72)
+  assert.equal(me.ageOn('1952-02-29','2025-03-01'),73)
+  assert.equal(me.ageOn('2025-01-01','2025-01-01'),0)
+  for(const birthDate of ['1951-02-29','1900-02-29','1999-04-31','1952-00-00','1952-12','9999-12-01']){
+    assert.equal(me.set('김영희',{gender:'여성',birthDate}),false)
+    assert.equal(data,undefined)
+  }
+  assert.equal(me.set('김영희',{gender:'여성'}),true)
+  assert.equal(Object.hasOwn(JSON.parse(data),'birthDate'),false)
+})

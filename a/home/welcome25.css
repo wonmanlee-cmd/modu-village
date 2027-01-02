@@ -1,0 +1,355 @@
+/* 첫 방문. 본문과 단추는 글자 확대에 맞춰 함께 흐르게 한다. */
+body:has(.join.on) { background:#f3eddd }
+body .join.on {
+  --pine:#135846; --deep:#173e38; --edge:#cabb9f; --paper:#fffcf3;
+  --pad:clamp(16px,5vw,36px); --gap:clamp(14px,2.5dvh,28px);
+  display:flex; flex-direction:column; gap:var(--gap); align-items:stretch;
+  background:var(--paper); color:var(--deep); max-width:670px;
+  padding:18px var(--pad) max(24px,env(safe-area-inset-bottom));
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.join :is(button,input) { font-family:inherit; letter-spacing:-.025em }
+.join button { cursor:pointer; word-break:keep-all; overflow-wrap:anywhere }
+.join :is(button,input):focus-visible, #closet11 button:focus-visible {
+  outline:3px solid #8b510f; outline-offset:2px;
+}
+.join [hidden] { display:none!important }
+.join h1 { color:var(--deep); line-height:1.32; text-align:center; letter-spacing:-.04em; margin:0; text-wrap:balance }
+.join h1:focus { outline:0 }
+.join :is(.note,.lead) { color:#474a40; line-height:1.58; text-wrap:pretty }
+body .join .topbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; min-height:0 }
+body .join .topbar button.back {
+  min-height:52px; min-width:52px; height:auto; width:auto; padding:5px 12px;
+  font-weight:750; font-size:calc(18px * var(--s)); color:#263f38; gap:6px;
+}
+.progress25 { display:flex; align-items:center; gap:10px; font-size:max(17px,calc(18px * var(--s))); font-weight:800; color:var(--pine); margin-left:auto }
+.progress25 span+span { color:#825322; font-variant-numeric:tabular-nums; white-space:nowrap }
+.track25 { width:100%; height:7px; border-radius:6px; background:#e9e0cc; overflow:hidden }
+.track25:before { content:""; display:block; height:100%; width:calc(20% * var(--step)); background:#218062; border-radius:inherit }
+.intro25,.actions25,.invite25 { display:flex; flex-direction:column; min-width:0; gap:var(--gap); justify-content:center }
+.intro25 { align-items:center; text-align:center; margin-top:auto }
+.actions25 { margin-bottom:auto }
+.join .bottom { gap:10px; margin-top:4px }
+html body .join.on button:is(.primary,.secondary) {
+  --m7size:1.18em; width:100%; min-height:68px; border-radius:17px;
+  line-height:1.32; display:flex; justify-content:center; align-items:center;
+  white-space:normal; gap:9px; padding:12px 8px; border:2px solid var(--pine);
+  background:var(--pine); color:white; box-shadow:0 3px 0 #0c4537;
+}
+html body .join.on button.secondary { color:var(--pine); background:#fffefa; box-shadow:none; min-height:58px }
+html body .join.on button.primary:disabled { opacity:1; background:#e2e4da; border-color:#c7c9be; color:#565d53; box-shadow:none; cursor:default }
+
+/* 마을 초대장. 실제 이웃과 선택한 모습을 같은 풍경 안에 배치한다. */
+body #s1.join.on { padding:0; gap:0 }
+#s1 .topbar { display:block; position:absolute; z-index:2; padding:12px }
+#s1 .route-btn { min-height:48px }
+.gate25,.garden25 {
+  background:#f3ebda url(welcome25.webp) center center/cover no-repeat;
+  display:flex; align-items:flex-end; justify-content:center; position:relative;
+}
+.gate25 { height:clamp(215px,37dvh,420px); flex:none; border-bottom:4px solid #ceab70 }
+#greeters25,[data-self25] { display:flex; align-items:flex-end; justify-content:center; width:100% }
+#greeters25 { height:43%; margin-bottom:2.5%; gap:1% }
+#greeters25 svg,[data-self25] svg { display:block; width:auto; max-width:47%; height:100%; filter:drop-shadow(0 3px 1px #714d2d35) }
+#greeters25 svg:first-child { height:95% }
+.invite25 { padding:var(--gap) var(--pad) max(18px,env(safe-area-inset-bottom)); text-align:center; align-items:center; flex:1 }
+#s1 .brand { display:flex; align-items:center; gap:8px; color:#895120; font-weight:850 }
+#s1 .logo-circle { width:36px; height:36px; border:1.5px solid #c99a5c; background:#fff4d6; flex:none }
+#s1 .logo-circle svg { width:26px; height:26px; stroke:#805226 }
+#s1 h1 { margin:0; text-align:center; color:var(--pine); line-height:1.35 }
+#s1 .lead { text-align:center }
+#s1 .byline { font-size:16px }
+#s1 .rm-logo { height:22px }
+#s1 .invite-note { margin:0; border:1px solid #d3b684; background:#fff5da; padding:12px 16px; max-width:100% }
+#s1 .invite-note b { color:#803f25 }
+#s1:has(#s1Note:not([hidden])) .gate25 { height:clamp(170px,25dvh,275px) }
+
+/* 이름, 글자 견본 */
+.post25 { width:100%; aspect-ratio:3; border-radius:16px; background:url(post26.webp) center/cover; border-block:1px solid #e5d1aa }
+#s2 .info25 { background:#fff; padding:18px; border:1.5px solid var(--edge); border-radius:18px; gap:18px; box-shadow:0 3px 0 #f2e7d4 }
+#s2 .field small,.join #nickOwn label { display:flex; align-items:center; gap:10px; font-weight:800; color:var(--pine); font-size:max(18px,calc(19px * var(--s))) }
+#s2 .field b { text-align:center; margin:4px 0 0 }
+#s2 .field input,#sNick #nickOwnIn {
+  box-sizing:border-box; width:100%; min-width:0; min-height:64px; background:#fffdf6; margin-top:10px;
+  font-size:calc(26px * var(--s)); font-weight:750; color:var(--deep);
+  padding:10px 12px; border:2px solid #8b8b71; border-radius:12px;
+}
+#s2 .field input { font-size:calc(28px * var(--s)); font-weight:800 }
+.join input::placeholder { color:#706e65; opacity:1 }
+#s2 #s2Note { padding-inline:4px }
+.book25 { width:clamp(104px,16dvh,156px); aspect-ratio:1.22; background:url(room-objects.webp) 50% 0/300% 200% no-repeat }
+.sizes25 { display:grid; gap:12px }
+#s3 .size-opt {
+  min-height:98px; width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; justify-content:stretch;
+  border:2px solid var(--edge); background:white; color:#213e39; padding:10px 18px; border-radius:16px;
+  align-items:center; align-content:center; row-gap:2px; column-gap:10px; line-height:1.4;
+}
+#s3 .size-opt span:last-child { color:#53554d; font-size:max(18px,calc(18px * var(--s))) }
+#s3 .size-opt:after { content:""; grid-column:2; grid-row:1/3; width:30px; height:30px; border:2px solid #958b76; border-radius:50% }
+#s3 .size-opt[aria-pressed=true], #s3b #lookPick button[aria-pressed=true] { background:#e2f3e8; border-color:var(--pine); box-shadow:inset 0 0 0 1px var(--pine); color:var(--pine) }
+#s3 .size-opt[aria-pressed=true]:after, #s3b #lookPick [aria-pressed=true]:after,
+.gender25 input:checked + span:before, #sNick #nickPick button[aria-pressed=true]:before {
+  content:""; display:block; border-radius:50%; border-color:var(--pine);
+  background:var(--pine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/90% no-repeat;
+}
+
+/* 캐릭터와 추천 별명 */
+.garden25 { width:100%; aspect-ratio:2.4; border-radius:20px; box-shadow:inset 0 0 0 1px #9566314d }
+.garden25 [data-self25] { height:64%; margin-bottom:1% }
+#s3b .garden25 { display:none }
+#s3b h1, #sNick h1 { max-width:12em }
+#s3b #lookPick { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+#s3b #lookPick button[data-base11] {
+  position:relative; justify-content:center; gap:6px; line-height:1.35; border:2px solid var(--edge);
+  min-width:0; min-height:124px; padding:9px 3px; border-radius:16px;
+  font-size:max(17px,calc(17px * var(--s))); font-weight:800;
+}
+#s3b #lookPick button[data-base11] svg { width:100%; height:clamp(76px,10dvh,110px) }
+#s3b #lookPick [aria-pressed=true]:after { position:absolute; inset:5px 5px auto auto; width:24px; height:24px }
+#s3b #lookPick [data-open11] { flex-direction:row; min-height:58px; padding:7px; border:2px solid var(--pine); background:white; color:var(--pine); gap:8px; font-size:max(18px,calc(19px * var(--s))) }
+#s3b #lookPick [data-open11] svg { width:58px; height:72px; flex:none }
+#s3b #lookPick [data-open11].chosen25 { background:#e2f3e8; box-shadow:inset 0 0 0 1px var(--pine) }
+#s3b #lookPick [data-open11]:after { content:""; width:10px; height:10px; border:solid currentColor; border-width:3px 3px 0 0; transform:rotate(45deg); flex:none }
+body:has(#s3b.on) #closet11 {
+  background:var(--cream); border:1px solid #c9ab76; color:#193f37;
+  gap:10px; padding:clamp(10px,3.2vw,22px); border-radius:22px;
+}
+body:has(#s3b.on) #closet11 .mirror11 {
+  border-radius:14px; background:url(welcome25.webp) center 58%/cover; padding:5px;
+}
+body:has(#s3b.on) #closet11 .top11 strong { color:#134c3f; font-size:1.15em }
+body:has(#s3b.on) #closet11 .cards11 button { padding:6px 3px; gap:3px }
+body:has(#s3b.on) #closet11 .save11 { min-height:56px }
+.identity25 { display:flex; align-items:center; justify-content:center; gap:12px; max-width:100% }
+.identity25 [data-self25] { width:auto; flex:none; height:clamp(84px,12dvh,110px); min-width:78px }
+.identity25 svg { max-width:100% }
+.identity25 b { position:relative; border-radius:14px; padding:8px 14px; background:#a43e21; color:white; line-height:1.3; font-size:calc(22px * var(--s)) }
+.identity25 b:before { content:""; position:absolute; left:-7px; top:50%; width:14px; height:14px; transform:translateY(-50%) rotate(45deg); background:inherit }
+#sNick #nickPick { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+#sNick #nickPick button { display:flex; align-items:center; justify-content:center; padding:5px 3px; gap:3px; min-height:54px; line-height:1.3; border:1px solid var(--edge); color:var(--deep); background:white; border-radius:15px }
+#sNick #nickPick button[aria-pressed=true] { background:var(--pine); color:white; border-color:var(--pine) }
+#sNick #nickPick button[aria-pressed=true]:before { width:19px; height:19px; flex:none }
+#sNick #nickPick [data-nick="-1"] { grid-column:1/-1 }
+#sNick .nickbox { padding:0; background:none; border:0; gap:6px; margin:0 }
+#sNick .nickbox label span { color:#675639; font-size:max(18px,calc(18px * var(--s))); font-weight:600 }
+#sNick #nickOwnIn { margin-top:0; background:white }
+#sNick .nickmsg { font-size:max(16px,calc(16px * var(--s))); line-height:1.45 }
+#sNick .intro25 { gap:12px }
+@media(max-width:379px) {
+  #s3b #lookPick,#sNick #nickPick { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:459px) {
+  html.large10 #s3b #lookPick,html.large10 #sNick #nickPick { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+
+/* 첫 방문의 내 정보과 다시 온 이웃의 인사 */
+#s1.return25 #greeters25 svg { height:113%; max-width:65% }
+#s1.return25 .lead { text-wrap:balance }
+#s2 .confirm25 { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+#s2 .confirm25 b { text-align:left }
+#s2Fix { border:1.5px solid #7b917e; border-radius:12px; min-height:50px; padding:6px 13px; background:#f3f8ed; color:var(--pine); font-weight:750; font-size:max(18px,calc(18px * var(--s))) }
+.gender25 { border:none; margin:0; padding:0; min-width:0 }
+.gender25 legend, #birthLabel25 { padding:0; color:var(--pine); font-size:max(18px,calc(19px * var(--s))); font-weight:800 }
+.gender25 legend span { margin-left:3px; font-size:max(16px,calc(17px * var(--s))); font-weight:600; color:#695e49 }
+.gender25 div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:9px }
+.gender25 label { position:relative; display:flex; min-width:0 }
+.gender25 input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+.gender25 label span {
+  display:flex; flex:1; min-height:56px; align-items:center; justify-content:center; gap:4px; text-align:center;
+  border-radius:12px; border:2px solid #a9a68e; background:#fffdf7; color:#33463a;
+  font-size:max(18px,calc(20px * var(--s))); font-weight:750; line-height:1.35; letter-spacing:-.025em; padding:5px 0;
+}
+.gender25 input:checked + span { border-color:var(--pine); background:#e2f3e8; color:var(--pine); box-shadow:inset 0 0 0 1px var(--pine) }
+.gender25 input:checked + span:before { width:20px; height:20px; flex:none }
+.gender25 input:focus-visible + span { outline:3px solid #8b510f; outline-offset:2px }
+.birthTop25 { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px }
+#birthAge25 { color:#84491a; font-size:max(17px,calc(18px * var(--s))); font-weight:750 }
+#birthClear25 { margin-left:auto; min-height:48px; padding:4px 10px; border:1px solid #a59b86; border-radius:12px; background:#fff; color:#4b493e; font-size:max(17px,calc(18px * var(--s))); font-weight:700 }
+.birthFields25,#birthNav25,#birthGrid25 { display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.birthFields25 { grid-template-columns:minmax(0,1.48fr) repeat(2,minmax(0,1fr)) }
+.birthFields25 button,#birthPicker25 button {
+  display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:56px; padding:6px 2px;
+  background:#fffdf7; color:#254338; border:2px solid #a9a68e; border-radius:12px;
+  font-size:max(19px,calc(21px * var(--s))); font-weight:750; line-height:1.35; font-variant-numeric:tabular-nums;
+}
+.birthFields25 button:after {
+  content:""; width:8px; height:8px; border:solid var(--pine); border-width:0 2px 2px 0; flex:none;
+  transform:translateY(-2px) rotate(45deg);
+}
+body:has(#birthPicker25[open]) { overflow:hidden }
+#birthPicker25 {
+  box-sizing:border-box; width:min(calc(100% - 16px),438px); max-width:none; max-height:calc(100dvh - 18px);
+  margin:auto; padding:clamp(12px,4vw,22px); border:2px solid #bfa26b; border-radius:22px;
+  text-align:center; color:var(--deep); background:var(--paper); overflow-y:auto; overscroll-behavior:contain;
+}
+#birthPicker25::backdrop { background:rgba(23,44,41,.55) }
+#birthTitle25 { font-size:max(25px,calc(27px * var(--s))); margin:0; line-height:1.3; color:var(--pine); outline:none }
+#birthContext25 { font-size:max(19px,calc(21px * var(--s))); margin:5px auto 12px; line-height:1.35; color:#86541b; font-weight:800 }
+#birthContext25:empty { display:none }
+#birthNav25 { margin-bottom:12px }
+#birthPicker25 #birthNav25 button { min-height:50px; color:var(--pine); border:1px solid #85a89b; background:#eaf5eb }
+#birthNav25 button:disabled { opacity:.48; cursor:default }
+#birthGrid25 { margin-top:12px }
+#birthGrid25[data-part="1"] { grid-template-columns:repeat(3,minmax(0,1fr)) }
+#birthGrid25[data-part="2"] { grid-template-columns:repeat(5,minmax(0,1fr)) }
+#birthGrid25 button { background:white; border-width:1.5px }
+#birthGrid25 button[aria-pressed="true"] { background:var(--pine); border-color:var(--pine); color:white; text-decoration:underline; text-underline-offset:4px }
+#birthPicker25 #birthCancel25 { width:100%; margin-top:14px; background:#f5ebd9; color:#614629; border-color:#c3a678 }
+@media(max-height:760px), (max-width:360px) {
+  #birthPicker25 { padding:12px }
+  #birthGrid25 { gap:6px }
+  #birthPicker25 button { min-height:50px; padding-block:3px }
+  #birthContext25 { margin:3px auto 8px }
+  #birthPicker25 #birthCancel25 { margin-top:10px }
+}
+@media(max-width:389px) {
+  .birthFields25 { gap:5px }
+  .birthFields25 button { gap:4px }
+  .birthFields25 button:after { width:7px; height:7px }
+}
+@media(max-width:354px) {
+  .large10 .birthFields25 button { padding-inline:0; gap:3px }
+}
+#s2Error { margin:0; color:#962d1b; font-size:max(18px,calc(18px * var(--s))); line-height:1.45; font-weight:700 }
+#s2Error:empty { display:none }
+#s2 .privacy25 { text-align:center; line-height:1.45 }
+@media(max-width:899px) {
+  body #s2.join.on { --gap:clamp(10px,1.65dvh,18px) }
+  #s2 .post25 { max-height:14dvh }
+}
+@media(max-width:385px), (max-height:755px) {
+  #s2 .info25 { gap:9px; padding:12px }
+  #s2 .birthTop25 { margin-bottom:4px }
+  #s2 .field input, #s2 .gender25 div { margin-top:6px }
+  #s2 .confirm25 { gap:4px }
+  #s2Fix { padding:4px 6px }
+}
+@media(max-width:430px) {
+  .large10 #s2 .info25 { padding:12px; gap:9px }
+  .large10 #s2 .post25 { max-height:9.5dvh }
+}
+@media(max-width:385px) {
+  .large10 #s2 .post25 { display:none }
+  .large10 #s2.join.on { --gap:9px }
+}
+@media(min-width:900px) {
+  #s2 .actions25 { padding-block:2px }
+  .large10 #s2 .actions25 { gap:9px }
+  .large10 #s2 .info25 { gap:12px }
+}
+@media(max-width:354px) {
+  .large10 #s1.return25 .gate25 { height:30dvh }
+}
+
+/* 첫 출석부와 입장 인사 */
+#s4 .intro25 :is(h1,.lead) { margin:0 0 8px }
+#s4 .intro25 .lead { margin:0 }
+#s4 .stamp-page25 { padding:12px 4px 20px; text-align:center; background:#fffdf6; border-radius:18px; border:1px solid #c4a770; box-shadow:inset 0 0 0 4px #fffcf4,inset 0 0 0 5px #e2d2ae,0 3px 0 #dccba8 }
+#today25 { font-size:calc(21px * var(--s)); font-weight:800; color:#744a28; margin:4px auto 16px; padding-bottom:12px; border-bottom:1px solid #ded0b8; max-width:88% }
+#s4 #firstStamp:not(.done) {
+  background:#fff5ea; border:3px dashed #ae4028; color:#943019; aspect-ratio:1; width:clamp(170px,49vw,218px); height:auto;
+  margin:0 auto; border-radius:50%; box-shadow:inset 0 0 0 6px #fff5ea,inset 0 0 0 7px #db9077;
+}
+#s4 #firstStamp:not(.done) .t { color:#9b311b; font-size:max(26px,calc(26px * var(--s))) }
+#s4 #firstStamp.done { width:min(54%,220px); min-width:150px; margin:0 auto }
+#s4:has(.done) .garden25 { display:none }
+#splash { background:#fffaf0; transition:opacity .18s ease; padding:16px; overflow:auto }
+#splash .sp-in { display:flex; flex-direction:column; gap:12px; align-items:center; width:min(94vw,640px); transform:none; margin:auto; padding-block:10px }
+#splash .sp-house,#splash .sp-by,#splash .sp-line { display:none }
+#splash .sp-hi,#splash .sp-title { animation:none; opacity:1; margin:0; transform:none; text-wrap:balance; line-height:1.4; color:#184c42 }
+#splash .sp-hi { color:#62401e }
+
+/* 입장 안내 */
+body #vFirstVisit[data-dialog9] { --pine:#135846; border:2px solid #bc995f; background:#fffcf3; text-align:center; padding:clamp(14px,3vw,24px) }
+body #vFirstVisit #vFirstTitle { color:#16493e; font-size:max(25px,calc(27px * var(--s))); line-height:1.3; margin:6px 0 }
+body #vFirstVisit #vFirstNote { font-size:max(18px,calc(18px * var(--s))); line-height:1.4; margin:0 0 12px }
+body #vFirstVisit[data-dialog9] .vfirst-choices button[data-first-room] { border:1.5px solid #c7b48c!important; padding:9px 10px!important; min-height:76px!important; gap:12px; color:#1d443b!important }
+body #vFirstVisit[data-dialog9] .vfirst-choices i[data-m7] { width:46px; height:46px; flex:none; background-size:90%; border-radius:0 }
+body #vFirstVisit .vfirst-choices small { margin-top:3px; color:#4c5045; font-size:max(16px,calc(16px * var(--s))) }
+body #vFirstVisit .vfirst-choices button:after { content:""; display:block; flex:none; margin:0 5px 0 auto; width:10px; height:10px; border:solid #76613e; border-width:3px 3px 0 0; transform:rotate(45deg) }
+body #vFirstVisit #vFirstHow { margin-top:14px!important; background:#edf5e9!important; color:var(--pine)!important }
+body #vFirstVisit #vFirstExplore { margin-top:9px!important }
+#village #vTut { border:2px solid #c4a770; background:#fffcf2; padding:14px; max-height:calc(100% - 30px); overflow-y:auto }
+#village #vTutStep { color:#7c4e20; font-size:max(17px,calc(17px * var(--s))) }
+#village #vTutText { color:#1a4038 }
+#village #vTutNext { background:#135846; margin-left:auto; padding:5px 14px }
+#village #vTutSkip { border:1px solid #948268; text-decoration:none; color:#423d34; padding:5px 10px }
+#village .vtut-row { flex-wrap:wrap }
+#village:has(#vTut:not([hidden])) :is(#vEnter,#vProg) { display:none!important }
+
+/* 태블릿과 PC */
+@media(min-width:630px) {
+  body .join.on { margin:3dvh auto; min-height:94dvh; box-shadow:0 5px 26px #6f512111; border-radius:28px; border:1px solid #ded1b4; overflow:clip }
+  #s3b #lookPick button[data-base11] svg { height:126px }
+  #sNick #nickPick { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@media(min-width:900px) {
+  body .join.screen.on,body #s1.join.screen.on {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); grid-template-rows:auto 1fr;
+    column-gap:clamp(32px,5vw,82px); row-gap:24px; max-width:min(94vw,1240px);
+    min-height:min(92dvh,860px); margin:max(4dvh,calc((100dvh - 860px)/2)) auto;
+    padding:28px clamp(28px,4vw,64px); align-items:center;
+  }
+  body .join .topbar { grid-column:1/-1; grid-row:1 }
+  .intro25,.actions25 { margin:0; padding-block:16px }
+  .join .intro25 { grid-column:1; grid-row:2 }
+  .join .actions25 { grid-column:2; grid-row:2 }
+  body #s1.join.screen.on { grid-template-rows:1fr; grid-template-columns:1.12fr 1fr; padding:0; gap:0; position:relative }
+  #s1 .topbar { top:0; left:0 }
+  #s1.join.on .gate25 { grid-area:1/1; height:auto; min-height:460px; align-self:stretch; border:0; border-right:4px solid #ceab70 }
+  #greeters25 { height:clamp(150px,18vw,264px); margin-bottom:10% }
+  #s1 .invite25 { grid-area:1/2; padding:40px clamp(22px,3vw,48px); gap:clamp(22px,4dvh,40px) }
+  .post25 { width:100%; aspect-ratio:1.48; border:0; border-radius:22px; background-position:91% 50% }
+  .book25 { width:clamp(190px,19vw,255px) }
+  #s3b .garden25,#s4 .garden25 { display:flex; aspect-ratio:1.56 }
+  #s3b #lookPick button[data-base11] svg { height:clamp(84px,14dvh,150px) }
+  .identity25 { flex-direction:column; gap:20px }
+  .identity25 [data-self25] { height:clamp(150px,25dvh,240px) }
+  .identity25 b:before { left:calc(50% - 7px); top:-7px }
+  #sNick #nickPick { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #s4 .stamp-page25 { padding:36px 10px }
+  #s4 #firstStamp:not(.done),#s4 #firstStamp.done { width:min(60%,280px) }
+}
+@media(min-width:630px) and (max-width:899px) {
+  #s4 .garden25 { min-height:0; aspect-ratio:2.2 }
+}
+@media(max-width:459px) {
+  .large10 .join.on { --gap:13px }
+  .large10 #s3b #lookPick button[data-base11] { padding-block:6px; gap:3px }
+  .large10 #sNick .identity25 [data-self25] { height:78px }
+}
+@media(max-height:755px) {
+  #s2 .post25 { aspect-ratio:4 }
+  #s2 .card { padding:12px }
+  #s4:has(.done) #today25 { display:none }
+  #s4:has(.done) .stamp-page25 { padding:8px }
+  #s4:has(.done) .joyHeading { margin-bottom:6px }
+  #s4 #s4-after h1 { margin-bottom:5px }
+  #s4 #s4-after .lead { line-height:1.38 }
+  body .join.on { --gap:12px; padding-block:12px 16px }
+  #s3 .book25 { display:none }
+  #s3 .size-opt { min-height:90px }
+  #s4 .garden25 { display:none }
+  #sNick .intro25 { gap:7px }
+  #sNick .identity25 [data-self25] { height:70px }
+  #s3b #lookPick button[data-base11] { padding-block:5px; gap:2px; min-height:108px }
+  #s1 .gate25 { height:clamp(192px,34dvh,250px) }
+  #village #vTut { inset:5px 6px auto; padding:10px 12px }
+  #village #vTutText { margin:3px 0 9px; line-height:1.32 }
+}
+@media(max-height:690px) and (max-width:380px) {
+  #s2 .post25 { display:none }
+  #s2 #s2Note { line-height:1.4 }
+  #s4:has(.done) { --gap:8px }
+  #s4:has(.done) .stamp-page25 { background:none; padding:0; border:none; box-shadow:none }
+  body #vFirstVisit[data-dialog9] .vfirst-choices button[data-first-room] { padding:5px 7px!important; min-height:66px!important }
+  body #vFirstVisit #vFirstTitle { margin-block:4px }
+  body #vFirstVisit #vFirstNote { margin-bottom:8px }
+  body #vFirstVisit #vFirstHow { margin-top:8px!important }
+}
+@media(max-height:520px) {
+  #splash .garden25 { height:34dvh }
+}
+@media(prefers-reduced-motion:reduce) {
+  #splash { transition:none }
+}

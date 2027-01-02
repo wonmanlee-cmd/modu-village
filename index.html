@@ -1671,55 +1671,6 @@
   @media (min-width:700px){
     .join{max-width:min(700px,88vw);padding:32px 36px 40px}
   }
-  /* 가로로 넓은 화면(패드 가로 · 노트북 · 모니터 · 폰 가로): 두 칸 */
-  @media (orientation:landscape) and (min-width:640px){
-    .join{max-width:min(1280px,92vw);padding:clamp(14px,3.2vh,44px) clamp(20px,4vw,64px);column-gap:clamp(28px,5vw,88px);row-gap:clamp(10px,2.2vh,22px)}
-    .join.screen.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:start}
-    .join > .topbar{grid-column:1/-1;grid-row:1}
-    .join > .bottom{margin-top:0}
-
-    /* ① 초대: 왼쪽 큰 집 그림, 오른쪽 인사와 들어가기 */
-    #s1.screen.on{grid-template-rows:auto 1fr auto auto auto auto auto 1fr}
-    #s1 .center{display:contents}
-    #s1 .logo-circle{grid-column:1;grid-row:3/8;justify-self:center;align-self:center;width:clamp(150px,22vw,280px);height:clamp(150px,22vw,280px);border-radius:50%}
-    #s1 .logo-circle svg{width:52%;height:52%}
-    #s1 .brand{grid-column:2;grid-row:3;text-align:left}
-    #s1 h1{grid-column:2;grid-row:4;text-align:left;margin:0}
-    #s1 .invite-note{grid-column:2;grid-row:5;text-align:left}
-    #s1 .lead{grid-column:2;grid-row:6;text-align:left}
-    #s1 > .primary{grid-column:2;grid-row:7;margin-top:8px}
-
-    /* ② 내 정보 확인: 왼쪽 질문과 버튼, 오른쪽 정보 카드 */
-    #s2.screen.on{grid-template-rows:auto 1fr auto auto auto 1fr}
-    #s2 h1{grid-column:1;grid-row:3;margin:0}
-    #s2 .note{grid-column:1;grid-row:4}
-    #s2 .bottom{grid-column:1;grid-row:5}
-    #s2 .card{grid-column:2;grid-row:3/6;align-self:center}
-
-    /* ③ 글자 크기: 왼쪽 질문과 버튼, 오른쪽 보기 셋 */
-    #s3.screen.on{grid-template-rows:auto 1fr auto auto 1fr}
-    #s3 h1{grid-column:1;grid-row:3;margin:0}
-    #s3 .bottom{grid-column:1;grid-row:4}
-    #s3 > div:not(.topbar):not(.bottom){grid-column:2;grid-row:3/5;align-self:center}
-
-    /* ③-2 모습과 별명: 왼쪽 모습 여섯, 오른쪽 별명과 버튼 */
-    #s3b.screen.on{grid-template-rows:auto 1fr auto auto auto auto auto 1fr}
-    #s3b h1{grid-column:1;grid-row:3;margin:0}
-    #s3b .looks{grid-column:1;grid-row:4/8;align-self:start}
-    #s3b .lhead{grid-column:2;grid-row:3;align-self:end}
-    #s3b .nicks{grid-column:2;grid-row:4}
-    #s3b .nickbox{grid-column:2;grid-row:5}
-    #s3b .note{grid-column:2;grid-row:6}
-    #s3b .bottom{grid-column:2;grid-row:7}
-
-    /* ④ 첫 출석 도장: 왼쪽 안내와 버튼, 오른쪽 도장 */
-    #s4.screen.on{grid-template-rows:auto 1fr auto auto 1fr}
-    #s4-before,#s4-after{grid-column:1;grid-row:3}
-    #s4-before h1,#s4-after h1{margin:0 0 12px}
-    #s4 > div[style]{grid-column:2;grid-row:3/5}
-    #s4 .bottom{grid-column:1;grid-row:4}
-    #s4 .stamp{width:clamp(180px,24vw,300px);height:clamp(180px,24vw,300px);border-radius:50%}
-  }
   /* 넓은 화면에서 모습 그림과 도장 글씨를 조금 크게 */
   @media (orientation:landscape) and (min-width:900px) and (min-height:620px){
     .join h1{font-size:calc(38px*var(--s))}
@@ -1898,52 +1849,191 @@ window.MBME = (() => {
   const cleanOrg = v => String(v == null ? '' : v).replace(/[^가-힣A-Za-z0-9 ·()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
   let saved = null; try { saved = JSON.parse(localStorage.getItem(K) || 'null'); } catch (_) {}
   if (!saved || typeof saved !== 'object') saved = {};
-  saved = { name: clean(saved.name), org: cleanOrg(saved.org), in: !!saved.in };
+  // 성별이 없는 기존 기록도 그대로 읽고, 처음 정보를 입력할 때만 성별을 확인한다.
+  const genderValue = v => v === '여성' || v === '남성' ? v : '';
+  const todayKR = () => new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date());
+  // 생년월일만 저장한다. 만 나이는 생일이 지났는지 확인해 매번 계산한다.
+  const ageOn = (birthDate, today = todayKR()) => {
+    if (typeof birthDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate) ||
+        birthDate < '1900-01-01' || birthDate > today) return null;
+    const day = new Date(birthDate + 'T00:00:00Z');
+    if (isNaN(day.getTime()) || day.toISOString().slice(0,10) !== birthDate) return null;
+    return Number(today.slice(0,4)) - Number(birthDate.slice(0,4)) -
+      (today.slice(5) < birthDate.slice(5) ? 1 : 0);
+  };
+  saved = { ...saved, name: clean(saved.name), org: cleanOrg(saved.org), in: !!saved.in };
   let q = { name: '', org: '' };
   try { const p = new URLSearchParams(location.search); q = { name: clean(p.get('n') || p.get('name')), org: cleanOrg(p.get('o') || p.get('org')) }; } catch (_) {}
-  const put = () => { try { localStorage.setItem(K, JSON.stringify(saved)); } catch (_) {} };
+  const put = () => {
+    try { localStorage.setItem(K, JSON.stringify(saved)); return true; }
+    catch (_) { return false; }
+  };
   const name = () => saved.name || q.name;
   const org = () => q.org || saved.org;
   const fill = (t, f) => { const n = name(); return n ? t.replace('{n}', n) : f; };
   const apply = () => { document.querySelectorAll('[data-mbn]').forEach(e => { e.textContent = fill(e.dataset.mbn, e.dataset.mbf || ''); }); };
-  const set = v => { const n = clean(v); if (!n) return false; saved.name = n; if (q.org) saved.org = q.org; q.name = ''; put(); apply(); return true; };
+  const details = () => {
+    const age = ageOn(saved.birthDate);
+    return { gender: genderValue(saved.gender), birthDate: age === null ? '' : saved.birthDate, age };
+  };
+  let temporary = false;
+  const set = (v, fields = details(), persist = true) => {
+    const n = clean(v);
+    const gender = genderValue(fields.gender);
+    if (!n || !gender || (fields.birthDate && ageOn(fields.birthDate) === null)) return false;
+    const previous = saved;
+    saved = { ...previous, name: n, org: org(), gender };
+    if (fields.birthDate) saved.birthDate = fields.birthDate;
+    else delete saved.birthDate;
+    if (persist && !put()) { saved = previous; return false; }
+    temporary = !persist;
+    q.name = '';
+    apply();
+    return true;
+  };
   return {
-    clean, name, org, fill, apply, set,
+    clean, name, org, fill, apply, set, details, todayKR, ageOn,
     label: () => name() ? `나 (${name()})` : '나',
     fromLink: () => !!q.name && q.name !== saved.name,
     returning: () => !!saved.name && saved.in && (!q.name || q.name === saved.name),
-    entered: () => { if (!saved.name || saved.in) return; saved.in = true; put(); },
+    entered: () => { if (!saved.name || saved.in) return; saved.in = true; if (!temporary) put(); },
   };
 })();
 document.addEventListener('DOMContentLoaded', () => {
   const M = window.MBME, $ = s => document.querySelector(s);
   M.apply(); setTimeout(M.apply, 0);
   const s2 = $('#s2'); if (!s2) return;
-  const inp = $('#s2In'), ok = $('#s2Ok');
-  let base = '';
-  const mode = form => {
-    const n = M.name();
-    if (!form && !n) form = true;
-    $('#s2H').innerHTML = form ? '성함을<br>알려 주세요' : '어르신이<br>맞으신가요?';
-    $('#s2Card').hidden = form; $('#s2Form').hidden = !form; $('#s2Yes').hidden = form; $('#s2Save').hidden = !form;
-    if (!base) base = $('#s2Note').textContent;
-    if (form) {
-      $('#s2Note').textContent = '적어 주신 성함은 이 기기에만 남아요. 마을 이웃들에게는 별명으로 보여요.';
-
-      inp.value = n || ''; ok.disabled = !M.clean(inp.value);
-    } else {
-      $('#s2Nm').textContent = n;
-      $('#s2Note').textContent = M.fromLink() ? base : '전에 적어 주신 성함이에요.';
-
-    }
+  const inp = $('#s2In'), ok = $('#s2Ok'), error = $('#s2Error');
+  const choices = [...s2.querySelectorAll('input[name="gender25"]')];
+  const profile = M.details();
+  const selectedGender = () => choices.find(b => b.checked)?.value;
+  choices.forEach(b => { b.checked = b.value === profile.gender; });
+  const currentName = () => $('#s2Form').hidden ? M.name() : M.clean(inp.value);
+  const refresh = () => {
+    ok.disabled = !currentName() || !selectedGender();
+    $('#s2Once').hidden = true;
+    error.textContent = '';
   };
-  document.addEventListener('mb:screen', e => { if (e.detail === 's2') { base = ''; mode(false); } if (e.detail === 'village') M.entered(); });
-  $('#s2Fix').addEventListener('click', () => { mode(true); setTimeout(() => inp.focus(), 50); });
-  $('#s2YesBtn').addEventListener('click', () => { if (M.fromLink()) M.set(M.name()); else M.apply(); window.go('s3'); });
-  inp.addEventListener('input', () => { ok.disabled = !M.clean(inp.value); });
-  const save = () => { if (!M.set(inp.value)) { inp.focus(); return; } inp.blur(); window.go('s3'); };
-  ok.addEventListener('click', save);
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+  const mode = edit => {
+    const n = M.name();
+    edit = edit || !n;
+    $('#s2H').textContent = edit ? '내 정보를 알려 주세요' : '내 정보를 확인해 주세요';
+    $('#s2Card').hidden = edit;
+    $('#s2Form').hidden = !edit;
+    $('#s2Note').hidden = edit || !M.fromLink();
+    $('#s2Nm').textContent = n;
+    if (!inp.value) inp.value = n;
+    refresh();
+  };
+  document.addEventListener('mb:screen', e => {
+    if (e.detail === 's2') mode(false);
+    if (e.detail === 'village') M.entered();
+  });
+  $('#s2Fix').addEventListener('click', () => { mode(true); inp.focus(); inp.select(); });
+  inp.addEventListener('input', refresh);
+  choices.forEach(b => b.addEventListener('change', refresh));
+  // 날짜를 끝까지 고르기 전에는 취소해도 원래 값이 바뀌지 않는다.
+  const picker = $('#birthPicker25'), grid = $('#birthGrid25');
+  const fields = [...s2.querySelectorAll('[data-birth25]')];
+  const units = ['년', '월', '일'], parts = ['연도', '월', '일'];
+  let birthDate = profile.birthDate;
+  let draft, part, decade;
+  const displayBirth = () => {
+    const values = birthDate ? birthDate.split('-').map(Number) : [];
+    fields.forEach((b,i) => {
+      b.textContent = values[i] ? values[i] + units[i] : parts[i];
+      b.setAttribute('aria-label', '생년월일 ' + b.textContent);
+    });
+    $('#birthAge25').textContent = birthDate ? '만 ' + M.ageOn(birthDate) + '세' : '';
+    $('#birthClear25').hidden = !birthDate;
+  };
+  const limits = () => {
+    const [y,m] = draft, [year, month, day] = M.todayKR().split('-').map(Number);
+    const lastDay = y && m ? new Date(y, m, 0).getDate() : 31;
+    return [year, y === year ? month : 12, y === year && m === month ? day : lastDay];
+  };
+  const renderPicker = () => {
+    const max = limits();
+    const from = part === 0 ? decade : 1;
+    const to = part === 0 ? Math.min(decade + 9, max[0]) : max[part];
+    const title = $('#birthTitle25');
+    title.textContent = ['태어난 해', '태어난 달', '태어난 날'][part];
+    $('#birthContext25').textContent = part === 0 ? decade + '년대' :
+      draft.map((n,i) => n && i !== part ? n + units[i] : '').filter(Boolean).join(' ');
+    $('#birthNav25').hidden = part !== 0;
+    $('#birthEarlier25').disabled = decade <= 1900;
+    $('#birthLater25').disabled = decade + 10 > max[0];
+    grid.dataset.part = part;
+    grid.replaceChildren();
+    for (let n = from; n <= to; n++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.value = n;
+      b.textContent = part === 2 ? String(n) : n + units[part];
+      b.setAttribute('aria-label', n + units[part]);
+      b.setAttribute('aria-pressed', String(n === draft[part]));
+      grid.append(b);
+    }
+    if (!picker.open) picker.showModal();
+    picker.scrollTop = 0;
+    title.focus({preventScroll:true});
+  };
+  fields.forEach((b,i) => b.addEventListener('click', () => {
+    draft = birthDate ? birthDate.split('-').map(Number) : [0,0,0];
+    decade = draft[0] ? Math.floor(draft[0]/10)*10 : 1950;
+    part = i;
+    renderPicker();
+  }));
+  $('#birthEarlier25').addEventListener('click', () => { decade -= 10; renderPicker(); });
+  $('#birthLater25').addEventListener('click', () => { decade += 10; renderPicker(); });
+  $('#birthCancel25').addEventListener('click', () => picker.close());
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-value]');
+    if (!b) return;
+    draft[part] = Number(b.dataset.value);
+    const max = limits();
+    if (draft[1] > max[1]) draft[1] = 0;
+    if (draft[2] > max[2]) draft[2] = 0;
+    part = draft.indexOf(0);
+    if (part >= 0) { renderPicker(); return; }
+    birthDate = draft.map(n => String(n).padStart(2,'0')).join('-');
+    picker.close();
+    displayBirth();
+    refresh();
+  });
+  $('#birthClear25').addEventListener('click', () => {
+    birthDate = '';
+    displayBirth();
+    refresh();
+    fields[0].focus();
+  });
+  displayBirth();
+  const save = (persist = true) => {
+    const name = currentName();
+    if (!name) { inp.focus(); return; }
+    const gender = selectedGender();
+    if (!gender) {
+      error.textContent = '성별을 골라 주세요.';
+      choices[0].focus();
+      return;
+    }
+    if (!M.set(name, { gender, birthDate }, persist)) {
+      error.textContent = '이 기기에 내 정보를 저장하지 못했어요. 다시 시도하려면 ‘다음으로’를 눌러 주세요.';
+      $('#s2Once').hidden = false;
+      return;
+    }
+    inp.value = name;
+    inp.blur();
+    window.go('s3');
+  };
+  ok.addEventListener('click', () => save());
+  $('#s2Once').addEventListener('click', () => save(false));
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      (selectedGender() ? fields[0] : choices[0]).focus();
+    }
+  });
   mode(false);
 });
 
@@ -3335,86 +3425,169 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 <link rel="stylesheet" href="a/home/home22.css">
 <link rel="stylesheet" href="a/home/motion23.css">
 <link rel="stylesheet" href="a/home/review24.css">
+<link rel="stylesheet" href="a/home/welcome25.css">
 <script defer src="a/sketch/garden19.js"></script>
 </head>
 <body>
 
-<!-- ① 초대 -->
+<!-- 초대와 첫 방문. 화면 이동과 브라우저 뒤로가기는 기존 data-go 경로를 사용한다. -->
 <section class="screen join on" id="s1">
   <div class="topbar"><div class="route"><button class="route-btn" id="routeBtn" aria-haspopup="true" aria-expanded="false"><span id="routeLab">복지관 초대</span> ▾</button><div class="route-menu" id="routeMenu" hidden><button data-route="center" aria-pressed="true">① 복지관이 초대</button><button data-route="daughter" aria-pressed="false">② 딸이 초대</button><button data-route="home" aria-pressed="false">③ 가정요양 어르신</button></div></div></div>
-  <div class="center">
+  <div class="gate25" aria-hidden="true"><div id="greeters25"></div></div>
+  <div class="invite25">
+    <div class="brand">
     <div class="logo-circle" id="s1Icon"><svg width="76" height="76" viewBox="0 0 44 44" fill="none" stroke="#0D5499" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 20 L22 7 L38 20"/><path d="M10 18 V37 H34 V18"/><path d="M18 37 V27 H26 V37"/></svg></div>
-    <div class="brand">모두의 복지관 <span class="byline" style="font-size:16px">by <span class="rm-logo" role="img" aria-label="리마인드" style="height:22px"></span></span></div>
-    <h1 id="s1Head">모두의 복지관에서<br>어르신을 초대했어요</h1>
+      모두의 복지관
+    </div>
+    <h1 id="s1Head">어르신, 반갑습니다</h1>
     <div class="invite-note" id="s1Note" hidden></div>
-    <p class="lead" id="s1Lead">전국 어르신들이 모이는<br>복지관에 오신 것을 환영합니다</p>
+    <p class="lead" id="s1Lead">이웃과 인사하고 꽃도 가꾸며<br>즐거운 하루를 보내세요.</p>
+    <button class="primary" data-go="s2">들어가기</button>
+    <div class="byline">by <span class="rm-logo" role="img" aria-label="리마인드"></span></div>
   </div>
-  <button class="primary" data-go="s2">들어가기</button>
 </section>
 
-<!-- ② 내 정보 확인 -->
 <section class="screen join" id="s2">
-  <div class="topbar"><button class="back" data-go="s1" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
-  <h1 id="s2H">어르신이<br>맞으신가요?</h1>
-  <div class="card" id="s2Card">
-    <div class="field"><small>성함</small><b id="s2Nm"></b></div>
+  <div class="topbar">
+    <button type="button" class="back" data-go="s1" aria-label="이전 화면">이전</button>
+    <div class="progress25"><span>내 정보</span><span>1 / 5</span></div>
+    <div aria-hidden="true" class="track25" style="--step:1"></div>
   </div>
-  <div class="card s2form" id="s2Form" hidden>
-    <label class="field"><small>성함</small><input id="s2In" type="text" maxlength="10" autocomplete="name" enterkeyhint="done" placeholder="예: 홍길동"></label>
+  <div class="intro25">
+    <div class="post25" aria-hidden="true"></div>
+    <h1 id="s2H">내 정보를 알려 주세요</h1>
+    <p class="note" id="s2Note" hidden></p>
   </div>
-  <p class="note" id="s2Note">복지관 선생님이 미리 적어 주신 내용이에요.</p>
-  <div class="bottom" id="s2Yes">
-    <button class="primary" id="s2YesBtn">네, 맞아요</button>
-    <button class="secondary" id="s2Fix">아니에요, 고칠게요</button>
+  <div class="actions25">
+    <div class="card info25">
+      <div class="field" id="s2Card" hidden>
+        <small>성함</small>
+        <div class="confirm25"><b id="s2Nm"></b><button type="button" id="s2Fix">성함 고치기</button></div>
+      </div>
+      <div class="s2form" id="s2Form">
+        <label class="field"><small>성함</small><input id="s2In" type="text" maxlength="10" autocomplete="name" enterkeyhint="next" placeholder="예) 홍길동" required></label>
+      </div>
+      <fieldset class="gender25">
+        <legend>성별 <span>(필수)</span></legend>
+        <div>
+          <label><input type="radio" name="gender25" value="여성" required><span>여성</span></label>
+          <label><input type="radio" name="gender25" value="남성" required><span>남성</span></label>
+        </div>
+      </fieldset>
+      <div class="birth25" role="group" aria-labelledby="birthLabel25">
+        <div class="birthTop25">
+          <span id="birthLabel25">생년월일</span>
+          <output id="birthAge25" aria-live="polite"></output>
+          <button type="button" id="birthClear25" aria-label="생년월일 비우기" hidden>비우기</button>
+        </div>
+        <div class="birthFields25">
+          <button type="button" data-birth25="year" aria-haspopup="dialog">연도</button>
+          <button type="button" data-birth25="month" aria-haspopup="dialog">월</button>
+          <button type="button" data-birth25="day" aria-haspopup="dialog">일</button>
+        </div>
+      </div>
+      <p id="s2Error" role="alert"></p>
+    </div>
+    <p class="note privacy25">이웃에게는 별명만 보여요.</p>
+    <div class="bottom">
+      <button class="primary" id="s2Ok" disabled>다음으로</button>
+      <button class="secondary" id="s2Once" hidden>이번만 저장 없이 계속하기</button>
+    </div>
   </div>
-  <div class="bottom" id="s2Save" hidden><button class="primary" id="s2Ok" disabled>이 성함으로 할게요</button></div>
+  <dialog id="birthPicker25" aria-labelledby="birthTitle25" aria-describedby="birthContext25">
+    <h2 id="birthTitle25" tabindex="-1" autofocus></h2>
+    <p id="birthContext25"></p>
+    <div id="birthNav25">
+      <button type="button" id="birthEarlier25">이전 10년</button>
+      <button type="button" id="birthLater25">다음 10년</button>
+    </div>
+    <div id="birthGrid25"></div>
+    <button type="button" id="birthCancel25">취소</button>
+  </dialog>
 </section>
 
-<!-- ③ 글자 크기 -->
 <section class="screen join" id="s3">
-  <div class="topbar"><button class="back" data-go="s2" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
-  <h1>어느 글자가<br>편하게 보이세요?</h1>
-  <div style="display:flex;flex-direction:column;gap:14px">
-    <button class="size-opt" data-scale="0.85" aria-pressed="false"><span style="font-size:20px">가나다 안녕하세요</span><span>보통</span></button>
-    <button class="size-opt" data-scale="1" aria-pressed="true"><span style="font-size:26px">가나다 안녕하세요</span><span>크게</span></button>
-    <button class="size-opt" data-scale="1.2" aria-pressed="false"><span style="font-size:32px">가나다 안녕하세요</span><span>아주 크게</span></button>
+  <div class="topbar">
+    <button type="button" class="back" data-go="s2" aria-label="이전 화면">이전</button>
+    <div class="progress25"><span>글자 크기</span><span>2 / 5</span></div>
+    <div aria-hidden="true" class="track25" style="--step:2"></div>
   </div>
-  <div class="bottom"><button class="primary" data-go="s4">이 크기로 할게요</button></div>
+  <div class="intro25">
+    <div class="book25" aria-hidden="true"></div>
+    <h1>어느 글자가<br>편하게 보이세요?</h1>
+  </div>
+  <div class="actions25">
+    <div class="sizes25" role="group" aria-label="글자 크기 고르기">
+    <button class="size-opt" data-scale="0.85" aria-pressed="false"><span style="font-size:20px">안녕하세요</span><span>보통</span></button>
+    <button class="size-opt" data-scale="1" aria-pressed="true"><span style="font-size:26px">안녕하세요</span><span>크게</span></button>
+    <button class="size-opt" data-scale="1.2" aria-pressed="false"><span style="font-size:32px">안녕하세요</span><span>아주 크게</span></button>
+    </div>
+    <div class="bottom"><button class="primary" data-go="s3b">이 크기로 할게요</button></div>
+  </div>
 </section>
 
-
-<!-- ③-2 마을에서 쓸 모습과 별명 -->
 <section class="screen join" id="s3b">
-  <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
-  <h1>마을에서 쓰실<br>모습을 골라 주세요</h1>
-  <div class="looks" id="lookPick"></div>
-  <p class="lhead">별명을 지어 주세요</p>
-  <div class="nickbox" id="nickOwn">
-    <label for="nickOwnIn">마을에서 불리실 별명 · 여섯 글자까지</label>
-    <div class="nickrow"><input id="nickOwnIn" type="text" maxlength="6" autocomplete="off" enterkeyhint="done" placeholder="예) 봄햇살"><button class="nickok" id="nickOwnOk">이걸로 할게요</button></div>
-    <p class="nickmsg" id="nickOwnMsg"></p>
-    <button class="nickx" id="nickOwnX" hidden>닫기</button>
+  <div class="topbar">
+    <button type="button" class="back" data-go="s3" aria-label="이전 화면">이전</button>
+    <div class="progress25"><span>내 모습</span><span>3 / 5</span></div>
+    <div aria-hidden="true" class="track25" style="--step:3"></div>
   </div>
-  <p class="lhead nsub">떠오르지 않으시면 아래에서 골라 주세요</p>
-  <div class="nicks" id="nickPick"></div>
-  <p class="note">다른 어르신들께는 성함 대신 별명만 보여요.</p>
-  <div class="bottom"><button class="primary" data-go="s4">이렇게 할게요</button></div>
+  <div class="intro25">
+    <div class="garden25" aria-hidden="true"><div data-self25></div></div>
+    <h1>내 모습을 골라 주세요</h1>
+  </div>
+  <div class="actions25">
+    <div class="looks" id="lookPick" role="group" aria-label="내 모습 고르기"></div>
+    <div class="bottom"><button class="primary" data-go="sNick">이 모습으로 할게요</button></div>
+  </div>
 </section>
 
-<!-- ④ 첫 출석 도장 -->
-<section class="screen join" id="s4">
-  <div class="topbar"><button class="back" data-go="s3" aria-label="뒤로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
-  <div id="s4-before"><h1>첫 출석 도장을<br>찍어 주세요</h1><p class="lead">가운데 동그라미를 눌러 주시면 돼요.</p></div>
-  <div id="s4-after" hidden role="status"><div class="joyHeading">첫 출석을 축하합니다</div><h1>환영합니다,<br><span data-mbn="{n} 어르신" data-mbf="어르신">어르신</span>!</h1><p class="lead">오늘부터 모두의복지관 회원이세요.<br>내일도 반갑게 맞아 드릴게요.</p></div>
-  <div style="flex:1;display:flex;align-items:center;justify-content:center">
-    <button class="stamp" id="firstStamp" aria-label="출석 도장 찍기"><span class="t">여기를<br>눌러 주세요</span><span class="d" id="stampDate"></span></button>
+<section class="screen join" id="sNick">
+  <div class="topbar">
+    <button type="button" class="back" data-go="s3b" aria-label="이전 화면">이전</button>
+    <div class="progress25"><span>별명</span><span>4 / 5</span></div>
+    <div aria-hidden="true" class="track25" style="--step:4"></div>
   </div>
+  <div class="intro25">
+    <div class="identity25" aria-hidden="true"><div data-self25></div><b id="myNick25"></b></div>
+    <h1>별명을 골라 주세요</h1>
+    <p class="note">이웃에게는 성함 대신 별명이 보여요.</p>
+  </div>
+  <div class="actions25">
+    <div class="nicks" id="nickPick" role="group" aria-label="추천 별명"></div>
+    <div class="nickbox" id="nickOwn">
+      <label for="nickOwnIn">직접 짓기 <span>여섯 글자까지</span></label>
+      <div class="nickrow"><input id="nickOwnIn" type="text" maxlength="6" autocomplete="off" enterkeyhint="done" placeholder="예) 봄햇살" aria-describedby="nickOwnMsg"></div>
+      <p class="nickmsg" id="nickOwnMsg" role="status"></p>
+    </div>
+    <div class="bottom"><button class="primary" data-go="s4">이 별명으로 할게요</button></div>
+  </div>
+</section>
+
+<section class="screen join" id="s4">
+  <div class="topbar">
+    <button type="button" class="back" data-go="sNick" aria-label="이전 화면">이전</button>
+    <div class="progress25"><span>첫 출석</span><span>5 / 5</span></div>
+    <div aria-hidden="true" class="track25" style="--step:5"></div>
+  </div>
+  <div class="intro25">
+    <div class="garden25" aria-hidden="true"><div data-self25></div></div>
+    <div id="s4-before"><h1>첫 출석 도장을<br>찍어 주세요</h1><p class="lead">동그란 도장을 눌러 보세요.</p></div>
+  <div id="s4-after" hidden role="status"><div class="joyHeading">첫 출석을 축하합니다</div><h1>환영합니다,<br><span data-mbn="{n} 어르신" data-mbf="어르신">어르신</span>!</h1><p class="lead">내일도 반갑게 맞아 드릴게요.</p></div>
+  </div>
+  <div class="actions25">
+    <div class="stamp-page25">
+      <div id="today25"></div>
+    <button class="stamp" id="firstStamp" aria-label="출석 도장 찍기"><span class="t">출석 도장<br>찍기</span><span class="d" id="stampDate"></span></button>
+    </div>
   <div class="bottom" id="s4-go" hidden><button class="primary" id="enterHall">복지관 들어가기</button></div>
+  </div>
 </section>
 
 <!-- 들어갈 때 인사 화면 -->
 <div class="splash" id="splash" hidden aria-live="polite">
   <div class="sp-in">
+    <div class="garden25" aria-hidden="true"><div data-self25></div></div>
     <svg class="sp-house" viewBox="0 0 120 110" width="120" height="110" fill="none" stroke="#0D5499" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="d1" d="M14 52 L60 14 L106 52"/><path class="d2" d="M26 46 V98 H94 V46"/><path class="d3" d="M50 98 V72 H70 V98"/></svg>
     <h1 class="sp-title">모두의 복지관</h1>
     <div class="sp-by">by <span class="rm-logo" role="img" aria-label="리마인드"></span></div>
@@ -3437,7 +3610,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 .vfirst-choices small{color:#3d505c;font-size:calc(15px * var(--s,1))}
 #vFirstExplore{margin-top:12px;width:100%;min-height:54px}
 #vFirstVisit button:focus-visible{outline:3px solid #986019;outline-offset:2px}
-/* 첫 방문 안내: 작은 화면에서도 네 가지 선택지를 함께 표시 */
+/* 첫 방문 안내: 작은 화면에서도 다섯 가지 선택지를 함께 표시 */
 @media (max-width:380px), (max-height:630px) {
   #vFirstVisit{width:min(530px,calc(100% - 16px));padding:12px;max-height:calc(100dvh - 16px)}
   #vFirstVisit h2{font-size:calc(23px * var(--s));margin-bottom:6px;text-wrap:balance}
@@ -3474,10 +3647,11 @@ body:has(#vFirstVisit[open]){overflow:hidden}
   <h2 id="vFirstTitle" tabindex="-1" autofocus>오늘은 무엇을 해 볼까요?</h2>
   <p id="vFirstNote">마음이 가는 곳을 눌러 보세요.</p>
   <div class="vfirst-choices">
-    <button type="button" data-first-room="radio"><i aria-hidden="true" data-m7="radio"></i><div><b>라디오 듣기</b><small>듣고 싶은 방송 골라 보기</small></div></button>
-    <button type="button" data-first-room="garden"><i aria-hidden="true" data-m7="flower"></i><div><b>꽃밭 둘러보기</b><small>마음에 드는 꽃 찾아보기</small></div></button>
-    <button type="button" data-first-room="uvmain"><i aria-hidden="true" data-m7="cap"></i><div><b>강의 듣기</b><small>궁금한 이야기 찾아보기</small></div></button>
+    <button type="button" data-first-room="radio"><i aria-hidden="true" data-m7="radio"></i><div><b>라디오 듣기</b><small>방송 고르기</small></div></button>
+    <button type="button" data-first-room="garden"><i aria-hidden="true" data-m7="flower"></i><div><b>꽃밭 둘러보기</b><small>내 꽃 가꾸기</small></div></button>
+    <button type="button" data-first-room="uvmain"><i aria-hidden="true" data-m7="cap"></i><div><b>강의 듣기</b><small>수업 고르기</small></div></button>
   </div>
+  <button type="button" id="vFirstHow">마을 다니는 법 배우기</button>
   <button type="button" class="primary" id="vFirstExplore">자유롭게 둘러보기</button>
 </dialog>
 
@@ -3534,7 +3708,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <div class="vrow" id="vAskMain"><button class="secondary" id="vAskNo">괜찮아요</button><button class="secondary" id="vAskOther">다른 곳</button><button class="primary" id="vAskGo">같이 가요</button></div>
         <div class="vask-list" id="vAskList" hidden></div>
       </div>
-      <div class="vtut" id="vTut" role="dialog" aria-live="polite" hidden>
+      <div class="vtut" id="vTut" role="dialog" aria-label="마을 다니는 법" aria-live="polite" hidden>
         <div class="vtut-step" id="vTutStep">1 / 5</div>
         <p id="vTutText"></p>
         <div class="vtut-row"><button class="vtut-skip" id="vTutSkip">건너뛰기</button><button class="vtut-next" id="vTutNext">다음</button></div>
@@ -5172,7 +5346,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const HOUSE = $('#s1Icon').innerHTML;
     const R = {
       center: { lab: '복지관 초대', icon: HOUSE,
-        get head() { const o = MBME.org(); return o ? `${o}에서<br>어르신을 초대했어요` : '모두의 복지관에서<br>어르신을 초대했어요'; }, lead: '전국 어르신들이 모이는<br>복지관에 오신 것을 환영합니다', note: '',
+        get head() { const o = MBME.org(); return o ? `${o}에서<br>어르신을 초대했어요` : '어르신, 반갑습니다'; }, lead: '이웃과 인사하고 꽃도 가꾸며<br>즐거운 하루를 보내세요.', note: '',
         get say() { const o = MBME.org(), n = MBME.fill('{n} 어르신을', '어르신을'); return o ? `${o}에서 ${n} 모두의 복지관에 초대했어요. 들어가기를 눌러 주세요.` : `모두의 복지관에서 ${n} 초대했어요. 들어가기를 눌러 주세요.`; }, s2: '복지관 선생님이 미리 적어 주신 성함이에요.' },
       daughter: { lab: '딸이 초대',
         icon: '<svg width="76" height="76" viewBox="0 0 44 44" fill="none" stroke="#C4502A" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="11" width="32" height="23" rx="3"/><path d="M6 13 L22 25 L38 13"/><path d="M22 33 c-4 -3 -6 -5 -6 -7 a3 3 0 0 1 6 -1 a3 3 0 0 1 6 1 c0 2 -2 4 -6 7z" fill="#F7C9C4" stroke="#C4502A" stroke-width="1.8"/></svg>',
@@ -5203,20 +5377,22 @@ document.addEventListener("DOMContentLoaded", () => {
   // 복지관 들어갈 때 인사 화면
   (() => {
     const sp = $('#splash'); let tm = [];
-    const done = () => { tm.forEach(clearTimeout); tm = []; if (sp.hidden || sp.classList.contains('out')) return; sp.classList.add('out'); setTimeout(() => { sp.hidden = true; sp.classList.remove('show', 'out'); document.dispatchEvent(new Event('mb:arrival')); }, 800); };
+    const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const done = () => { tm.forEach(clearTimeout); tm = []; if (sp.hidden || sp.classList.contains('out')) return; sp.classList.add('out'); setTimeout(() => { sp.hidden = true; sp.classList.remove('show', 'out'); document.dispatchEvent(new Event('mb:arrival')); }, reduce() ? 0 : 180); };
     $('#enterHall').addEventListener('click', () => {
       sp.hidden = false; sp.classList.remove('out');
       requestAnimationFrame(() => requestAnimationFrame(() => sp.classList.add('show')));
-      tm.push(setTimeout(() => go('lobby'), 700));
-      tm.push(setTimeout(done, 5200));
+      tm.push(setTimeout(() => go('lobby'), 180));
+      tm.push(setTimeout(done, 1800));
     });
-    sp.addEventListener('click', () => { if ($('#lobby').classList.contains('on')) done(); });
+    sp.addEventListener('click', () => { if (document.querySelector('#village.on, #lobby.on')) done(); });
   })();
 
   // 오늘 날짜
   const days = ['일','월','화','수','목','금','토'];
   function renderDates(now, stamping = false) {
     const dateText = `${now.getMonth()+1}월 ${now.getDate()}일 ${days[now.getDay()]}요일`;
+    $('#today25').textContent = dateText;
     $('#dateWide').textContent = dateText; $('#dateNarrow').textContent = dateText;
     if (stamping || !$('#firstStamp').classList.contains('done')) {
       $('#stampDate').textContent = `${now.getMonth()+1}월 ${now.getDate()}일`;
@@ -9288,24 +9464,30 @@ return {make,wear:()=>worn,clean,portrait}
   };
 
   // 3번 화면 다음: 모습 고르기
+  $('#greeters25').append(wardrobe11.portrait(0,[1,0]), wardrobe11.portrait(5,[3,0]));
   const drawPick = () => {
+    document.querySelectorAll('[data-self25]').forEach(el => el.replaceChildren(wardrobe11.portrait(me.look,wardrobe11.wear())));
+    $('#myNick25').textContent = myNick();
     $('#lookPick').innerHTML = '';
     LOOKS.slice(0,6).forEach((L, i) => {
       const b = document.createElement('button'); b.setAttribute('aria-pressed', i === me.look); b.setAttribute('aria-label', L.lab);
       b.dataset.base11=i;b.append(wardrobe11.portrait(i,wardrobe11.wear()));
       const sp = document.createElement('span'); sp.textContent = L.lab; b.appendChild(sp);
-      b.addEventListener('click', () => { me.look = i; store.set('look', i); drawPick(); });
+      b.addEventListener('click', () => { me.look = i; store.set('look', i); drawPick(); $('#lookPick [aria-pressed=true]').focus({preventScroll:true}); });
       $('#lookPick').appendChild(b);
     });
     const more=document.createElement('button')
     more.dataset.open11='';more.textContent='다른 모습과 옷 고르기'
-    if(me.look>=6){const svg=wardrobe11.portrait(me.look,wardrobe11.wear());svg.style.cssText='height:80px;width:100%';more.prepend(svg)}
+    if (me.look >= 6) {
+      more.classList.add('chosen25');
+      more.textContent = '선택한 모습과 옷 바꾸기';
+      more.prepend(wardrobe11.portrait(me.look, wardrobe11.wear()));
+    }
     $('#lookPick').append(more)
     $('#nickPick').innerHTML = NICKS.map((n, i) => `<button data-nick="${i}" aria-pressed="${i === me.nick}">${n}</button>`).join('')
       + (me.own ? `<button data-nick="-1" aria-pressed="${me.nick === -1}">${me.own}</button>` : '');
   };
-  const ownBox = $('#nickOwn'), ownIn = $('#nickOwnIn'), ownMsg = $('#nickOwnMsg');
-  const openOwn = () => { ownBox.hidden = false; ownIn.value = me.own; ownMsg.textContent = '한글이나 영어로 여섯 글자까지 지으실 수 있어요.'; ownMsg.classList.remove('bad'); setTimeout(() => { try { ownIn.focus(); } catch (_) {} }, 50); };
+  const ownIn = $('#nickOwnIn'), ownMsg = $('#nickOwnMsg');
   const saveOwn = () => {
     const v = cleanNick(ownIn.value);
     if (!v || !/[가-힣A-Za-z0-9]/.test(v)) { ownMsg.textContent = '별명을 한 글자 이상 적어 주세요.'; ownMsg.classList.add('bad'); return false; }
@@ -9313,21 +9495,43 @@ return {make,wear:()=>worn,clean,portrait}
     if (NICKS.includes(v)) { me.nick = NICKS.indexOf(v); } else { me.own = v; store.set('nickc', v); me.nick = -1; }
     store.set('nick', me.nick); ownIn.value = v; ownMsg.textContent = `‘${v}’ 별명으로 정했어요.`; ownMsg.classList.remove('bad'); drawPick(); return true;
   };
-  ownIn.addEventListener('input', () => { const c = ownIn.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ]/g, ''); if (c !== ownIn.value) ownIn.value = c; if (ownIn.value.trim()) document.querySelectorAll('#nickPick [data-nick]').forEach(b => b.setAttribute('aria-pressed', 'false')); });
-  ownIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveOwn(); } });
-  $('#nickOwnOk').addEventListener('click', saveOwn);
-  $('#nickOwnX').addEventListener('click', () => { ownBox.hidden = true; });
-  $('#nickPick').addEventListener('click', e => { if (e.target.closest('[data-own]')) { openOwn(); return; } const b = e.target.closest('[data-nick]'); if (!b) return; me.nick = +b.dataset.nick; store.set('nick', me.nick); ownIn.value = ''; ownMsg.textContent = `‘${myNick()}’ 별명으로 정했어요. 직접 지으셔도 돼요.`; ownMsg.classList.remove('bad'); drawPick(); });
+  const nickHint = '한글, 영어, 숫자를 쓸 수 있어요.';
+  const reflectNick = () => {
+    const typed = ownIn.value.trim();
+    $('#myNick25').textContent = typed || myNick();
+    document.querySelectorAll('#nickPick [data-nick]').forEach(b =>
+      b.setAttribute('aria-pressed', typed ? b.textContent === typed : +b.dataset.nick === me.nick));
+    ownMsg.classList.remove('bad');
+    ownMsg.textContent = nickHint;
+  };
+  ownIn.addEventListener('input', () => {
+    const c = ownIn.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ]/g, '');
+    if (c !== ownIn.value) ownIn.value = c;
+    reflectNick();
+  });
+  ownIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (saveOwn()) ownIn.blur(); } });
+  $('#nickPick').addEventListener('click', e => {
+    const b = e.target.closest('[data-nick]'); if (!b) return;
+    me.nick = +b.dataset.nick; store.set('nick', me.nick); ownIn.value = '';
+    reflectNick();
+  });
   drawPick();
-  // 처음 화면: 별명 적는 칸을 먼저 보여 드려요
-  ownIn.value = me.nick === -1 ? me.own : ''; ownMsg.textContent = '한글이나 영어로 여섯 글자까지 지으실 수 있어요.';
+  ownIn.value = me.nick === -1 ? me.own : '';
+  reflectNick();
+  document.addEventListener('mb:screen', e => {
+    if (e.detail === 'sNick') reflectNick();
+    const heading = document.querySelector('.join.on h1:not([hidden], [hidden] h1)');
+    if (heading && heading.offsetWidth) {
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    }
+  });
   // 적어 두고 '이렇게 할게요'를 바로 누르셔도 그 별명으로 해요
-  document.querySelectorAll('#s3b .bottom [data-go]').forEach(b => b.addEventListener('click', e => {
+  document.querySelectorAll('#sNick .bottom [data-go]').forEach(b => b.addEventListener('click', e => {
     const v = cleanNick(ownIn.value); if (!ownIn.value.trim() || (me.nick === -1 && v === me.own)) return;
     if (!saveOwn()) { e.preventDefault(); e.stopImmediatePropagation(); try { ownIn.focus(); } catch (_) {} }
   }, true));
-  // 3번 화면의 '이 크기로 할게요'는 모습 고르기로 이어져요
-  document.querySelectorAll('#s3 [data-go="s4"]').forEach(b => b.dataset.go = 's3b');
+
 
   // ── 계절 ──
   const bedDX=-36, bedDY=16;
@@ -10299,7 +10503,7 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
   [I.gx, I.gy] = free(startAt[0], startAt[1]) ? startAt : START;
   I.speed = 2.3;
   const refreshMe = () => { I.g.innerHTML = ''; I.ov.innerHTML = ''; I.r = person(I.g, me.look,wardrobe11.wear()); I.lab = label(I.ov, '나 · ' + myNick(), 'me'); I.bubble = null; I.look = me.look; lastLabK = 0; if (window.__putMeTop) window.__putMeTop(); share(); };
-  document.addEventListener('click', e => { if (e.target.closest('#s3b [data-go]')) refreshMe(); });
+  document.addEventListener('click', e => { if (e.target.closest('#sNick .bottom [data-go]')) refreshMe(); });
 
   // 그림 이웃 (마을 분위기를 위한 그림이에요)
   const NPC = [['동백', 0], ['봄날', 2], ['청춘', 3], ['들국화', 1], ['느티나무', 4], ['꽃분이', 0], ['성북천', 5], ['아우라지', 2], ['갈매기', 4], ['낙산', 3]];
@@ -11586,9 +11790,9 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
   const wide = () => wrap.clientWidth >= 1000;
   const STEPS = [
     { t: '반가워요! <em>빨간 이름표</em>가 붙은 분이 바로 어르신이에요.', say: '반가워요! 빨간 이름표가 붙은 분이 바로 어르신이에요.', me: true },
-    { t: '가고 싶은 땅을 손가락으로 <em>한 번 톡</em> 눌러 보세요. 그쪽으로 걸어가요.', say: '가고 싶은 땅을 손가락으로 한 번 톡 눌러 보세요. 그쪽으로 걸어가요.', wait: true, done: '<span class="ok">잘하셨어요!</span> 이렇게 걸어 다니시면 돼요.', doneSay: '잘하셨어요! 이렇게 걸어 다니시면 돼요.' },
+    { t: '가고 싶은 곳의 <em>길을 한 번</em> 눌러 보세요. 그쪽으로 걸어가요.', say: '가고 싶은 땅을 손가락으로 한 번 톡 눌러 보세요. 그쪽으로 걸어가요.', wait: true, done: '<span class="ok">잘하셨어요!</span> 이렇게 걸어 다니시면 돼요.', doneSay: '잘하셨어요! 이렇게 걸어 다니시면 돼요.' },
     { t: '<em>건물</em>을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', say: '건물을 누르면 그 앞까지 걸어가서, 들어갈지 여쭤봐요.', b: 'gameroom' },
-    { t: '잘 안 보이시면 <em>＋ 크게</em>, 너무 크면 <em>－ 작게</em>를 누르세요. 지도를 밀어 둘러본 뒤 <em>내 위치</em>를 누르면 내 모습이 다시 보여요.', say: '잘 안 보이시면 크게, 너무 크면 작게를 누르세요. 지도를 밀어 둘러본 뒤 내 위치를 누르면 내 모습이 다시 보여요.', hl: () => [$('.vzoom')] },
+    { t: '<em>＋</em>와 <em>－</em>로 지도 크기를 바꿔 보세요. <em>내 위치</em>를 누르면 내 모습이 다시 보여요.', say: '잘 안 보이시면 크게, 너무 크면 작게를 누르세요. 지도를 밀어 둘러본 뒤 내 위치를 누르면 내 모습이 다시 보여요.', hl: () => [$('.vzoom')] },
     { t: '<em>목록 보기</em>에서 원하는 곳으로 바로 들어갈 수 있어요. 안내를 다시 보려면 <em>도와주세요</em>에서 <em>다니는 법</em>을 누르세요.', say: '목록 보기에서 원하는 곳으로 바로 들어갈 수 있어요. 안내를 다시 보려면 도와주세요에서 다니는 법을 누르세요.', hl: () => [$('#vList'), $('#village [data-help]')], last: true },
   ];
   const tut = (() => {
@@ -11596,10 +11800,20 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     const clear = () => { hl.forEach(n => n && n.classList.remove('vhl')); hl = []; ring.setAttribute('visibility', 'hidden'); document.querySelectorAll('#vMap .vhl-b').forEach(n => n.classList.remove('vhl-b')); };
     const show = () => {
       clear(); const s = STEPS[i]; const v = f => typeof f === 'function' ? f() : f;
-      $('#vTutStep').textContent = `${i + 1} / ${STEPS.length}`;
+      $('#vTutStep').textContent = `마을 다니는 법　${i + 1} / ${STEPS.length}`;
+      $('#vTut').scrollTop = 0;
       $('#vTutText').innerHTML = v(s.t);
       $('#vTutNext').textContent = s.last ? '시작하기' : '다음'; $('#vTutNext').hidden = !!s.wait; waiting = !!s.wait;
-      if (s.me) { ring.setAttribute('visibility', 'visible'); manual = null; }
+      if (s.me) ring.setAttribute('visibility', 'visible');
+      if (s.me || s.wait) {
+        // 작은 화면에서도 안내문 아래에 내 이름표와 캐릭터가 함께 보이게 한다.
+        const panel = $('#vTut');
+        const [x, y] = P(I.gx + .5, I.gy + .5);
+        const h = svg.clientHeight;
+        const down = Math.min(h / 2 - 64, Math.max(30 * k, panel.offsetTop + panel.offsetHeight + 100 - h / 2));
+        manual = [x, y - down / k];
+        if (s.me) camInit = false;
+      }
       if (s.b) { const b = B.find(x => x.id === s.b); document.querySelector(`#vMap [data-b="${b.id}"]`).classList.add('vhl-b'); const [mx, my] = P(b.gx + b.w / 2, b.gy + b.d / 2, 40); manual = [mx, my - (wide() ? 40 : 70)]; }
       if (s.hl) { hl = s.hl().filter(Boolean); hl.forEach(n => n.classList.add('vhl')); }
     };
@@ -12292,6 +12506,11 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
     needsFirstVisit = false;
     store.set('firstVisitSeen', true);
   });
+  $('#vFirstHow').addEventListener('click', () => {
+    firstVisit.close();
+    tut.start();
+    $('#vTutNext').focus({preventScroll:true});
+  });
   $('#vFirstExplore').addEventListener('click', () => {
     firstVisit.close();
     $('#village [data-help]').focus({ preventScroll: true });
@@ -12598,13 +12817,26 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
   const meTop = el('g', {}, top);
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
-  // 새 판이 나오면 처음부터(초대·글자 크기·모습) 보여 주고, 같은 판을 다시 열면 바로 광장에서 시작
+  // 첫 방문을 마친 분은 같은 첫 화면에서 한 번 눌러 마을로 간다.
   const VER = '20261229122511';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
+  if (store.get('ver', '') === VER || MBME.returning() || store.get('firstVisitSeen', false)) {
+    const invite = $('#s1');
+    invite.classList.add('return25');
+    invite.querySelector('.primary').dataset.go = 'village';
+    invite.querySelector('.topbar').hidden = true;
+    $('#s1Note').hidden = true;
+    $('#greeters25').replaceChildren(wardrobe11.portrait(me.look, wardrobe11.wear()));
+    const heading = $('#s1Head');
+    heading.textContent = '다시 만나 반갑습니다';
+    if (store.get('nick', null) !== null && myNick()) {
+      heading.prepend(myNick() + ' 님,', document.createElement('br'));
+    }
+    $('#s1Lead').textContent = '오늘도 마을에서 즐거운 하루 보내세요.';
+  }
+  // 외부 활동을 마치고 돌아오는 링크는 바로 해당 교실을 연다.
   setTimeout(() => {
-    const requested = new URLSearchParams(location.search).get('room');
-    if (window.MBNAV.openActivityRoom(requested)) return;
-    if (store.get('ver', '') === VER || (window.MBME && MBME.returning())) window.go('village');
+    window.MBNAV.openActivityRoom(new URLSearchParams(location.search).get('room'));
   }, 0);
 });
 
@@ -14930,7 +15162,7 @@ async function draw(k,name,date){
     ['#storyDelete[open]', '#storyDeleteCancel'],
     ['#memoDraftDialog[open]', '#memoCancelRestore']
   ];
-  const HL = [...storyLayers, ['#reply26[open]','[data-cancel26]'], ['#stampZoom24[open]','.x24'], ['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [...storyLayers, ['#birthPicker25[open]','#birthCancel25'], ['#reply26[open]','[data-cancel26]'], ['#stampZoom24[open]','.x24'], ['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ:has(#vDQWrite:not([hidden]))', '#vDQWriteBtn'], ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
@@ -14963,7 +15195,7 @@ async function draw(k,name,date){
   if (history.state && history.state.mbg) hN = history.state.mbg;
   document.addEventListener('mb:drawer-open',hSync);
   const storyObserver = new MutationObserver(hSync);
-  for (const [q] of [...storyLayers, ['#reply26']]) {
+  for (const [q] of [...storyLayers, ['#reply26'], ['#birthPicker25']]) {
     const dialog = document.querySelector(q.split('[')[0]);
     if (dialog) storyObserver.observe(dialog, { attributes:true, attributeFilter:['open'] });
   }
