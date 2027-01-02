@@ -295,3 +295,32 @@ test('백업 내역은 찾지 못한 녹음을 빼고 센 뒤 같은 편수의 �
  await p.showBackupHistory();
  assert.match(p.node('memoChanges').textContent,/바뀐 이야기/);
 });
+
+test('오늘의 프로그램은 실제 시작·종료 시각과 자정에 맞춰 다음 일정을 표시한다', () => {
+  const {plan, render} = vm.runInNewContext(
+    section('  const DAILY = [', '  const progNow =') +
+    '\n({plan:programPlan, render:todayProgram})',
+    {window:{}, B:[{id:'hall',name:'강당'}], esc:String})
+  const at = (h,m,d=2) => new Date(2027,0,d,h,m)
+  assert.equal(plan(at(9,29)).current.b, 'garden')
+  assert.equal(plan(at(9,30)).current.program, 'hand')
+  assert.equal(plan(at(9,50)).label, '10분 뒤 시작')
+  assert.equal(plan(at(10,0)).current.program, 'gym')
+  assert.equal(plan(at(10,30)).label, '지금 추천해요')
+  assert.equal(plan(at(10,30)).remaining[0].program, 'calm')
+  assert.equal(plan(at(20,49)).current.program, 'sleep')
+  assert.equal(plan(at(20,50)).ended, true)
+  assert.equal(plan(at(23,59)).tomorrow.b, 'garden')
+  assert.equal(plan(at(0,0,3)).remaining[0].b, 'garden')
+  assert.equal(plan(at(0,0,3)).past.length, 0)
+  assert.equal(plan(at(14,0,3)).current.b, 'club')
+  const box = {querySelector: q => q.includes('past') ? {open:true} : null}
+  for(const view of ['week','desk','lobby']){
+    const panel = render(view, box, at(10,10))
+    assert.match(panel, /class="go13" data-go="hall" data-hall-program="gym"/)
+    assert.match(panel, /data-schedule="past" open/)
+    assert.equal(panel.includes('data-wgo="hall" data-program="gym"'), view==='week')
+    assert.doesNotMatch(panel, /참여 완료|예시/)
+    assert.match(render(view, box, at(21,10)), /내일 첫 일정/)
+  }
+})

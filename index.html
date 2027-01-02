@@ -3268,6 +3268,7 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 #memoCheckFile[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="a/home/village10.css">
+<link rel="stylesheet" href="a/home/program13.css">
 <style id="shelf61">
 #pane-shelf{word-break:keep-all;overflow-wrap:anywhere}
 #public61{color:white;background:linear-gradient(105deg,#1b3449,#234b60);gap:12px;width:100%;min-height:0;padding:22px 22px 20px 28px;border-left:6px solid #c89b56;box-sizing:border-box;align-items:flex-start}
@@ -3476,6 +3477,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <svg class="vmap" id="vMap" role="application" aria-label="모두의 복지관 마을. 건물을 누르면 그쪽으로 걸어가요.">
         <g id="vCam"><g id="vGround"></g><g id="vMarks"></g><g id="vLive" pointer-events="none" aria-hidden="true"></g><g id="vObj"></g><g id="vTintG" pointer-events="none"></g><g id="vNight" pointer-events="none"></g><g id="vTop"></g></g>
       </svg>
+      <button type="button" id="today13" aria-haspopup="dialog">오늘의 프로그램 보기</button>
       <div class="vguide" id="vGuide" hidden></div>
       <div class="vprog" id="vProg" hidden><span id="vProgText"></span><button class="vprog-go" id="vProgGo">같이 가기</button><button class="vprog-x" id="vProgX" aria-label="닫기">닫기</button></div>
       <div class="vdq" id="vDQ" role="dialog" aria-label="오늘의 질문" hidden>
@@ -10145,7 +10147,6 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     [{ h: 11, m: 30, dur: 30, b: 'library', name: '자서전 읽어 보기', go: '도서관 가요', who: '편한 때 들러 보세요', note: '책장에 꽂힌 자서전을 천천히 펼쳐 봐요' }],
   ];
   const dayProg = (wd = new Date().getDay()) => DAILY.concat(WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
-  const PROG = dayProg();
   const availableAfter = p => {
     if (p.b === 'hall') return /체조|스트레칭/.test(p.name) ? '지금도 따라 할 수 있어요' : '지금도 이용할 수 있어요';
     if (p.b === 'radio' || p.b === 'uvsci') return '지금도 들을 수 있어요';
@@ -10153,9 +10154,56 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     if (['gameroom', 'market', 'airport', 'club', 'library'].includes(p.b)) return '언제든 즐겨요';
     return '';
   };
-  window.__mbSched = () => ({ DAILY, WEEK, availableAfter, names: Object.fromEntries(B.map(b => [b.id, b.name])) });
-  const jong = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return c >= 0 && c < 11172 ? c % 28 : 0; };
-  const eul = n => n + (jong(n) ? '을' : '를');
+  // 마을 게시판, 안내 데스크, 목록이 같은 하루 일정을 사용한다.
+  function programPlan(date) {
+    const day = date.getDay(), minute = date.getHours() * 60 + date.getMinutes();
+    const list = dayProg(day), start = p => p.h * 60 + p.m;
+    const current = list.find(p => start(p) <= minute && minute < start(p) + p.dur);
+    const later = list.filter(p => start(p) > minute);
+    const past = list.filter(p => start(p) + p.dur <= minute);
+    const soon = !current && later.length > 0 && start(later[0]) - minute <= 10;
+    const ended = !current && !later.length;
+    const pick = current || (soon && later[0]) ||
+      past.slice().reverse().find(p => availableAfter(p)) || list.find(p => p.b === 'garden');
+    const label = current ? '지금 진행 중' : soon ? (start(pick) - minute) + '분 뒤 시작' :
+      ended ? '잠들기 전 추천' : '지금 추천해요';
+    return { minute, current, soon, ended, pick, label, past,
+      remaining: soon ? later.slice(1) : later, tomorrow: dayProg((day + 1) % 7)[0] };
+  }
+  const clock13 = n => (n < 720 ? '오전 ' : '오후 ') + (Math.floor(n / 60) % 12 || 12) + ':' + String(n % 60).padStart(2, '0');
+  function todayProgram(view, container, date = new Date()) {
+    const { minute, current, soon, ended, pick, label, past, remaining, tomorrow } = programPlan(date);
+    const names = window.__mbSched().names, week = view === 'week';
+    const time = p => clock13(p.h * 60 + p.m);
+    const route = p => `data-go="${p.b}" data-hall-program="${p.program || ''}"`;
+    const row = (p, tag = time(p)) => `<button type="button" class="row13" ${route(p)}>
+      <span><strong>${tag}</strong><b>${esc(p.name)}</b><span>${esc(names[p.b])} · ${p.dur}분${past.includes(p) && availableAfter(p) ? ' · ' + availableAfter(p) : ''}</span>
+      ${week ? '<span>' + esc(p.who) + (p.note ? ' · ' + esc(p.note) : '') + '</span>' : ''}</span>
+      <i aria-hidden="true">›</i></button>`;
+    const group = (key, title, items) => {
+      if (!items.length) return '';
+      const open = container.querySelector('details[data-schedule="' + key + '"]')?.open ?? (week && key === 'later');
+      return `<details data-schedule="${key}" ${open ? 'open' : ''}><summary>${title} ${items.length}개</summary>${items.map(p => row(p)).join('')}</details>`;
+    };
+    const hero = pick ? `<div class="hero13">
+      <div class="title13"><div><strong>${label}</strong><b>${esc(pick.name)}</b></div><img alt="" src="village-facades/${pick.b}.webp"></div>
+      <div>${esc(names[pick.b])} · ${current || soon ? time(pick) + '부터 ' : ''}${pick.dur}분</div>
+      <div>${esc(pick.note || pick.who)}</div>
+      <button type="button" class="go13" ${route(pick)}>${esc(pick.go)} <i aria-hidden="true">›</i></button>
+      ${week ? `<button type="button" class="walk13" data-wgo="${pick.b}" data-program="${pick.program || ''}">같이 걸어가기</button>` : ''}
+    </div>` : '';
+    const next = remaining[0];
+    return `<section class="plan13">
+      ${week ? '' : '<h2>오늘의 프로그램</h2>'}
+      <div class="date13"><b>${date.getMonth()+1}월 ${date.getDate()}일 ${'일월화수목금토'[date.getDay()]}요일</b><span>${clock13(minute)}</span></div>
+      ${ended ? '<b class="end13">오늘 일정이 모두 끝났어요</b>' : ''}
+      ${hero}
+      ${next ? row(next, '다음 · ' + time(next)) : tomorrow ? `<div class="end13">내일 첫 일정<br><b>${time(tomorrow)} · ${esc(tomorrow.name)}</b></div>` : ''}
+      ${group('later', '이후 일정', remaining.slice(1))}
+      ${group('past', '지난 일정', past)}
+    </section>`;
+  }
+  window.__mbSched = () => ({ DAILY, WEEK, availableAfter, todayProgram, names: Object.fromEntries(B.map(b => [b.id, b.name])) });
   const progNow = () => { const d = new Date(), t = d.getHours() * 60 + d.getMinutes();
     for (const p of dayProg()) { const st = p.h * 60 + p.m; if (t >= st - 10 && t < st) return { ...p, phase: 'soon', left: st - t }; if (t >= st && t < st + p.dur) return { ...p, phase: 'now' }; } return null; };
   const npcPlan = p => {
@@ -11203,7 +11251,7 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     if (e.target.closest('[data-mail]')) { if (guide.busy) guide.stop(true); const at = Math.hypot(I.gx - MAIL_FRONT[0], I.gy - MAIL_FRONT[1]) < .6; if (at) mail.open(); else { walkMe(MAIL_FRONT, MAIL_OBJ); tut.tapped(); } return; }
     if (e.target.closest('[data-stand]')) { if (guide.busy) guide.stop(true); const at = Math.round(I.gx) === STAND_FRONT[0] && Math.round(I.gy) === STAND_FRONT[1]; if (at) dq.open(); else { walkMe(STAND_FRONT, STAND_OBJ); tut.tapped(); } return; }
     const bg = e.target.closest('[data-b]'); if (bg) { if (guide.busy) guide.stop(true); const b = B.find(x => x.id === bg.dataset.b); const at = Math.round(I.gx) === b.door[0] && Math.round(I.gy) === b.door[1]; if (at) showEnter(b); else walkMe(b.door, b); tut.tapped(); return; }
-    if (e.target.closest('[data-board]')) { const pg = progNow(); week.open(); return; }
+    if (e.target.closest('[data-board]')) { week.open(); return; }
     const g = toGrid(e.clientX, e.clientY); if (guide.busy) guide.stop(true); walkMe(near(Math.min(N - 1, Math.max(LO, g[0])), Math.min(NY - 1, Math.max(LY, g[1])))); tut.tapped();
   });
   svg.addEventListener('keydown', e => { const bg = e.target.closest('[data-b]'); if (bg && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const b = B.find(x => x.id === bg.dataset.b); walkMe(b.door, b); } });
@@ -11420,9 +11468,10 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     B.forEach(b => { if (!b.progT) { b.progT = el('g', { transform: 'translate(0 -58)', visibility: 'hidden' }, b.sign); el('rect', { x: -44, y: -12, width: 88, height: 24, rx: 12, fill: '#F6C54E' }, b.progT); b.progTx = el('text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 900, fill: '#3A2E24' }, b.progT); }
       const on = pg && pg.b === b.id; b.progT.setAttribute('visibility', on ? 'visible' : 'hidden'); if (on) b.progTx.textContent = pg.phase === 'now' ? `${pg.name} 중` : `${pg.left}분 뒤 시작`; });
     if (!pg) { box.hidden = true; return; }
-    const key = pg.name + pg.phase; if (progShown === key + ':closed') return;
+    const key = dayKey() + pg.name + pg.phase; if (progShown === key + ':closed') return;
     const b = B.find(x => x.id === pg.b);
-    $('#vProgText').textContent = pg.phase === 'now' ? `지금 ${b.name}에서 ${eul(pg.name)} 해요` : `${pg.left}분 뒤 ${b.name}에서 ${eul(pg.name)} 해요`;
+    $('#vProgText').textContent = (pg.phase === 'now' ? '지금 참여하세요' : pg.left + '분 뒤 시작') + ' · ' + pg.name;
+    $('#vProgGo').textContent = b.name + ' 가기';
     $('#vProgGo').dataset.program = pg.program || ''; $('#vProgGo').dataset.b = b.id; if (here === 'village' && $('#vTut').hidden) box.hidden = false; progShown = key;
   };
   $('#vProgGo').addEventListener('click', () => { $('#vProg').hidden = true; progShown += ':closed'; guide.go($('#vProgGo').dataset.b, false, $('#vProgGo').dataset.program); });
@@ -11676,20 +11725,44 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
   // ── 이번 주 프로그램 (게시판) ──
   const week = (() => {
     const box = $('#vWeek'), DN = ['일', '월', '화', '수', '목', '금', '토']; let sel = new Date().getDay();
-    const tm = p => `${p.h}시${p.m ? ' ' + p.m + '분' : ''}`; const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+    const tm = p => `${p.h}시${p.m ? ' ' + p.m + '분' : ''}`;
     const render = () => {
-      const today = new Date().getDay(), pg = progNow();
+      const today = new Date().getDay();
       $('#vWeekDays').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button data-wd="${d}" aria-pressed="${d === sel}" class="${d === today ? 'today' : ''}">${DN[d]}${d === today ? '<small>오늘</small>' : ''}</button>`).join('');
-      $('#vWeekList').innerHTML = dayProg(sel).map((p, i) => { const b = B.find(x => x.id === p.b); const on = sel === today && pg && pg.name === p.name;
-        const past = sel === today && nowMin() >= p.h * 60 + p.m + p.dur;
-        const available = past ? availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
-        return `<div class="wrow${on ? ' on' : ''}"><div class="wt">${tm(p)}</div><div class="wb"><b>${p.name}</b><span><i style="background:${b.key}"></i>${b.name} · ${p.who}</span>${p.note ? `<small>${p.note}</small>` : ''}${on ? `<em>${pg.phase === 'now' ? '지금 하는 중' : pg.left + '분 뒤 시작'}</em>` : ''}${available ? `<small>${available}</small>` : ''}</div>${sel === today ? (past && !available ? '<span class="wdone">끝났어요</span>' : `<button type="button" data-wgo="${p.b}" data-program="${p.program || ''}">같이 가기</button>`) : ''}</div>`; }).join('');
-
+      const list = $('#vWeekList');
+      list.innerHTML = sel === today ? todayProgram('week', list) : dayProg(sel).map(p => {
+        const b = B.find(x => x.id === p.b);
+        return `<div class="wrow"><div class="wt">${tm(p)}</div><div class="wb"><b>${esc(p.name)}</b><span><i style="background:${b.key}"></i>${esc(b.name)} · ${esc(p.who)}</span>${p.note ? '<small>' + esc(p.note) + '</small>' : ''}</div></div>`;
+      }).join('');
     };
-    $('#vWeekDays').addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (!b) return; sel = +b.dataset.wd; render(); });
-    $('#vWeekList').addEventListener('click', e => { const b = e.target.closest('[data-wgo]'); if (!b) return; box.hidden = true; guide.go(b.dataset.wgo, false, b.dataset.program); });
+    let renderedDay = dayKey();
+    const refreshWeek = () => {
+      if (box.hidden) return;
+      const list = $('#vWeekList');
+      const now = new Date();
+      if (renderedDay !== dayKey(now)) {
+        renderedDay = dayKey(now);
+        sel = now.getDay();
+        render();
+        box.scrollTop = 0;
+      } else if (sel === now.getDay() && list.querySelector('.date13 span')?.textContent !== clock13(now.getHours()*60 + now.getMinutes())) {
+        list.innerHTML = todayProgram('week', list, now);
+      }
+    };
+    setInterval(refreshWeek, 30000);
+    document.addEventListener('mb:new-day', refreshWeek);
+    window.addEventListener('focus', refreshWeek);
+    $('#today13').addEventListener('click', () => week.open());
+    $('#vWeekDays').addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (!b) return; sel = +b.dataset.wd; render(); box.scrollTop = 0; });
+    $('#vWeekList').addEventListener('click', e => {
+      if (e.target.closest('[data-go]')) { box.hidden = true; return; }
+      const b = e.target.closest('[data-wgo]');
+      if (!b) return;
+      box.hidden = true;
+      guide.go(b.dataset.wgo, false, b.dataset.program);
+    });
     $('#vWeekX').addEventListener('click', () => { box.hidden = true; });
-    return { open() { sel = new Date().getDay(); $('#vEnter').hidden = true; $('#vAsk').hidden = true; $('#vDQ').hidden = true; ['#vMail', '#vWkly'].forEach(q => { const n = $(q); if (n) n.hidden = true; }); render(); box.hidden = false; } };
+    return { open() { renderedDay = dayKey(); sel = new Date().getDay(); $('#vEnter').hidden = true; $('#vAsk').hidden = true; $('#vDQ').hidden = true; ['#vMail', '#vWkly'].forEach(q => { const n = $(q); if (n) n.hidden = true; }); render(); box.hidden = false; box.scrollTop = 0; } };
   })();
 
 
@@ -13676,22 +13749,7 @@ function drawSpace(id,w,box){
   const drawWelfare = () => { try { drawWelfare0(); } catch (err) { console.error(err); $('#wfList').innerHTML = '<p class="r2p">안내를 불러오지 못했어요. 뒤로 갔다가 다시 들어와 주세요.</p>'; } };
   const drawWelfare0 = () => {
     const L = window.__mbB || []; const grp = [['복지관 안', b => ['library', 'radio', 'hall', 'mind', 'news', 'club', 'gameroom'].includes(b.id)], ['마을', b => ['airport', 'market', 'garden'].includes(b.id)], ['모두 대학교', b => b.uv && !b.aiCampus], ['AI 부설캠퍼스', b => b.aiCampus]];
-    const S = window.__mbSched ? window.__mbSched() : null; let todayHtml = '';
-    if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
-      todayHtml = `<h2 class="r2h">오늘 프로그램</h2><div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
-        const available = past ? S.availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
-        return `<button type="button" data-go="${p.b}" data-hall-program="${p.program || ''}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div>`; }
-    // 오늘 소식: 지금·곧·다음 프로그램 + 나에게 온 소식
-    let live = '';
-    if (S) { const d = new Date(), wd = d.getDay(), t = d.getHours() * 60 + d.getMinutes(); const list = S.DAILY.concat(S.WEEK[wd]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
-      const tm = p => `${p.h}:${String(p.m).padStart(2, '0')}`, at = p => S.names[p.b] || '';
-      const now = list.find(p => t >= p.h * 60 + p.m && t < p.h * 60 + p.m + p.dur), soon = list.find(p => t >= p.h * 60 + p.m - 10 && t < p.h * 60 + p.m), next = list.find(p => p.h * 60 + p.m > t);
-      const tomorrow = S.DAILY.concat(S.WEEK[(wd + 1) % 7]).sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m))[0];
-      const card = (tag, cls, title, sub, p) => `<div class="wflive ${cls}"><span class="wftag">${tag}</span><b>${title}</b><small>${sub}</small>${p ? `<button type="button" class="r2main" data-go="${p.b}" data-hall-program="${p.program || ''}">▶ ${esc(at(p))}${jong(at(p)) ? '으로' : '로'} 가기</button>` : ''}</div>`;
-      if (now) live = card('● 지금 하는 중', 'now', `${esc(at(now))}에서 「${esc(now.name)}」`, `${tm(now)}부터 ${now.dur}분 · ${esc(now.who || '')}${now.note ? ' · ' + esc(now.note) : ''}`, now);
-      else if (soon) live = card(`${soon.h * 60 + soon.m - t}분 뒤 시작`, 'soon', `${esc(at(soon))}에서 「${esc(soon.name)}」`, `${tm(soon)} 시작 · ${esc(soon.who || '')}`, soon);
-      else if (next) live = card('다음 프로그램', 'next', `${tm(next)} · ${esc(at(next))} 「${esc(next.name)}」`, esc(next.note || next.who || ''), next);
-      else live = card('오늘 일정 시간 종료', 'done', '지금도 즐길 수 있는 활동이 있어요', tomorrow ? `내일은 ${tm(tomorrow)} 「${esc(tomorrow.name)}」부터 시작해요` : '', null); }
+    const todayHtml = window.__mbSched?.().todayProgram('desk', $('#wfList')) || '';
     const N = window.__mbNews ? window.__mbNews() : null, stp = stamps().length;
     const classesDone = COURSES.reduce((n,o)=>n+cDone(o.c).filter(Boolean).length,0);
     let gp = {}; try { gp = JSON.parse(LS.getItem('garden2') || '{}'); } catch (_) {}
@@ -13703,8 +13761,8 @@ function drawSpace(id,w,box){
       ['🧺', '시장 도장', `오늘 ${stp} / 6`, stp >= 6 ? 'ok' : '', 'market'],
       ['🎓', '대학 수업', classesDone ? `강의 ${classesDone}개 수료` : '대학 본관으로 가기', classesDone ? 'ok' : '', 'uvmain'],
     ].filter(Boolean);
-    const news = `<h2 class="r2h">오늘 소식</h2>${live}<div class="wfnews">${tiles.map(([e, n, v, c, to]) => `<button type="button" class="${c}" data-news="${to}"><span class="e">${e}</span><b>${n}</b><small>${v}</small></button>`).join('')}</div>`;
-    $('#wfList').innerHTML = news + todayHtml + grp.map(([t, f]) => `<h2 class="r2h">${t}</h2><div class="wfgrid">${L.filter(f).map(b => `<button type="button" data-go="${b.id}"><i style="background:${b.key}"></i><b>${esc(b.name)}</b><small>${esc(b.sub || '')}</small></button>`).join('')}</div>`).join('');
+    const news = `<h2 class="r2h">오늘 소식</h2><div class="wfnews">${tiles.map(([e, n, v, c, to]) => `<button type="button" class="${c}" data-news="${to}"><span class="e">${e}</span><b>${n}</b><small>${v}</small></button>`).join('')}</div>`;
+    $('#wfList').innerHTML = todayHtml + news + grp.map(([t, f]) => `<h2 class="r2h">${t}</h2><div class="wfgrid">${L.filter(f).map(b => `<button type="button" data-go="${b.id}"><i style="background:${b.key}"></i><b>${esc(b.name)}</b><small>${esc(b.sub || '')}</small></button>`).join('')}</div>`).join('');
   };
 
   const jong = n => { const c = String(n).charCodeAt(String(n).length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? 1 : 0; };
@@ -14950,13 +15008,7 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
   // ── 로비(목록 보기) 「오늘의 프로그램」: 복지관 안내 데스크와 같은 일정 ──
   const drawLobbyToday = () => { try {
     const box = document.querySelector('#lobby .today-prog'); const S = window.__mbSched ? window.__mbSched() : null; if (!box || !S) return;
-    const d = new Date(), wd = d.getDay(); let t = d.getHours() * 60 + d.getMinutes(); const srt = L => L.sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m)); let list = srt(S.DAILY.concat(S.WEEK[wd])), head = '오늘의 프로그램';
-    // 오늘 프로그램이 모두 끝났으면 내일 프로그램을 보여 드려요
-    if (list.length && list.every(p => t >= p.h * 60 + p.m + p.dur)) { list = srt(S.DAILY.concat(S.WEEK[(wd + 1) % 7])); head = '내일의 프로그램'; t = -1; }
-    const opened=box.querySelector('details')?.open ?? false;
-    box.innerHTML = `<details ${opened?'open':''}><summary><b>${head}</b><span class="expand">펼치기 ⌄</span><span class="collapse">접기 ⌃</span></summary>${t < 0 ? '<p class="wfnote">오늘 일정 시간이 지났어요. 체조나 꽃밭은 지금도 이용할 수 있어요.</p>' : ''}<div class="wftoday">${list.map(p => { const st = p.h * 60 + p.m, now = t >= st && t < st + p.dur, soon = t >= st - 10 && t < st, past = t >= st + p.dur;
-        const available = past ? S.availableAfter(p) : p.b === 'gameroom' ? '언제든 즐겨요' : '';
-      return `<button type="button" data-go="${p.b}" data-hall-program="${p.program || ''}" class="${now ? 'now' : soon ? 'soon' : past && !available ? 'past' : ''}"><span class="tm">${p.h}:${String(p.m).padStart(2, '0')}</span><b>${esc(p.name)}</b><small>${esc(S.names[p.b] || '')}${available ? ' · ' + available : now ? ' · 지금 하는 중' : soon ? ' · 곧 시작' : past ? ' · 끝났어요' : ''}</small></button>`; }).join('')}</div></details>`;
+    box.innerHTML = S.todayProgram('lobby', box);
   } catch (err) { console.error(err); } };
   document.addEventListener('mb:new-day', () => {
     if (cur === 'garden' && !gdBusy && !gpView) { drawGarden(); gdSync(); }
