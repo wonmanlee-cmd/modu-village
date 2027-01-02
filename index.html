@@ -2072,6 +2072,7 @@ window.Voice57 = (() => {
     dialog.querySelector('#check57').onclick=()=>show(0);
     dialog.querySelector('#later57').onclick=()=>dialog.close();
     dialog.showModal();
+    document.dispatchEvent(new Event('mb:drawer-open'));
   }
   async function show(i){
     stop();
@@ -2147,7 +2148,10 @@ window.Voice57 = (() => {
   }
   document.addEventListener('DOMContentLoaded',()=>{
     dialog=document.createElement('dialog');dialog.id='recover57';dialog.setAttribute('aria-label','임시 녹음 복구');
-    document.body.append(dialog);dialog.oncancel=e=>{if(busy)e.preventDefault()};dialog.onclose=stop;
+    document.body.append(dialog);
+    dialog.oncancel=e=>{if(busy)e.preventDefault()};
+    dialog.onclose=()=>{stop();document.dispatchEvent(new Event('mb:drawer-open'))};
+    dialog.addEventListener('mb:back60',()=>{if(!busy&&dialog.open){dialog.close();if(link.getClientRects().length){link.focus({preventScroll:true});link.scrollIntoView({block:'center'})}}});
     link=document.createElement('button');link.id='voice57link';link.hidden=true;
     document.getElementById('storySaveNotice').before(link);
     link.onclick=()=>scan(true);
@@ -3246,6 +3250,23 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 #voiceWarn57{position:fixed;bottom:8%;left:5%;width:90%;z-index:2147483647;padding:14px;border:2px solid #873920;border-radius:14px;pointer-events:none;box-sizing:border-box}
 </style>
 <link rel="stylesheet" href="a/home/dialogs9.css">
+<style id="guide59">
+#memoCopy{overflow-wrap:anywhere}
+#memoCopy summary{line-height:1.48}
+#memoReminder{display:block;color:#77401e;font-size:calc(17px * var(--s,1));font-weight:700;margin-top:6px;text-wrap:pretty}
+#memoReminder:empty,#memoCopy[open] #memoReminder{display:none}
+#memoGuide,#memoVerifyPanel{background:#f9fffb;border:1px solid #9abfb2;border-radius:16px;padding:14px;margin:0 0 14px;text-align:left;color:#193f39}
+#memoGuide strong,#memoVerifyPanel strong{display:block;font-size:1.1em;line-height:1.45;margin-bottom:8px;color:#105647}
+#memoGuide ol{padding-left:1.42em;margin:0}
+#memoGuide li{margin:6px 0;padding-left:2px}
+#memoGuide li::marker{font-weight:800;color:#146451}
+#memoCopy #memoGuide p{padding:0 0 8px;color:#743f20;font-weight:700}
+#memoCopy #memoVerify{background:white;color:#105647;border:2px solid #176551;padding:10px 6px;margin:0;white-space:normal;min-height:54px;height:auto;line-height:1.45}
+#memoVerified{white-space:pre-line;font-weight:700;margin-top:12px}
+#memoVerified:empty{display:none}
+#memoVerified[data-warn]{color:#823720}
+#memoCheckFile[hidden]{display:none!important}
+</style>
 </head>
 <body>
 
@@ -3663,7 +3684,16 @@ body:has(#vFirstVisit[open]){overflow:hidden}
   <button type="button" class="secondary" id="memoCancelRestore">복구 취소</button>
 </dialog>
             <details id="memoCopy">
-              <summary>자서전 백업·복구</summary>
+              <summary>자서전 백업·복구<span id="memoReminder"></span></summary>
+              <section id="memoGuide">
+                <strong>휴대폰을 바꾸기 전에</strong>
+                <p>이야기는 이 브라우저에 남아요. 사이트 데이터를 지우면 글과 녹음이 사라질 수 있어요.</p>
+                <ol>
+                  <li>아래에서 백업 파일을 만들어요.</li>
+                  <li>다운로드 폴더에서 파일을 찾아 ‘백업 파일 확인하기’로 열어 보세요.</li>
+                  <li>새 기기로 파일을 옮겨 ‘백업에서 복구하기’를 누르세요.</li>
+                </ol>
+              </section>
               <div class="memo-history" aria-label="백업 내역">
                 <p id="memoLast">이 기기에 남은 백업 내역이 없어요.</p>
                 <p id="memoFilename"></p>
@@ -3683,11 +3713,18 @@ body:has(#vFirstVisit[open]){overflow:hidden}
               </section>
               <button type="button" class="bkopen" id="memoSave">백업 파일 만들기</button>
               <p>파일에 글과 목소리가 암호화 없이 들어 있어요. 나만 볼 수 있는 곳에 보관하세요.</p>
+              <section id="memoVerifyPanel">
+                <strong>파일을 잘 받았나요?</strong>
+                <p>파일을 골라 안에 든 글과 녹음 수를 확인해요. 지금 이야기는 그대로 남아요.</p>
+                <button type="button" class="bkopen" id="memoVerify">백업 파일 확인하기</button>
+                <input id="memoCheckFile" type="file" hidden>
+                <div role="status" id="memoVerified"></div>
+              </section>
               <button type="button" class="bkopen" id="memoLoad">백업에서 복구하기</button>
               <input type="file" hidden id="memoFile">
               <p role="status" id="memoInfo"></p>
               <button type="button" class="bkopen" id="memoContinueDraft" hidden>글 이어 쓰기</button>
-              <p>새 휴대폰으로 파일을 옮긴 뒤 여기서 선택하세요. 기존 이야기는 그대로 남아요.</p>
+              <p>새 기기에서 글을 열고 녹음도 들어 본 뒤에 이전 기기의 기록을 지우세요.</p>
             </details>
             <div id="editRecovery" hidden></div>
             <div id="storyBrowse" hidden>
@@ -4199,7 +4236,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 </section>
 
 <!-- 마을 공항 -->
-<section class="screen" id="airport"><p style="margin:auto;padding:40px;font-size:22px;font-weight:700">비행기를 준비하고 있어요…</p></section>
+<section class="screen" id="airport"><div style="margin:auto;padding:24px;text-align:center;font-size:22px;font-weight:700"><p>비행기를 준비하고 있어요…</p><button type="button" class="primary" data-air-return data-go="lobby">돌아가기</button></div></section>
 
 <!-- 공부방 -->
 <section class="screen lib" id="study">
@@ -8078,10 +8115,14 @@ function seal(n,got,market,large=false){
   })();
 
   // ───────── 마을 공항 (들어올 때 lib/air.js를 불러와요) ─────────
-  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=12'; s.onload = () => { ready(window.mbHomeTravel); MBNAV.labelBack() }; s.onerror = () => { on = 0; ready(null); pending=null; if(!$('#airport').classList.contains('on')){s.remove();return} s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button class="primary" data-go="lobby">마을로 돌아가기</button></div>'; }; document.head.appendChild(s); };
+  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=12'; s.onload = () => { ready(window.mbHomeTravel); MBNAV.labelBack() }; s.onerror = () => { on = 0; ready(null); pending=null; if(!$('#airport').classList.contains('on')){s.remove();return} s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button type="button" class="primary" data-air-return data-go="lobby">돌아가기</button></div>'; label60(); }; document.head.appendChild(s); };
+    const label60=()=>{
+      const back=$('#airport [data-air-return]');
+      if(back)back.textContent=window.__viewMode==='list'?'목록으로 돌아가기':'마을로 돌아가기';
+    };
     let ready,pending;
     window.mbLoadTravel=()=>pending||(pending=new Promise(resolve=>{ready=resolve;load()}));
-    document.addEventListener('mb:screen', e => { if (e.detail === 'airport') window.mbLoadTravel(); });
+    document.addEventListener('mb:screen', e => { if (e.detail === 'airport') {label60();window.mbLoadTravel()} });
     document.addEventListener('mb:airstamp', markAttendance); })();
 
   // ───────── 뉴스방 ─────────
@@ -14094,13 +14135,17 @@ async function draw(k,name,date){
   const hBack = s => s.querySelector(MBNAV.backSelector);
   const hRooms = () => { let n = 0, s = document.querySelector('.screen.on'); while (s && n < 6 && !['s1', 'village', 'lobby'].includes(s.id) && !(s.id === 'family' && location.hash === '#family')) { n++; const p = MBNAV.backTarget(s, hBack(s)); if (!p || p === 'lobby') break; s = document.getElementById(p); } return n; };
   let hG = 0; // 게임방 안에서 들어간 겹
-  const hLevel = () => hRooms() + HL.filter(([q]) => hOn(q)).length + (document.getElementById('boardF') ? 1 : 0) + (document.querySelector('#gameF, #gameAccess') ? hG : 0);
+  const recovery60=()=>document.querySelector('#recover57[open]');
+  const hLevel = () => (recovery60()?1:0) + hRooms() + HL.filter(([q]) => hOn(q)).length + (document.getElementById('boardF') ? 1 : 0) + (document.querySelector('#gameF, #gameAccess') ? hG : 0);
   // 이 페이지의 뒤로가기는 화면과 스크롤 위치를 복지관에서 직접 복원해요.
   // 브라우저가 이전 방문 위치로 다시 덮어쓰지 않도록 해요.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let hN = 0, hB = 0, hT = 0;
   const hSync = () => { if (hB) return; const w = hLevel(); try { while (hN < w) history.pushState({ mbg: ++hN }, ''); if (hN > w) { const d = w - hN; hB = 1; clearTimeout(hT); hT = setTimeout(() => { hB = 0; }, 1500); history.go(d); } } catch (_) {} };
-  const hStep = to => { if (document.getElementById('gameAccess')) return gameShut();
+  const hStep = to => {
+    const recovery=recovery60();
+    if(recovery)return recovery.dispatchEvent(new Event('mb:back60'));
+    if (document.getElementById('gameAccess')) return gameShut();
     const f = document.getElementById('gameF'); if (f) { const n = to - (hLevel() - hG); if (n < 1) gameShut(); else { hG = n; f.contentWindow.postMessage({ gameroom: 'back', to: n }, location.origin); } return; }
     if (document.getElementById('boardF')) return boardShut();
     const x = hTop(); if (x) return x.click();
@@ -14998,19 +15043,24 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     }
     return drafts;
   }
+  document.addEventListener('mb:screen',e=>{if(e.detail==='library')showBackupHistory()});
   let historyRequest = 0;
   let downloadNotice = '';
   function refreshHistory() {
     if (downloadNotice && el('Info').textContent === downloadNotice) el('Info').textContent = '';
     downloadNotice = '';
-    if (el('Copy').open) showBackupHistory();
+    if (el('Copy').open || document.getElementById('library')?.classList?.contains('on')) {clearTimeout(refreshHistory.timer59);refreshHistory.timer59=setTimeout(showBackupHistory,350);}
   }
   async function showBackupHistory() {
     const request = ++historyRequest;
+    el('Reminder').datasetChanged=false;
     let record = null;
     try { record = JSON.parse(localStorage.getItem(historyKey)); } catch (_) {}
     el('Filename').textContent = '';
     if (!record?.signature || !Number.isSafeInteger(record.created) || record.created < 0 || record.created > 253402268399999) {
+      let any=false;
+      try{const raw=snapshot();any=all(read(raw)).length||readDrafts(raw[3]).size||readEdits().length}catch{}
+      el('Reminder').textContent=any?'아직 백업 내역이 없어요. 파일을 만들어 두세요.':'휴대폰을 바꾸기 전에 확인하세요.';
       el('Last').textContent = '이 기기에 남은 백업 내역이 없어요.';
       el('Changes').textContent = '';
       return;
@@ -15028,9 +15078,13 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       const current = await storySignature(read(raw), Number.isInteger(record.drafts) ? currentDrafts(raw[3], window.MBSTORYPending?.()) : null, record.withEdits ? readEdits() : null);
       const changed58=record.tempStamp && record.tempStamp!==await tempStamp(await window.Voice57.export58());
       if (request !== historyRequest) return;
+      el('Reminder').datasetChanged=!!(changed58||current!==record.signature);
+      el('Reminder').textContent=changed58||current!==record.signature?'새로 쓰거나 고친 이야기가 있어요. 다시 백업해 주세요.':
+        omitted?'지난 백업에서 빠진 기록이 있어요.':'다운로드한 파일을 확인할 수 있어요.';
       el('Changes').textContent = (omitted + (changed58 || current !== record.signature ?
         '백업한 뒤 바뀐 이야기가 있어요. 새 백업 파일을 만들어 주세요.' : '다운로드 폴더에서 파일을 확인해 주세요.')).trim();
     } catch (_) {
+      if(request===historyRequest)el('Reminder').textContent='마지막 백업과 비교하지 못했어요.';
       if (request === historyRequest) el('Changes').textContent = omitted + '현재 기록과 백업을 비교하지 못했어요.';
     }
   }
@@ -15104,7 +15158,8 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     check(head.length<=32*1024*1024);
     const len=new DataView(new ArrayBuffer(4));
     len.setUint32(0,head.length);
-    const file=new Blob([len.buffer,await digest(head),head,...parts],{type:'application/octet-stream'});
+    const manifest59=await digest(head);
+    const file=new Blob([len.buffer,manifest59,head,...parts],{type:'application/octet-stream'});
     if (unresolvedDraft()) return;
     const link=document.createElement('a');
     const created=Date.now();
@@ -15121,7 +15176,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     let historyNote = '';
     try {
       localStorage.setItem(historyKey, JSON.stringify({
-        created, ordinal, timed:true, excludedNews, excludedVoice:!withVoice&&!!pending?.voice,tempStamp:stamp58,tempCount:temp.length, signature, texts: all(data).filter(p => p.a).length,
+        created, ordinal, timed:true, manifest59, excludedNews, excludedVoice:!withVoice&&!!pending?.voice,tempStamp:stamp58,tempCount:temp.length, signature, texts: all(data).filter(p => p.a).length,
         withEdits, edits:edits.length, voices: audio.length, drafts: drafts.size, missing: missing.size
       }));
       showBackupHistory();
@@ -15156,7 +15211,8 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
     const n=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
     check(n<=32*1024*1024 && n+68<=file.size);
     const head=await file.slice(68,68+n).arrayBuffer();
-    check(await digest(head)===await file.slice(4,68).text());
+    const manifest59=await digest(head);
+    check(manifest59===await file.slice(4,68).text());
     const m=JSON.parse(new TextDecoder().decode(head));
     check(m.format==='modu-story-1' && Array.isArray(m.audio) && m.data.length===3);
     const data=normalize(m.data), wanted=vids(data), incomingDrafts=fileDrafts(m.drafts);
@@ -15182,7 +15238,7 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       check(await digest(buf)===v.hash);clips.push({...v,buf});
     }
     check(pos===file.size && !wanted.size);
-    return {data,incomingDrafts,recordings,incomingEdits,clips};
+    return {data,incomingDrafts,recordings,incomingEdits,clips,manifest59};
   }
   async function restore(file) {
     if (!readyToRestore()) return;
@@ -15385,6 +15441,8 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
   async function work(fn) {
     if (working) return;
     working = true;
+    result59.textContent='';
+    el('Verify').disabled=true;
     el('Save').disabled=el('Load').disabled=true;
     say('기록을 확인하고 있어요. 잠시 기다려 주세요.');
     try { await fn(); }
@@ -15392,13 +15450,44 @@ ${S.won ? '' : `<div class="xwbank">${S.bank.map(x => `<button type="button" dat
       say(e?.name==='QuotaExceededError' ? '저장 공간이 부족해요. 공간을 확보한 뒤 다시 시도해 주세요.' :
         '이 기기의 자서전 기록을 읽거나 저장하지 못했어요. 백업 파일은 보관하고 브라우저의 저장 설정을 확인해 주세요.');
     }
-    finally { working = false; el('Save').disabled=el('Load').disabled=false; }
+    finally { working = false; el('Verify').disabled=false; el('Save').disabled=el('Load').disabled=false; }
   }
   function showDraftLink(key) {
     const button = el('ContinueDraft');
     button.hidden = !validKey(key);
     button.onclick = () => window.MBSTORYResumeDraft?.(key);
   }
+  // 파일 무결성·수량만 읽는다. 확인 단계에서는 복구를 호출하지 않는다.
+  const result59=el('Verified');
+  el('Verify').onclick=()=>{if(!working)el('CheckFile').click()};
+  el('CheckFile').onchange=async e=>{
+    const file=e.target.files[0];e.target.value='';
+    if(!file||working)return;
+    working=true;
+    el('Save').disabled=el('Load').disabled=el('Verify').disabled=true;
+    result59.removeAttribute('data-warn');
+    result59.textContent='파일을 확인하고 있어요.';
+    try{
+      const {data,incomingDrafts,recordings,incomingEdits,clips,manifest59}=await readBackup(file);
+      const items=[['글',all(data).filter(p=>p.a).length],['녹음',recordings.length],['임시저장 글',incomingDrafts.size],['수정 중인 글과 제목',incomingEdits.length],['임시 녹음',clips.length]];
+      let last;
+      try{last=JSON.parse(localStorage.getItem(historyKey))}catch{}
+      const same=last?.manifest59===manifest59;
+      await showBackupHistory();
+      const stale=same&&el('Reminder').datasetChanged;
+      const later=stale?'백업 뒤에 바뀐 기록이 있어요. 새 파일을 만들어 주세요.':'';
+      const note=!last?.manifest59?'':same?'이 기기에서 마지막으로 만든 파일과 내용이 같아요.':'이 기기에서 마지막으로 만든 파일과 내용이 달라요.';
+      const missing=same&&last.missing?'찾지 못한 녹음 '+last.missing+'개는 빠졌어요.':'';
+      if(stale||missing||(last?.manifest59&&!same))result59.setAttribute('data-warn','');
+      result59.textContent=['파일을 끝까지 읽었어요.',items.filter(([,n])=>n).map(([t,n])=>t+' '+n+'개').join(' · '),later||note,missing,'기존 기록은 바뀌지 않았어요.'].filter(Boolean).join('\n');
+    }catch{
+      result59.setAttribute('data-warn','');
+      result59.textContent=(file.size?'파일을 끝까지 읽지 못했어요.':'빈 파일이에요.')+' 기존 기록은 그대로예요. 다른 자서전 백업 파일(.mbstory)을 골라 주세요.';
+    }finally{
+      working=false;el('Save').disabled=el('Load').disabled=el('Verify').disabled=false;
+      result59.scrollIntoView({block:'nearest'});
+    }
+  };
   el('Save').onclick=()=>work(save);
   el('Load').onclick=()=>{if (readyToRestore()) el('File').click();};
   el('File').onchange=e=>{
