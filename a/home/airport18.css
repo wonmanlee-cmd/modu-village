@@ -1,0 +1,223 @@
+/* 마을 공항과 우리 집에서 함께 여는 여행 기록 */
+#airport #air-v.air-hall,dialog:is(.album,.giftStore,.giftDetail,.postcard){
+ --sea18:#173e55;--gold18:#f6d797;--paper18:#fffcf4;--scale18:max(1,var(--s,1));
+ word-break:keep-all;overflow-wrap:anywhere}
+#airport .plane18,dialog.album .plane18{width:1.45em;height:1.2em;vertical-align:middle}
+#airport.screen{--b:#145c64;--ink:#183c50;--bg:#fcf8ef;background:var(--bg) url(../air/sky18.svg) center top / min(100%,740px) 208px repeat-x}
+#airport #air-app #air-bar :is(#air-back,#air-snd){background:#fffdf5;border:1px solid #99aeb0;box-shadow:0 2px 0 #7c9ca457;color:#143d54;border-radius:14px}
+#airport #air-bar #air-at{color:#173e55}
+#airport .flight18{width:58px;height:42px;vertical-align:middle;margin-right:6px}
+#airport #air-at:has(.flight18){display:flex;align-items:center}
+#airport #air-bar:has(.flight18) #air-way{display:none}
+#airport #air-bar:has(.flight18){justify-content:space-between}
+#airport #air-bar #air-at small,#airport #air-bar #air-way:after{color:#325567}
+#airport #air-bar #air-way i.d{background:#599493}
+#airport #air-bar #air-way i.n{background:#b36a16}
+#airport #air-v :is(.a-tx,.a-ask){background:#fffefa;color:#173e55;border-radius:12px;padding:10px 14px;box-shadow:inset 4px 0 #c79549,0 1px 3px #26405722}
+#airport #air-v .a-tx h2{color:#145c58}
+#airport #air-v .a-th button.on{border-color:#14605e;box-shadow:inset 0 0 0 2px #ffe6a3}
+#airport #air-v .a-go:not(.red,.a-wh){background:#105d56;box-shadow:inset 0 -3px #0d423c}
+#airport #air-v .a-pic{outline:2px solid #d1b17c;outline-offset:-2px}
+#airport #air-v :is(#air-big,#air-camera){background:#123a52eb;border-color:#ffeaac;color:#fff}
+#airport #air-v #air-camera{background:#0e5a55ef}
+@media(max-width:365px){#airport #air-at .flight18{width:44px;margin-right:3px}}
+@media(max-height:680px){#airport #air-v :is(.a-tx,.a-ask){padding-block:4px}}
+#airport #air-app:has(.air-hall) #air-at{font-size:calc(24px * max(1,var(--s)));font-weight:850}
+#airport #air-app:has(.air-hall) #air-bar button{min-width:54px;min-height:50px}
+#airport #air-v.air-hall button{font-family:inherit;white-space:normal;min-width:0;font-size:calc(18px * var(--scale18));line-height:1.35}
+#airport #air-v .strip{flex-wrap:wrap;gap:4px 10px}
+#airport #air-v .strip h2{font-size:calc(25px * var(--scale18))}
+#airport #air-v .strip span{font-size:calc(17px * var(--scale18))}
+#airport #air-v .board{padding:0;background:none;box-shadow:none;gap:12px}
+#airport #air-v button.trip{display:flex;position:relative;flex-direction:column;gap:0;align-items:stretch;padding:0;border:1px solid #aab9b9;border-radius:15px;background:var(--sea18);color:#fff;box-shadow:0 3px 0 #152e4140}
+#airport #air-v .trip img{width:100%;height:clamp(100px,16vw,172px)}
+#airport #air-v .trip>span{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 5px;padding:8px 11px}
+#airport #air-v .trip b{font-size:calc(24px * var(--scale18));letter-spacing:-.03em}
+#airport #air-v .trip small{color:#ffe3a9;font-weight:750}
+#airport #air-v .trip i,#airport #air-v .trip em{font-style:normal;background:#11364df5;color:#fff5d8;padding:4px 9px;border-radius:8px;font-size:calc(16px * var(--scale18))}
+#airport #air-v .trip i{position:absolute;top:6px;left:6px;background:#fff1c8;color:#17394a;box-shadow:0 1px 4px #112f4777;border-radius:6px}
+#airport #air-v .trip em{background:#e0f1df;color:#15533f;margin:auto 8px 8px;text-align:center}
+#airport #air-v .trip:hover{border-color:#285469;box-shadow:0 0 0 2px #285469}
+#airport #air-v :is(#air-k,#air-depart){font-size:calc(22px * var(--scale18));min-height:60px;background:#106354;color:#fff;border-color:#104e46}
+#airport #air-v .tools{flex-wrap:wrap;gap:8px}
+#airport #air-v .tools button{flex:1 1 136px}
+#airport #air-v .tools.keepsakes{flex-direction:row}
+#airport #air-v .tools.keepsakes button{background:#f0f7f8;border:1px solid #8eafb2;color:var(--sea18);box-shadow:0 2px #9bbabe70}
+#airport #air-v #book{background:#193f56;color:#fff}
+#airport #air-v .note{font-size:calc(17px * var(--scale18))}
+@media(max-width:800px){
+ #airport #air-v .board{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #airport #air-v .hero{aspect-ratio:3.15}
+ #airport #air-v .trip>span{justify-content:center;gap:2px 7px;padding:6px 4px}
+ #airport #air-v .trip b{font-size:calc(22px * var(--scale18))}
+ #airport #air-v .trip img{height:clamp(78px,22vw,140px)}
+}
+/* 탑승권 */
+#airport #air-v .stub{border:1px solid #b99a68;background:var(--paper18);box-shadow:0 4px 0 #70552c1f}
+#airport #air-v .head{background:var(--sea18);border-bottom:4px solid #dcaf65;font-size:calc(20px * var(--scale18));padding:14px;flex-wrap:wrap}
+#airport #air-v .head span{display:flex;align-items:center}
+#airport #air-v .head strong{letter-spacing:.05em;border-left:1px dashed #d7c99e;padding-left:12px}
+#airport #air-v .head .flight18{width:48px;height:36px}
+#airport #air-v .fare{background:#fffdf7}
+#airport #air-v .stub .scenic{height:clamp(135px,28vh,270px)}
+#airport #air-v .line>div:first-child{background:#ffdf95;border-radius:10px;margin-inline:4px}
+#airport #air-v .tear18{gap:12px;color:#fff7e4;background:var(--sea18);flex-wrap:wrap}
+#airport #air-v .tear18 i{border:5px solid white;border-radius:2px;background-color:white}
+#airport #air-v .tear18 span{color:#ffe3a9;font-weight:700}
+#airport #air-v .sheet:has(.map){background:#fffdf8;padding:14px;border:1px solid #cbb78f;border-radius:18px}
+#airport #air-v .sheet:has(.map) h2{font-size:calc(22px * var(--scale18));text-align:center}
+#airport #air-v .key18{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+#airport .key18 span:before{content:'';display:inline-block;background:#165393;border-radius:50%;width:13px;height:13px;margin-right:6px}
+#airport .key18 span+span:before{background:#ba4129}
+#airport #air-v .sheet:has(.map) .picked{color:white;background:#173e55;border-color:#173e55;box-shadow:inset 0 -4px #d8b473}
+#airport #air-v #issue{background:#105d56;color:white;font-size:calc(22px * var(--scale18))}
+#airport #air-v .fare{display:grid;grid-template-columns:1fr minmax(36px,.65fr) 1fr;gap:5px;padding:16px 10px}
+#airport #air-v .fare b{font-size:calc(28px * var(--scale18))}
+#airport #air-v .fare small,#airport #air-v .line small{font-size:calc(17px * var(--scale18));font-weight:600;margin-bottom:4px}
+#airport #air-v .fare .route18{display:flex;align-items:center;color:#146962;font-size:26px}
+#airport .route18:before,#airport .route18:after{content:"";flex:1;border-top:2px dotted #638b83}
+#airport #air-v .line{border-top:1px solid #e5d7bd;background:#f7efdc;padding:12px 4px;gap:0;font-size:calc(20px * var(--scale18))}
+#airport #air-v .line>div{flex:1}
+#airport #air-v .line>div+div{border-left:1px solid #cdb799}
+#airport .tear18{display:flex;align-items:center;gap:20px;padding:16px 20px;border-top:2px dashed #b8a888;position:relative}
+#airport .tear18 i{flex:1;max-width:280px;margin-left:auto;height:30px;background:repeating-linear-gradient(90deg,#233e4a 0 2px,transparent 2px 5px,#233e4a 5px 9px,transparent 9px 11px,#233e4a 11px 12px,transparent 12px 16px)}
+#airport .tear18:before,#airport .tear18:after{content:"";position:absolute;width:9px;height:18px;top:-11px;background:#ece6d9;border:1px solid #b8a888;border-radius:50%}
+#airport .tear18:before{left:0;border-left:0;border-radius:0 10px 10px 0}#airport .tear18:after{right:0;border-right:0;border-radius:10px 0 0 10px}
+@media(max-width:430px){
+ #airport #air-v .fare b{font-size:calc(24px * var(--scale18))}
+ #airport #air-v .line>div:nth-child(2){flex:1.22}
+ #airport #air-v #air-depart{padding-inline:5px}
+ #airport #air-v .fare{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);padding-inline:3px;gap:2px}
+}
+/* 여권 */
+#airport #air-v .book18{border-radius:14px;background:#f9f2df;border:1px solid #cbb693;padding:10px;gap:10px}
+#airport .cover18,dialog.album .passport>b,#airport #air-v .a-pass h2{display:flex;align-items:center;justify-content:center;background:#193e53;color:#ffe1a0;gap:12px;padding:16px 10px;border-radius:12px;box-shadow:inset 0 0 0 5px #193e53,inset 0 0 0 6px #c9a96b}
+#airport #air-v .cover18 h2{font-size:calc(23px * var(--scale18));color:inherit}
+#airport .cover18 b{color:#fffaf0;font-size:calc(18px * var(--scale18))}
+#airport .cover18 .globe18{display:block;width:48px;flex:none}
+#airport .wings18{display:flex;align-items:center;color:#ffdb89}
+#airport .wings18:before,#airport .wings18:after{content:'';background:repeating-linear-gradient(#eac378 0 3px,transparent 3px 6px);width:19px;height:16px;clip-path:polygon(0 0,100% 0,100% 100%,64% 100%)}
+#airport .wings18:after{transform:scaleX(-1)}
+#airport #air-v .book18{border-left:7px solid #19394c;box-shadow:inset 3px 0 #c9ad70,0 3px 0 #c8b796}
+#airport #air-v .cover18,#airport #air-v .a-pass h2,dialog.album .passport>b{
+ background-color:#15354a;background-image:repeating-linear-gradient(44deg,transparent 0 2px,#ffffff06 2px 3px),repeating-linear-gradient(-38deg,transparent 0 3px,#001e301f 3px 4px);
+ outline:1px dashed #e2c078;outline-offset:-6px;box-shadow:inset 0 0 0 2px #11293a,0 2px 0 #8e754a}
+#airport #air-v .cover18{padding:20px 10px;gap:7px}
+#airport #air-v .book18 .stamps .visited18{border:3px double #c5944e;background:#fff9e7}
+#airport #air-v .a-alb div{box-shadow:inset 0 0 0 2px #fff7e6,0 1px 3px #60402155}
+#airport #air-v .a-alb span{background:#13374fe8;color:#fffbee}
+@media(max-width:410px){#airport #air-v .cover18{flex-direction:column;text-align:center;gap:3px;padding:12px 7px}}
+#airport .book18 p{text-align:center}
+#airport #air-v .book18 .stamps{grid-template-columns:repeat(2,minmax(0,1fr))}
+#airport #air-v .book18 .stamps>div{display:flex;flex-direction:column;align-items:center;padding:9px 7px;gap:3px;border:1px solid #d1ba94;border-radius:12px;background:#fffdf7}
+#airport #air-v .book18 .stamps b{font-size:calc(21px * var(--scale18))}
+#airport #air-v .book18 .stamps small{color:#4e686f;font-size:calc(16px * var(--scale18))}
+#airport #air-v .book18 .stamps img{width:100%;height:90px;object-fit:cover;border-radius:8px;margin:8px 0}
+#airport #air-v .book18 .stamps button{width:100%;margin:auto 0 0;padding:8px 2px;color:#fff;background:#135e58}
+#airport #air-v .book18 .visited18 button{color:var(--sea18);background:white}
+#airport #air-v .a-pass h2{width:100%;margin:0;padding:10px}
+#airport #air-v .a-pass .globe18,dialog.album .globe18{width:35px;height:35px;flex:none}
+#airport #air-v .a-pass{background:#fff8e8;border-color:#cbae74}
+@media(min-width:620px){#airport #air-v .book18 .stamps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 사진첩과 기념품 */
+dialog:is(.album,.giftStore,.giftDetail,.postcard){background:#faf5e9;color:#163e52;font-family:inherit}
+dialog:is(.album,.giftStore,.giftDetail,.postcard) :is(button,select,a){font-family:inherit;white-space:normal;line-height:1.4;min-width:0}
+dialog:is(.album,.giftStore) header{padding-block:12px;flex-wrap:wrap;gap:6px 10px;border-bottom:2px solid #c39a57;margin-bottom:14px}
+dialog:is(.album,.giftStore) header button{padding-inline:10px}
+dialog:is(.album,.giftStore) :is(.switch,.albumTabs) button{border-radius:12px;font-size:calc(clamp(18px,2.5vw,22px) * var(--scale18));padding:9px 3px}
+dialog:is(.album,.giftStore) :is(.switch,.albumTabs) [aria-pressed=true]{background:#173e55;color:white;box-shadow:inset 0 -4px #e2b767}
+dialog.album .passport{padding:8px 8px 12px;background:#fffdf5;border-color:#d8bf90}
+dialog.album .passport>b{padding:10px;font-size:calc(19px * var(--scale18))}
+dialog.album .seals{gap:12px 4px;text-align:center}
+dialog.album .seals i{width:62px;border:1.5px dashed #998b6c;background:#f5f1e7;color:#817964}
+dialog.album .seals .plane18{width:34px;transform:rotate(-25deg)}
+dialog.album .row{flex-wrap:wrap}
+dialog.album .row select{max-width:100%}
+dialog.album .photos button,dialog.album .places button{background:white;border:1px solid #cdb896;border-radius:4px;padding:8px;box-shadow:0 3px 3px #69482c24;font-size:calc(20px * var(--scale18))}
+dialog.album .photos img,dialog.album .places img{border-radius:1px}
+dialog.album .photos time{font-family:inherit;color:#725235;font-size:calc(16px * var(--scale18))}
+dialog.album .large{border-radius:2px;padding:10px;background:white;box-shadow:0 2px 6px #30220f42}
+dialog.album footer{background:#faf5e9}
+dialog.giftStore .inside:before{height:12px;border-radius:0 0 5px 5px}
+dialog.giftStore .town{border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 1px #b29970}
+dialog.giftStore .town button{flex:none}
+dialog.giftStore nav button{font-size:calc(18px * var(--scale18))}
+dialog.giftStore nav button[aria-pressed=true]{color:#fff;background:#14635a;border-color:#14635a}
+dialog.giftStore .pair{border:0;box-shadow:none}
+dialog.giftStore .pair button{display:flex;flex-direction:column;align-items:center;border-radius:15px;background:#fffdf5;box-shadow:0 3px 0 #d3b98d;padding:12px 8px}
+dialog.giftStore .pair strong{margin-bottom:12px;font-size:calc(clamp(19px,3vw,24px) * var(--scale18))}
+dialog.giftStore .pick{width:100%;background:#155e58;margin-top:auto}
+dialog.giftStore .pair .figure,dialog.giftDetail .figure{filter:drop-shadow(0 5px 3px #60340824)}
+dialog.giftDetail{border:5px double #b99157;background:#fffbf0;text-align:center}
+dialog.giftDetail h2{color:#683e21}
+dialog.giftDetail p{line-height:1.6}
+dialog.giftStore .cabinet{background:#fff8e8;border:7px solid #87502d;border-top-color:#af7340;box-shadow:0 3px 0 #67432e}
+dialog.giftStore .cabinet button{background:#fff6df;box-shadow:inset 0 5px 10px #63371523;border-bottom:10px solid #b77b46;border-inline:2px solid #d8b381;padding:10px 5px}
+dialog.giftStore .cabinet .vacant{background:#f1e0c4;color:#724222}
+dialog.giftStore .cabinet .vacant span{background:#fff9ed;border:1px dashed #84542b;border-radius:100%;width:46px;height:46px;margin-bottom:6px}
+dialog.giftStore .cabinet .chosen{box-shadow:inset 0 0 0 3px #14635a}
+dialog.giftStore .cabinet time{font-size:calc(16px * var(--scale18));color:#694524}
+dialog.giftStore .cabinet b{font-size:calc(19px * var(--scale18))}
+@media(max-width:380px){dialog.giftStore nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:359px){
+ #airport #air-v .trip>span{flex-direction:column}
+ #airport #air-v .cover18{flex-direction:column;text-align:center;gap:4px}
+ #airport #air-v .cover18 .globe18{width:40px}
+ #airport #air-v .tools button{flex-basis:100%}
+}
+
+/* 대기실과 확대창은 마을의 공통 주민 표시를 사용한다. */
+.mb-place[data-place="airport"] .mb-mural{background:url(../air/lobby.webp) 78% bottom/cover no-repeat;aspect-ratio:2.72}
+#airport .lounge18 .mb-decorated{max-width:none}
+#airport .lounge18 .mb-illustration{overflow:hidden;border:1px solid #9b7949;border-radius:16px;box-shadow:0 0 0 2px #fff9e9,0 0 0 3px #cdb27f}
+#airport #air-v .mb-scene-tools button{padding:7px 3px;min-height:50px;gap:5px}
+#airport #air-v .mb-scene-tools button[aria-pressed=true]{background:#e1f3eb;border-color:#186158}
+#airport .lounge18 .r2who{font-size:calc(16px * var(--scale18));color:#375763;line-height:1.5;margin:8px 0 0}
+#airport .lounge18 .r2who small{font-size:inherit}
+#airport .lounge18 .r2who b{color:#125f4f}
+@media(min-width:800px){
+ #airport .lounge18 .mb-decorated{display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:center;gap:20px}
+ #airport .lounge18 .mb-scene-tools{flex-direction:column;margin:0}
+ #airport .lounge18 .mb-mural{aspect-ratio:3}
+}
+@media(max-width:520px){
+ #airport #air-v.air-hall:has(.lounge18){gap:9px}
+ #airport #air-v .lounge18 .r2who{margin-top:6px;text-align:center}
+ #airport #air-v .trip img{height:clamp(78px,21vw,109px)}
+}
+
+.mb-place[data-place="airport"] .mb-companions{background:#e5f1ef;border-top:2px solid #d1ae70}
+.mb-place[data-place="airport"] .mb-name{border-radius:7px;color:#173e55;background:#fffdf4;box-shadow:inset 0 0 0 1px #ac9463}
+.mb-place[data-place="airport"] [data-kind="me"] .mb-name{background:#173e55;color:#fff3c8;box-shadow:inset 0 -3px #cfa353}
+#airport #air-v .lounge18 .mb-scene-tools button{border-color:#95aeb0;box-shadow:0 2px 0 #abc6c6;background-color:#fffef9}
+#airport #air-v .lounge18 .mb-scene-tools button[aria-pressed=true]{background:#d0eddf}
+/* 여행 사진첩과 엽서의 가장자리 */
+dialog.album,dialog.postcard{background-color:#fffaf0;background-image:repeating-linear-gradient(130deg,#1f5a70 0 14px,#fffaed 14px 22px,#bc654b 22px 36px,#fffaed 36px 44px);background-position:top;background-repeat:repeat-x;background-size:100% 7px}
+dialog.album header,dialog.postcard header{padding-top:18px}
+dialog.album header :is(h1,h2),dialog.giftStore header h1{color:#173e55;font-weight:850}
+dialog.album .photos button,dialog.album .places button{position:relative;box-shadow:0 3px 4px #87644038;border-radius:2px}
+dialog.album .photos button:before,dialog.album .photos button:after{content:"";position:absolute;width:23px;height:23px;top:-1px;background:#a87540;clip-path:polygon(0 0,100% 0,0 100%)}
+dialog.album .photos button:before{left:-1px}
+dialog.album .photos button:after{right:-1px;transform:scaleX(-1)}
+dialog.album .photos{padding:12px;background:#efe1c6;border-radius:8px;border:1px solid #d2b988}
+dialog.album .passport{border:1px solid #a8804e;background:#faf1dc}
+dialog.album .photos time{line-height:1.45}
+dialog.album footer{background:#fffaf0}
+dialog.album .action,dialog.postcard #take,dialog.postcard #save{background:#105d56;color:white;box-shadow:inset 0 -3px #0d423c}
+dialog.postcard :is(#looks,#pos) button[aria-pressed=true]{background:#fff0bc;color:#173e55;border-color:#96601b}
+/* 기념품 가게의 차양과 원목 선반 */
+dialog.giftStore{background:#fff8e9}
+dialog.giftStore .inside:before{height:22px;background:repeating-linear-gradient(to right,#13645d 0 30px,#f4d8a3 30px 60px);border:0;mask:radial-gradient(15px 10px at 15px 12px,#000 97%,transparent 100%) 0 0/30px 22px repeat-x,linear-gradient(#000 0 0) top/100% 12px no-repeat}
+dialog.giftStore header{margin:0;padding-top:8px}
+dialog.giftStore header h1{color:#644022}
+dialog.giftStore .town{box-shadow:0 0 0 2px #a07545;border:3px solid #ffedbe;border-radius:9px}
+dialog.giftStore .pair{border-bottom:9px solid #b9844b;border-radius:5px;box-shadow:0 4px #77502c}
+dialog.giftStore .pair button{background:#fffdf6;border-radius:50% 50% 4px 4px / 14% 14% 4px 4px;box-shadow:inset 0 0 0 4px #fffdf7,inset 0 0 0 5px #dbbb89;padding:16px 10px 11px}
+dialog.giftStore .pair strong{color:#663c1c}
+dialog.giftStore .cabinet{border:8px ridge #b08255;box-shadow:0 3px #664222}
+dialog.giftStore .cabinet button:not(.vacant){background:#fffaec;border-bottom-color:#a8713d}
+dialog.giftStore .cabinet small,dialog.giftDetail small{background:#f7e7bd;color:#56341e;border-radius:6px;padding:3px 9px;display:inline-block}
+dialog.giftDetail small{font-size:18px}
+dialog.giftStore .cabinet b{margin-top:5px}
+dialog.giftStore .caseTitle{background:#623f25;color:#ffefc9;border-radius:9px;padding:13px 10px;outline:1px solid #d8b776;outline-offset:-5px}
