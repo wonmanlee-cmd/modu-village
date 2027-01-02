@@ -1,0 +1,90 @@
+/* 성취 안내는 해당 결과 안에만 표시한다. */
+.joyHeading,#done:has(#local:not([hidden])) #finish {
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ color:#713d1b;text-align:center;font-size:calc(22px * var(--s,1));font-weight:850;
+ word-break:keep-all;text-wrap:balance;line-height:1.42;margin:0;
+}
+.joyHeading::before,.joyHeading::after,#done:has(#local:not([hidden])) #finish::before,#done:has(#local:not([hidden])) #finish::after,
+.joyLaurel::before,.joyLaurel::after,#s4 #firstStamp.done::before,#s4 #firstStamp.done::after {
+ content:"";display:block;flex:none;width:24px;height:42px;background:url(laurel21.svg) center/contain no-repeat;
+}
+.joyHeading::after,.joyLaurel::after,#s4 #firstStamp.done::after,#done #finish::after{transform:scaleX(-1)}
+/* 첫 출석 및 출석부 */
+#s4:has(.stamp.done){background:#fcf6e8;color:#193e40}
+#s4-after {text-align:center;word-break:keep-all}
+#s4-after .joyHeading {margin:0 auto 14px;font-size:calc(21px * var(--s));color:#78431e}
+#s4 #s4-after h1 {color:#175648;line-height:1.26;margin:0 0 12px}
+#s4 #s4-after .lead {margin:0;line-height:1.55}
+#s4 #firstStamp.done {position:relative;width:clamp(164px,48vw,226px);height:auto;aspect-ratio:1;
+ background:#fffdf6;border:6px double #af3924;box-shadow:inset 0 0 0 5px #fffdf6,inset 0 0 0 7px #af3924;
+ transform:none;opacity:1;cursor:default;margin:18px auto;gap:0;padding:0}
+#s4 #firstStamp.done::before,#s4 #firstStamp.done::after{position:absolute;height:84%;width:47%;top:6%}
+#s4 #firstStamp.done::before {right:79%}
+#s4 #firstStamp.done::after {left:79%}
+#s4 #firstStamp.done .t,#s4 #firstStamp.done .d {color:#ae3424;transform:rotate(-7deg)}
+#s4 #s4-go .primary {background:#165644;color:white;border-color:#165644}
+body #stampZoom24.joyDay {border:4px double #be9051;background:#fffaf0}
+body #stampZoom24.joyDay p {font-weight:800;color:#18533e;word-break:keep-all;text-align:center;text-wrap:balance}
+body #stampZoom24.joyDay .tag9 {background:#195643;color:#fff3cc;border-radius:10px;padding:5px 14px}
+/* 시장 */
+body #hk .sk-note {border:1px solid #b58b57;background:#fff8e6;color:#573b21;
+ padding:11px;gap:10px;margin:12px 0;border-radius:16px;word-break:keep-all}
+body #hk .sk-note.all {background:#155541;color:#fffdf0;border:4px double #f3ca78}
+body #hk .sk-note .result24 {width:clamp(70px,21vw,90px);padding:4px;background:#fffdf6;border-radius:50%;aspect-ratio:1}
+#hk .joyCopy {min-width:0;flex:1;line-height:1.4;text-align:left}
+#hk .joyCopy b {display:block;font-size:calc(22px * var(--s));color:#753d1b}
+#hk .all .joyCopy b {color:#ffdf90}
+#hk .joyCopy span {display:block;margin:4px 0 9px;font-size:calc(18px * var(--s))}
+#hk .joyMarks {display:flex;gap:4px}
+#hk .joyMarks i {flex:1;height:9px;background:#e1d6bf;border-radius:3px}
+#hk .joyMarks i.marked {background:#ac3b26}
+#hk .all .joyMarks i.marked {background:#ffda86}
+#hk .mc-card:has(.sk-note) .fm-btn:not(.sub){background:#165844;color:white}
+#hk .mc-card:has(.sk-note){border:2px solid #bf995e}
+/* 대학교 */
+#hk #lec #lecb:has(.joyAward){background:#faf6eb;padding:10px;justify-content:flex-start}
+#hk #lec #lecb:has(.joyAward)>* {flex-shrink:0;margin-block:0}
+#hk #lec #lecb .joyAward {
+ width:min(100%,760px);box-sizing:border-box;background:#193956;color:#fff9ea;
+ border-radius:18px;outline:1px solid #e8bf72;outline-offset:-6px;
+ text-align:center;padding:15px 14px;word-break:keep-all;text-wrap:balance;
+}
+#hk .joyAward .joyHeading {font-size:calc(24px * var(--s));color:#ffe09c}
+#hk .joyAward[data-full=true] .joyHeading::before,#hk .joyAward[data-full=true] .joyHeading::after{display:none}
+#hk .joyAward strong {display:block;font-size:calc(22px * var(--s));line-height:1.4}
+#hk .joyLaurel {display:flex;align-items:center;justify-content:center;margin:4px auto}
+#hk .joyLaurel::before,#hk .joyLaurel::after {width:20%;height:104px}
+#hk .joyWeek {display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;line-height:1.4;margin-top:8px}
+#hk .joyWeek b {display:block;font-size:calc(22px * var(--s));color:#fff9e9}
+#hk .joyWeek span {font-size:calc(18px * var(--s));color:#ffe6ae}
+#hk .joyAward img {flex:none;object-fit:contain;max-width:42%;height:auto}
+#hk .joyAward[data-full=true] .joyWeek {border-top:1px solid #ad9566;padding-top:6px}
+#hk #lec #lecb:has(.joyAward) .q {color:#513824}
+#hk #lec #lecb:has(.joyAward) .rd {padding:12px 14px;line-height:1.55;word-break:keep-all}
+#hk #lec #lecb:has(.joyAward) .fb {word-break:keep-all}
+#hk #lec:has(.joyAward) .lf button.p {background:#185747;color:white}
+/* 이야기, 작품, 개화 */
+#library #storySaveNotice:has(#storyJoy:not([hidden])),#club #clubView:has(#joyExhibit:not([hidden])),
+main #done:has(#local:not([hidden])) {padding:14px 12px;border:4px double #b8874a;background:#fff9e8;border-radius:18px;text-align:center;word-break:keep-all}
+#library #storySaveNotice:has(#storyJoy:not([hidden])) p {line-height:1.55;margin:8px auto;text-wrap:balance}
+#library #storySaveNotice:has(#storyJoy:not([hidden])) button {width:100%;min-height:54px;word-break:keep-all}
+#library #storySaveNotice #joyRead,#library #storySaveNotice:has(#storyJoy:not([hidden])) #joyRead[hidden]+button {background:#195745;color:white;border-color:#195745}
+#club #clubView #joyExhibit,main #done:has(#local:not([hidden])) #finish {padding:10px 8px;margin:0 auto 16px;background:#663354;color:#fff1c9;border-radius:12px;font-size:calc(22px * var(--s,1));font-family:inherit}
+body #garden[data-bloom=yes] #gdG {background:#783545;padding:14px 12px;border:1px solid #763f2b}
+body #garden[data-bloom=yes] #gdG b {display:flex;align-items:center;justify-content:center;gap:5px;color:#fff5db}
+body #garden[data-bloom=yes] #gdG b::before,body #garden[data-bloom=yes] #gdG b::after {content:"";width:28px;height:48px;flex:none;background:url(laurel21.svg) center/contain no-repeat}
+body #garden[data-bloom=yes] #gdG b::after {transform:scaleX(-1)}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes joyAppear21{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+ .joyNew,#joyExhibit,#storyJoy,#s4-after,#stampZoom24.joyDay p,main #done:has(#local:not([hidden])) #finish {animation:joyAppear21 .55s ease-out}
+}
+@media(max-width:360px){
+ #hk .sk-note {flex-direction:column}
+ #hk .joyCopy {width:100%;text-align:center}
+ #hk #lec .joyWeek {gap:6px}
+ .joyHeading {gap:5px}
+}
+.joyHeading[hidden] {display:none!important}
+@media(max-width:360px){
+ #hk#hk .mc-card:has(.sk-note) > button:first-child + div .fm-h {padding-right:78px;word-break:keep-all}
+}
