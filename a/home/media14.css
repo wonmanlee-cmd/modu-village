@@ -1,0 +1,81 @@
+/* 14단계 · 방송실과 강당 */
+#radioDeck,#hallChoice,#hall .hallwrap{scroll-margin-top:12px}
+#radio #radioDeck,#hall #hallChoice,#hall #hallNow{
+  border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;
+  word-break:keep-all;overflow-wrap:anywhere;text-align:left;line-height:1.45;
+}
+#radio #radioDeck{
+  color:#fff7e7;background:#533120;border:2px solid #764828;
+  box-shadow:inset 0 0 0 3px #533120,inset 0 0 0 4px #daa667;
+}
+#radio #liveBadge{padding:0;background:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;color:#ffedcc;width:100%}
+#air14,#choiceStatus{display:inline-block;border-radius:9px;color:#542a16;background:#ffdda3;padding:3px 10px;font-size:calc(17px * var(--s));font-weight:800}
+#radioDeck.on #air14{background:#d5efdc;color:#184632}
+.dial14{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#radioDeck .dial14 i{width:22%;max-width:90px;height:54px;flex:none;background:radial-gradient(circle,#271509 2px,transparent 2.6px) 0 0/8px 8px;opacity:.82;border-radius:10px}
+#radio #rTtl,#hall #choiceName{margin:0;color:#fff2cf;font-size:calc(28px * var(--s));line-height:1.32}
+#radio #rHost{opacity:1;color:#fff9ed;margin-top:4px;font-size:calc(18px * var(--s))}
+#radioDeck .player,#hallNow .player{display:flex;flex-direction:column-reverse;gap:6px;align-items:stretch}
+#radioDeck .bar,#hallNow .bar{gap:0;flex:auto}
+#radioDeck .times,#hallNow .times{opacity:1;color:#fff5df;font-size:calc(17px * var(--s));font-variant-numeric:tabular-nums}
+#radioDeck .track,#hallNow .track{border-block:11px solid transparent;height:33px;background-clip:padding-box;border-radius:0;overflow:visible}
+#radioDeck .track b,#hallNow .track b{background:#fac777;border-radius:5px}
+#radio #allPlay,#hall #hallPlay,#hall #start14{
+  height:auto;min-height:60px;width:100%;padding:9px 14px;border:0;border-radius:14px;
+  background:#ffe1a6;color:#472410;display:flex;justify-content:center;align-items:center;gap:10px;
+  cursor:pointer;font-size:calc(22px * var(--s))!important;line-height:1.4;font-weight:850;
+}
+#radio #allPlay::after,#hall #hallPlay::after{content:attr(aria-label)}
+#radio #allPlay::before,#hall #hallPlay::before{--m7size:32px}
+#radio .applause14{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;color:var(--deep);font-weight:700;font-size:calc(17px * var(--s))}
+#radio #clapBtn,#hall #hallClap{min-height:50px}
+#radio .applause14 .clap{background:#fffaf1;color:#653616;border:2px solid #b89265}
+:is(#hall,#radio) .choose14{font-size:calc(23px * var(--s));margin:22px 0 12px;color:var(--deep);display:flex;align-items:center;gap:12px}
+.choose14::after{content:"";height:1px;background:#caa77a;flex:1}
+#radio .rpg{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:14px;text-align:left;min-width:0;word-break:keep-all;line-height:1.45}
+#radio .rpg[aria-pressed=true]{background:#fff1d3;box-shadow:inset 4px 0 #996132;border:2px solid #956231}
+#radio .rpg[aria-pressed=true] :is(b,span){color:#512e18}
+#radio .rpg b,#hall .pcard b{display:flex;gap:3px;align-items:center;font-size:calc(21px * var(--s));line-height:1.4}
+#radio .rpg[aria-pressed=true] b:after{content:'✓';margin-left:6px;font-weight:900;color:#235d49}
+#radio .resume14{color:#165747;font-size:calc(17px * var(--s))}
+#radio .rnew[data-on]{background:#fff0cd;border-color:#9b642b}
+#radio .rnew[data-on] b:after{content:' · 듣는 중';color:#8a4314}
+#radio .rnew i{color:#80401a}
+#hall #hallChoice{background:#fff7e9;border:2px solid #bc8c5e;gap:6px}
+#hall #choiceName{color:#682538;margin-top:7px}
+#hall #choiceStatus{background:#f4e0c6;color:#6d3918}
+#hall #choiceInfo{font-size:calc(19px * var(--s));color:#49362c}
+#hallChoice img{width:25%;max-width:104px}
+#hall #start14{color:white;background:#77273a;margin-top:8px}
+#hall .progs{margin-bottom:22px}
+#hall .pcard{padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;min-height:94px;background:#fffdf8}
+#hall .pcard:before{display:none}
+#hall .pcard span{font-size:calc(17px * var(--s));margin:0}
+#hall .pcard i{grid-area:1/2/3/3;align-self:center;border:0;padding:4px 0;background:none;margin:0;font-size:calc(18px * var(--s));flex-direction:column;gap:4px}
+#hall .pcard i:before{display:none}
+#hall .pcard[aria-selected=true]{background:#fae7df;outline:0;border:2px solid #85304a;box-shadow:inset 4px 0 #85304a}
+#hall .pcard[aria-selected=true] :is(b,span,i){color:#622134}
+#hall .pcard[aria-selected=true] i:after{content:'선택됨';font-size:calc(16px * var(--s));padding:2px 7px;background:#77273a;color:white;border-radius:8px}
+#hall #hallNow{background:#53202d}
+#hall #hallNow .live i,#hallPlayLabel{display:none}
+#hall #hallNow .live{font-weight:800;padding:5px 12px}
+#hall #hallNow.on .live{background:#d3efd9;color:#194b36}
+#hall #hallNow .cue{flex-wrap:wrap;gap:4px}
+#hall #hallNow .cuetxt{flex:1 1 190px}
+#hall #hallNow .hallskip{margin-top:2px;flex-wrap:wrap}
+#hall #hallNow .hallskip button{flex:1 1 130px;min-height:50px;white-space:normal}
+#hall #hallNow .times{justify-content:center}
+#hall #hallPos::before{content:'진행 순서  '}
+body #vRadioControl{background:#fff7e9;border-color:#966037;color:#522f1c;gap:9px;padding:9px 11px}
+#vRadioControl .mini14{width:50px;height:50px}
+body #vRadioInfo small{font-weight:700;color:#7b431f;font-size:calc(16px * var(--s))}
+body #vRadioPause{background:#66391f}
+body #vRadioInfo b{white-space:normal;word-break:keep-all}
+@media(max-width:950px){#hall .progs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:719px){#hall .progs,#radio .rpick{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:365px){#vRadioControl .mini14{display:none}#hall .pcard{grid-template-columns:minmax(0,1fr)}#hall .pcard i{grid-area:auto;flex-direction:row;gap:10px}#radioDeck .dial14 i{width:16%}}
+@media(min-width:920px){
+  #radioDeck,#hallChoice{display:grid!important;grid-template-columns:1fr minmax(310px,42%);gap:8px 24px!important;padding:20px 24px!important}
+  #radioDeck .player,#hallChoice #start14{grid-area:1/2/3/3;align-self:center;margin:0}
+  #hallChoice #start14{min-height:78px}
+}

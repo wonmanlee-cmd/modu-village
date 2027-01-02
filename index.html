@@ -3269,6 +3269,7 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 </style>
 <link rel="stylesheet" href="a/home/village10.css">
 <link rel="stylesheet" href="a/home/program13.css">
+<link rel="stylesheet" href="a/home/media14.css">
 <style id="shelf61">
 #pane-shelf{word-break:keep-all;overflow-wrap:anywhere}
 #public61{color:white;background:linear-gradient(105deg,#1b3449,#234b60);gap:12px;width:100%;min-height:0;padding:22px 22px 20px 28px;border-left:6px solid #c89b56;box-sizing:border-box;align-items:flex-start}
@@ -3939,6 +3940,16 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     </div>
 
     <div class="pane on" id="rpane-all">
+          <div class="onair" id="radioDeck">
+            <div class="live" id="liveBadge"><strong id="air14" role="status">선택한 방송</strong><span id="rTag">2026. 12. 26. 녹음</span></div>
+            <div class="dial14"><div><h2 id="rTtl">12월 26일 소식</h2>
+            <div class="hosts" id="rHost">진행 최상호</div></div><i aria-hidden="true"></i></div>
+            <div class="player">
+              <button class="playbtn" id="allPlay" aria-label="방송 듣기"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg></button>
+              <div class="bar"><div class="track" id="allTrack"><b></b></div><div class="times"><span id="allCur">0:00</span><span id="allDur">3:05</span></div></div>
+            </div>
+          </div>
+      <h2 class="choose14">방송 고르기</h2>
       <div class="rpick" role="group" aria-label="방송 고르기">
         <button type="button" class="rpg" data-pg="news" aria-pressed="true"><b>12월 26일 소식</b><span>2026년 녹음 방송 · 3분 5초</span></button>
         <button type="button" class="rpg" data-pg="word" aria-pressed="false"><b>요즘 말 한마디</b><span>「내돈내산」이 무슨 뜻일까요? · 1분 36초</span></button>
@@ -4001,19 +4012,10 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 </svg>
             <div class="tap-hint" id="tapHint">라디오를 누르면 방송이 나와요</div>
           </div>
-          <div class="onair">
-            <div class="live" id="liveBadge"><i></i><span id="rTag">2026. 12. 26. 녹음</span></div>
-            <h2 id="rTtl">12월 26일 소식</h2>
-            <div class="hosts" id="rHost">진행 최상호</div>
-            <div class="player">
-              <button class="playbtn" id="allPlay" aria-label="방송 듣기"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg></button>
-              <div class="bar"><div class="track" id="allTrack"><b></b></div><div class="times"><span id="allCur">0:00</span><span id="allDur">3:05</span></div></div>
-            </div>
-            <div class="row2">
+            <div class="applause14">
               <div class="with">그림 이웃들과 함께 들어요</div>
               <button class="clap" id="clapBtn">박수 치기</button>
             </div>
-          </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:16px">
           <section class="rlist" id="rlistWord" aria-label="오늘의 말" hidden>
@@ -4051,7 +4053,14 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       <h1>강당</h1>
     </div>
 
-    <div class="progs" role="tablist">
+    <section id="hallChoice" aria-label="선택한 프로그램">
+      <div class="dial14"><div><strong id="choiceStatus">선택한 프로그램</strong>
+        <h2 id="choiceName">아침 체조</h2></div><img src="village-facades/hall.webp" alt=""></div>
+      <div id="choiceInfo"></div>
+      <button id="start14" type="button">따라 하기</button>
+    </section>
+    <h2 class="choose14">강당 프로그램 고르기</h2>
+    <div class="progs" role="tablist" aria-label="강당 프로그램">
       <button class="pcard" role="tab" aria-selected="false" data-prog="hand"><b>손가락 체조</b><span>손을 크게 봐요 · 5분</span><i>9:30</i></button>
       <button class="pcard" role="tab" aria-selected="true" data-prog="gym"><b>아침 체조</b><span>앉아서 따라 해요 · 7분</span><i>10:00</i></button>
       <button class="pcard" role="tab" aria-selected="false" data-prog="calm"><b>마음 쉬는 시간</b><span>숨 고르기 · 4분</span><i>11:00</i></button>
@@ -4123,7 +4132,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
             <button class="playbtn" id="hallPlay" aria-label="따라 하기 시작"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z"/></svg></button>
             <div class="bar"><div class="track" id="hallTrack"><b></b></div><div class="times"><span id="hallPos">1 / 11</span><span id="hallPlayLabel">따라 하기</span></div></div>
           </div>
-          <div class="hallskip"><button type="button" id="hallPrev">◀ 이전 동작</button><button type="button" id="hallNext">다음 동작 ▶</button></div>
+          <div class="hallskip"><button type="button" id="hallPrev">◀ 이전 동작</button><button type="button" id="hallNext">▶ 다음 동작</button></div>
           <div class="row2">
             <div class="with">그림 이웃들과 함께해요</div>
             <button class="clap" id="hallClap">박수 치기</button>
@@ -4860,7 +4869,7 @@ body:has(#vRadioControl:not([hidden])) :is(#village.on,#lobby.on){margin-bottom:
  #village.hasSideMenu #vQuick :is(#vGoList,#vQuickList) button{padding:9px 12px;min-height:52px}
 </style>
 <aside id="vRadioControl" aria-label="라디오 재생 조작" hidden>
-  <div id="vRadioInfo"><small>📻 라디오 재생 중</small><b id="vRadioTitle"></b></div>
+  <img src="village-facades/radio.webp" alt="" class="mini14"><div id="vRadioInfo"><small>라디오 듣는 중</small><b id="vRadioTitle"></b></div>
   <button id="vRadioPause" type="button" aria-label="라디오 멈추기">멈추기</button>
 </aside>
 <div class="toast" id="toast" role="status"></div>
@@ -6830,6 +6839,9 @@ function seal(n,got,market,large=false){
     $('#allPlay').innerHTML = (nowKey === 'all' && playing) ? PAUSE : PLAY;
     const label = playFailed ? '다시 시도' : playing ? '멈추기' : audio.ended ? '다시 듣기' : positionNow() > 0 ? '이어서 듣기' : '방송 듣기';
     $('#allPlay').setAttribute('aria-label', label);
+    const state14 = playFailed ? '재생 오류' : playing ? (radioPlaying ? '듣는 중' : '준비 중') :
+      audio.ended ? '방송 종료' : positionNow() > 0 ? '잠시 멈춤' : '선택한 방송';
+    if ($('#air14').textContent !== state14) $('#air14').textContent = state14;
     $('#hotRadio').setAttribute('aria-label', '라디오 ' + label);
     const pct = audio.duration ? (audio.currentTime / audio.duration * 100) : 0;
     if (nowKey === 'all') { $('#allTrack b').style.width = pct + '%'; $('#allCur').textContent = mm(audio.currentTime); $('#allDur').textContent = audio.duration ? mm(audio.duration) : PROGS[PG].dur; }
@@ -6854,7 +6866,20 @@ function seal(n,got,market,large=false){
     $('#boothD').style.display = two ? '' : 'none'; $('#boothS').setAttribute('transform', two ? 'translate(80 120)' : 'translate(112 120)');
     $('#rlistNews').hidden = k !== 'news'; $('#rlistWord').hidden = k !== 'word'; $('#rlistAi').hidden = k !== 'ai';
     $$('.rpg').forEach(b => b.setAttribute('aria-pressed', b.dataset.pg === k)); playKey('all'); };
-  $$('.rpg').forEach(b => b.addEventListener('click', () => pickPg(b.dataset.pg)));
+  $$('.rpg').forEach(b => b.addEventListener('click', () => {
+    pickPg(b.dataset.pg);
+    for (const card of $$('.rpg')) {
+      const at = radioPositions.get(card.dataset.pg);
+      card.querySelector('.resume14')?.remove();
+      if (card.dataset.pg !== PG && at >= 1) {
+        const hint = document.createElement('strong');
+        hint.className = 'resume14';
+        hint.textContent = mm(at) + '부터 이어 듣기';
+        card.append(hint);
+      }
+    }
+    if ($('#radioDeck').getBoundingClientRect().top < 0) $('#radioDeck').scrollIntoView({block:'start'});
+  }));
   $$('.gtab').forEach(b => b.addEventListener('click', () => { $$('.gtab').forEach(x => x.setAttribute('aria-selected', x === b)); $$('.gp').forEach(p => p.hidden = p.dataset.gp !== b.dataset.g); }));
   // 소식 하나를 누르면 그 소식부터 들려 드림
   $$('.rnew').forEach(b => b.addEventListener('click', () => {
@@ -7424,6 +7449,11 @@ function seal(n,got,market,large=false){
       $('#hallNow').classList.toggle('on', running && !paused);
       $('#hallLiveText').textContent = !running ? (idx ? '다 마쳤어요' : '시작 전') : paused ? '잠깐 쉬는 중' : '지금 진행 중';
       $('#hallHint').classList.toggle('off', running || idx > 0);
+      const selected = $('#hall .pcard[aria-selected="true"]');
+      $('#choiceName').textContent = PROG[prog].name;
+      $('#choiceInfo').textContent = selected.querySelector('span').textContent;
+      $('#choiceStatus').textContent = !running && !idx ? '선택한 프로그램' : $('#hallLiveText').textContent;
+      $('#start14').textContent = !running && idx >= PROG[prog].steps.length ? '다시 따라 하기' : b.getAttribute('aria-label');
     }
     function reset(kind) {
       token++; jumpNow = resumeVoice = false; running = false; paused = false; idx = 0; voice.pause(); closeUp(null);
@@ -7598,8 +7628,16 @@ function seal(n,got,market,large=false){
         setPlayUI();
       }
     });
+    $('#start14').addEventListener('click', () => {
+      $('#hallPlay').click();
+      $('#hallPlay').focus({preventScroll:true});
+      $('#hall .hallwrap').scrollIntoView({block:'start'});
+    });
     $('#hallRestart').addEventListener('click', () => reset());
-    $$('.pcard[data-prog]').forEach(c => c.addEventListener('click', () => { if (c.dataset.prog !== prog || running) reset(c.dataset.prog); }));
+    $$('.pcard[data-prog]').forEach(c => c.addEventListener('click', () => {
+      if (c.dataset.prog !== prog || running) reset(c.dataset.prog);
+      if ($('#hallChoice').getBoundingClientRect().top < 0) $('#hallChoice').scrollIntoView({block:'start'});
+    }));
     const fitView = () => svg.setAttribute('viewBox', innerWidth < 600 ? '140 24 740 556' : '0 0 1000 600');
     fitView(); addEventListener('resize', fitView);
     reset('gym');
