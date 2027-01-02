@@ -3,7 +3,7 @@
   "items": [
     {
       "url": "https://www.weather.go.kr/w/forecast/overall/short-term.do",
-      "published": "2027-01-02T11:00:00+09:00",
+      "published": "2027-01-02T17:00:00+09:00",
       "cat": "날씨",
       "title": "전국 날씨와 주의할 점",
       "lines": [
@@ -113,5 +113,5 @@
       ]
     }
   ],
-  "updated": "2027-01-02T11:43:29+09:00"
+  "updated": "2027-01-02T22:48:46+09:00"
 }
