@@ -1,0 +1,81 @@
+/* 창작 교실 */
+#uvartchk #uvartchkBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:18px}
+#uvartchkBody .r2card[data-activity],#uvartchkBody .r2card:last-child{
+ display:flex;flex-direction:column;gap:12px;margin:0;min-width:0;
+ padding:16px;border-radius:19px;border:1px solid #d8af91;
+ background:#fffdf7;box-shadow:0 3px 0 #64321310;word-break:keep-all;overflow-wrap:anywhere}
+#uvartchkBody .r2card h2{display:flex;align-items:center;gap:13px;margin:0;line-height:1.38}
+#uvartchkBody .r2card h2:before{content:'';flex:0 0 64px;height:64px;background:url(tokens-17.webp) var(--token,50% 50%) /500% 300% no-repeat}
+#uvartchkBody [data-activity=portrait]{--token:50% 0%}
+#uvartchkBody [data-activity=card]{--token:50% 100%}
+#uvartchkBody [data-activity=restore]{--token:75% 100%}
+#uvartchkBody [data-activity=hometown]{--token:100% 0%}
+#uvartchkBody [data-activity=film] h2:before{background-image:url(room-objects.webp);background-size:300% 200%;background-position:100% 0}
+#uvartchkBody [data-activity=travel-photo]{--token:0% 50%}
+#uvartchkBody [data-activity=storybook]{--token:25% 50%}
+#uvartchkBody [data-activity=pet] h2:before{background-image:url(room-objects.webp);background-size:300% 200%;background-position:0% 100%}
+#uvartchkBody [data-activity=dream] h2:before{background:url(hanok.webp) center/cover;border-radius:10px}
+#uvartchkBody [data-activity=era]{--token:100% 100%}
+#uvartchkBody .r2card:last-child{--token:100% 50%}
+#uvartchkBody .r2card p.r2p{margin:0;line-height:1.6}
+#uvartchkBody .r2card[data-activity] a{margin-top:auto!important;min-height:54px;padding:12px 8px!important;border-radius:12px!important;background:#863c42!important;box-shadow:0 3px 0 #58262b!important;color:white!important;white-space:normal}
+#uvartchkBody .r2card[data-activity] a:before{display:none!important}
+#uvartchkBody .sampleBtns button{min-height:52px}
+#uvartchkBody .r2card:last-child p[role=status]:not(:empty){background:#fff3dd!important;color:#752f36;border:4px double #b17e40}
+/* 전시관과 보관함의 나무 액자 */
+#clubGrid .cthumb .art,#club #cvArt,#gallery #galWorks img,#galView #galImg,
+#resident22 .rbody img[data-image22],main #done #local #result{
+ box-sizing:border-box;display:block;object-fit:contain;border:6px solid;border-color:#af7c4a #835432 #694327 #98643c;border-radius:2px;
+ padding:clamp(5px,1.6vw,11px);background:#fffaee;outline:1px solid #c29a61;outline-offset:-7px;
+ box-shadow:0 0 0 1px #5c3c24,inset 0 0 0 3px #ebd3a3,0 4px 6px #49270830}
+#club #cvArt img,#clubGrid .cthumb .art img{object-fit:contain}
+#club #cvArt{border-width:9px;outline-offset:-10px;max-width:390px}
+#club #clubView{border-radius:18px;background:#fffaf1;padding:18px;scroll-margin-top:8px}
+#club #cvWho,#galView #galBy{color:#74425b;font-size:calc(18px * var(--s));font-weight:700}
+#club #cvBig,#club #cvClose,#club #cvDown{width:100%;font-size:calc(19px * var(--s));min-height:54px;white-space:normal;padding:10px}
+#club #cvTitle,#clubGrid b,#resident22 .art button,#galWorks b{word-break:keep-all;overflow-wrap:anywhere}
+#club .cpraise{flex:auto;padding:9px;min-height:50px}
+#club .cpraise.on{background:#664060;color:white}
+#club .cmeta{gap:10px}
+#club .clubgal em{min-height:48px}
+#club .cframe>rect:first-of-type{stroke:#5b3925;stroke-width:3}
+#club .cframe>rect:nth-of-type(2){stroke:#e1bb77;stroke-width:4}
+#club .cframe:focus-visible>rect:first-of-type{stroke:#1161a0;stroke-width:9}
+#club .cframe image{transform-box:fill-box;transform-origin:center;transform:scale(.946)}
+#club .cwallwrap{background:#fff5e3}
+#club #clubGrid,#gallery #galWorks,#resident22 .art{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#club #clubGrid .cthumb,#gallery #galWorks button,#resident22 .art button{
+ display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;
+ min-width:0;padding:0 0 8px;border:0;border-radius:4px;background:transparent;color:#482b37;box-shadow:none}
+#club #clubGrid .cthumb.on{background:#f2e0e7;box-shadow:0 0 0 3px #804161}
+#gallery #galWorks img,#resident22 .art img{aspect-ratio:5/6;width:100%;margin:0}
+#gallery #galWorks b,#club #clubGrid b,#resident22 .art button{font:800 calc(19px * var(--s))/1.4 var(--book,serif)}
+#gallery #galWorks small,#resident22 .art small{font:600 calc(16px * var(--s))/1.5 sans-serif;color:#734b3e}
+#resident22 .count17{margin:0 0 16px;font-weight:bold;color:#265443}
+#galView .galcard{background:#fffaf0;padding:18px;gap:10px;align-items:center;text-align:center;min-width:0}
+#galView .galcard>*{flex:none}
+#galView .galcard p{text-align:left;align-self:stretch;word-break:keep-all;overflow-wrap:anywhere}
+#galView #galImg{max-height:49dvh;width:auto;max-width:100%}
+#galView .nav17{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#galView .nav17 button{line-height:1.35;font-family:inherit;font-size:calc(18px * var(--s));font-weight:700;border-radius:12px;min-height:50px;background:#fff;border:1px solid #ad8792;color:#562d47;cursor:pointer}
+#galView #galX{grid-column:1/-1;background:#603451;color:white}
+@media(max-width:599px){
+ #club #cvArt{width:88%;max-height:50vh}
+ #club .cmeta{width:100%}
+ #club .ctabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;gap:3px}
+ #club .ctabs .ctab{padding:6px 1px;min-width:0;min-height:64px}
+ #club .crow{flex-wrap:wrap}
+ #club .crow button{flex:1 1 124px;white-space:normal}
+}
+@media(min-width:760px){
+ #gallery #galWorks{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+ #resident22 .art{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1200px){#gallery #galWorks{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* 내려받는 원본에는 액자를 넣지 않음 */
+main #done:has(#local:not([hidden])){background:#fffdf6;border:1px solid #d3b08a;border-radius:18px;text-align:center;padding:16px}
+main #done #finish{font-family:serif;color:#633523;line-height:1.4;margin:4px 0 18px}
+main #done #local #result{margin-bottom:22px;padding:12px;border-width:9px;outline-offset:-10px}
+main #done #download{background:#245844;border-color:#245844;color:white;min-height:56px}
+main #done #back{min-height:52px}
+#club #clubView #cvBig{background:#653655!important;color:white!important;border-color:#653655}
