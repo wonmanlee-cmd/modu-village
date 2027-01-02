@@ -3330,6 +3330,8 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 <script defer src="a/sketch/flowers.js"></script>
 <link rel="stylesheet" href="a/sketch/postcard.css">
 <script defer src="a/sketch/postcard.js"></script>
+<link rel="stylesheet" href="a/sketch/garden19.css">
+<script defer src="a/sketch/garden19.js"></script>
 </head>
 <body>
 
@@ -3613,8 +3615,14 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     <div class="lib-head">
       <button class="back" data-go="lobby" aria-label="마을로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
       <h1>마을 꽃밭</h1>
+      <button id="gardenLog" type="button">내 기록</button>
     </div>
-    <div class="gdw"><div class="gdv" id="gdV" role="img" aria-label="꽃밭"><div class="r2hero" data-hero="garden" hidden></div><p id="gdL">꽃밭을 준비하고 있어요</p></div>
+    <div class="gdw"><div class="gardenScene"><div class="gdv" id="gdV" role="img" aria-label="꽃밭"><div class="r2hero" data-hero="garden" hidden></div><p id="gdL">꽃밭을 준비하고 있어요</p></div>
+      <button type="button" id="gardenZoom">크게 보기</button></div>
+    <dialog id="gardenBook" aria-labelledby="gardenTitle">
+      <header><h2 id="gardenTitle"></h2><button type="button" autofocus>닫기</button></header>
+      <div class="gardenPages"></div>
+    </dialog>
     <div class="gdr"><div class="gdg" id="gdG" role="status" aria-live="polite"></div>
     <div id="gardenNotice64" role="alert" hidden style="padding:12px 16px;background:#fff3da;color:#653508;font-size:calc(19px * var(--s,1));font-weight:700;line-height:1.5;border-radius:14px;word-break:keep-all"></div>
     <div class="r2card gpcard" id="gpMain"></div></div></div>
@@ -13800,9 +13808,9 @@ function drawSpace(id,w,box){
     const wet = GP.last === today();
     if (gpView === 'pour') return ['물뿌리개를 손가락으로 끌어 보세요', '꽃밭에 골고루 물을 뿌려 주세요.'];
     if (gpView === 'wait') return [GP.stage >= 4 ? '꽃이 피고 있어요' : '꽃이 자라고 있어요', '잠시 지켜보세요.'];
-    if (gpView === 'card' && gpPick) return gdP ? null : ['이 꽃을 심을까요?', '심기 전에 꽃 이야기도 읽어 보세요.'];
+    if (gpView === 'card' && gpPick) return gdP ? null : ['이 꽃을 심을까요?', '아래에서 꽃 이야기도 읽어 보세요.'];
     if (!GP.crop || !GP.stage || gpView === 'seeds') return ['어떤 꽃을 키워 볼까요?', GP.total ? `지금까지 꽃을 ${GP.total}번 거두셨어요.` : '마음에 드는 꽃을 골라 보세요.'];
-    if (GP.stage >= 5) return ['꽃이 활짝 피었어요!', '꽃을 거두기 전에 그림을 간직해 보세요.'];
+    if (GP.stage >= 5) return ['꽃이 활짝 피었어요!', '거두기 전에 그림을 저장해 두세요.'];
     if (wet) return [stageTx(), '내일 또 물을 주러 오세요.'];
     return ['꽃에 물을 줄까요?', '하루에 한 번 물을 주면 꽃이 자라요.'];
   };
@@ -13814,6 +13822,7 @@ function drawSpace(id,w,box){
       }, gdFall);
     } else if (!gdOK) { drawBed(); gdPreview(); }
     { const t = guide(), e = $('#gdG'); e.hidden = !t; e.classList.toggle('done', !!t && gpView !== 'pour' && gpView !== 'wait' && gpView !== 'card' && gpView !== 'seeds' && !!GP.crop && GP.stage < 5 && GP.last === today()); if (t) e.innerHTML = `<b>${t[0]}</b>${t[1] ? `<span>${t[1]}</span>` : ''}`; }
+    window.Garden19?.update(GP, gpView, CROPS, toast);
     const B = $('#gpMain'), top = (b, s) => `<div class="gp-top"><b>${b}</b><small>${s}</small></div>`;
     B.hidden = false;
     if (gpView === 'pour') {
@@ -13829,13 +13838,13 @@ function drawSpace(id,w,box){
       return;
     }
     if (!GP.crop || !GP.stage || gpView === 'seeds') {
-      B.innerHTML = `<div class="gp-seeds">${Object.entries(CROPS).filter(([, c]) => !c.old).map(([n, c]) => `<button type="button" data-seed="${n}">${window.GardenSketch?GardenSketch.thumb(n):`<img src="a/gdn/t-${c.im}.jpg" alt="" loading="lazy">`}<b>${n}</b></button>`).join('')}</div>${window.GDN ? `<details class="gp-cr"><summary>꽃과 사진 출처</summary><p>${esc(GDN.credit)}</p></details>` : ''}`;
+      B.innerHTML = `<div class="gp-seeds">${Object.entries(CROPS).filter(([, c]) => !c.old).map(([n, c]) => `<button type="button" data-seed="${n}" data-kind19="${c.kind}">${window.GardenSketch?GardenSketch.thumb(n):`<img src="a/gdn/t-${c.im}.jpg" alt="" loading="lazy">`}<b>${n}</b><small>${esc(c.kind)}</small></button>`).join('')}</div>${window.GDN ? `<details class="gp-cr"><summary>꽃과 사진 출처</summary><p>${esc(GDN.credit)}</p></details>` : ''}`;
       return;
     }
     const wet = GP.last === today();
     const main = GP.stage >= 5 ? `${window.GardenSketch ? '<button type="button" class="r2main" data-gp="postcard">안부 엽서 만들기</button><button type="button" class="r2sub" data-gp="picture">꽃 그림 저장하기</button>' : ''}<button type="button" class="r2sub" data-gp="harvest">꽃 거두기</button>` : wet ? '' : `<button type="button" class="r2main" data-gp="water">물 주기</button>`;
     B.innerHTML = `${top('내 ' + GP.crop, wet && GP.stage < 5 || GP.stage >= 5 ? '' : stageTx())}
-      <div class="gp-steps" role="img" aria-label="다섯 단계 가운데 ${GP.stage}단계">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= GP.stage ? 'on' : ''}"></i>`).join('')}</div>
+      ${window.Garden19?.steps() || stageTx()}
       <div class="r2btns">${main}<button type="button" class="r2sub" data-gp="story">꽃 이야기 보기</button></div>`;
   };
   const gdTop = () => { const v = $('#gdV'); if (v && v.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -13884,7 +13893,7 @@ function drawSpace(id,w,box){
       });
       $('#gdV').classList.remove('pour'); const from = GP.stage; if (!done()) { gdBusy = false; gpView = null; drawGarden(); gdSync(); gdLook(); return; } gpView = 'wait'; drawGarden(); g.look('mine'); await g.grow(from, GP.stage); gdBusy = false; if (!gdOn) return; gpView = null; drawGarden(); g.look('mine');
     }
-    if (k === 'harvest') { gdBusy = true; if (g) await g.lift(); gdBusy = false; const cr = GP.crop; if (!gpSave({total:(GP.total || 0)+1,crop:null,stage:0})) { drawGarden(); gdSync(); return; } window.GardenPostcard?.clear(); gpView = null; drawGarden(); gdSync(); toast(cr + ' 꽃을 한 아름 거두었어요'); }
+    if (k === 'harvest') { gdBusy = true; if (g) await g.lift(); gdBusy = false; const cr = GP.crop; if (!gpSave({total:(GP.total || 0)+1,crop:null,stage:0})) { drawGarden(); gdSync(); return; } window.GardenPostcard?.clear(); gpView = null; drawGarden(); gdSync(); gdTop(); toast(cr + ' 꽃을 한 아름 거두었어요'); }
   });
 
   // ── 모두의 복지관 1층 안내 ──

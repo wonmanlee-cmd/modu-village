@@ -1,0 +1,90 @@
+/* 꽃밭 안내판과 꽃씨 봉투 */
+body #garden {
+  --pine:#20583f; --fern:#416632; --paper:#fffcf1; --wood:#966439;
+  background:#faf6e9; color:#253f30; word-break:keep-all;
+}
+body #garden .lib-body {padding:12px 12px 32px;gap:12px}
+#garden .lib-head {gap:6px;justify-content:space-between;flex-wrap:wrap}
+#garden .lib-head h1 {color:var(--pine);letter-spacing:-.03em;display:flex;align-items:center;gap:5px}
+#garden .lib-head h1:before,#garden .harvest19:before,#garden .harvest19:after {
+  content:"";width:46px;aspect-ratio:1;background:url(flowers.webp) 0 0/400% 300%;transform:rotate(-14deg);
+}
+#garden :is(#gardenLog,#gardenZoom,#gardenBook button) {
+  min-height:50px;font:inherit;font-size:calc(18px * var(--s));font-weight:800;
+  color:var(--pine);border:1.5px solid #8a9c73;background:var(--paper);
+  padding:6px 12px;border-radius:14px;box-shadow:0 2px #64471f36;cursor:pointer;
+}
+body #garden #gardenLog {background:#e6efd9}
+#garden .gardenScene {position:relative;align-self:start;width:100%;min-width:0}
+body #garden .gardenScene #gdV {border-color:#916430;outline:1px solid #f2d799;outline-offset:-4px;position:relative;top:0}
+body #garden #gardenZoom {position:absolute;bottom:8px;right:9px;display:flex;align-items:center;gap:6px;border-color:#84642d}
+#garden #gardenZoom:before {content:"";width:23px;height:23px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' stroke='%2320583f' stroke-width='3' fill='none' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9' fill='%23d9efe7'/%3E%3Cpath d='m19 19 8 8M8 12h8m-4-4v8'/%3E%3C/svg%3E") center/contain}
+body #garden #gdG {
+  background:#21583e;color:#fffdf1;border:1px solid #72532f;border-radius:17px;
+  outline:1px solid #dbc68a;outline-offset:-5px;padding:12px 10px;box-shadow:0 3px #bca377;
+}
+body #garden #gdG span {color:#fff2c8;margin-top:2px}
+body #garden[data-bloom=yes] #gdG {background:#803c39}
+body #garden #gpMain .gp-seeds {gap:12px 9px}
+body #garden #gpMain .gp-seeds button {
+  --tint:#fff1c2;--band:#396237;overflow:hidden;position:relative;
+  border:1px solid #ad9160;padding:9px 0 0;gap:0;border-radius:10px;
+  background:linear-gradient(var(--tint),#fffdf6 66%);box-shadow:0 3px #dac8a7;
+}
+body #garden #gpMain .gp-seeds button[data-kind19="알뿌리"]{--tint:#ffe4d7;--band:#854537}
+body #garden #gpMain .gp-seeds button[data-kind19="묘목"]{--tint:#efe5f9;--band:#615078}
+body #garden #gpMain .gp-seeds button:before {content:"";display:block;position:absolute;inset:4px 4px auto;width:auto;height:0;border-top:1px dashed #997744;background:none}
+body #garden #gpMain .gp-seeds b {margin:5px 0 0;padding:4px 0 0;color:white;background:var(--band);width:100%}
+body #garden #gpMain .gp-seeds small {font-size:calc(16px * var(--s));font-weight:600;color:#fff4d3;background:var(--band);width:100%;padding:0 0 5px;line-height:1.38}
+body #garden #gpMain:not(:has(.gp-seeds)) {border:1.5px solid #bca376;background:var(--paper);padding:14px;box-shadow:0 3px #d9c8a7}
+#garden #gpMain .gp-top {display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;justify-content:center;color:var(--pine);text-align:center}
+#garden #gpMain .gp-top small {color:#644327;font-weight:700}
+#garden #gpMain .r2btns {gap:10px}
+#garden #gpMain .r2btns button {border-radius:14px;box-shadow:0 3px #dfcfad;border:1px solid #a38f68;background:#fff9e9;color:var(--pine);min-height:58px}
+#garden #gpMain .r2btns .r2main {background:#206145;color:white;border-color:#1a4b33;box-shadow:0 3px #133d2d}
+#garden #gpMain .r2btns [data-gp=water] {background:#176377;box-shadow:0 3px #144555}
+#garden #gpMain dl {border-top:1px dashed #b3986b;padding:14px 0 0;gap:10px}
+#garden #gpMain dt {color:#71432c}
+#garden #gpMain dd {line-height:1.5}
+#garden .grow19 {display:grid;grid-template-columns:repeat(5,minmax(min-content,1fr));gap:3px;padding:0;margin:12px 0 16px;list-style:none}
+#garden .grow19 li {display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;border-radius:10px;background:#f1ebdc;color:#645744;font-size:calc(16px * var(--s));font-weight:700;line-height:1.45;text-align:center}
+#garden .grow19 li.grown {background:#e0edce;color:#304f29}
+#garden .grow19 li[aria-current] {background:#ffedac;color:#583714;box-shadow:inset 0 0 0 2px #a05e20}
+#garden .grow19 li :is(svg,.petal65){width:min(90%,48px);min-width:0;height:48px;object-fit:contain}
+#garden .grow19 li .petal65 {height:auto;aspect-ratio:1}
+#garden .grow19 li:not(.grown) :is(svg,.petal65){filter:grayscale(.85);opacity:.62}
+#garden .grow19 li span:last-child {margin-top:auto}
+#garden .grow19 li[aria-current] span:last-child {text-decoration:underline;text-underline-offset:3px}
+#garden #gardenBook {
+  width:min(94vw,580px);max-width:96vw;max-height:94dvh;overscroll-behavior:contain;padding:0;
+  background:var(--paper);color:var(--pine);border:2px solid #b59a64;border-radius:20px;margin:auto;
+  font-size:calc(19px * var(--s));text-align:center;
+}
+#garden #gardenBook:has(.pan19) {width:min(96vw,1100px)}
+#gardenBook::backdrop {background:#122b20c9}
+#gardenBook header,#pc65 header {display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:6px;background:#235b42;color:white;position:sticky;top:0;z-index:2}
+#gardenBook h2,#gardenBook h3 {margin:0;font-size:1.22em}
+#gardenBook p {margin:12px 0 2px;line-height:1.45}
+#gardenBook .gardenPages {padding:12px}
+#gardenBook .harvest19 {position:relative;padding:16px 6px;border-radius:14px;background:#f6ecc9;margin-bottom:18px;font-weight:700}
+#gardenBook .harvest19 strong {display:block;font-size:1.8em;color:#814327}
+#gardenBook .harvest19:before,#gardenBook .harvest19:after {position:absolute;left:4%;bottom:5px}
+#gardenBook .harvest19:after {left:auto;right:4%;background-position:66.666% 0;transform:rotate(12deg)}
+#gardenBook .pan19 {overflow:auto;max-height:57dvh;overscroll-behavior:contain;cursor:grab;border-radius:12px}
+#gardenBook .pan19:active {cursor:grabbing}
+#gardenBook canvas {max-width:none;width:100%;height:auto;display:block;user-select:none}
+#gardenBook .scale19 {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+#gardenBook button:disabled {opacity:.55}
+body #pc65 {background:#fffcf0;border-color:#af915d}
+body #pc65 .pcPaper {background:#ebdfbe;border:1px solid #ba9d6a}
+body #pc65 header button {background:#fffcf0;color:#235b42}
+@media (min-width:880px) {
+  body #garden .lib-body {padding:18px 26px 32px}
+  #garden .gardenScene {position:sticky;top:10px}
+  body #garden .gdw {grid-template-columns:minmax(0,1.8fr) minmax(385px,1fr)}
+}
+@media (max-width:365px) {
+  #garden .lib-head h1:before {display:none}
+  body #garden #gpMain:not(:has(.gp-seeds)) {padding:10px}
+}
+body #garden #gpMain .gp-seeds button[data-kind19="뿌리"] {--tint:#fbe8f0;--band:#834560}
