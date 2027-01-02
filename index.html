@@ -3562,6 +3562,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     </div>
     <div class="gdw"><div class="gdv" id="gdV" role="img" aria-label="꽃밭"><div class="r2hero" data-hero="garden" hidden></div><p id="gdL">꽃밭을 준비하고 있어요</p></div>
     <div class="gdr"><div class="gdg" id="gdG" role="status" aria-live="polite"></div>
+    <div id="gardenNotice64" role="alert" hidden style="padding:12px 16px;background:#fff3da;color:#653508;font-size:calc(19px * var(--s,1));font-weight:700;line-height:1.5;border-radius:14px;word-break:keep-all"></div>
     <div class="r2card gpcard" id="gpMain"></div></div></div>
   </div>
 </section>
@@ -13147,9 +13148,43 @@ function drawSpace(id,w,box){
   const STAGE = ['', '씨앗을 심었어요', '싹이 났어요', '잎이 무성해졌어요', '꽃봉오리가 맺혔어요', '꽃이 활짝 피었어요'];
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   let GP = { crop: null, stage: 0, last: '', total: 0 };
-  try { Object.assign(GP, JSON.parse(LS.getItem('garden2') || '{}')); } catch (_) {}
-  if (GP.crop && !CROPS[GP.crop]) GP = { crop: null, stage: 0, last: '', total: GP.total || 0 };
-  const gpSave = () => { try { LS.setItem('garden2', JSON.stringify(GP)); } catch (_) {} };
+  const gardenNotice64 = text => {
+    const box = $('#gardenNotice64');
+    box.hidden = !text;
+    box.textContent = text;
+    if (text) box.scrollIntoView({block:'nearest'});
+  };
+  let gardenRaw64;
+  const loadGarden64 = () => {
+    try {
+      const raw = localStorage.getItem('hk.garden2');
+      const saved = raw === null ? {} : JSON.parse(raw);
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw Error();
+      GP = {crop:null,stage:0,last:'',total:0,...saved};
+      if (GP.crop && !Object.hasOwn(CROPS, GP.crop)) GP = {crop:null,stage:0,last:'',total:GP.total || 0};
+      gardenRaw64 = raw;
+    } catch (_) { gardenRaw64 = undefined; }
+  };
+  loadGarden64();
+  const gpSave = changes => {
+    try {
+      if (gardenRaw64 === undefined) throw Error();
+      if (localStorage.getItem('hk.garden2') !== gardenRaw64) {
+        loadGarden64();
+        gpView = null; drawGarden(); gdSync(); gdLook();
+        gardenNotice64('꽃밭 기록이 바뀌었어요. 다시 확인해 주세요.');
+        return false;
+      }
+      const next = {...GP,...changes}, text = JSON.stringify(next);
+      localStorage.setItem('hk.garden2', text);
+      gardenRaw64 = text;
+      GP = next; gardenNotice64('');
+      return true;
+    } catch (_) {
+      gardenNotice64('꽃밭을 저장하지 못했어요. 저장 공간과 설정을 확인하고 다시 눌러 주세요.');
+      return false;
+    }
+  };
   let gpView = null, gpPick = null;
   // 꽃마다 모양이 달라요: 줄기·잎·봉오리·꽃 (해바라기, 튤립, 코스모스, 아네모네, 라넌큘러스, 니겔라)
   const plant = (x, y, crop, st, s = 1) => {
@@ -13259,7 +13294,7 @@ function drawSpace(id,w,box){
     finally { gdPending = null; }
   };
   const gdClose = () => { if (!gdOn) return; gdOn = false; if (window.GDN) { GDN.cancel(); GDN.stop(); } gdBusy = false; $('#gdV').classList.remove('pour'); gpView = null; };
-  document.addEventListener('mb:screen', e => { if (e.detail === 'garden') gdOpen(); else gdClose(); });
+  document.addEventListener('mb:screen', e => { if (e.detail === 'garden') { gardenNotice64(''); loadGarden64(); gdOpen(); } else gdClose(); });
   // 안내: 목소리 대신 큰 글씨로. 지금 하실 일 한 가지만 보여요
   const guide = () => {
     const wet = GP.last === today(), q = t => `<em>${t}</em>`;
@@ -13307,9 +13342,9 @@ function drawSpace(id,w,box){
     if (k === 'seeds') { gpView = 'seeds'; drawGarden(); gdLook(); }
     if (k === 'story') { gpPick = GP.crop; gpView = 'card'; gdP = 1; drawGarden(); gdLook(); gdTop(); }
     if (k === 'back') { gpView = null; drawGarden(); gdLook(); }
-    if (k === 'plant') { GP.crop = gpPick; GP.stage = 1; GP.last = ''; gpSave(); gpView = null; drawGarden(); gdSync(); gdTop(); }
+    if (k === 'plant') { if (!gpSave({crop:gpPick,stage:1,last:''})) return; gpView = null; drawGarden(); gdSync(); gdTop(); }
     if (k === 'water') {
-      const day = today(), done = () => { GP.stage = Math.min(5, GP.stage + 1); GP.last = day; gpSave(); };
+      const day = today(), done = () => gpSave({stage:Math.min(5, GP.stage + 1),last:day});
       if (!g) { done(); drawGarden(); return; }
       gdBusy = true; gpView = 'pour'; drawGarden(); gdTop(); $('#gdV').classList.add('pour');
       let pouring = false;
@@ -13318,9 +13353,9 @@ function drawSpace(id,w,box){
         const i = document.querySelector('#garden .gp-wet i');
         if (i) i.style.width = Math.min(100, p / .86 * 100) + '%';
       });
-      $('#gdV').classList.remove('pour'); const from = GP.stage; gpView = 'wait'; drawGarden(); done(); g.look('mine'); await g.grow(from, GP.stage); gdBusy = false; if (!gdOn) return; gpView = null; drawGarden(); g.look('mine');
+      $('#gdV').classList.remove('pour'); const from = GP.stage; if (!done()) { gdBusy = false; gpView = null; drawGarden(); gdSync(); gdLook(); return; } gpView = 'wait'; drawGarden(); g.look('mine'); await g.grow(from, GP.stage); gdBusy = false; if (!gdOn) return; gpView = null; drawGarden(); g.look('mine');
     }
-    if (k === 'harvest') { gdBusy = true; if (g) await g.lift(); gdBusy = false; GP.total = (GP.total || 0) + 1; const cr = GP.crop; GP.crop = null; GP.stage = 0; gpSave(); gpView = null; drawGarden(); gdSync(); toast(cr + ' 꽃을 한 아름 거두었어요'); }
+    if (k === 'harvest') { gdBusy = true; if (g) await g.lift(); gdBusy = false; const cr = GP.crop; if (!gpSave({total:(GP.total || 0)+1,crop:null,stage:0})) { drawGarden(); gdSync(); return; } gpView = null; drawGarden(); gdSync(); toast(cr + ' 꽃을 한 아름 거두었어요'); }
   });
 
   // ── 모두의 복지관 1층 안내 ──
