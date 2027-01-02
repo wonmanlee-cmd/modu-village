@@ -3268,6 +3268,28 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 #memoCheckFile[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="a/home/village10.css">
+<style id="shelf61">
+#pane-shelf{word-break:keep-all;overflow-wrap:anywhere}
+#public61{color:white;background:linear-gradient(105deg,#1b3449,#234b60);gap:12px;width:100%;min-height:0;padding:22px 22px 20px 28px;border-left:6px solid #c89b56;box-sizing:border-box;align-items:flex-start}
+#public61 small{font-weight:700;font-size:calc(18px * var(--s));color:#ffebbe;opacity:1}
+#public61 b{font-size:calc(26px * var(--s));line-height:1.4;text-wrap:balance}
+#public61 span{display:grid;place-items:center;min-height:50px;background:#fff6e3;color:#1c394b;font-size:calc(19px * var(--s));padding:5px 20px;border-radius:14px;font-weight:800}
+#pane-shelf h2{font-size:calc(23px * var(--s));margin:24px 0 0}
+#pane-shelf p{font-size:calc(18px * var(--s));margin:4px 0 14px;line-height:1.5}
+.covers61{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.covers61{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.covers61 .tile61{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;border:1px solid #cdbfae;background:#fffdf7;color:#3e3022;border-radius:14px;font-family:inherit;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+.covers61 .tile61 img{width:100%;aspect-ratio:2/3;object-fit:contain;background:#ede6d9}
+.covers61 .tile61 b{padding:10px;font-size:calc(18px * var(--s));line-height:1.42}
+#cover61{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(94vw,490px);max-height:94vh;max-height:94dvh;overflow:auto;padding:16px;border:2px solid #926c46;border-radius:20px;background:#fffbf2;color:#30271f;font-size:calc(19px * var(--s));word-break:keep-all;overflow-wrap:anywhere}
+#cover61::backdrop{background:#171918ac}
+#cover61 header,#cover61 footer{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#cover61 img{width:100%;height:min(54vh,550px);object-fit:contain;margin:12px 0 0}
+#cover61 h2{margin:8px 0 14px;font-size:1.1em;line-height:1.36;text-align:center;text-wrap:balance}
+#cover61 button{font:inherit;font-weight:800;padding:7px 12px;min-height:50px;background:white;color:#65411d;border:2px solid #99714d;border-radius:14px;cursor:pointer}
+#cover61 footer button{flex:1;padding-inline:4px;background:#724520;color:white;border-color:#724520}
+@media(max-height:650px){#cover61 img{height:42vh}}
+</style>
 </head>
 <body>
 
@@ -3560,8 +3582,8 @@ body:has(#vFirstVisit[open]){overflow:hidden}
     </div>
     <div class="r2hero" data-hero="gallery"></div>
     <div class="r2who" data-who="gallery"></div>
-    <h2 class="r2h">어르신 자서전</h2>
-    <p class="r2p">작가 분들께 허락을 받는 대로 책을 펼쳐 읽으실 수 있게 열어 드려요.</p>
+    <h2 class="r2h">자서전 표지 전시</h2>
+    <p class="r2p">표지 그림을 누르면 크게 볼 수 있어요.</p>
     <div class="galbooks" id="galBooks"></div>
     <h2 class="r2h">전시 작품</h2>
     <div class="galworks" id="galWorks"></div>
@@ -3583,7 +3605,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
   <div class="lobby-body">
     <div class="greet">
       <div><div class="day" id="dateNarrow"></div><h1><span data-mbn="{n} 어르신" data-mbf="어르신">어르신</span>, 어서 오세요</h1></div>
-      <div class="presence"><span class="dots"><i style="background:#0D5499"></i><i style="background:#C99A5C"></i><i style="background:#5E8C6A"></i></span>지금 ○○○분이 함께 계세요</div>
+      <div class="presence"><span class="dots"><i style="background:#0D5499"></i><i style="background:#C99A5C"></i><i style="background:#5E8C6A"></i></span>마을 이웃을 확인하고 있어요.</div>
     </div>
     <div class="main">
       <div class="rooms">
@@ -3740,11 +3762,6 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <div style="display:flex;flex-direction:column;gap:16px">
           <div class="share">
             <h2>남기신 이야기는 어디에 있나요?</h2>
-            <div class="seg" id="shareSeg" style="display:none">
-              <button aria-pressed="false" data-share="나만">나만</button>
-              <button aria-pressed="true" data-share="가족">가족만</button>
-              <button aria-pressed="false" data-share="모두">모두에게</button>
-            </div>
             <div class="note" id="shareNote">남기신 이야기와 목소리는 지금 쓰시는 이 기기에만 저장돼요. 다음에 오셔도 이어서 하실 수 있어요. 모두 지우고 싶으시면 「내 정보」에서 「처음부터 다시 하기」를 눌러 주세요.</div>
           </div>
           <div class="bookinfo">
@@ -3762,14 +3779,14 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 
     <!-- 책장 -->
     <div class="pane" id="pane-shelf">
-      <div class="filter" id="shelfFilter">
-        <button aria-pressed="true" data-f="all">전체</button>
-        <button aria-pressed="false" data-f="near">우리 동네</button>
-        <button aria-pressed="false" data-f="age">같은 또래</button>
-        <button aria-pressed="false" data-f="new">새로 꽂힌 책</button>
-      </div>
-      <div class="shelf" id="shelf"></div>
-      <p class="note">'모두에게'로 공개하신 자서전만 책장에 꽂혀요.</p>
+      <button class="book" type="button" id="public61">
+        <small>윤정자 님의 자서전</small>
+        <b>우리 가게만 불이 켜져 있었어</b>
+        <span>책 펼쳐 보기</span>
+      </button>
+      <h2>자서전 표지 전시</h2>
+      <p>표지 그림을 누르면 크게 볼 수 있어요.</p>
+      <div class="covers61" id="shelf"></div>
     </div>
   </div>
 </section>
@@ -3840,18 +3857,13 @@ body:has(#vFirstVisit[open]){overflow:hidden}
   </form>
 </dialog>
 
-<!-- 다른 어르신 자서전 읽기 -->
-<section class="screen reader" id="reader">
-  <div class="topbar"><button class="back" data-go="library" aria-label="책장으로"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2329" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
-  <div class="cover" id="readerColor"></div>
-  <h1 id="readerTitle">○○○ 님의 이야기</h1>
-  <div class="note" id="readerMeta"></div>
-  <div class="text">[공개하신 자서전 1장 내용이 여기에 나와요. 어르신이 남기신 목소리도 이 자리에서 바로 들으실 수 있어요.]</div>
-  <div class="bottom">
-    <button class="secondary" id="cheer">박수 보내기</button>
-    <button class="primary" data-go="library">책장으로 돌아가기</button>
-  </div>
-</section>
+<dialog id="cover61" aria-labelledby="coverTitle61">
+  <header><strong id="coverCount61"></strong><button type="button" id="close61">닫기</button></header>
+  <img id="image61" alt="">
+  <p id="error61" hidden>그림을 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요.</p>
+  <h2 id="coverTitle61" aria-live="polite"></h2>
+  <footer><button type="button" id="prev61">이전 표지</button><button type="button" id="next61">다음 표지</button></footer>
+</dialog>
 
 <!-- 윤정자 님 웹 자서전 (실제 샘플, 이 파일 안에 담아 둠) -->
 <section class="screen sample" id="sample">
@@ -6623,48 +6635,11 @@ function seal(n,got,market,large=false){
     });
     return { leaves };
   })();
-  // 공개 범위
-  const shareNotes = { '나만': '어르신만 보실 수 있어요.', '가족': '가족에게만 보여요. 책장에는 꽂히지 않아요.', '모두': '책장에 꽂혀서 전국 어르신들도 읽으실 수 있어요.' };
-  $$('#shareSeg button').forEach(b => b.addEventListener('click', () => {
-    $$('#shareSeg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    $('#shareNote').textContent = shareNotes[b.dataset.share];
-  }));
-
-  // 책장 (예시 책)
-  const books = [
-    { who: '서울 성북 윤정자 님', title: '우리 가게만 불이 켜져 있었어', ch: 8, color: '#203040', tags: ['near','age','new'], sample: true },
-    { who: '부산 ○○○ 님', title: '바다 냄새 나던 골목', ch: 3, color: '#0D5499', tags: ['age','new'] },
-    { who: '전주 ○○○ 님', title: '어머니의 장독대', ch: 8, color: '#7A4E17', tags: ['age'] },
-    { who: '서울 성북 ○○○ 님', title: '삼선교 다리 아래서', ch: 5, color: '#2F6B4F', tags: ['near','new'] },
-    { who: '대구 ○○○ 님', title: '첫 월급 봉투', ch: 2, color: '#8C3A2B', tags: ['new'] },
-    { who: '강릉 ○○○ 님', title: '눈 오던 날의 기차', ch: 8, color: '#3E4C7A', tags: ['age'] },
-    { who: '서울 성북 ○○○ 님', title: '우리 집 단칸방', ch: 4, color: '#5A5F2E', tags: ['near'] }
-  ];
-  let filter = 'all';
-  const renderShelf = () => {
-    const box = $('#shelf'); box.innerHTML = '';
-    books.filter(b => filter === 'all' || b.tags.includes(filter)).forEach(b => {
-      const el = document.createElement(b.sample ? 'button' : 'article');
-      el.className = 'book';
-      el.style.background = b.color;
-      if (b.sample) {
-        el.type = 'button';
-        el.innerHTML = `<span class="tag">목소리로 들을 수 있어요</span><b>${b.title}</b><small>${b.who}<br>${b.ch === 8 ? '여덟 장 모두' : b.ch + '장까지'}</small>`;
-        el.addEventListener('click', openSample);
-      } else {
-        el.innerHTML = `<span class="tag">준비 중</span><b>${b.title}</b><small>${b.who}</small>`;
-      }
-      box.appendChild(el);
-    });
-  };
-  $$('#shelfFilter button').forEach(b => b.addEventListener('click', () => {
-    $$('#shelfFilter button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    filter = b.dataset.f; renderShelf();
-  }));
-  renderShelf();
+  // 책장에서는 본문이 공개된 책과 표지 전시를 구분한다.
+  $('#public61').addEventListener('click', openSample);
   renderPages();
   showRecovery();
-  $('#cheer').addEventListener('click', () => toast('박수를 보냈어요'));
+
 
   // 팸플릿에 공개된 공식 샘플을 연결한다. 책장을 떠나면 재생도 종료한다.
   const publicBook = 'https://www.remind-ai.app/sample/yun-jeongja/';
@@ -13380,7 +13355,35 @@ function drawSpace(id,w,box){
         : `<path d="M${x + 6} ${y + hh - 8} q${w / 3} -${hh / 2} ${w - 12} 0" stroke="${['#5E7FA0', '#A8762E', '#5C9A4A', '#B07AA1'][i]}" stroke-width="3" fill="none"/>`)).join(''); })()}
     ${[0, 1, 2, 3].map(i => `<path d="M${55 + i * 85} 0 L${45 + i * 85} 14" stroke="#9A8A6A" stroke-width="2"/>`).join('')}
     <rect x="120" y="108" width="120" height="12" rx="3" fill="#8A6544"/><g class="r2ppl"></g></svg>`; }
-  $('#galBooks').innerHTML = GAL.books.map(b => `<div class="galbook"><img src="${b.img}" alt="${esc(b.t)} 표지 그림"><div><small>나의 인생 이야기 ${esc(b.v)}권</small><b>${esc(b.t)}</b><span>○○○ 님</span><em>🔒 작가 허락 후 열려요</em></div></div>`).join('');
+  const coverDialog=$('#cover61');
+  let currentCover=0, lastCover;
+  const showCover=i=>{
+    currentCover=(i+GAL.books.length)%GAL.books.length;
+    const book=GAL.books[currentCover], img=$('#image61');
+    $('#coverCount61').textContent='표지 '+(currentCover+1)+' / '+GAL.books.length;
+    $('#coverTitle61').textContent=book.t;
+    $('#error61').hidden=true;
+    img.hidden=false;img.alt=book.t+' 표지 그림';img.src=book.img;
+  };
+  $('#image61').onerror=()=>{$('#image61').hidden=true;$('#error61').hidden=false};
+  $('#prev61').onclick=()=>showCover(currentCover-1);
+  $('#next61').onclick=()=>showCover(currentCover+1);
+  $('#close61').onclick=()=>coverDialog.close();
+  coverDialog.onclose=()=>lastCover?.focus({preventScroll:true});
+  coverDialog.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();showCover(currentCover+(e.key==='ArrowLeft'?-1:1));
+    }
+  };
+  document.addEventListener('mb:screen',()=>{if(coverDialog.open)coverDialog.close()});
+  for(const box of [$('#galBooks'),$('#shelf')]){
+    box.classList.add('covers61');
+    box.innerHTML=GAL.books.map((b,i)=>`<button type="button" class="tile61" data-cover61="${i}" aria-label="${esc(b.t)} 표지 크게 보기"><img src="${b.img}" alt="" loading="lazy"><b>${esc(b.t)}</b></button>`).join('');
+    box.addEventListener('click',e=>{
+      const target=e.target.closest('[data-cover61]');if(!target)return;
+      lastCover=target;showCover(+target.dataset.cover61);coverDialog.showModal();
+    });
+  }
   $('#galWorks').innerHTML = GAL.works.map((w, i) => `<button type="button" data-work="${i}"><img src="${w.img}" alt="${esc(w.t)}"><b>${esc(w.t)}</b><small>${esc(w.club)}</small></button>`).join('');
   let galCur = null;
   $('#galWorks').addEventListener('click', e => { const b = e.target.closest('[data-work]'); if (!b) return; const w = GAL.works[+b.dataset.work]; galCur = w;
@@ -14178,6 +14181,7 @@ async function draw(k,name,date){
   // 휴대폰 뒤로 가기: 들어온 만큼(방, 그 위에 열린 창, 게임방 안) 방문 기록을 쌓아 두고, 뒤로 가기를 누르면 화면의 「뒤로」나 「닫기」를 대신 눌러 한 겹씩 나온다
   // 새 창을 만들면 여기에 [창, 닫는 단추]를 한 줄 더한다. 위에 뜨는 것부터 적는다
   const storyLayers = [
+    ['#cover61[open]', '#close61'],
     ['#replySaved9[open]', 'button'],
     ['#replyLeave50[open]', '#replyContinue50'],
     ['#storyLeave[open]', '#storyContinue'],
@@ -14650,7 +14654,8 @@ if(sample[id]){const [title,q,opts,ans,msg]=sample[id];B.innerHTML=(id==='uvsafe
   const SET = [
     { q: '#nList', rows: 1, min: 2, label: '기사', minExtra: 1 },
     { q: '#gallery .galworks', rows: 2, min: 4, label: '작품' },
-    { q: '#gallery .galbooks', rows: 1, min: 4, label: '자서전' },
+    { q: '#gallery .galbooks', rows: 1, min: 4, label: '표지' },
+    { q: '#pane-shelf .covers61', rows: 1, min: 4, label: '표지' },
   ];
   const apply = (el, cfg) => {
     const items = [...el.children];
