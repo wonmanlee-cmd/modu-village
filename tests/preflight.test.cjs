@@ -325,10 +325,10 @@ test('오늘의 프로그램은 실제 시작·종료 시각과 자정에 맞춰
   }
 })
 
-function loadVisitor(storage, query='') {
+function loadVisitor(storage, query='', nick26) {
   const c=ui('s1')
   c.document.querySelectorAll=()=>[]
-  Object.assign(c,{URLSearchParams,localStorage:storage,location:new URL('https://example.invalid/'+query)})
+  Object.assign(c,{nick26,URLSearchParams,localStorage:storage,location:new URL('https://example.invalid/'+query)})
   vm.runInNewContext(section('window.MBME = (() => {',"document.addEventListener('DOMContentLoaded'"),c)
   return c.MBME
 }
@@ -390,4 +390,121 @@ test('생일 전후 만 나이를 계산하고 미래 날짜와 달력에 없는
   }
   assert.equal(me.set('김영희',{gender:'여성'}),true)
   assert.equal(Object.hasOwn(JSON.parse(data),'birthDate'),false)
+})
+
+test('내 정보에서 성별과 생년월일만 저장하며 기존 입장과 활동 기록을 유지한다',()=>{
+  const old={name:'이선영',org:'새봄복지관',in:true,extra:42}
+  const data=new Map([['mb.me',JSON.stringify(old)],['mb.story','기존 기록'],['mb.look','4']])
+  const visitor=loadVisitor({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},'?o=다른기관')
+  const edit=visitor.editDetails()
+  assert.equal(edit.gender,'')
+  assert.equal(edit.save('','1952-01-01'),'invalid')
+  assert.equal(edit.save('여성','1951-02-29'),'invalid')
+  assert.deepEqual(JSON.parse(data.get('mb.me')),old)
+  assert.equal(edit.save('여성','1952-02-29'),'saved')
+  assert.deepEqual(JSON.parse(data.get('mb.me')),{...old,gender:'여성',birthDate:'1952-02-29'})
+  assert.equal(visitor.details().birthDate,'1952-02-29')
+  assert.equal(visitor.editDetails().save('남성',''),'saved')
+  assert.deepEqual(JSON.parse(data.get('mb.me')),{...old,gender:'남성'})
+  assert.equal(visitor.returning(),true)
+  assert.equal(data.get('mb.story'),'기존 기록')
+  assert.equal(data.get('mb.look'),'4')
+  assert.equal(data.size,3)
+})
+
+test('내 정보 저장 실패 시 다시 시도할 수 있고 다른 창에서 바뀐 값은 덮어쓰지 않는다',()=>{
+  let data=JSON.stringify({name:'김영희',in:true,gender:'여성'}),fail=true
+  const visitor=loadVisitor({getItem:()=>data,setItem:(k,v)=>{if(fail)throw Error('full');data=v}})
+  const edit=visitor.editDetails()
+  assert.equal(edit.save('남성',''),'failed')
+  assert.equal(visitor.details().gender,'여성')
+  assert.equal(JSON.parse(data).gender,'여성')
+  fail=false
+  assert.equal(edit.save('남성',''),'saved')
+  const stale=visitor.editDetails()
+  data=JSON.stringify({name:'김영희',in:true,gender:'남성',birthDate:'1951-01-01'})
+  assert.equal(stale.save('여성',''),'changed')
+  assert.equal(visitor.editDetails().birthDate,'1951-01-01')
+  data='잘못된 값'
+  assert.equal(visitor.editDetails(),null)
+  assert.equal(data,'잘못된 값')
+})
+
+test('별명과 개인 정보를 함께 수정할 때 쓰기 실패와 다른 창의 변경을 보호한다',()=>{
+  const old={name:'이선영',in:true}
+  const data=new Map([['mb.me',JSON.stringify(old)],['mb.nick','1']])
+  let fail=true
+  const storage={
+    getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k),
+    setItem:(k,v)=>{if(fail&&k==='mb.me')throw new Error('quota');data.set(k,v)}
+  }
+  const visitor=loadVisitor(storage,'',{read:()=>'은행나무',index:n=>n==='봄햇살'?-1:null})
+  const edit=visitor.editDetails()
+  assert.equal(edit.nickname,'은행나무')
+  assert.equal(edit.save('여성','','!!!'),'nickname')
+  assert.equal(edit.save('여성','','봄햇살'),'failed')
+  assert.equal(data.get('mb.nick'),'1')
+  assert.equal(data.has('mb.nickc'),false)
+  assert.deepEqual(JSON.parse(data.get('mb.me')),old)
+  fail=false
+  data.set('mb.nick','2')
+  assert.equal(edit.save('여성','','봄햇살'),'changed')
+  assert.equal(data.get('mb.nick'),'2')
+  assert.equal(visitor.editDetails().save('여성','','봄햇살'),'saved')
+  assert.equal(data.get('mb.nick'),'-1')
+  assert.equal(JSON.parse(data.get('mb.nickc')),'봄햇살')
+  assert.deepEqual(JSON.parse(data.get('mb.me')),{...old,gender:'여성'})
+})
+
+test('활동 초기화는 알려진 활동만 대상으로 삼고 설정과 다른 키를 보존한다',()=>{
+  const src=fs.readFileSync(require('node:path').join(__dirname,'../lib/activity-reset26.js'),'utf8')
+  const isActivity=vm.runInNewContext(src.slice(src.indexOf('const activity'),src.indexOf('const drafts'))+'isActivity')
+  for(const key of ['mb.me','mb.nick','mb.nickc','mb.wear11','mb.look','mb.pos3','mb.textScale','mb.myHouse','mb.firstVisitSeen','home.decor.v1.2','mb.unknown','hk.other','board.unknown.seen','other']){
+    assert.equal(isActivity(key),false,key)
+  }
+  for(const key of ['mb.story','mb.storydraft','mb.storyBackupHistory','mb.fammail','mb.attendance.v1','mb.gameroom','hk.garden2','hk.lec-bio1-w1','hk.mk-stamp-1','mb.university.frame.v1','mb.air','board.piano.seen','xw-done']){
+    assert.equal(isActivity(key),true,key)
+  }
+})
+
+test('본인이 확인한 탈퇴만 개인 정보와 설정까지 지우고, 두 메뉴의 동의는 공유하지 않는다',async()=>{
+  const src=fs.readFileSync(require('node:path').join(__dirname,'../lib/activity-reset26.js'),'utf8')
+  for(const leaving of [false,true]){
+    const c=ui('myinfo')
+    const profile=['mb.me','mb.nick','mb.nickc','mb.look','mb.wear11','mb.pos3','mb.view','mb.textScale',
+      'mb.myHouse','mb.move22','mb.firstVisitSeen','mb.ver','mb.tut1','home.decor.v1.3','home.view.0']
+    const other=['other','hk.unrelated','mb.other','home.view.other','mb.news.v2']
+    const activity=['mb.story','mb.attendance.v1','hk.garden2']
+    const data=Object.fromEntries([...profile,...other,...activity].map(k=>[k,'original']))
+    Object.defineProperty(data,'removeItem',{value:k=>{delete data[k]}})
+    let click,reloaded=0,cleaned=0
+    Object.assign(c,{
+      navigator:{},addEventListener(){},localStorage:data,
+      location:{pathname:'/modu-village/',reload(){reloaded++}},
+      history:{replaceState(state,title,path){assert.equal(path,c.location.pathname);cleaned++}},
+      indexedDB:{open(){const request={transaction:{abort(){request.onerror()}}}
+        queueMicrotask(()=>request.onupgradeneeded())
+        return request}}
+    })
+    c.document.addEventListener=(type,fn)=>{if(type==='click')click=fn}
+    vm.runInNewContext(src,c)
+    const open=leave=>click({target:{closest:()=>({id:leave?'leaveVillage26':'resetActivity26'})}})
+    const agree=c.$('#agree26'),erase=c.$('#erase26')
+    open(!leaving)
+    agree.checked=true;agree.onchange()
+    c.$('#keep26').onclick()
+    open(leaving)
+    assert.equal(agree.checked,false)
+    assert.equal(erase.disabled,true)
+    await erase.onclick()
+    assert.equal(reloaded,0)
+    assert.equal(data['mb.story'],'original')
+    agree.checked=true;agree.onchange()
+    await erase.onclick()
+    assert.equal(reloaded,1)
+    assert.equal(cleaned,Number(leaving))
+    for(const key of profile)assert.equal(data[key],leaving?undefined:'original',key)
+    for(const key of activity)assert.equal(data[key],undefined,key)
+    for(const key of other)assert.equal(data[key],'original',key)
+  }
 })

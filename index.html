@@ -1302,8 +1302,6 @@
   .vmebtn{background:#EAF1FA;border-color:#8FB0D6;color:#1F3A5A}
 
   .r2 .menm{display:block;margin-top:4px;color:var(--ink-soft,#5A6068)}
-  .r2 .mereset{margin-top:26px}
-  .r2 .mereset .r2sub{width:100%}
   .r2 .r2sub.sure{border-color:#C4502A;color:#C4502A}
   .s2form input{display:block;width:100%;box-sizing:border-box;margin-top:8px;min-height:64px;padding:10px 16px;border:2px solid var(--line);border-radius:14px;font:inherit;font-size:calc(28px*var(--s));font-weight:800;color:var(--ink);background:#fff}
   .s2form input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
@@ -1872,9 +1870,9 @@ window.MBME = (() => {
   const org = () => q.org || saved.org;
   const fill = (t, f) => { const n = name(); return n ? t.replace('{n}', n) : f; };
   const apply = () => { document.querySelectorAll('[data-mbn]').forEach(e => { e.textContent = fill(e.dataset.mbn, e.dataset.mbf || ''); }); };
-  const details = () => {
-    const age = ageOn(saved.birthDate);
-    return { gender: genderValue(saved.gender), birthDate: age === null ? '' : saved.birthDate, age };
+  const details = (record = saved) => {
+    const age = ageOn(record.birthDate);
+    return { gender: genderValue(record.gender), birthDate: age === null ? '' : record.birthDate, age };
   };
   let temporary = false;
   const set = (v, fields = details(), persist = true) => {
@@ -1891,8 +1889,59 @@ window.MBME = (() => {
     apply();
     return true;
   };
+  // 개인 정보 창에서 수정한 항목만 저장한다. 초대 링크나 다른 창의 값으로 성함과 기관을 덮어쓰지 않는다.
+  const editDetails = () => {
+    if (temporary) return null;
+    try {
+      const raw = localStorage.getItem(K);
+      const record = raw === null ? {} : JSON.parse(raw);
+      const before = new Map([['mb.nickc',localStorage.getItem('mb.nickc')],['mb.nick',localStorage.getItem('mb.nick')],[K,raw]]);
+      const nickname = window.nick26?.read() || '';
+      if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
+      if (clean(record.name) !== saved.name) return null;
+      return {
+        ...details(record), nickname,
+        save(gender, birthDate, requested = nickname) {
+          if (!genderValue(gender) || (birthDate !== '' && ageOn(birthDate) === null)) return 'invalid';
+          const next = { ...record, gender };
+          if (birthDate) next.birthDate = birthDate;
+          else delete next.birthDate;
+          const changes = new Map(), written = [];
+          if (requested !== nickname) {
+            const index = window.nick26.index(requested);
+            if (index === null) return 'nickname';
+            if (index === -1) changes.set('mb.nickc',JSON.stringify(requested));
+            changes.set('mb.nick',String(index));
+          }
+          if (gender !== record.gender || birthDate !== (record.birthDate || '')) changes.set(K,JSON.stringify(next));
+          try {
+            for (const [key,old] of before) if (localStorage.getItem(key) !== old) return 'changed';
+            for (const [key,value] of changes) {
+              if (before.get(key) === value) continue;
+              localStorage.setItem(key,value);
+              written.push(key);
+            }
+          } catch (_) {
+            try {
+              for (const key of written.reverse()) {
+                if (localStorage.getItem(key) !== changes.get(key)) return 'changed';
+                const old = before.get(key);
+                if (old === null) localStorage.removeItem(key);
+                else localStorage.setItem(key,old);
+              }
+            } catch (_) { return 'changed'; }
+            return 'failed';
+          }
+          saved.gender = gender;
+          if (birthDate) saved.birthDate = birthDate;
+          else delete saved.birthDate;
+          return 'saved';
+        }
+      };
+    } catch (_) { return null; }
+  };
   return {
-    clean, name, org, fill, apply, set, details, todayKR, ageOn,
+    clean, name, org, fill, apply, set, details, editDetails, todayKR, ageOn,
     label: () => name() ? `나 (${name()})` : '나',
     fromLink: () => !!q.name && q.name !== saved.name,
     returning: () => !!saved.name && saved.in && (!q.name || q.name === saved.name),
@@ -1906,14 +1955,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const inp = $('#s2In'), ok = $('#s2Ok'), error = $('#s2Error');
   const choices = [...s2.querySelectorAll('input[name="gender25"]')];
   const profile = M.details();
+  const editor = $('#details26'), submit = $('#saveDetails26'), notice = $('#notice26');
+  let editing = null;
+  const nickname = $('#nickname26');
   const selectedGender = () => choices.find(b => b.checked)?.value;
   choices.forEach(b => { b.checked = b.value === profile.gender; });
   const currentName = () => $('#s2Form').hidden ? M.name() : M.clean(inp.value);
   const refresh = () => {
+    if (editor.open) {
+      submit.disabled = !editing || !selectedGender() || !nickname.value.trim();
+      if (editing) notice.textContent = '';
+      return;
+    }
     ok.disabled = !currentName() || !selectedGender();
     $('#s2Once').hidden = true;
     error.textContent = '';
   };
+  nickname.addEventListener('input',refresh);
   const mode = edit => {
     const n = M.name();
     edit = edit || !n;
@@ -2008,6 +2066,53 @@ document.addEventListener('DOMContentLoaded', () => {
     fields[0].focus();
   });
   displayBirth();
+
+  // 같은 입력 도구를 쓰되 저장 전에는 화면에서만 값을 바꾼다.
+  const genderBox = s2.querySelector('.gender25'), birthBox = s2.querySelector('.birth25');
+  const fillDetails = values => {
+    choices.forEach(b => { b.checked = b.value === values.gender; });
+    birthDate = values.birthDate;
+    displayBirth();
+    refresh();
+  };
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#editDetails26')) return;
+    editing = M.editDetails();
+    nickname.value = editing?.nickname || '';
+    $('#detailsFields26').hidden = !editing;
+    notice.textContent = editing ? '' : '내 정보를 불러오지 못했어요. 새로고침한 뒤 다시 열어 주세요.';
+    $('#detailsFields26').append(genderBox, birthBox);
+    editor.append(picker);
+    editor.showModal();
+    editor.scrollTop = 0;
+    fillDetails(editing || M.details());
+    $('#detailsResult26').textContent = '';
+  });
+  $('#cancelDetails26').onclick = () => editor.close();
+  editor.addEventListener('close', () => {
+    editing = null;
+    error.before(genderBox, birthBox);
+    s2.append(picker);
+    fillDetails(M.details());
+  });
+  submit.onclick = () => {
+    if (!editing) return;
+    const result = editing.save(selectedGender(), birthDate, nickname.value.trim());
+    if (result === 'saved') {
+      editor.close();
+      window.nick26.sync();
+      $('#detailsResult26').textContent = '내 정보를 저장했어요.';
+    } else if (result === 'nickname') {
+      notice.textContent = '한글, 영어, 숫자로 다른 별명을 지어 주세요.';
+      nickname.focus();
+    } else if (result === 'changed') {
+      notice.textContent = '다른 창에서 내 정보가 바뀌었어요. 취소를 누르고 다시 열어 주세요.';
+      editing = null;
+      submit.disabled = true;
+    } else {
+      notice.textContent = result === 'failed' ? '저장하지 못했어요. 저장 공간을 확인한 뒤 다시 눌러 주세요.' : '성별과 생년월일을 확인해 주세요.';
+    }
+  };
   const save = (persist = true) => {
     const name = currentName();
     if (!name) { inp.focus(); return; }
@@ -3425,7 +3530,7 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 <link rel="stylesheet" href="a/home/home22.css">
 <link rel="stylesheet" href="a/home/motion23.css">
 <link rel="stylesheet" href="a/home/review24.css">
-<link rel="stylesheet" href="a/home/welcome25.css">
+<link rel="stylesheet" href="a/home/welcome25.css?v=profile26">
 <script defer src="a/sketch/garden19.js"></script>
 </head>
 <body>
@@ -3505,6 +3610,51 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
     <button type="button" id="birthCancel25">취소</button>
   </dialog>
 </section>
+
+<dialog id="details26" aria-labelledby="detailsTitle26">
+  <div class="post25" aria-hidden="true"></div>
+  <h2 id="detailsTitle26" tabindex="-1" autofocus>개인 정보</h2>
+  <div id="detailsFields26">
+    <label for="nickname26">별명 <small>여섯 글자까지</small></label>
+    <input id="nickname26" autocomplete="off" maxlength="6" type="text" required>
+  </div>
+  <p role="alert" id="notice26"></p>
+  <div class="actions26">
+    <button type="button" id="cancelDetails26">취소</button>
+    <button type="button" id="saveDetails26" disabled>저장하기</button>
+  </div>
+</dialog>
+
+<dialog id="resetDialog26" aria-labelledby="resetTitle26" aria-describedby="resetWarn26">
+  <h2 id="resetTitle26" tabindex="-1" autofocus>활동 기록을 모두 지울까요?</h2>
+  <div id="leaveInfo26" hidden>
+    <p>이 브라우저에 저장된 모두의복지관 정보가 모두 사라져요.</p>
+    <div class="erase26">
+      <h3>개인 정보와 설정</h3>
+      <p>성함, 별명, 성별, 생년월일, 내 모습과 옷, 글자 크기, 우리 집 꾸미기</p>
+    </div>
+  </div>
+  <div class="erase26">
+    <h3 id="eraseTitle26">지워지는 기록</h3>
+    <ul>
+      <li>출석, 도장, 학생증, 수업 진도, 배지와 수료증</li>
+      <li>자서전, 임시 글, 녹음, 가족 편지와 작품</li>
+      <li>마음 기록, 여행 사진과 기념품, 꽃밭과 게임 기록</li>
+    </ul>
+  </div>
+  <div class="keep26" id="keepInfo26">
+    <h3>그대로 남는 정보</h3>
+    <p>성함, 별명, 성별, 생년월일, 내 모습과 옷, 글자 크기, 우리 집 꾸미기</p>
+  </div>
+  <p id="resetWarn26">이 브라우저에서 지운 기록은 되돌릴 수 없어요.</p>
+  <label><input type="checkbox" id="agree26"><span id="agreeText26">지워지는 내용을 확인했어요</span></label>
+  <p role="alert" id="resetError26"></p>
+  <div class="actions26">
+    <button type="button" id="keep26">취소</button>
+    <button type="button" id="erase26" disabled>모두 지우기</button>
+  </div>
+</dialog>
+<script defer src="lib/activity-reset26.js"></script>
 
 <section class="screen join" id="s3">
   <div class="topbar">
@@ -4009,7 +4159,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
         <div style="display:flex;flex-direction:column;gap:16px">
           <div class="share">
             <h2>남기신 이야기는 어디에 있나요?</h2>
-            <div class="note" id="shareNote">남기신 이야기와 목소리는 지금 쓰시는 이 기기에만 저장돼요. 다음에 오셔도 이어서 하실 수 있어요. 모두 지우고 싶으시면 「내 정보」에서 「처음부터 다시 하기」를 눌러 주세요.</div>
+            <div class="note" id="shareNote">남기신 이야기와 목소리는 지금 쓰시는 이 기기에만 저장돼요. 다음에 오셔도 이어서 하실 수 있어요. 모든 활동 기록을 지우시려면 「내 정보」에서 「활동 기록 초기화」를 눌러 주세요.</div>
           </div>
           <div class="bookinfo">
             <b>여덟 장을 다 채우시면</b>
@@ -12817,6 +12967,29 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23
   const meTop = el('g', {}, top);
   const putMeTop = () => { meTop.innerHTML = ''; I.lab.remove(); I.lab = label(meTop, '나 · ' + myNick(), 'me'); };
   putMeTop(); window.__putMeTop = putMeTop;
+  // 첫 방문과 같은 별명 규칙과 저장 형식을 사용한다.
+  window.nick26 = {
+    index: value => nickOk(value) ? NICKS.indexOf(value) : null,
+    read() {
+      const index = store.get('nick',0), own = store.get('nickc','');
+      return index === -1 && nickOk(own) ? own : NICKS[index] || NICKS[0];
+    },
+    sync() {
+      const nick = this.read();
+      if (nick === myNick()) return;
+      me.nick = NICKS.indexOf(nick);
+      if (me.nick === -1) me.own = nick;
+      ownIn.value = me.nick === -1 ? nick : '';
+      drawPick();
+      refreshMe();
+      const title = $('#s1.return25 #s1Head');
+      if (title) title.replaceChildren(nick + ' 님,', document.createElement('br'), '다시 만나 반갑습니다');
+      document.dispatchEvent(new Event('changed11'));
+    }
+  };
+  window.addEventListener('storage', e => {
+    if (e.key === 'mb.nick' || e.key === 'mb.nickc') window.nick26.sync();
+  });
   // 첫 방문을 마친 분은 같은 첫 화면에서 한 번 눌러 마을로 간다.
   const VER = '20261229122511';
   document.addEventListener('mb:screen', e => { if (e.detail === 'village') store.set('ver', VER); });
@@ -14928,7 +15101,10 @@ async function draw(k,name,date){
       const acquired=stamps();
       const current=model={...data,done,now,house,move,dates:attendance.dates,today:attendance.today,story:window.mbPages22(),marks:SHOPS.map((_,i)=>i).filter(i=>acquired.includes(i)),works:null};
       const cert=done[0];
-      root.innerHTML=`<div class="res22"><div class="home"><div>${card(false)}<button type="button" class="row" data-open11>내 모습과 옷 바꾸기</button>
+      root.innerHTML=`<div class="res22"><div class="home"><div>${card(false)}
+        <button type="button" class="row" id="editDetails26" aria-haspopup="dialog"><i aria-hidden="true" data-m7="pen" data-m7kind="dot"></i><span>개인 정보</span></button>
+        <div id="detailsResult26" role="status"></div>
+        <button type="button" class="row" data-open11>내 모습과 옷 바꾸기</button>
         ${cert?`<button class="row mu21-open" data-cert="${cert.c}"><span class="mu21-thumb"></span><span><b>${esc(cert.t)} 수료증 보기</b><small>우리 집에 걸 수 있어요</small></span></button>`:''}
         ${done.length>1?row('수료증 모두 보기 ('+done.length+'장)','certs'):''}${row(data.mine.length?'듣고 있는 과목':'들을 수 있는 과목','courses')}</div>
         <section><div class="heading"><h2>내 활동 기록</h2><button class="link" data-r22="all">한눈에 보기</button></div><div class="grid">
@@ -15041,15 +15217,20 @@ async function draw(k,name,date){
       + (mine.length ? mine.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>${st(o)}${o.last ? ` · 최근 수료일 ${o.last}` : ''}</span><div class="mebar" aria-hidden="true"><i style="width:${o.n / 8 * 100}%"></i></div></div><em>🏅 ${o.n}개</em></button>`).join('')
         : `<p class="r2p">아직 들은 수업이 없어요. 아래 과목 중 하나를 골라 첫 수업을 들어 보세요.</p>`)
       + (rest.length ? `<h2 class="r2h">들을 수 있는 과목</h2>` + rest.map(o => `<button type="button" class="r2cls mecls" data-go="${o.room}"><span class="e">${o.e}</span><div><small>${o.at}</small><b>${o.t}</b><span>8주 과정 · 아직 시작 전이에요</span></div><em>강의실 가기</em></button>`).join('') : '');
-    const reset = `<div class="r2card mereset"><h2>처음부터 다시 하기</h2><p class="r2p">이 기기에 남은 성함, 들은 수업, 배지, 놀이 도장, 풀던 퍼즐, 남기신 이야기, 전시관에 거신 작품을 모두 지우고 처음 화면으로 돌아가요. 다른 분이 이 기기를 쓰실 때 눌러 주세요.</p><div class="r2btns"><button type="button" class="r2sub" data-mereset>모두 지우고 처음부터</button></div></div>`;
+    const reset = `<section class="history26">
+      <h2>활동 기록 관리</h2>
+      <p>개인 정보와 내 모습은 그대로 두고, 활동 기록만 지울 수 있어요.</p>
+      <button type="button" id="resetActivity26" aria-haspopup="dialog">활동 기록 초기화</button>
+    </section>
+    <section class="history26 leave26">
+      <h2>내 정보와 기록 삭제</h2>
+      <p>이 브라우저에 저장된 개인 정보와 활동 기록을 모두 지우고 처음 화면으로 돌아가요.</p>
+      <button type="button" id="leaveVillage26" aria-haspopup="dialog">탈퇴하기</button>
+    </section>`;
     resident22.render(B,{me,student,courses,reset,mine,total});
   };
   document.addEventListener('click', e => { const t = e.target.closest('[data-metab]'); if (!t) return; meTab = t.dataset.metab; drawMe(); try { document.querySelector('#myinfo .metabs').scrollIntoView({ block: 'start' }); } catch (_) {} });
   document.addEventListener('mb:screen', e => { if (e.detail === 'myinfo') { meTab = 'me'; drawMe(); } });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-mereset]'); if (!b) return;
-    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르시면 지워져요'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '모두 지우고 처음부터'; b.classList.remove('sure'); } }, 5000); return; }
-    try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(mb|hk)\./.test(k) || ['xw-done','xw-cur','xw-drafts'].includes(k)) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch (_) {}
-    const again = () => location.reload(); Promise.race([Promise.all([window.MBVOICE ? MBVOICE.clear() : 0, window.MBWORKS ? MBWORKS.clear() : 0]), new Promise(r => setTimeout(r, 1500))]).then(again, again); });
   // ── 도서관 공부책 읽기 (목소리 없이 글과 사진으로만) ──
   const LIBREADY = new Set(['ar1']), LIBCOVER = { ar1: 'lascaux' };
   const libLoad = (bid, cb) => { const L = window.LIB_BOOKS || {}; if (L[bid]) return cb(L[bid]); const sc = document.createElement('script'); sc.src = 'lib/' + bid + '.js'; sc.onload = () => cb((window.LIB_BOOKS || {})[bid]); sc.onerror = () => cb(null); document.head.appendChild(sc); };
@@ -15162,7 +15343,7 @@ async function draw(k,name,date){
     ['#storyDelete[open]', '#storyDeleteCancel'],
     ['#memoDraftDialog[open]', '#memoCancelRestore']
   ];
-  const HL = [...storyLayers, ['#birthPicker25[open]','#birthCancel25'], ['#reply26[open]','[data-cancel26]'], ['#stampZoom24[open]','.x24'], ['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
+  const HL = [...storyLayers, ['#birthPicker25[open]','#birthCancel25'], ['#details26[open]','#cancelDetails26'], ['#resetDialog26[open]','#keep26'], ['#reply26[open]','[data-cancel26]'], ['#stampZoom24[open]','.x24'], ['#mu21[open]','[data-close21]'], ['#resident22[open]','[data-rclose]'], ['#mbSpaceZoom[open]','.mb-dismiss'], ['.giftDetail[open]','.cancel'], ['.giftStore[open]','.exit'], ['#studio[open]','#done14'], ['#mbFurniture[open]','#lf-close'], ['#mbAlley[open]','[data-exit]'], ['#vDrawer[open]', '#vDrawerClose'], ['#vFirstVisit[open]', '#vFirstExplore'], ['#helpOv', '#helpX'], ['#btOv', '[data-bt="close"]'], ['#swOv', '[data-sw="close"]'], ['#lecz', '#leczx'], ['#lec', '#lecx'],
     ...['fm', 'mg', 'ml', 'cg', 'fb', 'tk', 'sk', 'en', 'ag'].map(k => ['#' + k, '#' + k + 'x']),
     ['#bkPick', '[data-bkx]'], ['.clightbox.tlb', '.tlb .lbclose'], ['.clightbox:not(.tlb)', '.clightbox:not(.tlb) .lbclose'], ['#galView', '#galX'], ['#xwv', '[data-xclose]'], ['#libv', '[data-libclose]'], ['#clubView', '#cvClose'],
     ['#vDQ:has(#vDQWrite:not([hidden]))', '#vDQWriteBtn'], ['#vDQ', '#vDQX'], ['#vWkly', '#vWklyX'], ['#vMail', '#vMailX'], ['#vWeek', '#vWeekX'], ['#vTut', '#vTutSkip'], ['#vAsk', '#vAskNo'], ['#vEnter', '#vStay'],
@@ -15195,7 +15376,7 @@ async function draw(k,name,date){
   if (history.state && history.state.mbg) hN = history.state.mbg;
   document.addEventListener('mb:drawer-open',hSync);
   const storyObserver = new MutationObserver(hSync);
-  for (const [q] of [...storyLayers, ['#reply26'], ['#birthPicker25']]) {
+  for (const [q] of [...storyLayers, ['#reply26'], ['#birthPicker25'], ['#details26'], ['#resetDialog26']]) {
     const dialog = document.querySelector(q.split('[')[0]);
     if (dialog) storyObserver.observe(dialog, { attributes:true, attributeFilter:['open'] });
   }

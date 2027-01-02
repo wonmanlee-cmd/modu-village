@@ -353,3 +353,101 @@ body #vFirstVisit #vFirstExplore { margin-top:9px!important }
 @media(prefers-reduced-motion:reduce) {
   #splash { transition:none }
 }
+
+/* 내 정보에서 첫 방문과 같은 성별·생년월일 입력 도구를 사용한다. */
+#myinfo #editDetails26 {
+  background:#eef7ee; color:#114e42; border:1.5px solid #80a997;
+  gap:10px; min-height:60px; font-size:max(18px,calc(19px * var(--s)));
+}
+#editDetails26 span { flex:1; word-break:keep-all }
+#detailsResult26:not(:empty) {
+  margin:10px 0; font-size:max(18px,calc(18px * var(--s))); font-weight:700; color:#145846; text-align:center;
+}
+body:has(#details26[open]) { overflow:hidden }
+#details26 {
+  --pine:#135846; --deep:#173e38; --paper:#fffcf3;
+  width:min(458px,calc(100% - 20px)); max-width:none; max-height:calc(100dvh - 20px);
+  margin:auto; padding:clamp(14px,4vw,24px); border:2px solid #bfa26b; border-radius:22px;
+  background:var(--paper); color:var(--deep); overscroll-behavior:contain; overflow:auto;
+  letter-spacing:-.025em; word-break:keep-all;
+}
+#details26::backdrop { background:rgba(23,44,41,.58) }
+#details26 .post25 { aspect-ratio:3.8 }
+#detailsTitle26 {
+  font-size:max(24px,calc(27px * var(--s))); text-align:center; line-height:1.4;
+  margin:14px 0 18px; outline:none; letter-spacing:-.04em;
+}
+#details26 button { font-family:inherit; letter-spacing:-.025em; cursor:pointer }
+#details26 button:focus-visible { outline:3px solid #8b510f; outline-offset:2px }
+#details26 .gender25 { margin:0 0 18px }
+#details26 .gender25 label span, #details26 .birthFields25 button { background-color:white }
+#details26 .gender25 input:checked + span { background:#e2f3e8 }
+#notice26 { font-size:max(18px,calc(18px * var(--s))); color:#9a311d; margin:12px 0; font-weight:700 }
+#notice26:empty { display:none }
+.actions26 { display:grid; grid-template-columns:1fr 1.5fr; margin-top:24px; gap:10px }
+.actions26 button {
+  min-height:58px; border:1.5px solid #a99e88; border-radius:14px; background:white;
+  color:#4d483b; font-size:max(19px,calc(21px * var(--s))); font-weight:800;
+}
+#saveDetails26 { background:var(--pine); border-color:var(--pine); color:white }
+#saveDetails26:disabled { background:#dcded7; color:#525a54; border-color:#b4bcaf; cursor:default }
+@media (max-height:680px) { #details26 .post25 { display:none } }
+@media (max-width:359px) {
+  #details26 { padding:12px }
+  #myinfo #editDetails26 { gap:5px; padding-inline:9px }
+  #details26 .birthFields25 button { padding-inline:0; gap:3px }
+}
+#details26 [hidden] { display:none !important }
+#detailsFields26 > label { display:flex; align-items:center; gap:12px; color:var(--pine); font-size:max(18px,calc(19px * var(--s))); font-weight:800 }
+#detailsFields26 > label small { color:#63583f; font-size:max(16px,calc(17px * var(--s))); font-weight:600 }
+#nickname26 {
+  display:block; width:100%; margin:7px 0 16px; padding:8px 14px; min-height:55px; background:white;
+  border:2px solid #a9a68e; border-radius:12px; color:#163f37; font:inherit;
+  font-size:max(21px,calc(23px * var(--s))); font-weight:750;
+}
+#nickname26:focus { outline:3px solid #8b510f; outline-offset:2px }
+#myinfo .history26, #resetDialog26 {
+  background:#fffcf6; color:#243c40; border:1.5px solid #d7c4a6; border-radius:20px;
+  margin:24px 0 14px; padding:clamp(15px,4vw,24px); letter-spacing:-.025em;
+  font:500 max(18px,calc(18px * var(--s)))/1.5 "Noto Sans KR Village","Noto Sans KR",sans-serif; word-break:keep-all;
+}
+#myinfo .history26 h2,#resetTitle26 { font-size:1.26em; line-height:1.4; margin:0; color:#193650 }
+#myinfo .history26 p { margin:8px 0 16px; line-height:1.55 }
+#resetActivity26, #leaveVillage26 {
+  display:block; width:100%; background:white; color:#165644; border:1.5px solid #649984;
+  border-radius:14px; padding:10px; font:inherit; font-weight:750; cursor:pointer; min-height:56px;
+}
+#myinfo .history26.leave26 { margin-top:16px; background:#fff9f4; border-color:#e2bfa9 }
+#myinfo .leave26 h2, #leaveVillage26 { color:#8b371e }
+#leaveVillage26 { border-color:#bf7a64 }
+#resetDialog26 [hidden] { display:none }
+#leaveInfo26 > p { margin:0 0 12px }
+#leaveInfo26 .erase26 { margin-bottom:10px }
+#leaveInfo26 .erase26 p { margin:0 }
+body:has(#resetDialog26[open]) { overflow:hidden }
+#resetDialog26 {
+  margin:auto; width:min(535px, calc(100% - 20px)); max-width:none; max-height:calc(100dvh - 20px);
+  overflow:auto; overscroll-behavior:contain; border:2px solid #c39c63;
+}
+#resetTitle26 { text-align:center; text-wrap:balance; outline:0; margin-bottom:15px }
+#resetDialog26::backdrop { background:rgba(23,44,41,.6) }
+#resetDialog26 h3 { margin:0 0 3px; font-size:1.05em }
+#resetDialog26 .erase26, #resetDialog26 .keep26 { border-radius:14px; padding:12px 14px }
+#resetDialog26 .erase26 { background:#faecdf }
+#resetDialog26 .erase26 h3, #resetWarn26, #resetError26 { color:#8c321f }
+#resetDialog26 ul { margin:0; padding-left:1.1em }
+#resetDialog26 .keep26 { margin-top:10px; background:#e7f2ea; color:#184d41 }
+#resetDialog26 .keep26 p { margin:0 }
+#resetWarn26 { margin:12px 0 4px; font-weight:750 }
+#resetDialog26 label { display:flex; align-items:center; gap:12px; min-height:56px; cursor:pointer; font-weight:700 }
+#agree26 { width:30px; height:30px; flex:none; accent-color:#125846; margin:0 }
+#resetDialog26 .actions26 { margin-top:12px }
+#resetDialog26 button { font-family:inherit; cursor:pointer; letter-spacing:-.04em; padding:8px 4px }
+#keep26 { color:#155740; border-color:#155740 }
+#erase26 { color:white; background:#963920; border-color:#963920 }
+#resetDialog26 button:disabled { background:#e4e2da; border-color:#bdb9ab; color:#57564d; cursor:default }
+#resetError26:empty { display:none }
+@media(max-height:750px) {
+  #details26 .post25 { display:none }
+  #detailsTitle26 { margin:4px 0 12px }
+}
