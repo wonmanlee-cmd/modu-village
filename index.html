@@ -3267,6 +3267,7 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 #memoVerified[data-warn]{color:#823720}
 #memoCheckFile[hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="a/home/village10.css">
 </head>
 <body>
 
@@ -3479,6 +3480,7 @@ body:has(#vFirstVisit[open]){overflow:hidden}
       </div>
     </div>
     <div class="vbottom">
+      <button type="button" id="goHome10"><i aria-hidden="true" data-m7="home"></i>우리 집</button>
       <button id="vPeek" class="vpeek" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="vDrawer">바로 들어가기</button>
       <dialog id="vDrawer" aria-labelledby="vDrawerTitle"></dialog>
       <div id="vQuick" class="vgo">
@@ -5107,6 +5109,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const setScale = value => {
     const v = ['0.85','1','1.2'].includes(String(value)) ? String(value) : '1';
     document.documentElement.style.setProperty('--su', v);
+    document.documentElement.classList.toggle('large10', v === '1.2');
+    document.dispatchEvent(new Event('mb:scale10'));
     $$('.size-opt').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.scale === v)));
     $('#bigger').textContent = v === '1.2' ? '글자 보통으로' : v === '1' ? '글자 더 크게' : '글자 크게';
   };
@@ -9448,9 +9452,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const sg = el('g', { transform: `translate(${mid[0]} ${mid[1]})`, class: 'vsign' }, g);
     b.sign = sg;
     const tw = b.name.length * 17 + 26;
-    const UVs = b.uv; const tw2 = UVs && !b.newhall ? tw + 22 : tw;
-    el('rect', { x: -tw2 / 2, y: -20, width: tw2, height: 32, rx: 9, fill: b.newhall?'#075F58':UVs ? '#1F3A5A' : '#fff', stroke: UVs ? '#F6D36A' : b.key, 'stroke-width': 2.5 }, sg);
-    const t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: UVs ? '#FFF7E0' : b.key }, sg); t.textContent = b.name; if(UVs&&!b.newhall){t.setAttribute('x',11);el('image',{x:-tw2/2+4,y:-15,width:22,height:22,href:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGFyaWEtaGlkZGVuPSJ0cnVlIiB2aWV3Qm94PSIwIDAgNDggNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIwM2U1MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuNDUiPjxwYXRoIGQ9Ik0xMCAyMlYzNFEyNCA0NCAzOCAzNFYyMiIgZmlsbD0iIzgzYmNlNyIvPjxwYXRoIGQ9Ik0yIDE3TDI0IDcgNDYgMTcgMjQgMjdaIiBmaWxsPSIjYmNhY2U5Ii8+PHBhdGggZD0iTTQzIDE5VjMyIiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iNDMiIGN5PSIzNCIgcj0iMiIgZmlsbD0iI2ZmYzc1OCIvPjwvc3ZnPg=='},sg)}
+    const campus = b.uv && !b.newhall;
+    b.plateRect = el('rect', {y:-24,height:40,rx:13,stroke:campus?'#f4cd7b':'#235c50',fill:campus?'#193b59':'#fffdf2','stroke-width':2.4}, sg);
+    b.plateText = el('text', {x:13,'text-anchor':'middle','font-weight':900,fill:campus?'#fff8dd':'#143f38'}, sg);
+    b.plateText.textContent = b.name;
+    b.plateIcon = el('image',{width:25,height:25,y:-16.5,'pointer-events':'none'},sg);
     if (b.live) { const lv = el('g', { transform: `translate(${tw / 2 - 4} -35)` }, sg); el('rect', { x: -38, y: -8, width: 46, height: 20, rx: 10, fill: '#C4502A' }, lv); const lt = el('text', { x: -15, y: 7, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff' }, lv); lv.setAttribute('id', 'radioMapState'); lv.setAttribute('visibility', 'hidden'); lt.textContent = '듣는 중'; }
     b.badge = el('g', { transform: `translate(${-tw / 2 + 4} -35)`, visibility: 'hidden' }, sg);
     el('rect', { x: -8, y: -8, width: 58, height: 20, rx: 10, fill: '#1E7B4F' }, b.badge);
@@ -9911,9 +9917,23 @@ el('text',{x:u,y:v-46,fill:'white','font-size':23,'font-weight':800,'text-anchor
     else { const a = 1 - Math.exp(-dt * 2.2), z = 1 - Math.exp(-dt * 8); if (dragging) { cx = c.tx; cy = c.ty; } else { cx += (c.tx - cx) * a; cy += (c.ty - cy) * a; } k += (c.kk - k) * z; }
     const tr = `translate(${(c.W / 2).toFixed(1)} ${(c.H / 2).toFixed(1)}) scale(${k.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`; if (tr !== cam._tr) { cam._tr = tr; cam.setAttribute('transform', tr); }
     const ls = Math.min(1.45, Math.max(.9, (W0 < 600 ? .9 : .85) / k));
-    if (Math.abs(ls - lastLabK) > .01) { lastLabK = ls; document.querySelectorAll('#vMap .vlab, #vMap .vbub').forEach(n => n.setAttribute('transform', `scale(${ls})`)); B.forEach(b => { const m = b.decorSign || P(b.gx + b.w / 2, b.gy + b.d / 2, b.h + 40); const x = m[0];
-      b.plate = {x, y:m[1], half:b.sign.querySelector('rect').width.baseVal.value * ls / 2};
-      b.sign.setAttribute('transform', `translate(${x} ${m[1]}) scale(${ls})`); }); }
+    if (Math.abs(ls - lastLabK) > .01) {
+      lastLabK = ls;
+      document.querySelectorAll('#vMap .vlab, #vMap .vbub').forEach(n => n.setAttribute('transform', 'scale('+ls+')'));
+      const placed = [];
+      for(const b of B){
+        const [x,anchor] = b.decorSign || P(b.gx+b.w/2,b.gy+b.d/2,b.h+40);
+        const half = b.signWidth*ls/2;
+        let y = anchor;
+        // Keep names readable at every zoom. Move a conflicting sign to the closest free row.
+        for(let step=1;placed.some(p=>Math.abs(p.x-x)<p.half+half+6*ls && Math.abs(p.y-y)<46*ls);step++){
+          y = anchor + (step%2?-1:1)*Math.ceil(step/2)*47*ls;
+        }
+        b.plate = {x,y,half};
+        placed.push(b.plate);
+        b.sign.setAttribute('transform','translate('+x+' '+y+') scale('+ls+')');
+      }
+    }
   };
   // 확대·축소, 끌어서 둘러보기
   const ZMIN = .55, ZMAX = 2.8;
@@ -10944,7 +10964,48 @@ return {markup,mount,stop:shutdown,studioOpen,syncYard}
     if(e.detail==='village'&&!quick.contains(extras))placeShortcuts();
   });
   $('#vHomeQuick').addEventListener('click',()=>{closeDrawer();alley.shortcut()});
-  $('#vQuickList').innerHTML=B.map(b=>`<button type="button" data-vgo="${b.id}"><i style="background:${b.key}"></i>${b.name}<em data-cnt="${b.id}"></em></button>`).join('');
+  $('#goHome10').addEventListener('click',()=>$('#vHomeQuick').click());
+  const menu10 = $('#vQuickList');
+  const groups10 = [
+    ['마을 생활','welfare library radio mind news hall club gameroom airport market garden'],
+    ['모두 대학교','uvmain uvlang uvart uvsci uvhum uvsoc uvlib'],
+    ['배움 교실','uvpractice uvdailychk uvsafechk uvartchk']
+  ];
+  const remaining10 = new Map(B.map(b=>[b.id,b]));
+  function addShortcut10(b,tone){
+    const btn = document.createElement('button');
+    btn.type='button'; btn.dataset.vgo=b.id; btn.dataset.tone=tone;
+    const icon=document.createElement('i'), count=document.createElement('em');
+    icon.style.background=b.key; count.dataset.cnt=b.id;
+    btn.append(icon,b.name,count);menu10.append(btn);b.shortcutIcon=icon;
+    remaining10.delete(b.id);
+  }
+  groups10.forEach(([name,ids],tone)=>{
+    const title=document.createElement('h3');
+    title.className='section10';title.textContent=name;menu10.append(title);
+    for(const id of ids.split(' '))if(remaining10.has(id))addShortcut10(remaining10.get(id),tone);
+  });
+  for(const b of remaining10.values())addShortcut10(b,0);
+  // The same icon files serve the menu and the map.
+  function sizeVillageSigns(){
+    const size=document.documentElement.classList.contains('large10')?22:18;
+    for(const b of B){
+      const width=b.name.replaceAll(' ','').length*size+b.name.split(' ').length*6+44;
+      b.signWidth=width;
+      b.plateRect.setAttribute('x',-width/2);b.plateRect.setAttribute('width',width);
+      b.plateText.setAttribute('font-size',size);b.plateText.setAttribute('y',size/2-6);
+      b.plateIcon.setAttribute('x',8-width/2);
+    }
+    lastLabK=0;
+  }
+  sizeVillageSigns();
+  document.addEventListener('mb:scale10',sizeVillageSigns);
+  requestAnimationFrame(()=>{
+    for(const b of B){
+      const url=getComputedStyle(b.shortcutIcon).getPropertyValue('--m7').match(/data:image[^"')]+/);
+      if(url)b.plateIcon.setAttribute('href',url[0]);
+    }
+  });
   $('#vQuickList').addEventListener('click',e=>{
     const b=e.target.closest('[data-vgo]');if(!b)return;
     closeDrawer();enter(b.dataset.vgo);

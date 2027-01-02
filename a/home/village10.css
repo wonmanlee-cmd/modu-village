@@ -1,0 +1,110 @@
+#goHome10{display:none}
+html #village{--forest:#105c50;--ink10:#183b4e;--ivory:#fffdf5}
+html #village .vbar{background:#123952;border-bottom:3px solid #eac678;padding:9px clamp(10px,2vw,26px);gap:8px;flex-wrap:wrap}
+html #village .vbar .name{color:#fffdf2;font-size:calc(23px * var(--s));gap:9px;letter-spacing:-.04em}
+html #village .vbar .name svg{stroke:#ffdf95;width:30px}
+html #village .byline{color:#31546a;background:#fffdf5;padding:4px 9px;border-radius:9px}
+html body #village .vbar .vtl button:is(#vList,#vMeBtn){display:flex;justify-content:center;align-items:center;background:#fffdf4!important;border:1px solid #fff6dc!important;color:#15394a!important;min-height:46px;border-radius:14px!important;font-size:max(20px,calc(18px * var(--s)));padding:6px 15px;gap:6px;letter-spacing:-.035em}
+html body #village .vbar .vtl #vMeBtn{background:#ffdfa0!important;border-color:#ffdfa0!important}
+html body #village .vbar button::before{margin:0!important}
+html #village .vsign{filter:drop-shadow(0px 2px 1.5px #33291140)}
+html #village .vsign>text{font-family:'Noto Sans KR Village',sans-serif;letter-spacing:-.5px}
+html #village .vsign:hover>rect{stroke:#b05414;stroke-width:4}
+html #village #vWrap .vzoom,html #village #vWrap .vhi{bottom:12px;gap:7px}
+html #village #vWrap .vzoom{right:12px}
+html #village #vWrap .vhi{left:12px}
+html body #village #vWrap :is(.vzoom,.vhi)>button{display:flex;align-items:center;justify-content:center;position:static;min-height:48px;border:1px solid #b8c8bc!important;background:var(--ivory)!important;color:#153b4a!important;box-shadow:0 3px 7px #142d382b;border-radius:15px!important;font-size:max(18px,calc(17px * var(--s)));padding:0 13px;gap:3px;letter-spacing:-.035em}
+html body #village #vWrap .vhi #vHelpBtn{background:#ffe4a4!important;color:#5c370e!important;border-color:#cd934b!important}
+html #village #vWrap:has(#vEnter:not([hidden])) :is(.vzoom,.vhi){visibility:hidden}
+html #village .vbottom{background:#faf7ed;border-color:#d9d3be}
+html #village:not(.hasSideMenu) .vbottom{display:grid;grid-template-columns:auto 1fr;gap:9px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));overflow:visible}
+html #village:not(.hasSideMenu) #goHome10{display:flex;align-items:center;justify-content:center;gap:7px;background:#fff0c9;color:#533e1b;font-size:calc(18px * var(--s));font-weight:800;padding:6px 15px;border:1px solid #d6b374;border-radius:16px}
+#goHome10 i{width:26px;height:26px;background:var(--m7) center/contain no-repeat}
+html body #village #vPeek{gap:10px;min-height:56px;background:#105c50!important;font-size:max(19px,calc(19px * var(--s)));letter-spacing:-.03em}
+html #village #vDrawer{background:#faf7ed;border-radius:25px 25px 0 0;max-height:91dvh}
+html #village #vQuick .vdHead{background:#faf7ed;border-bottom:1px solid #d6d4c6;z-index:3;padding:12px 14px}
+html #village #vQuick .vdHead h2{color:var(--ink10);font-size:max(22px,calc(22px * var(--s)));letter-spacing:-.035em}
+html #village #vHomeQuick{background:#126353!important;border:0!important;color:white!important;border-radius:15px;min-height:56px;font-size:max(19px,calc(19px * var(--s)))}
+html #village.hasSideMenu .vbottom{width:clamp(315px,30vw,422px);border-left:1px solid #dcd8c9;overflow:auto;padding:0 0 16px}
+html #village #vQuick .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;display:grid}
+html #village #vQuick .section10{display:flex;align-items:center;gap:12px;grid-column:1/-1;color:#754b1e;margin:9px 1px 1px;font-size:max(18px,calc(17px * var(--s)));font-weight:800}
+.section10:after{content:"";height:1px;flex:1;background:#d7ccb7}
+html body #village #vQuick :is(#vQuickList,#vGoList) button[data-vgo]{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px!important;padding:11px 4px;min-height:86px;font-size:max(18px,calc(17px * var(--s)));line-height:1.35;background:#fffefa;border:1px solid #d6dace;box-shadow:0 2px 1px #17384b0a;color:#18394b;letter-spacing:-.035em;border-radius:16px;font-weight:780;word-break:keep-all;overflow-wrap:anywhere;grid-column:auto}
+html #village #vQuick #vQuickList button[data-tone="1"]{background:#f1f6fe;border-color:#c3d4e4}
+html #village #vQuick #vQuickList button[data-tone="2"]{background:#ecf7ee;border-color:#c8decf}
+html #village #vQuick #vGoList button[data-vgo]{background:#ffefce;border-color:#e5c792;min-height:74px}
+html #village #vQuick #vGoList .dqgo,html #village #vQuick #vQuickList [data-vgo=uvlib],html #village #vQuick #vQuickList [data-vgo=garden]{grid-column:1/-1!important;flex-direction:row!important;flex-wrap:wrap;column-gap:10px!important;min-height:58px!important}
+html body #village #vQuick .grid button[data-vgo]>i[data-m7]{--m7size:32px;width:32px!important;height:32px!important}
+html #village #vQuick .grid em:not(:empty){display:inline-block;color:#942e18!important;background:#fff8ee;padding:2px 7px;border-radius:12px;font-size:15px}
+html body #village #vQuick .grid button[data-vgo]:is(:hover,:focus-visible){border-color:#176253;box-shadow:inset 0 0 0 1px #176253;background:#e7f5ea}
+html #village button:active{filter:brightness(.93)}
+@container(max-width:690px){
+html #village #vWrap .vzoom{display:grid!important;grid-template-columns:46px 46px;gap:5px}
+html #village #vWrap .vzoom #vLocate{grid-column:1/-1}
+html body #village #vWrap .vzoom button:not(#vLocate){min-width:46px;width:46px;font-size:25px}
+html #village #vWrap .vzoom button span{display:none}
+html body #village #vWrap :is(.vzoom,.vhi)>button{padding:0 7px;min-height:46px;font-size:max(18px,calc(17px * var(--s)))}
+}
+@container(max-width:440px){
+html body #village #vWrap :is(.vhi,.vzoom) button::before{display:none!important}
+html #village #vWrap .vhi{left:7px;gap:5px}
+html #village #vWrap .vzoom{right:7px}
+}
+@container(max-width:365px){html #village #vWrap .vhi{flex-direction:column;align-items:stretch}html #village #vHiPop{bottom:105px}}
+@media(max-width:620px){
+html #village .vbar{padding:7px 8px;gap:5px}
+html #village .vbar .name{font-size:max(20px,calc(20px * var(--s)));gap:4px}
+html #village .vbar .name svg{width:23px}
+html body #village .vbar .vtl button:is(#vList,#vMeBtn){font-size:max(clamp(16px,4.65vw,20px),calc(18px * var(--s)));padding:4px 8px;gap:3px}
+html #village .vbar .vtl{gap:5px}
+html #village .vbar #vList::before{display:none!important}
+}
+@media(max-width:409px){html #village .vbar{justify-content:center}html #village .vbar .vtl{flex:1;justify-content:center}html #village:not(.hasSideMenu) #goHome10{padding-inline:8px}html body #village #vPeek{gap:5px;padding-inline:4px}}
+@media(max-width:465px){html.large10 #village .vbar{justify-content:center}html.large10 #village .vbar .vtl{justify-content:center;flex-basis:100%}html.large10 #village .vbar .vtl button{flex:1!important}}
+html body #village #goHome10::before{display:none!important}
+html body #village #vQuick #vGoList button[data-vgo]{background:#ffefce;border-color:#e5c792}
+html body #village #vQuick #vQuickList button[data-tone="1"]{background:#f1f6fe;border-color:#c3d4e4}
+html body #village #vQuick #vQuickList button[data-tone="2"]{background:#ecf7ee;border-color:#c8decf}
+@media(max-width:690px){
+html #village #vWrap .vzoom{display:grid!important;grid-template-columns:46px 46px;gap:5px}
+html #village #vWrap .vzoom #vLocate{grid-column:1/-1}
+html #village #vWrap .vzoom button span{display:none}
+html body #village #vWrap .vzoom button:not(#vLocate){min-width:46px;width:46px;font-size:25px}
+}
+
+html #village #vWrap .vzoom,html #village #vWrap .vhi{transition:none}
+html #village #vQuick .grid button{height:auto}
+html #village .vbar .name{font-size:max(20px,calc(20px * var(--s)))}
+html #village.hasSideMenu .vbottom{width:clamp(288px,30vw,356px)}
+html #village #vWrap .vzoom button:not(#vLocate){min-width:46px}
+html #village .vbar .vtl{max-width:100%}
+@media(max-width:409px){
+html #village .vbar{padding:5px 7px}
+html #village .vbar .vtl{flex-basis:100%}
+html #village .vbar .vtl button{flex:1!important}
+}
+@media(max-width:370px){
+html.large10 #village #goHome10 i{display:none}
+html.large10 #village #vPeek[data-m7]::before{display:none!important}
+}
+@container(max-width:750px){
+html #village #vWrap .vzoom{display:grid!important;grid-template-columns:46px 46px;gap:5px}
+html #village #vWrap .vzoom #vLocate{grid-column:1/-1}
+html #village #vWrap .vzoom button span{display:none}
+html body #village #vWrap .vzoom button:not(#vLocate){width:46px;font-size:25px;padding:0}
+}
+html body #village .vbar .vtl button#vMeBtn{background:#ffdfa0!important;border-color:#ffdfa0!important}
+html #village .vbar .name .byline{color:#31546a}
+/* 좁은 지도에서도 사용자가 고른 글자 배율을 유지한다. */
+html body #village.screen #vWrap :is(#vHiBtn,#vHelpBtn,#vLocate){
+  font-size:max(18px,calc(17px * var(--s)));
+}
+@container(max-width:440px){
+ html body #village.screen #vWrap :is(#vHiBtn,#vHelpBtn,#vLocate){padding-inline:5px}
+ html.large10 #village #vWrap .vhi{flex-direction:column;align-items:stretch}
+ html.large10 #village #vHiPop{bottom:105px}
+}
+@container(max-width:750px){
+ html body #village #vWrap .vzoom{grid-template-columns:repeat(2,minmax(46px,auto));width:max-content}
+ html body #village #vWrap .vzoom #vLocate{width:100%}
+}
