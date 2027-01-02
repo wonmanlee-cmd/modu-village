@@ -3333,6 +3333,7 @@ body .screen .bdg-box p.bdg-d,#airport #air-app #air-v details,
 <link rel="stylesheet" href="a/sketch/garden19.css">
 <link rel="stylesheet" href="a/home/joy21.css">
 <link rel="stylesheet" href="a/home/home22.css">
+<link rel="stylesheet" href="a/home/motion23.css">
 <script defer src="a/sketch/garden19.js"></script>
 </head>
 <body>
@@ -4330,7 +4331,9 @@ body:has(#vFirstVisit[open]){overflow:hidden}
 </section>
 
 <!-- 마을 공항 -->
-<section class="screen" id="airport"><div style="margin:auto;padding:24px;text-align:center;font-size:22px;font-weight:700"><p>비행기를 준비하고 있어요…</p><button type="button" class="primary" data-air-return data-go="lobby">돌아가기</button></div></section>
+<section class="screen" id="airport"><div class="wait23">
+    <h1>마을 공항</h1><p role="status">비행기를 준비하고 있어요.</p>
+    <div class="track23" aria-hidden="true"></div><button type="button" class="primary" data-air-return data-go="lobby">돌아가기</button></div></section>
 
 <!-- 공부방 -->
 <section class="screen lib" id="study">
@@ -4942,9 +4945,34 @@ document.addEventListener("DOMContentLoaded", () => {
       ? (window.__viewMode === 'list' ? '목록으로 돌아가기' : '마을로 돌아가기')
       : dest === 'mind' ? '마음 쉼터로 돌아가기' : dest === 'uvmain' ? '대학 본관으로 돌아가기' : '복지관 1층 안내로 돌아가기');
   };
+  // 돌아온 위치를 잠시 알려 준다. 이동, 초점 복원, 뒤로 가기를 지연시키지 않는다.
+  let lastSpot23, spotTimer23;
+  function showSpot23(button) {
+    clearTimeout(spotTimer23);
+    lastSpot23?.classList.remove('back23','edge23');
+    lastSpot23?.style.removeProperty('--spot-y23');
+    lastSpot23 = button;
+    if (!button) return;
+    button.classList.add('back23');
+    positionSpot23();
+    spotTimer23 = setTimeout(() => showSpot23(null), 3000);
+  }
+  function positionSpot23(){
+    const button=lastSpot23;
+    const badge=button?.querySelector('.row .badge');
+    if (!badge || !badge.offsetHeight) return;
+    const rect=button.getBoundingClientRect(), label=badge.getBoundingClientRect();
+    const next=button.querySelector('b')?.getBoundingClientRect();
+    const height=8+1.35*Math.max(16,parseFloat(getComputedStyle(button,'::after').fontSize)||16);
+    const y=label.top-rect.top >= height+10 ? 8 : label.bottom-rect.top+4;
+    button.style.setProperty('--spot-y23',y+'px');
+    button.classList.toggle('edge23',!next || rect.top+y+height+5>next.top);
+  }
+  window.addEventListener?.('resize',positionSpot23);
+  document.addEventListener('mb:scale10',positionSpot23);
   let listReturn62 = null, listClick62 = null;
   document.addEventListener('click', event => {
-    const button = event.target.closest?.('#lobby.on button[data-go]');
+    const button = event.target.closest?.('#lobby.on button:is([data-go],[data-room])');
     if (!button) return;
     listClick62 = {button, keyboard:event.detail === 0};
     setTimeout(() => { listClick62 = null; }, 0);
@@ -4955,7 +4983,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (id === 'village') window.__viewMode = 'village';
     const from = $('.screen.on')?.id;
     if (from === 'lobby' && id !== 'lobby') {
-      const click = listClick62?.button.dataset.go === id ? listClick62 : null;
+      const click = listClick62 && (listClick62.button.dataset.go === id || listClick62.button.dataset.room) ? listClick62 : null;
       listReturn62 = {top:window.scrollY, ...click, y:click?.button.getBoundingClientRect().top};
     }
     const listBack = id === 'lobby' && from !== 'lobby' ? listReturn62 : null;
@@ -4987,6 +5015,7 @@ document.addEventListener("DOMContentLoaded", () => {
     labelBack();
     window.scrollTo(0, 0);
     document.dispatchEvent(new CustomEvent('mb:screen', { detail: id }));
+    showSpot23(listBack?.button);
     if (listBack) {
       const restoreList = () => {
         if (!document.querySelector('#lobby.on') || document.querySelector('dialog[open]')) return;
@@ -8246,7 +8275,13 @@ function seal(n,got,market,large=false){
   })();
 
   // ───────── 마을 공항 (들어올 때 lib/air.js를 불러와요) ─────────
-  (() => { let on = 0; const load = () => { if (on) return; on = 1; const s = document.createElement('script'); s.src = 'lib/air.js?v=18'; s.onload = () => { ready(window.mbHomeTravel); MBNAV.labelBack() }; s.onerror = () => { on = 0; ready(null); pending=null; if(!$('#airport').classList.contains('on')){s.remove();return} s.remove(); $('#airport').innerHTML = '<div style="margin:auto;padding:40px;text-align:center;font-size:22px;font-weight:700"><p>지금은 비행기가 뜨지 못해요. 인터넷이 잘 되는지 봐 주세요.</p><button type="button" class="primary" data-air-return data-go="lobby">돌아가기</button></div>'; label60(); }; document.head.appendChild(s); };
+  (() => { let on = 0; const load = () => { if (on) return; on = 1;
+    const card = $('#airport .wait23');
+    if (card && !card.querySelector('.track23')) {
+      card.querySelector('p').textContent = '비행기를 준비하고 있어요.';
+      card.querySelector('p').insertAdjacentHTML('afterend','<div class="track23" aria-hidden="true"></div>');
+    }
+    const s = document.createElement('script'); s.src = 'lib/air.js?v=18'; s.onload = () => { ready(window.mbHomeTravel); MBNAV.labelBack() }; s.onerror = () => { on = 0; ready(null); pending=null; if(!$('#airport').classList.contains('on')){s.remove();return} s.remove(); $('#airport').innerHTML = '<div class="wait23"><h1>마을 공항</h1><p role="status">공항 화면을 열지 못했어요. 인터넷 연결을 확인한 뒤 다시 들어와 주세요.</p><button type="button" class="primary" data-air-return data-go="lobby">돌아가기</button></div>'; label60(); }; document.head.appendChild(s); };
     const label60=()=>{
       const back=$('#airport [data-air-return]');
       if(back)back.textContent=window.__viewMode==='list'?'목록으로 돌아가기':'마을로 돌아가기';
@@ -14954,8 +14989,9 @@ async function draw(k,name,date){
       panel.setAttribute('aria-labelledby', 'gameAccessTitle');
       panel.innerHTML = `<div>
         <h1 id="gameAccessTitle" tabindex="-1">게임방</h1>
-        <button type="button" class="secondary" data-game-exit>게임방 나가기</button>
         <p role="status" data-game-status></p>
+        <div class="track23" aria-hidden="true"></div>
+        <button type="button" class="secondary" data-game-exit>게임방 나가기</button>
         <div data-game-options hidden>
           <button type="button" class="primary" data-game-market>기억력 시장에서 놀기</button>
           <button type="button" class="secondary" data-game-retry>게임방 다시 열기</button>
@@ -14976,6 +15012,7 @@ async function draw(k,name,date){
       ? message + ' 기억력 시장에서 다른 놀이를 바로 할 수 있어요.'
       : '게임방을 준비하고 있어요…';
     options.hidden = !reason;
+    panel.querySelector('.track23').hidden = !!reason;
   };
   const gameFailed = (frame, reason) => {
     if (frame !== document.getElementById('gameF') || frame.hidden) return;

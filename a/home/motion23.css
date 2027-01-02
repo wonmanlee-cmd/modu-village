@@ -1,0 +1,71 @@
+/* 이동은 즉시 처리하고, 방 이름과 돌아온 자리만 잠깐 강조한다. */
+#lobby .rooms button.room {position:relative}
+html body #lobby.on button.back23:not(:focus-visible) {outline:3px solid #21735c;outline-offset:-3px}
+html body #lobby.on .rooms button.room.back23 {
+ background:#e5f4df;border-color:#21735c;box-shadow:0 3px 0 #97baa3,inset 0 0 0 2px #21735c;
+}
+#lobby .rooms .room.back23:after {
+ content:"방금 본 곳";position:absolute;top:var(--spot-y23,8px);right:7px;line-height:1.35;
+ background:#185847;color:#fff9e6;border-radius:8px;font-weight:750;
+ font-size:max(16px,calc(16px * var(--s)));padding:4px 7px;white-space:nowrap
+}
+#lobby .rooms .room.back23.edge23:after{visibility:hidden}
+@media(max-width:360px){#lobby .rooms .room.back23:after{right:5px;padding:4px}}
+@media(max-width:344px){html.large10 #lobby .rooms .room.back23:after{content:'방금 방문';letter-spacing:-.03em;right:5px}}
+/* 준비 화면은 기존 로딩·오류·취소 신호를 그대로 사용한다. */
+body #airport.on:has(.wait23),body #gameAccess {
+ background:#f5ebd9;min-height:100dvh;box-sizing:border-box;padding:clamp(12px,3vw,26px)
+}
+body #gameAccess{display:flex;flex-direction:column}
+body #airport .wait23,body #gameAccess>div{
+ --sea:#174e4b;--scale:max(1,var(--s));width:min(100%,520px);
+ margin:auto;flex:none;text-align:center;word-break:keep-all;overflow-wrap:anywhere;
+ color:#193e49;background:#fffaf0;border:1px solid #ba965d;border-radius:22px;
+ padding:12px clamp(12px,3vw,24px) 22px;box-shadow:0 5px 0 #b3955a36
+}
+body #airport .wait23:before,body #gameAccess>div:before {
+ content:"";display:block;aspect-ratio:2.58;border-radius:14px;
+ background:#dbeae4 url(../air/lobby.webp) center 75% / cover no-repeat
+}
+body #gameAccess>div:before{background:#165346 url(play23.svg) center/cover no-repeat}
+body #airport .wait23 h1,body #gameAccess h1{margin:18px auto 6px;color:var(--sea);font-size:calc(30px * var(--scale));line-height:1.35}
+body #airport .wait23 p,body #gameAccess p{margin:8px 0 18px;font-size:calc(22px * var(--scale));line-height:1.55;font-weight:650}
+body #airport .wait23 button,body #gameAccess button{
+ width:100%;height:auto;min-height:58px;margin:10px 0 0;
+ border:2px solid #306250;background:#fffdf6;color:#164d42;font-size:calc(21px * var(--scale));
+ white-space:normal;line-height:1.4;padding:10px;border-radius:14px;font-weight:800
+}
+body #gameAccess [data-game-retry]{background:#175845;color:white}
+#gameAccess .track23,.wait23 .track23{width:80%;max-width:300px;height:8px;background:#e6deca;margin:0 auto 18px;border-radius:6px;overflow:hidden}
+.track23:before{content:"";display:block;width:40%;height:100%;background:#258476;border-radius:inherit;transform:translateX(75%)}
+body #gameAccess .track23[hidden]{display:none}
+@media(max-height:540px){
+ body #airport .wait23:before,body #gameAccess>div:before{max-height:90px;margin:auto}
+}
+/* 버튼을 누르는 동안 테두리와 깊이로 알린다. */
+html body :is(#lobby .rooms .room,#village .vtool,#vQuick button[data-vgo],#vPeek,.screen .lib-head .back,#lf-tools button,#mbAlley .row button,#studio nav button,.wait23 button,#gameAccess button):enabled:active{
+ outline:3px solid #ab6319;outline-offset:-3px;box-shadow:inset 0 3px 0 #65390930;
+ filter:brightness(.93)
+}
+html body #lobby .rooms button.room:enabled:active{background:#ffedc4}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes open23{from{opacity:.72;translate:0 6px}to{opacity:1;translate:0 0}}
+ @keyframes place23{from{opacity:.72}to{opacity:1}}
+ @keyframes title23{0%{background-size:0% 4px}45%,80%{background-size:100% 4px}100%{background-size:0% 4px}}
+ @keyframes drawer23{from{translate:0 32px;opacity:1}to{translate:0 0;opacity:1}}
+ @keyframes wait23{from{transform:translateX(0)}to{transform:translateX(150%)}}
+ @keyframes spot23{from{opacity:.5;translate:0 -4px}to{opacity:1;translate:0 0}}
+ @keyframes press23{from{translate:0 0}to{translate:0 2px}}
+ .screen.on .lib-head,.screen.on .mb-place{animation:open23 .2s cubic-bezier(.2,.7,.3,1)}
+ .screen.on .lib-head h1{
+  background-image:linear-gradient(#bf8936,#bf8936);background-repeat:no-repeat;background-position:left bottom;background-size:0% 4px;
+  animation:title23 .68s ease-out
+ }
+ #lobby.on .rooms,#village.on .vbar{animation:place23 .16s ease-out}
+ #lobby .rooms .room.back23:after{animation:spot23 .16s ease-out}
+ #village #vDrawer[open]{animation:drawer23 .18s cubic-bezier(.2,.7,.3,1)}
+ :is(#mbAlley:not(.lf-full),#mbFurniture,#stampZoom24,#mu21,#vFirstVisit)[open],
+ #mbAlley.lf-full #lf-stage, #studio[open] #stage14 {animation:open23 .18s cubic-bezier(.2,.7,.3,1)}
+ #gameAccess .track23:before,.wait23 .track23:before{animation:wait23 1.45s ease-in-out infinite alternate}
+ :is(#lobby .rooms .room,#vQuick button[data-vgo],#lf-tools button,#mbAlley .row button,#studio nav button,.wait23 button,#gameAccess button):enabled:active{animation:press23 .09s ease-out forwards}
+}
